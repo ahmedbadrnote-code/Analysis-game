@@ -644,3 +644,10 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Report: `analyses/044-active-click-upgrade-value.md`.
 
 - CI verification: run [#109](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47327441202) passed; 52/52 tests and all syntax, browser bundle and artifact steps succeeded.
+
+## Analysis 045 — special-upgrade effects
+- [x] Verified auto-clicker, passive synergy, tax accountant and fee-reducer formulas.
+- [x] Found catalogue/source mismatches: critical chance is 4.5 percentage points per level (27% at max), critical multiplier uses `floor(level*0.75)`, and hype stabilizer extends fever by 2s/level in the traced click handler.
+- [x] Added expected critical-click marginal-value helper; native click rate limits documented and respected.
+- [ ] Trace insider-radar event effects and model trading-volume / fever-duration benefits before scoring those upgrades.
+- Report: `analyses/045-special-upgrade-effects.md`.
