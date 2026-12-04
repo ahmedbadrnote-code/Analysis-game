@@ -453,3 +453,112 @@ Still unresolved:
 
 ## Evidence discipline — anomaly/tax/stage/company continuation
 The section labels player companies caps, dividend cap, clan wars and auctions are extraction headings, not evidence that the corresponding formulas or handlers were actually present. The analysis records only the code shown. Client-side arithmetic and RPC invocation do not establish server-authoritative enforcement without the SQL/functions and database policies.
+
+## V9 Full X-Ray — Part 2 continuation: anomaly caps, company trading, clans, auctions and royal luxury
+
+### 27. Anomalous-player screening and the advertised 50T cap
+
+The admin analytics excerpt builds a default analytics object with `anomalousPlayersCount`, and the derived analytics aggregation returns an anomalous count. The visible today-leaders derivation explicitly filters out players where `isAnomalous` is true before sorting by daily earned and net worth.
+
+The separate admin modal displays a warning when the count is positive. Its text labels the affected records as old anomalous records above 50 trillion EGP and says they are automatically excluded from economy calculations. The cleanup button is two-step: first it sets a `clean_anomalous` confirmation state; on the confirmed click it clears that state and awaits an internal `I()` action.
+
+Important boundary: the actual anomalous predicate, full aggregation loop and the implementation of `I()` are not included. Therefore:
+- The 50T figure is confirmed as the admin UI's displayed criterion/description, not yet as the exact predicate applied to every record.
+- Exclusion from the visible today-leaders list is directly visible; the full scope of exclusion from all economy aggregates is not fully established by the clipped aggregation excerpt.
+- The button invokes an unseen action after confirmation. Permanent database deletion, leaderboard-only cleanup, or profile cleanup cannot be distinguished from this source.
+
+### 28. Tax calculation and stage context — corroboration
+
+The `Ct` formula and visible `Et` feature-unlock constants repeat and corroborate the tax/stage evidence already recorded in sections 23–24. No new tax bracket table, policy catalogue or complete 20-stage array is supplied here.
+
+The stage modal receives `taxProfile`, displays the current bracket and rounds idle-cash tax per minute and operating cost for presentation. It calculates a cooldown display from `policyCooldownUntilMs - now`; the policy mutation/cooldown enforcement body is not included.
+
+### 29. Player-company share purchase, buy limits and hostile trigger
+
+The supplied purchase-handler tail shows a client-side buy settlement sequence:
+- It derives a purchasable share count using `Math.min(a, s)`; the definitions of the available/desired limits are outside this window.
+- It calculates a quote through `y_(o, p, d)`, adjusts a locally reserved amount if the quote differs, and refunds the reservation if no shares remain or the updated quote exceeds available cash.
+- It computes remaining available shares, a capped treasury value, and the buyer's cumulative holding from the current local holding plus the purchased amount.
+- A hostile-takeover candidate is computed only when the buyer is not the founder and the resulting holding meets both a helper-derived threshold and the currently recorded `hostileShares` threshold. The helper `u_(d)` is not defined in this excerpt; do not translate this into a precise 51% rule from this block alone.
+- The handler first calls Supabase RPC `trade_player_company_shares` with `p_company_id`, `p_side: "buy"`, `p_shares`, `p_trader_name` (trimmed to 60 characters), and `p_next_holder_shares`.
+- When the RPC returns an object, explicit `ok:false` causes a local refund; the `insufficient_server_wealth` error maps to a message asking the player to save progress to the cloud. Numeric `available_shares`, `share_price`, `treasury` and boolean `triggered_hostile` returned by the server replace the local estimates.
+- If the RPC is unavailable in a recognized missing-function case, the client falls back to a direct company-row update of available shares, share price and treasury, with optional hostile-holder metadata.
+- On success, local company state is synchronized and the UI reports either a hostile takeover or an ordinary share purchase.
+
+This is strong evidence of an RPC-first client trading path and a fallback. It does not establish that the RPC validates the same limits, applies atomic debits, prevents races or enforces ownership securely. The actual server function, database policies and the quote/threshold helpers remain absent.
+
+### 30. Clan-war discovery and local fallback
+
+The clan hook queries the `clan_wars` table for the current `week_key`, selecting war identifiers, both clan identities/names/tags/points, start/end times, winner ID and update timestamp. The query is scoped to either side containing the current clan ID and limited to one row.
+
+Observed refresh behavior:
+- A non-forced fetch is throttled by a three-minute guard (`180,000 ms`).
+- The effect triggers an initial fetch when the relevant state is ready.
+- A periodic helper is scheduled with a 28-second interval parameter and a 5-second minimum parameter; visibility changes can trigger a refresh when the document becomes visible.
+- When the table/query is unavailable through the recognized missing-schema path, the client can synthesize a local matchup against another loaded clan. The fallback uses a two-day window aligned to a two-day boundary and initializes the synthetic war with the two clans' current chest points.
+- When the query succeeds with a row, the returned database fields are normalized into the active-war object. When no row exists, a similar local matchup may be synthesized from the currently loaded clans.
+
+The clan creation insert also initializes `war_trophies: 0`, `chest_points: 0`, an empty `member_war_points` map and a current `chest_week_key`.
+
+No scoring actions, attack/battle mechanics, winner calculation, reward payout, matchmaking fairness or server-side war settlement are present. The evidence covers war discovery/state presentation and a local fallback, not the full clan-war game mechanics.
+
+### 31. Auction relic catalogue — visible entries only
+
+The excerpt defines three tiers (`starter`, `middle`, `elite`) and shows the following relic entries:
+
+| Tier | Relic | Minimum bid | Duration | Visible perks |
+|---|---|---:|---:|---|
+| Starter | Golden Happiness Kiosk Permit | 25,000 EGP | 3 days | +18% passive income, 10% tax discount, 8% market-fee discount |
+| Starter | Premium Wholesale Trader Permit | 50,000 EGP | 3 days | +22% passive income, 8% tax discount, 12% market-fee discount |
+| Starter | Silver Goldsmith Stamp | 75,000 EGP | 4 days | +20% passive income, 12% tax discount, 10% market-fee discount |
+| Middle | Free Industrial Zone Concession | 1,500,000 EGP | 4 days | +28% passive income, 15% tax discount, 15% market-fee discount |
+| Middle | Mediterranean Shipping Fleet Permit | 3,000,000 EGP | 4 days | +32% passive income, 14% tax discount, 18% market-fee discount |
+| Middle | Diamond Real-Estate Development Key | 5,000,000 EGP | 5 days | +30% passive income, 18% tax discount, 16% market-fee discount |
+| Elite | Sovereign Central-Bank Fee Permit | 50,000,000 EGP | 5 days | +35% passive income, 20% tax discount, 10% market-fee discount; single server owner |
+| Elite | Royal Gold-Mine Monopoly Concession | 75,000,000 EGP | 4 days | +45% passive income, 12% tax discount, 25% market-fee discount; single server owner |
+| Elite | Golden Suez Corridor Concession | 120,000,000 EGP | 7 days | +40% passive income, 22% tax discount and market-fee discount (the exact split is 22% tax / 18% fee in the visible fields); single server owner |
+| Elite | Sovereign Exchange Key | 40,000,000 EGP | 3 days | +30% passive income, 18% tax discount, 30% market-fee discount |
+
+The final elite record is clipped after its visible fields, and the catalogue may continue beyond the supplied excerpt. The list therefore records visible entries only, not a guaranteed complete catalogue.
+
+The excerpt does not show auction creation, bid placement, bid increments, close timing, winner selection, payment settlement, refunds, uniqueness enforcement or buff activation. Minimum bids and perk descriptions are catalogue data, not proof that an auction can currently be won or that every perk is applied as advertised.
+
+### 32. Royal-luxury levels and active auction-buff normalization
+
+The save-normalization code reconstructs `royalLuxuryLevels` from IDs found in both legacy `royalLuxuryIds` arrays, both `royalLuxuryLevels` maps, and merges each level using the visible numeric normalizer with integer bounds 1–5. This confirms a per-item level representation and a level cap of 5 in this normalization path; it does not show purchase costs, upgrade prices or the effect curve per level.
+
+The same normalization retains an active auction buff only when its expiry is still in the future, preferring the current incoming state and otherwise falling back to the prior state when still active. It normalizes:
+- relic ID to 64 characters and title to 120 characters;
+- passive boost to 0–60%;
+- tax discount to 0–35%;
+- market-fee discount to 0–40%;
+- defense bonus to 0–25%;
+- expiry to no later than eight days from the current time.
+
+This is save-merge/normalization evidence, not the auction settlement or buff-application formula. The excerpt does not establish how the relic ID maps to an auction winner, how buffs stack, or which economic handlers consume each field.
+
+### 33. Achievements and daily grand chest — exposed API only
+
+The returned game-state API exposes values including achievement progress, unlocked/unclaimed achievement counts, and handlers named `claimDailyGrandChest`, `claimAchievement` and `claimAllAchievements`. It also exposes daily streak and lucky-wheel claim handlers.
+
+The supplied source only shows the returned API wiring, not the bodies of these handlers or their reward tables. No new daily grand-chest eligibility rule, reward amount, achievement claim transaction or server-side duplicate protection can be inferred here.
+
+### 34. Confirmed vs unresolved — this continuation
+
+Confirmed from the supplied client excerpts:
+- The admin UI describes anomalous records as older than 50T EGP, filters `isAnomalous` rows out of the visible today-leaders list, and requires a second confirmation before invoking an unseen cleanup action.
+- The company-share buy path quotes and reserves funds locally, then attempts `trade_player_company_shares`; it consumes server-returned trade values when available and has a recognized missing-RPC fallback.
+- The clan-war hook reads the current clan's weekly war row and can synthesize a local two-day matchup when the remote schema/query is unavailable.
+- Ten relic catalogue records are visible across three tiers, with minimum bids, durations and advertised perk percentages.
+- Royal-luxury levels are normalized to integer levels 1–5; active auction buffs have explicit field caps and an eight-day maximum expiry horizon.
+- Achievement and daily-grand-chest claim functions are exposed through the game API, but their implementations are not present.
+
+Still unresolved:
+- Exact anomaly predicate, full aggregate exclusions, implementation of the cleanup action and whether it deletes database rows or only cleans public views.
+- The share-count/price/hostile-threshold helper bodies, server RPC SQL, database constraints/RLS, atomicity and race protection.
+- Full clan-war scoring, battle actions, winner settlement, rewards and backend authority.
+- Complete auction catalogue and all bidding/settlement mechanics, uniqueness guarantees and actual perk activation.
+- Royal-luxury purchase/upgrade prices and effect curves, plus buff stacking/consumption call sites.
+- Achievement and daily grand-chest eligibility, rewards, claim handlers and authoritative duplicate protection.
+
+Evidence discipline: extraction headings such as “cap”, “dividend cap”, “clan wars mechanics” and “auction buffs” do not prove the corresponding implementation is present. This addendum records only the code actually included in the supplied blocks. Continue analysis only; do not begin automation design or implementation until the user explicitly says «خلصت».
