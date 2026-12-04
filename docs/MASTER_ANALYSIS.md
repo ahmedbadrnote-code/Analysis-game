@@ -79,3 +79,18 @@ Detailed report: [Analysis 008 — V7 Actual Function Definitions](../analyses/0
 - V7 adds no verified loan lifecycle, money-transfer, steal reconciliation, gift credit, rescue cost or server-authority details. Analysis 005 remains the source for static loan terms and previously captured client-side social rules.
 - Next extraction must show separate context windows and complete bodies for all candidate positions, then validate enclosing scopes and call sites.
 - Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
+
+
+## Analysis 008 — V7 Block 2 correction (actual game callbacks)
+
+Detailed report: [Analysis 008 — V7 Actual Function Definitions](../analyses/008-egp-empire-blueprint-v7-actual-functions.md), Block 2 addendum.
+
+- The first supplied source window was React event/runtime infrastructure and remains a valid false-positive classification for that window only. The newly supplied second window places Cc, Ua, Lr, kn, Sc and Rc inside the game hook and returned API; the six game callbacks are now verified.
+- Loan creation computes principal from net worth and tier multiplier, deducts the origination fee from proceeds, but initializes amountOwed to the full principal. It stores interestRatePerMin and dueAt; this callback does not accrue interest.
+- Repayment requires full payoff (ceil amountOwed), clears the active loan and starts a five-minute cooldown before another loan.
+- Gem rescue spends Na.LOAN_RESCUE, sets interestFrozen and extends dueAt by four minutes beyond max(now, old dueAt). Literal gem cost and the separate interest-accrual/default paths remain unknown.
+- applyGiftSent debits the sender locally and grants a 20-minute sender shield. Incoming gifts credit cash; incoming successful steals are locally capped at 5% of the running balance, with vip_royal_vault reducing that calculated loss by 75%. The incoming shield duration uses Hx (undefined here); UI copy says 30/45 minutes.
+- The block also exposes wheel reward effects (45s ×1.65 wheel boost, 16s ×3.2 fever, 45-minute shield, 3g gold and a bounded cash/hype branch), royal-luxury buy/upgrade flow (max level 5), local chest/mission deduplication, whale-pass/referral rewards and compensation application.
+- These are client-side state handlers. They do not prove authoritative backend settlement or validation for loans, gifts, steals, gems, rewards or compensation.
+- This addendum supersedes the earlier report's blanket conclusion that V7 supplied no game-handler bodies; that conclusion applied only to the first React-runtime block.
+- Artifact identity remains unproven: no new size/hash/build ID accompanied Block 2. Continue analysis only until explicit «خلصت».
