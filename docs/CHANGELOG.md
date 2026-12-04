@@ -350,3 +350,10 @@
 
 ## Whale Pass formula correction
 - The store tooltip advertises +25% income, but the directly visible core income loop applies +20% from active `whalePassExpiresAtMs`. The extra 5% is unresolved; the automation will use only the verified +20% until traced.
+
+
+## Analysis 025 — Free vaults
+- Traced free vault generation every 500 eligible clicks, pending/slot capacity, rarity upgrade and reward formulas.
+- Classified free vaults and completed free slots as priority rewards; gem-paid skips and flash-shop purchases remain disabled by default.
+- Documented 14-tap rolling-window limit and prohibited fabricated trusted events/React private callback calls.
+- Detailed report: `analyses/025-free-vault-economics.md`.
