@@ -17,7 +17,7 @@ test("steal expected value reproduces source loot bounds and defense modifiers",
     targetHasRoyalVault: true,
     targetHasActiveScout: true,
     targetClanDefensePct: 0.1,
-    ddaLossAdjustmentPct: 0.05,
+    stealLosses: 1,
     nowMs: 1_000_000
   });
   assert.ok(result);
@@ -38,7 +38,7 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
     ownBalance: 100_000,
     targetNetWorth: 1_000_000,
     targetCashVisible: 200_000,
-    ddaLossAdjustmentPct: 0,
+    stealLosses: 0,
     nowMs: 1_000_000
   };
   assert.equal(estimateStealOutcome({ ...args, targetShieldUntilMs: 1_000_001 }).eligible, false);
@@ -89,4 +89,17 @@ test("incoming gifts and blocked-robbery compensation count once; successful rob
     newlyProcessedInteractions: 3,
     processedIdWindow: 60
   });
+});
+
+
+test("robbery DDA loss adjustment follows the game's exact 0/1/2/3/4+ loss tiers", () => {
+  const base = {
+    ownNetWorth: 1_000_000, ownBalance: 50_000,
+    targetNetWorth: 500_000, targetCashVisible: 100_000,
+    nowMs: 1_000_000
+  };
+  const chances = [0, 1, 2, 3, 4].map(stealLosses =>
+    estimateStealOutcome({ ...base, stealLosses }).successChance
+  );
+  assert.deepEqual(chances, [0.38, 0.43, 0.54, 0.64, 0.7]);
 });
