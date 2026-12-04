@@ -346,3 +346,7 @@
 - Added dividend payback and round-trip fee friction helpers with unit tests.
 - Classified recurring dividend holdings as a priority candidate; short-term speculation and high-risk assets remain disabled by default.
 - Detailed report: `analyses/024-markets-and-dividend-economics.md`.
+
+
+## Whale Pass formula correction
+- The store tooltip advertises +25% income, but the directly visible core income loop applies +20% from active `whalePassExpiresAtMs`. The extra 5% is unresolved; the automation will use only the verified +20% until traced.
