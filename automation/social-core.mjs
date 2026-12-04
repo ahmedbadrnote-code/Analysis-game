@@ -19,7 +19,7 @@ export function estimateStealOutcome({
   targetHasRoyalVault = false,
   targetClanDefensePct = 0,
   targetHasActiveScout = false,
-  ddaLossAdjustmentPct = null,
+  stealLosses = 0,
   targetShieldUntilMs = 0,
   targetCooldownUntilMs = 0,
   nowMs = Date.now(),
@@ -34,13 +34,13 @@ export function estimateStealOutcome({
   const ownLux = nonNegative(ownLuxuryCount);
   const targetLux = nonNegative(targetLuxuryCount);
   const clanDefense = nonNegative(targetClanDefensePct);
-  const dda = finite(ddaLossAdjustmentPct);
+  const losses = nonNegative(stealLosses);
   const now = finite(nowMs);
   const shield = nonNegative(targetShieldUntilMs);
   const cooldown = nonNegative(targetCooldownUntilMs);
   const tickets = nonNegative(revengeTickets);
   const ticketCost = nonNegative(revengeTicketShadowCost);
-  if ([ownWorth,balance,targetWorth,targetCash,ownLux,targetLux,clanDefense,dda,now,shield,cooldown,tickets].some(v=>v===null) ||
+  if ([ownWorth,balance,targetWorth,targetCash,ownLux,targetLux,clanDefense,losses,now,shield,cooldown,tickets].some(v=>v===null) ||
       typeof targetHasRoyalVault !== "boolean" || typeof targetHasActiveScout !== "boolean" ||
       typeof revenge !== "boolean" || (revenge && (tickets < 1 || ticketCost === null))) return null;
   const ownDefenseLuxury = Math.min(0.14, ownLux * 0.015);
@@ -51,6 +51,7 @@ export function estimateStealOutcome({
   const rawChance = 0.38 + ownDefenseLuxury + scoutBonus -
     targetDefenseLuxury - targetRoyalVaultReduction - defense;
   const baseChance = Math.max(0.12, Math.min(0.62, Math.round(rawChance * 100) / 100));
+  const dda = losses <= 0 ? 0 : losses === 1 ? 0.05 : losses === 2 ? 0.16 : losses === 3 ? 0.26 : 0.32;
   const chance = Math.min(0.88, (revenge ? baseChance + 0.25 : baseChance) + dda);
   const maxVisibleLootBase = Math.max(10_000, targetCash || Math.round(targetWorth * 0.22));
   const ownWorthCap = Math.max(50_000, ownWorth * 0.18);
