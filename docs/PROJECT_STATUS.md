@@ -335,3 +335,20 @@ Part 2 is a UI/integration map, not proof of server-side enforcement or complete
 - [ ] Obtain contract success/failure and settlement implementation.
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 The V11 source excerpt is partial: its heading says four tables, but the pasted content does not include a complete luxury table or the first 15 stage rows.
+
+
+### Analysis 011 — V12 Card ranks, cashback and Power Fantasy (received and documented)
+- [x] Extract all 17 visible net-worth ranks and convert hexadecimal thresholds exactly.
+- [x] Record bank-card levels 0–7, cashback rates, wealth thresholds and gold requirements.
+- [x] Mark level 8 and any later card tiers as incomplete rather than extrapolating missing values.
+- [x] Analyze the visible stage helper/resolver and recover wealth-plus-extra-requirement gating.
+- [x] Map bank-card rank UI and separate profile-rank display.
+- [x] Record Power Fantasy remaining-time integration, visible ×1.5 label, separate vault boost and 500-click target.
+- [x] Append sections 60–63 to Analysis 011 and update master analysis/changelog/status.
+- [ ] Obtain complete cashback accrual/settlement and card acquisition/upgrade handlers.
+- [ ] Obtain the complete bank-card catalogue beyond the truncated level 8 row.
+- [ ] Obtain the full stage helper and missing stages 1–15.
+- [ ] Obtain Power Fantasy activation, duration, click accumulation, reward, stacking and persistence logic.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+V12 confirms catalogue and UI integration, not cashback crediting or Power Fantasy's underlying gameplay formula.
