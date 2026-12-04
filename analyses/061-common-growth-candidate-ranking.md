@@ -38,3 +38,7 @@ Added `automation/growth-ranking-core.mjs` with strict candidate normalization a
 ## Remaining integration gate
 
 Existing subsystem calculators do not yet all produce this common normalized contract, and the observer does not capture every required input with provenance/freshness. Do not feed estimates into live action execution. Next work is source-backed observer capture and per-subsystem adapters, starting with passive projects and company current-phase cashflow.
+
+## Verification
+
+GitHub Actions run [#47350264518](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47350264518) passed 105/105 unit tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload. The test suite includes explicit fail-closed checks for omitted local-only dependency declarations.
