@@ -100,3 +100,10 @@ This is a research priority, not yet an execution policy. No action should be au
 - The observer is read-only; there is no general action executor and no live game action has been run.
 - Current verified CI: run `47319691278`, 37 tests passed with browser bundle build and artifact upload.
 - Daily streak and wheel callbacks are mapped but remain observe-only because server/persistence settlement is not fully verified.
+
+
+## Analysis 038 update — passive income model
+
+The verified source formula is now documented and a pure calculation helper is implemented. Project synergy multiplies project income only; stock and player-company dividends are added after synergy. Global/Whale Pass/luxury/policy/investor/stage/vault factors then apply to the passive base, while auto-click income is additive with its own click chain. Operating overhead, idle-cash tax and loan drag are kept separate.
+
+Next: audit progression and global multiplier helpers, then make the observer capture every required input with explicit validity/freshness before connecting the calculation to decisions. No purchase or other game action is enabled by this work.
