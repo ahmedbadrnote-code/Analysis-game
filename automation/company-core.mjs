@@ -805,6 +805,10 @@ export function calculateCompanyFoundingValue({
   return {
     sectorId,
     cost,
+    initialEmployees: employees,
+    initialHealthScore: healthScore,
+    initialDividendRate: 0.25,
+    initialFounderPayoutRate: 0.56,
     initialTreasury,
     initialPersistedRevenuePerSec,
     currentPhaseOperatingProfitPerSec: operating.netProfitPerSec,
