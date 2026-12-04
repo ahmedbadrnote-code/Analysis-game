@@ -447,3 +447,9 @@
 - Traced free-gem RPC wrapper and daily streak server-balance reconciliation.
 - Documented that local save/owner marker and keepalive dispatch are not proof of cloud persistence or identity.
 - Added [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md). Observer remains read-only; no RPC/live action was executed.
+
+
+## Analysis 036 implementation and CI
+- Observer now displays local-save presence separately from unverified account identity and cloud persistence.
+- Local owner marker presence is shown as diagnostic metadata only, never as authenticated identity.
+- GitHub Actions run 47320471009 passed all 37 tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
