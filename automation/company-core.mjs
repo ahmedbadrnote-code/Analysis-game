@@ -727,3 +727,105 @@ export function calculateCompanyContractExpectedValue({
     automationEligible: false
   };
 }
+
+
+/**
+ * Models a new company exactly as the founder callback initializes it.
+ * It does not create a company or debit the player's balance.
+ */
+export function calculateCompanyFoundingValue({
+  sectorId,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  ownedCompanyCount,
+  founderShares = 6_000,
+  nowMs = Date.now()
+} = {}) {
+  const sector = COMPANY_SECTORS.find(item => item.id === sectorId);
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const ownedCount = finiteNonNegative(ownedCompanyCount);
+  const ownedFounderShares = finiteNonNegative(founderShares);
+  const now = Number(nowMs);
+  if (!sector || typeof hasTycoonVip !== "boolean" || cash === null ||
+      cashReserve === null || ownedCount === null || !Number.isInteger(ownedCount) ||
+      ownedFounderShares === null || !Number.isInteger(ownedFounderShares) ||
+      !Number.isFinite(now) || now < 0 || ownedFounderShares > 10_000) return null;
+  const cost = hasTycoonVip ? Math.round(sector.foundingCost * 0.65) : sector.foundingCost;
+  const initialTreasury = Math.round(cost * 0.45);
+  const employees = 5;
+  const healthScore = 90;
+  const grossBase = employees ** 0.78 * sector.baseRevenuePerEmp * (healthScore / 100);
+  const payrollBase = employees * (sector.payrollPerEmpPerMin / 60);
+  const initialPersistedRevenuePerSec = Math.min(
+    MAX_NET_PROFIT_PER_SEC,
+    Math.round(Math.max(grossBase * 0.12, grossBase - payrollBase))
+  );
+  const valuationRevenue = Math.min(MAX_NET_PROFIT_PER_SEC, initialPersistedRevenuePerSec) * 145;
+  const valuationBase = Math.max(
+    sector.foundingCost * 0.5,
+    valuationRevenue + Math.min(250_000_000_000, initialTreasury) * 0.75
+  );
+  const healthValuationFactor = 0.55 + healthScore / 100 * 0.6;
+  const initialSharePrice = Math.max(10, Math.min(
+    50_000_000,
+    Math.round(valuationBase / 10_000 * healthValuationFactor)
+  ));
+  const initialCompany = {
+    sectorId,
+    employees,
+    productLv: 1,
+    marketingLv: 1,
+    efficiencyLv: 1,
+    legalLv: 1,
+    healthScore,
+    lastMaintainedAtMs: now,
+    updatedAtMs: now,
+    revenuePerSec: initialPersistedRevenuePerSec,
+    sharePrice: initialSharePrice,
+    totalShares: 10_000,
+    treasury: initialTreasury,
+    isBankrupt: false
+  };
+  const operating = calculateCompanyOperatingSnapshot({
+    company: initialCompany,
+    enhancements: { hqLevel: 1, branches: [], executives: [], activeDecision: null },
+    nowMs: now
+  });
+  if (!operating) return null;
+  const founderShareRatio = Math.min(0.4, ownedFounderShares / 10_000);
+  const directFounderPayoutPerSec = operating.netProfitPerSec * 0.56;
+  const founderShareDividendPerSec = operating.netProfitPerSec * 0.25 * founderShareRatio;
+  const founderCashflowPerSec = directFounderPayoutPerSec + founderShareDividendPerSec;
+  const maxOwnedCompanies = hasTycoonVip ? 6 : 3;
+  const slotAvailable = ownedCount < maxOwnedCompanies;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  return {
+    sectorId,
+    cost,
+    initialTreasury,
+    initialPersistedRevenuePerSec,
+    currentPhaseOperatingProfitPerSec: operating.netProfitPerSec,
+    macroPhase: operating.macro.phase,
+    macroRevenueMultiplier: operating.macro.revenueMult,
+    initialSharePrice,
+    totalShares: 10_000,
+    availableShares: 4_000,
+    founderShares: ownedFounderShares,
+    founderShareRatio,
+    founderPortfolioValue: Math.floor(ownedFounderShares * initialSharePrice),
+    directFounderPayoutPerSec,
+    founderShareDividendPerSec,
+    founderCashflowPerSec,
+    founderCashflowPaybackSeconds: founderCashflowPerSec > 0 ? cost / founderCashflowPerSec : null,
+    ownedCompanyCount: ownedCount,
+    maxOwnedCompanies,
+    slotAvailable,
+    affordable,
+    spendable,
+    eligible: slotAvailable && affordable && founderCashflowPerSec > 0,
+    persistenceClass: "awaited_server_insert_with_refund"
+  };
+}
