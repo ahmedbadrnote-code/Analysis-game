@@ -127,3 +127,8 @@
 - Added contract settlement outcomes: 45% invested-capital recovery on failure; expected payout, treasury reward and share-bump reporting on success.
 - Added DDA-based steal-chance adjustment, revenge +0.25, 0.88 cap, target shield/cooldown checks and interaction insert fields.
 - Helper formulas and server-side enforcement remain unresolved.
+
+### V8.1 UI sub-chunks — VIP store, vault opening and referrals
+- Recorded referral UI rewards (+5 welcome, +10 inviter per referral, +20 at 3 and +100 at 10) and Google sign-in/link-sharing flow; backend qualification and payout are unverified.
+- Recorded vault seven-tap reveal, 80 ms debounce, four rarity presentation tiers, `guaranteedRarity` selector input and reward callback fields; odds, dry-streak rules and credit persistence remain unknown.
+- Added VIP store action map for Whale Pass, Royal Luxury, company services, broadcasts, code redemption and admin/payment-order UI. Product economics and authoritative fulfillment remain unresolved.
