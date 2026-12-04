@@ -304,3 +304,13 @@ Detailed report: [Analysis 017](../analyses/017-company-economics-and-settlement
 ## Automation implementation baseline
 
 The owner has authorized autonomous continuation after completing file submission. Work proceeds on isolated branch `automation-v1`. Initial runtime `automation/dragon-engine.js` v0.1.0-dev is observer-only: local save/company-cache read, status panel, start/stop/refresh. It intentionally performs no game mutations. Full action automation remains gated per action by verified preconditions, server persistence and post-action reconciliation.
+
+
+## Analysis 018 — Dragon-bot reference audit
+
+Detailed report: [Analysis 018](../analyses/018-dragon-bot-reference-audit.md).
+
+- Dragon-bot proves that browser-console automation is practical for some workflows, but its React Fiber/private-prop adapter, fabricated pointer-event fields, broad localStorage cache scanning, fixed company cost estimates and tightly coupled one-second brain loop are fragile.
+- Retain concepts only: controls, logs, cooldown awareness, task serialization, priority scheduling and ROI comparison. Reimplement them in separate modules.
+- Do not copy the old bot's fixed market thresholds, company planner or risky financial automation.
+- The replacement remains observer-only at v0.1.0-dev; no game actions were executed.
