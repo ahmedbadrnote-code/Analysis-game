@@ -102,3 +102,7 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 `calculateProjectMarginalNetIncome` models one passive-project level's incremental after-tax net cashflow and payback, including project synergy and before/after tax/overhead effects. It requires explicit complete inputs and is dry-run only; it does not purchase anything.
 
 - Verified in CI run #105: 50 tests passed; source syntax, browser bundle, bundled syntax and artifact upload all succeeded.
+
+### Click upgrade active-session valuation
+
+`calculateClickUpgradeMarginalValue` estimates one click upgrade's gross value from observed manual clicks/sec plus incremental auto-clicker income over an explicit session duration. It does not estimate idle-cash tax or guarantee that the session remains active.
