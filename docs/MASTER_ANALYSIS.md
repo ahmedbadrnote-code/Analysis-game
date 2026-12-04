@@ -115,3 +115,5 @@ Detailed report: [Analysis 009](../analyses/009-egp-empire-blueprint-v7-hostile-
 - Public-share buyback snippet changes supply and price but contains no explicit hostile-immunity check; do not claim immunity.
 - Player Exchange tab and listing count are confirmed; complete exchange trading handlers are not included.
 - s0, CT, Gs, kT, tk, server/RLS enforcement, 24-hour protection and full exchange settlement remain open. Continue analysis only until explicit «خلصت».
+
+- The purchase condition also permits the client to write a new hostile-holder record when a different buyer reaches s0 and holds at least the currently recorded hostileShares; no empty-holder requirement appears in the excerpt. Database enforcement is unknown, and this changes metadata rather than transferring the previous holder's shares.
