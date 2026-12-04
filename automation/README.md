@@ -51,3 +51,6 @@ Latest verified build/test run: `47318294963` (syntax checks, bundle build, 30 u
 
 
 Latest verified run: GitHub Actions run 47318657473 completed successfully. It includes strict observer number parsing, 31 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload.
+
+
+Latest verified run: GitHub Actions run 47318891919 completed successfully with 32 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. The planner requires explicit persistence, game-state and account-identity verification; the observer-only build does not yet satisfy these mutation gates.
