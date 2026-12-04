@@ -125,3 +125,9 @@ The next +5% passive-synergy level is now valued only against raw project income
 The source-level fever duration is 11 seconds + 2 seconds per owned level; periodic hype decay is multiplied by `max(0.42, 1 - level × 0.14)`. `calculateHypeStabilizerMarginalValue` conservatively values the exact +2-second extension using observed fever frequency and accepted click rate. Decay-related extra uptime is not assumed without matched-session measurements. See [Analysis 048](../analyses/048-hype-stabilizer-measured-marginal-value.md).
 
 - Verified in CI run #128: 57/57 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+### Fail-closed scheduler safety gates — Analysis 049
+
+The decision scheduler now requires explicit safe values for every runtime safety signal; missing or unknown busy, visibility, network, persistence, state, identity or modal status blocks selection. The observer is not yet capable of proving identity/cloud persistence/live freshness, so this does not enable execution. See [Analysis 049](../analyses/049-fail-closed-scheduler-safety-signals.md).
+
+- Verified in CI run #131: 58/58 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
