@@ -364,3 +364,10 @@
 - Confirmed inspect-only rival and company-development alternatives can avoid gifts/donations in principle; inspect-only counter still requires runtime verification.
 - Traced single/bulk achievement claims and added pure mission reward helpers with unit tests.
 - Detailed report: `analyses/026-daily-missions-and-achievements.md`.
+
+
+## Analysis 027 — Daily relic auction
+- Traced Cairo 21:00–22:00 schedule, wealth eligibility tiers, relic catalogue and passive/tax/fee perks.
+- Verified server RPC bid path, local debit/refund behavior, overbid refund and timeout reconciliation.
+- Added a conservative relic valuation helper and unit tests; automatic bidding remains gated pending live economic model and bounded verification.
+- Detailed report: `analyses/027-daily-auction-and-relic-roi.md`.
