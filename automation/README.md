@@ -114,3 +114,8 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 `calculateCriticalClickMarginalValue` models the expected manual-click value of one critical chance or multiplier upgrade level. It uses source formulas and requires accepted manual clicks/sec; it does not bypass native click-rate limits.
 
 - Verified in CI run #115: 53 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Passive-synergy special upgrade
+
+The next +5% passive-synergy level is now valued only against raw project income, excluding stock and external company dividends. The helper reuses the strict passive tax/overhead model and remains dry-run only until live inputs and persistence are trusted. See [Analysis 046](../analyses/046-passive-synergy-special-upgrade-value.md).
