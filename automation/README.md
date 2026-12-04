@@ -157,3 +157,10 @@ The observer now reports page visibility, the browser's `navigator.onLine` hint 
 The read-only `company` API exposes `calculateCompanyMacroPhase`, `calculateCompanyOperatingSnapshot` and `calculateCompanyHiringMarginalValue`. It models all five verified sectors, 15-minute macro phases, effective health decay, HQ/branch/executive/decision effects, gross revenue, payroll and the game's capped net-profit formula. Hiring cost uses the current employee count in its nonlinear scale and applies the Tycoon VIP factor. Payback is labelled current-macro-phase-only because the persisted revenue field uses a distinct source helper. These calculations are advisory only; no company action or RPC is called. See [Analysis 053](../analyses/053-company-operating-and-hiring-marginal-value.md).
 
 - Verified in CI run #158: 72/72 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company division and maintenance economics — Analysis 054
+
+The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMarginalValue` and `calculateCompanyMaintenanceMarginalValue`. Division cost follows the current-level exponent and VIP factor; legal adds 6 health while other divisions add 2. Maintenance cost follows the source formula and restores health to 100. Both compare before/after current-phase operating profit, preserve the cash reserve, and remain advisory only. See [Analysis 054](../analyses/054-company-division-and-maintenance-marginal-value.md).
+
+- Verified in CI run #162: 77/77 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
