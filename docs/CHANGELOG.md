@@ -244,3 +244,12 @@
 - Recorded the key evidence limitation: repository bundle filenames do not prove the active live deployment uses the same bundle or chunk hashes.
 - Created detailed report: `analyses/013-main-bundle-lazy-chunk-inventory.md`.
 - Next: verify the live main bundle and fetch/hash its actual dependencies through the game's browser context. Analysis-only until explicit «خلصت».
+
+
+### Analysis 014 — Audit of uploaded live extraction
+- Read the 1.5 MB extraction directly from GitHub.
+- Confirmed the main bundle exactly matches the existing stored main bundle (1,395,736 characters).
+- Rejected all 22 supposed dependency bodies: each is the same 6,880-byte HTML shell, caused by a duplicated `/assets/assets/` URL.
+- Documented the corrected sibling URL construction `new URL(name, mainUrl)` and response checks.
+- Detailed report: `analyses/014-live-extraction-audit-and-url-fix.md`. Re-fetch real chunks before analysis; analysis-only until explicit «خلصت».
+
