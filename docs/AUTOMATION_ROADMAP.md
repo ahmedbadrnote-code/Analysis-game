@@ -115,3 +115,8 @@ Analysis 038 calculation helper is CI-verified (run `47321894769`, 40/40 tests p
 ## Analysis 039 update — global multiplier and starter boost
 
 The global income multiplier and initial three-minute starter boost are now source-traced and modeled by pure helpers. CI run `47322237504` passed 42/42 tests and all build checks. They remain advisory until observer inputs are captured with verified identity, freshness and provenance.
+
+
+## Analysis 040 update — project purchase gates
+
+The source-level project purchase cost and eligibility rules are now documented and mirrored by a pure helper. This improves dry-run candidate evaluation only. Do not enable purchases: observer provenance/freshness, authenticated identity, cloud persistence acknowledgement and server-side validation remain unverified. Next: catalogue completeness, click-income chain, tax/overhead source formulas, then marginal ROI scoring.
