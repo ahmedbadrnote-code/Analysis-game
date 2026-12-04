@@ -749,3 +749,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept policy changes disabled because the source callback's database write is detached/best-effort.
 - Report: `analyses/055-company-dividend-policy-cashflow.md`.
 - GitHub Actions run [#165](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341054226) passed all 80/80 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 056 — company HQ, branch and executive investment value
+- [x] Traced HQ cost multipliers for levels 2–5 and +8 health effect.
+- [x] Traced all six branch costs/revenue bonuses and +5 health effect.
+- [x] Traced CFO/CTO/CMO costs, revenue/payroll effects and +5 health effect.
+- [x] Added a shared marginal-value calculator for HQ, branch and executive investments.
+- [x] Explicitly marked these candidates as best-effort-persistence holds; no unattended action is authorized.
+- Report: `analyses/056-company-enhancement-investment-value.md`.
+- GitHub Actions run [#168](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341395655) passed all 82/82 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
