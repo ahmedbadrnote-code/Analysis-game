@@ -500,3 +500,14 @@ An intermediate test run failed because the date-format regex was over-escaped. 
 - [x] CI run 47318294963 passed syntax checks, 30 unit tests, bundle build, bundle syntax and artifact upload.
 
 Company-cache freshness is not equivalent to authenticated ownership verification. The observer still does not know a trusted current user UID from its local-only inputs, so it must not use cached companies as authority for mutating decisions. A stale or absent cache is a hard block for company actions until a server-backed read and identity match are available.
+
+
+## Analysis 032 — strict numeric parsing in the observer
+- [x] Identify JavaScript coercion where `Number(null)`, `Number("")` and whitespace-only strings become zero.
+- [x] Add shared pure helper `toFiniteNumber` that preserves real zero but returns null for missing, blank, boolean and invalid values.
+- [x] Replace the observer's permissive numeric conversion with the strict helper.
+- [x] Ensure the partial net-worth estimate is null when the save balance is missing instead of silently assuming zero.
+- [x] Explicitly import observer validation helpers and add observer-core syntax checking to CI.
+- [x] Verify GitHub Actions runs 47318652459 and 47318657473 completed successfully; syntax, unit tests, bundle build, bundled syntax and artifact upload passed.
+
+This change fixes data-quality ambiguity only. It does not authorize actions or make local save/cache values server-authoritative. The runtime remains read-only.
