@@ -134,3 +134,13 @@ export function verifyCrisisOutcome({ solverSuccess, stillOpen, explicitSuccess,
 export function hasExplicitCrisisFailure(text) {
   return String(text || "").includes("فشل حل أزمة طارئة");
 }
+
+
+/**
+ * The game guarantees at least +6.2 charge per accepted tap. A 95% pre-tap
+ * reading leaves a 1.2-point safety margin above the 93.8% mathematical
+ * threshold, allowing a closed modal after the final tap to count as success.
+ */
+export function isDrainChargeCompletionSafe(chargeBeforeTap) {
+  return Number.isFinite(chargeBeforeTap) && chargeBeforeTap >= 95 && chargeBeforeTap <= 100;
+}
