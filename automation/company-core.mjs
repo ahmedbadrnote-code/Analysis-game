@@ -820,6 +820,7 @@ export function calculateCompanyFoundingValue({
     founderShareDividendPerSec,
     founderCashflowPerSec,
     founderCashflowPaybackSeconds: founderCashflowPerSec > 0 ? cost / founderCashflowPerSec : null,
+    paybackBasis: "current_macro_phase_only",
     ownedCompanyCount: ownedCount,
     maxOwnedCompanies,
     slotAvailable,
