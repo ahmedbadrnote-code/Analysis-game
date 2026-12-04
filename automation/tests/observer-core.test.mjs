@@ -37,3 +37,25 @@ test("numeric normalization distinguishes a real zero from missing or invalid da
   assert.equal(toFiniteNumber("not-a-number"), null);
   assert.equal(toFiniteNumber("12.5"), 12.5);
 });
+
+test("owned market valuation excludes invalid records and reports incomplete coverage", async () => {
+  const { sumOwnedMarketValue } = await import("../observer-core.mjs");
+  assert.deepEqual(sumOwnedMarketValue({
+    valid: { owned: 2, price: 10 },
+    zero: { owned: 0, price: 99 },
+    missingQuantity: { price: 5 },
+    missingPrice: { owned: 4, price: null }
+  }), { value: 20, complete: false, itemCount: 2, invalidCount: 2 });
+  assert.deepEqual(sumOwnedMarketValue({}), { value: 0, complete: true, itemCount: 0, invalidCount: 0 });
+  assert.equal(sumOwnedMarketValue(null).complete, false);
+});
+
+test("company holding valuation requires a valid share count and matching company price", async () => {
+  const { sumCompanyHoldingValue } = await import("../observer-core.mjs");
+  const result = sumCompanyHoldingValue(
+    { alpha: { shares: 3 }, missing: { shares: 5 }, invalid: { shares: null } },
+    [{ companyId: "alpha", sharePrice: 12 }]
+  );
+  assert.deepEqual(result, { value: 36, complete: false, itemCount: 1, invalidCount: 2 });
+  assert.equal(sumCompanyHoldingValue({}, []).complete, true);
+});
