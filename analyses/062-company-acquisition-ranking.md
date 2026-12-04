@@ -12,7 +12,7 @@ Sources:
 
 The company count is limited. The acquisition policy must therefore preserve scarce slots and prefer the single target that produces the greatest actual founder cashflow, not simply the largest market capitalization, highest revenue label, or cheapest asking price.
 
-The primary ranking metric is **absolute founder cashflow per hour**. Payback time and acquisition price are secondary tie-breakers/viability checks. A large company is not automatically the best target if its founder payout is weak, its operating state is stale, or its asking price consumes the available reserve.
+The primary ranking metric is **absolute incremental acquisition cashflow per hour**. Payback time and acquisition price are secondary tie-breakers/viability checks. A large company is not automatically the best target if its founder payout is weak, its operating state is stale, or its asking price consumes the available reserve.
 
 ## 2. Source-confirmed full acquisition price
 
@@ -38,7 +38,7 @@ However, the available extracted windows do not prove a complete, authoritative 
 - If all slots are occupied, do not suggest an acquisition. Selling/replacing an existing company is a separate feature and is not inferred.
 - Reject the buyer's own company, bankrupt targets, missing founder identity, stale target data, unverified cashflow and unaffordable prices.
 - Preserve the configured cash reserve.
-- Rank the remaining candidates by highest absolute founder cashflow/hour, then shorter payback, then lower acquisition price.
+- Rank the remaining candidates by highest absolute incremental acquisition cashflow/hour, then shorter payback, then lower acquisition price.
 
 ## 5. Evidence gates
 
@@ -102,3 +102,10 @@ The observer now includes the user's local `playerCompanyHoldings` and `companyE
 This prevents the game-normalized cache (which supplies defaults for missing fields) from being accidentally passed into the acquisition cashflow calculator as raw verified data. The current company-dividend aggregate still has to come from a trusted live adapter; it is not inferred from generic passive income.
 
 Latest full CI [#47352302462](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload. Artifact: [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462/artifacts/15850678472).
+
+
+## 11. Ranking comparator correction
+
+A regression test now deliberately makes the highest-cashflow company substantially more expensive, so it has a **longer payback** than a cheaper low-yield company. The ranker must still choose the higher absolute incremental cashflow first; payback is only a secondary tie-breaker. The comparator was corrected to sort on `acquisitionCashflowPerHour`, not the legacy founder-cashflow field.
+
+Latest CI [#47352553715](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352553715) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
