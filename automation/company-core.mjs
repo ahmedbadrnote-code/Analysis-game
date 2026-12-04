@@ -26,6 +26,28 @@ const BRANCH_CATALOGUE = Object.freeze({
 });
 const EXECUTIVE_COST_MULTIPLIER = Object.freeze({ cfo: 1.9, cto: 2.3, cmo: 2.1 });
 const HQ_COST_MULTIPLIER = Object.freeze({ 2: 2, 3: 6.2, 4: 18, 5: 52 });
+const CORPORATE_CONTRACTS = Object.freeze({
+  local_supply: {
+    minEmployees: 3, minProductLv: 1, minHealth: 55,
+    capitalShareMult: 65, durationSec: 120, payoutMult: 1.22,
+    treasurySharePct: 25, shareBumpPct: 3, baseRiskPct: 16
+  },
+  regional_project: {
+    minEmployees: 12, minProductLv: 3, minHealth: 65,
+    capitalShareMult: 140, durationSec: 240, payoutMult: 1.38,
+    treasurySharePct: 38, shareBumpPct: 5, baseRiskPct: 26
+  },
+  sovereign_mega_tender: {
+    minEmployees: 28, minProductLv: 5, minHealth: 75,
+    capitalShareMult: 260, durationSec: 360, payoutMult: 1.58,
+    treasurySharePct: 50, shareBumpPct: 8, baseRiskPct: 36
+  }
+});
+const CONTRACT_EXECUTIVE_EFFECTS = Object.freeze({
+  cfo: { payoutBonusPct: 15, riskReductionPct: 4, speedBonusPct: 0 },
+  cto: { payoutBonusPct: 5, riskReductionPct: 10, speedBonusPct: 0 },
+  cmo: { payoutBonusPct: 10, riskReductionPct: 0, speedBonusPct: 20 }
+});
 const STRATEGIC_DECISIONS = Object.freeze({
   rd_sprint: { costShareMult: 120, durationSec: 180, cooldownSec: 240, revenueBoostPct: 24, healthDelta: 5 },
   viral_marketing: { costShareMult: 165, durationSec: 120, cooldownSec: 210, revenueBoostPct: 38, healthDelta: 2 },
@@ -585,5 +607,123 @@ export function calculateCompanyStrategicDecisionValue({
     eligible: affordable && netBenefitAfterCost > 0,
     automationEligible: false,
     persistenceClass: "best_effort_hold"
+  };
+}
+
+
+/**
+ * Expected-value model for the client-settled corporate contract lottery.
+ * It reports cash and equity effects separately and is never executable.
+ */
+export function calculateCompanyContractExpectedValue({
+  company,
+  enhancements = {},
+  contractId,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const contract = CORPORATE_CONTRACTS[contractId];
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const now = Number(nowMs);
+  if (!company || !enhancements || typeof enhancements !== "object" ||
+      Array.isArray(enhancements) || company.isBankrupt === true || !contract ||
+      typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
+      !Number.isFinite(now) || now < 0) return null;
+  const sector = COMPANY_SECTORS.find(item => item.id === company.sectorId);
+  const employees = finiteNonNegative(company.employees);
+  const productLv = finiteNonNegative(company.productLv);
+  const legalLv = finiteNonNegative(company.legalLv);
+  const sharePrice = finiteNonNegative(company.sharePrice);
+  const totalShares = finiteNonNegative(company.totalShares);
+  const treasury = finiteNonNegative(company.treasury);
+  if (!sector || employees === null || productLv === null || legalLv === null ||
+      sharePrice === null || totalShares === null || totalShares < 100 ||
+      treasury === null || !Number.isInteger(legalLv)) return null;
+  if (enhancements.activeContract) return null;
+  const lastContractAtMs = finiteNonNegative(enhancements.lastContractAtMs) || 0;
+  const cooldownUntilMs = lastContractAtMs + 45_000;
+  if (cooldownUntilMs > now) return null;
+  const operating = calculateCompanyOperatingSnapshot({ company, enhancements, nowMs: now });
+  if (!operating) return null;
+  const missingRequirements = [];
+  if (employees < contract.minEmployees) missingRequirements.push("employees");
+  if (productLv < contract.minProductLv) missingRequirements.push("product_level");
+  if (operating.effectiveHealth < contract.minHealth) missingRequirements.push("effective_health");
+  const executives = Array.isArray(enhancements.executives) ? enhancements.executives : [];
+  let payoutBonusPct = 0;
+  let riskReductionPct = 0;
+  let speedBonusPct = 0;
+  for (const role of executives) {
+    const effect = CONTRACT_EXECUTIVE_EFFECTS[role];
+    if (effect) {
+      payoutBonusPct += effect.payoutBonusPct;
+      riskReductionPct += effect.riskReductionPct;
+      speedBonusPct += effect.speedBonusPct;
+    }
+  }
+  const phase = operating.macro.phase;
+  const macroPayoutMultiplier = phase === "boom" ? 1.12 : phase === "recession" ? 0.92 : 1;
+  const vipFactor = hasTycoonVip ? 0.85 : 1;
+  const capitalRequired = Math.max(75_000, Math.round(
+    sharePrice * contract.capitalShareMult * vipFactor
+  ));
+  const expectedPayout = Math.round(
+    capitalRequired * contract.payoutMult * (1 + payoutBonusPct / 100) *
+    macroPayoutMultiplier
+  );
+  const treasuryReward = Math.round(capitalRequired * contract.treasurySharePct / 100);
+  const durationSec = Math.max(
+    45,
+    Math.round(contract.durationSec * (1 - Math.min(35, speedBonusPct) / 100))
+  );
+  const legalRiskReduction = Math.max(0, legalLv - 1) * 2.5;
+  const lowHealthRiskPenalty = operating.effectiveHealth < 70
+    ? Math.round((70 - operating.effectiveHealth) * 0.35)
+    : 0;
+  const macroRiskAdjustment = phase === "boom" ? -5 : phase === "recession" ? 8 : 0;
+  const riskPct = Math.max(5, Math.min(60, Math.round(
+    contract.baseRiskPct - riskReductionPct - legalRiskReduction +
+    lowHealthRiskPenalty + macroRiskAdjustment
+  )));
+  const successProbability = 1 - riskPct / 100;
+  const failureProbability = riskPct / 100;
+  const expectedCashNet = successProbability * expectedPayout +
+    failureProbability * capitalRequired * 0.45 - capitalRequired;
+  const treasuryRoom = Math.max(0, 25_000_000_000 - treasury);
+  const expectedTreasuryDelta = successProbability * Math.min(treasuryReward, treasuryRoom);
+  const successSharePrice = Math.min(50_000_000, Math.round(
+    sharePrice * (1 + contract.shareBumpPct / 100)
+  ));
+  const failureSharePrice = Math.max(10, Math.round(sharePrice * 0.96));
+  const expectedSharePriceDelta =
+    successProbability * (successSharePrice - sharePrice) +
+    failureProbability * (failureSharePrice - sharePrice);
+  const founderEquityShares = Math.max(0, Math.floor(totalShares * 0.6));
+  const expectedFounderEquityValueDelta = expectedSharePriceDelta * founderEquityShares;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = capitalRequired <= spendable;
+  return {
+    contractId,
+    meetsRequirements: missingRequirements.length === 0,
+    missingRequirements,
+    capitalRequired,
+    expectedPayout,
+    treasuryReward,
+    durationSec,
+    riskPct,
+    successProbability,
+    expectedCashNet,
+    expectedTreasuryDelta,
+    expectedSharePriceDelta,
+    founderEquityShares,
+    expectedFounderEquityValueDelta,
+    affordable,
+    spendable,
+    eligible: missingRequirements.length === 0 && affordable && expectedCashNet > 0,
+    settlementModel: "client_side_random_best_effort",
+    automationEligible: false
   };
 }
