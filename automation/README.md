@@ -33,3 +33,12 @@ An action will not be enabled until its preconditions, exact cost, persistence b
 - Executor with one action at a time
 - Server-state verifier / reconciliation
 - Safety controller, logs and recovery
+
+
+## Source modules added (not yet enabled by the observer)
+
+- `crisis-core.mjs`: deterministic parsers for visible crisis puzzles; tested.
+- `crisis-adapter.mjs`: DOM-based solver prototype for the nine crisis modes. It uses visible UI text/geometry and standard DOM events, never React Fiber/private props or spoofed `isTrusted`. It is **not yet connected to the read-only bootstrap** because timing geometry and event behavior still need live-modal verification.
+- `decision-core.mjs`: pure action-selection gate. It requires verified persistence, online/visible page, no active modal, explicit risk allowance, reserve, authentication and server-confirmation flags. It chooses candidates only; it never executes them.
+
+Latest CI run: `47305513680` — syntax checks and 26 unit tests passed.
