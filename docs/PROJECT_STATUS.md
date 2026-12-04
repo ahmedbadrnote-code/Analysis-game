@@ -670,3 +670,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept the feature unscored for automatic purchase until event frequency and risk-reduction value can be measured.
 - [ ] Verify crisis adapter selectors/event behavior and obtain real modal evidence before enabling it.
 - Report: `analyses/047-insider-radar-reward-and-crisis-time-audit.md`.
+
+## Analysis 048 — hype-stabilizer measured marginal value
+- [x] Verified fever duration: 11 seconds + 2 seconds per owned level.
+- [x] Verified periodic hype-decay multiplier: `max(0.42, 1 - level × 0.14)`; levels 0–4 yield 1.00, 0.86, 0.72, 0.58, 0.44.
+- [x] Added a conservative marginal-value helper for the exact +2 seconds per activation using observed fever frequency and accepted click rate.
+- [x] Decay-related extra uptime is accepted only as an explicit measured input; no guessed ROI.
+- [x] Added tests for +2-second value, missing measurements, bank freeze and max level.
+- [ ] Obtain comparable live-session measurements before crediting the decay reduction with any extra uptime value.
+- Report: `analyses/048-hype-stabilizer-measured-marginal-value.md`.
