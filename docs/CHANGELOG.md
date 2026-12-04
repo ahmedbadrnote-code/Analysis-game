@@ -132,3 +132,10 @@
 - Recorded referral UI rewards (+5 welcome, +10 inviter per referral, +20 at 3 and +100 at 10) and Google sign-in/link-sharing flow; backend qualification and payout are unverified.
 - Recorded vault seven-tap reveal, 80 ms debounce, four rarity presentation tiers, `guaranteedRarity` selector input and reward callback fields; odds, dry-streak rules and credit persistence remain unknown.
 - Added VIP store action map for Whale Pass, Royal Luxury, company services, broadcasts, code redemption and admin/payment-order UI. Product economics and authoritative fulfillment remain unresolved.
+
+
+### V9 Full X-Ray — Part 1
+- Added the 21-file lazy-chunk inventory and documented save-merge conflict selection, including the higher-bankruptcy-count branch and 0.5% wealth comparison tolerance.
+- Added two click upgrades, three special skills and three passive projects newly visible in the V9 catalogue; reconfirmed six generic market asset initializers and captured the first partial public-stock row.
+- Recorded vault/DDA as open extraction targets; no V9 vault implementation or DDA formula was present in this part.
+- Bundle is 1363.0 KB versus prior V8 1725.8 KB, but chronology and feature-removal conclusions remain unproven without build metadata.
