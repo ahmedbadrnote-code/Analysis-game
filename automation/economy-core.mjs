@@ -44,6 +44,84 @@ export function computeBasePassiveIncome({
     + Math.max(0, Number(companyDividends) || 0);
 }
 
+/**
+ * Reproduces the game's passive-income multiplier chain from the verified main bundle.
+ * The base is project + synergy + stock dividends + external company dividends.
+ * Auto-click income is supplied separately because its click multiplier chain differs.
+ * Operating overhead is calculated by the game from the pre-policy passive base;
+ * idle-cash tax and loan interest are reported separately, not hidden in this result.
+ */
+export function calculateEffectivePassiveIncome({
+  basePassivePerSec,
+  globalIncomeMultiplier = 1,
+  whalePassPassiveMultiplier = 1,
+  luxuryPassiveFactor = 1,
+  policyPassiveMultiplier = 1,
+  activeInvestorBonusPct = 0,
+  stagePassiveMultiplier = 1,
+  vaultBoostMultiplier = 1,
+  autoClickerGrossPerSec = 0,
+  operatingCostPerSec = 0,
+  idleCashTaxPerSec = 0,
+  loanDragPerSec = 0,
+  bankFrozen = false
+} = {}) {
+  const required = Number(basePassivePerSec);
+  if (basePassivePerSec === null || basePassivePerSec === undefined ||
+      (typeof basePassivePerSec === "string" && basePassivePerSec.trim() === "") ||
+      !Number.isFinite(required) || required < 0) {
+    return { valid: false, reason: "base_passive_missing_or_invalid" };
+  }
+  const factors = {
+    globalIncomeMultiplier, whalePassPassiveMultiplier, luxuryPassiveFactor,
+    policyPassiveMultiplier, stagePassiveMultiplier, vaultBoostMultiplier
+  };
+  for (const [name, raw] of Object.entries(factors)) {
+    if (raw === null || raw === undefined || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
+      return { valid: false, reason: "invalid_" + name };
+    }
+  }
+  const amounts = { autoClickerGrossPerSec, operatingCostPerSec, idleCashTaxPerSec, loanDragPerSec };
+  for (const [name, raw] of Object.entries(amounts)) {
+    if (raw === null || raw === undefined || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
+      return { valid: false, reason: "invalid_" + name };
+    }
+  }
+  const prePolicyPassivePerSec = required *
+    Number(globalIncomeMultiplier) *
+    Number(whalePassPassiveMultiplier) *
+    Number(luxuryPassiveFactor);
+  const investorMultiplier = 1 + Number(activeInvestorBonusPct) / 100;
+  if (!Number.isFinite(investorMultiplier) || investorMultiplier < 0) {
+    return { valid: false, reason: "invalid_activeInvestorBonusPct" };
+  }
+  const boostedPassivePerSec = bankFrozen ? 0 :
+    prePolicyPassivePerSec *
+    Number(policyPassiveMultiplier) *
+    investorMultiplier *
+    Number(stagePassiveMultiplier) *
+    Number(vaultBoostMultiplier);
+  const autoClick = bankFrozen ? 0 : Number(autoClickerGrossPerSec);
+  const grossPassivePerSec = boostedPassivePerSec + autoClick;
+  const operatingCost = bankFrozen ? 0 : Number(operatingCostPerSec);
+  const idleTax = bankFrozen ? 0 : Number(idleCashTaxPerSec);
+  const loanDrag = bankFrozen ? 0 : Number(loanDragPerSec);
+  const effectivePassivePerSec = Math.max(0, grossPassivePerSec - operatingCost);
+  return {
+    valid: Number.isFinite(grossPassivePerSec) && Number.isFinite(effectivePassivePerSec),
+    prePolicyPassivePerSec,
+    boostedPassivePerSec,
+    autoClickerGrossPerSec: autoClick,
+    grossPassivePerSec,
+    operatingCostPerSec: operatingCost,
+    effectivePassivePerSec,
+    idleCashTaxPerSec: idleTax,
+    loanDragPerSec: loanDrag,
+    estimatedCashNetPerSec: effectivePassivePerSec - idleTax - loanDrag,
+    bankFrozen: !!bankFrozen
+  };
+}
+
 export function computeAutoClickerGrossPerSecond(level, effectiveClickBase) {
   const safeLevel = Math.max(0, Math.floor(Number(level) || 0));
   const clickValue = Math.max(1, Number(effectiveClickBase) || 1);
