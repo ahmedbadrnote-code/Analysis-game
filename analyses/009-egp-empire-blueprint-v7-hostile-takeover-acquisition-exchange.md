@@ -51,6 +51,8 @@ The purchase path shown in Block 3 performs the following sequence:
    - hostile_shares = buyer's post-purchase holding
 5. Updates the local company list and reports hostile takeover, saying the buyer controls more than 51% of the shares offered and will divert 30% of the founder's profits until control is recovered.
 
+The purchase condition also compares the new buyer's holding with the currently stored hostileShares value and does not visibly require hostile_holder_id to be empty. Therefore, in this client path, a different buyer whose holding reaches the threshold and is at least the recorded hostileShares can write their own hostile-holder identity over the previous record. The excerpt does not show whether a database policy/RPC/trigger blocks this, and it does not transfer or erase the previous holder's actual shares; it only changes the single hostile-holder metadata record. Treat this as a potential client-side takeover-record replacement path, not proof that a second hostile takeover is authoritatively accepted.
+
 The exact body of s0 is not included in this V7 extraction. Analysis 004 previously captured a threshold helper based on a 40% hostile tranche and 51% of that tranche (approximately 20.4% of total shares for large companies). V7's use of s0 is consistent with that previously documented helper role, but this extraction alone does not prove that the helper implementation or threshold is unchanged.
 
 **Important wording distinction:** the UI says “more than 51%” in relation to the offered/hostile tranche; it should not be paraphrased as 51% of all company shares.
