@@ -96,3 +96,21 @@ export function sumCompanyHoldingValue(holdings, companies) {
     invalidCount
   };
 }
+
+/** Read daily claim eligibility only when the save contains valid game day keys. */
+export function getDailyRewardAvailability(dailyReward, expectedDayKey) {
+  if (!dailyReward || typeof dailyReward !== "object" || Array.isArray(dailyReward) ||
+      typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) {
+    return { valid: false, dailyClaimAvailable: null, wheelAvailable: null };
+  }
+  const validKey = value => typeof value === "string" &&
+    (value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value));
+  if (!validKey(dailyReward.lastClaimDayKey) || !validKey(dailyReward.lastWheelSpinDayKey)) {
+    return { valid: false, dailyClaimAvailable: null, wheelAvailable: null };
+  }
+  return {
+    valid: true,
+    dailyClaimAvailable: dailyReward.lastClaimDayKey !== expectedDayKey,
+    wheelAvailable: dailyReward.lastWheelSpinDayKey !== expectedDayKey
+  };
+}
