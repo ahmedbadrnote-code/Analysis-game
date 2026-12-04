@@ -521,3 +521,9 @@ Detailed report: [Analysis 042](../analyses/042-upgrade-catalogue-and-tax-model.
 Detailed report: [Analysis 043](../analyses/043-passive-project-marginal-roi.md).
 
 `calculateProjectMarginalNetIncome` estimates one passive-project level's incremental after-tax cashflow, including synergy, global/Whale Pass/luxury/policy/investor/starter/vault factors, operating overhead and idle-cash tax before/after spending. It requires a complete snapshot and fails closed. It is dry-run only; click and special upgrades need separate models.
+
+## Analysis 044 — active-session click upgrade value
+
+Detailed report: [Analysis 044](../analyses/044-active-click-upgrade-value.md).
+
+`calculateClickUpgradeMarginalValue` estimates one click-upgrade level using measured manual clicks/sec plus the incremental auto-clicker stream. It preserves the different manual/hype and auto-click multiplier chains and requires a session horizon. It is gross, activity-dependent and not yet normalized against passive after-tax ROI.
