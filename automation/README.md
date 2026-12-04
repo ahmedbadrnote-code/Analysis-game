@@ -119,3 +119,7 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 ### Passive-synergy special upgrade
 
 The next +5% passive-synergy level is now valued only against raw project income, excluding stock and external company dividends. The helper reuses the strict passive tax/overhead model and remains dry-run only until live inputs and persistence are trusted. See [Analysis 046](../analyses/046-passive-synergy-special-upgrade-value.md).
+
+### Hype-stabilizer special upgrade
+
+The source-level fever duration is 11 seconds + 2 seconds per owned level; periodic hype decay is multiplied by `max(0.42, 1 - level × 0.14)`. `calculateHypeStabilizerMarginalValue` conservatively values the exact +2-second extension using observed fever frequency and accepted click rate. Decay-related extra uptime is not assumed without matched-session measurements. See [Analysis 048](../analyses/048-hype-stabilizer-measured-marginal-value.md).
