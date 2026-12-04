@@ -74,6 +74,14 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
+  function cairoDayKey() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    const part = type => parts.find(item => item.type === type)?.value || "00";
+    return part("year") + "-" + part("month") + "-" + part("day");
+  }
+
   function readDailyMissions() {
     try {
       const raw = localStorage.getItem("egp_empire_daily_missions_v2");
@@ -118,7 +126,7 @@
     const behavior = save.behaviorState || {};
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : [];
     const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : [];
-    const today = localDayKey();
+    const today = cairoDayKey();
     const dailyReward = save.dailyReward || {};
     return {
       capturedAt: Date.now(),
