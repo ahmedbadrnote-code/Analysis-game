@@ -97,3 +97,5 @@
 - Reviewed public-share buyback snippet: no explicit hostile-immunity logic is present in that block.
 - Player Exchange tab/count confirmed; full trading handlers and server-side authority remain unresolved.
 - Detailed report: analyses/009-egp-empire-blueprint-v7-hostile-takeover-acquisition-exchange.md.
+
+- Noted a potential hostile-holder metadata replacement path: a different qualifying buyer can overwrite the recorded holder when its holding is at least the existing hostileShares; backend enforcement is unknown.
