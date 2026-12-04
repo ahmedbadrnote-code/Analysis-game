@@ -30,3 +30,7 @@ Two tests cover ordinary fee reduction, VIP fee-floor behavior, max level, zero 
 - Expected trading fees must come from an explicitly selected strategy/horizon; no volume or market-price gains are invented.
 - This is a fee-savings calculator only. It does not place trades, buy the upgrade or call an RPC.
 - The live observer still cannot prove identity, cloud persistence or authoritative market state, so the helper cannot authorize a live purchase.
+
+## CI verification
+
+GitHub Actions run [#138](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47337276066) passed all 62 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
