@@ -40,7 +40,8 @@ const api = {
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
-      acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks verified full-company targets by absolute founder cashflow/hour; never executes acquisitions",
+      founding: "company.rankCompanyFoundingSectors(context) ranks the five founding sectors by initial founder cashflow and returns a reserve-safe repeat-sector plan for up to three remaining slots; never creates companies",
+      acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
       safety: "No general action executor is enabled in this build."
     };
   },
