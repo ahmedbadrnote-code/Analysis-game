@@ -31,3 +31,20 @@
 - Reported size matches V4 (1,725.8 KB); distinct deployed build is not proven.
 - Newly visible: steal chance and loot formulas; espionage fee/scout duration; gift minimum/repeat window/shield message; three loan product terms; stages 26–35; Imperial Black tier 9; gi=1e300.
 - Critical unknowns: server authority for financial transfers, loan lifecycle/rescue, $m, CE, Hx, luxury catalogue and multipliers. Do not automate financial actions from client-side estimates alone.
+
+
+## Analysis 006 received — V6
+- [x] Receive V6 targeted loan/steal/gift/transfer scan (reported 1,725.8 KB).
+- [x] Compare against Analysis 005 and distinguish hook references from function implementations.
+- [x] Record exposed loan, steal, gift and incoming-interaction hook names.
+- [x] Confirm that the supplied excerpts do not include the handler bodies or loan object literals; do not infer financial behavior.
+- [x] Create analyses/006-egp-empire-blueprint-v6.md.
+- [x] Update master analysis and changelog.
+- [ ] Receive next source file and compare against Analysis 006.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+### File 006
+- Report: analyses/006-egp-empire-blueprint-v6.md
+- V6 confirms exposed hook references for takeBankLoan, repayBankLoan, rescueActiveLoanWithGems, applyStealOutcome, applyGiftSent and applyIncomingInteractions.
+- Function bodies, loan object literals, transaction reconciliation and server-side authority remain unprovided; V6 adds no verified financial formulas beyond Analysis 005.
+- Artifact identity remains unproven: reported size matches V4/V5 and no hash/build ID was supplied.
