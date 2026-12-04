@@ -30,7 +30,7 @@ A full 30-day term can yield:
 - At least 7,500,000 EGP in daily claim cash if all 30 claims are collected (30 × 250,000 floor).
 - Up to 150,000,000,000 EGP in daily claim cash at the per-day 5b cap (30 × 5b).
 - 20 gems over 30 daily claims (10 three-day rewards).
-- A 25% income multiplier while the pass is active, if the user keeps the game session and income-generating systems active.
+- The VIP-store tooltip advertises +25% income while the pass is active. However, the core income formula directly shows a +20% factor from an active `whalePassExpiresAtMs`. The remaining 5 percentage points are not isolated in the inspected code, so the automation must use the verified +20% factor until the extra effect is identified.
 
 These are upper/lower bounds on the daily claim component, not a guarantee of total net profit. The pass costs 100 gems and has an opportunity cost: gems can be used for other game features. A precise buy recommendation must compare the expected 30-day 25% income uplift plus daily cash and 20 gems against the current best alternative use of 100 gems, and must account for how often the bot can actually claim daily.
 
@@ -44,4 +44,4 @@ These are upper/lower bounds on the daily claim component, not a guarantee of to
 
 ## 5. Evidence limits
 
-The client bundle reveals the shared gem-spend helper and the daily claim mutation, but the SQL/RPC implementation behind the gem-spend and gem-sync helpers is not included in the extraction. The 25% multiplier's full application across every income stream still needs to be isolated in the economy formula trace. No gems were spent and no daily reward was claimed during analysis.
+The client bundle reveals the shared gem-spend helper and the daily claim mutation, but the SQL/RPC implementation behind the gem-spend and gem-sync helpers is not included in the extraction. The tooltip's +25% claim does not fully match the directly visible +20% whale-pass factor in the core income loop; the extra 5% is unresolved. No gems were spent and no daily reward was claimed during analysis.
