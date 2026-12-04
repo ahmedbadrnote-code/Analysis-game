@@ -49,11 +49,4 @@ An action will not be enabled until its preconditions, exact cost, persistence b
 
 Previous verified baseline: run `47318294963`.
 
-
-
-
-
-
-
-
-Latest verified build: GitHub Actions run `47319437155` passed all 36 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. Portfolio valuation reports incomplete coverage and remains a lower-bound local estimate. Scheduler still requires persistence, state and identity trust gates; no general executor is enabled.
+Latest verified build: GitHub Actions run `47319691278` passed all 37 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. Daily reward/wheel eligibility is validated; reward settlement remains observe-only until persistence/server behavior is verified.
