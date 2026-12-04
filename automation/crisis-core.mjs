@@ -108,3 +108,11 @@ export function matchNumericChoice(answer, choices = []) {
 export function selectVirusLabels(labels = []) {
   return labels.filter(label => /فيروس!/u.test(String(label)));
 }
+
+
+/** A closed modal alone is not proof that a crisis was solved. */
+export function hasExplicitCrisisSuccess(text) {
+  const value = String(text || "");
+  return ["تم إحباط", "اجتياز التفتيش", "فك تجميد السيولة", "إعادة تشغيل السيرفرات", "تثبيت السوق بنجاح"]
+    .some(marker => value.includes(marker));
+}
