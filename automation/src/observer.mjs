@@ -157,6 +157,9 @@ export function installObserver() {
       claimedAchievementCount: Array.isArray(save.claimedAchievements) ? save.claimedAchievements.length : 0,
       companyCacheFetchedAt: companyCache.fetchedAt,
       companyCacheAgeMs: companyCache.fetchedAt ? Date.now() - companyCache.fetchedAt : null,
+      companyCacheOwnerPresent: Boolean(companyCache.ownerUid),
+      companyCacheFresh: Boolean(companyCache.fetchedAt && Date.now() - companyCache.fetchedAt <= 18 * 60 * 1000),
+      netWorthCompleteness: "partial",
       companies
     };
   }
@@ -187,7 +190,7 @@ export function installObserver() {
     el.querySelector("[data-status]").textContent = state.running ? "المراقبة تعمل — قراءة فقط" : "متوقف";
     el.querySelector("[data-metrics]").innerHTML =
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
-      "<div>صافي الثروة التقديري: <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
+      "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
       "<div>إجمالي المكتسب: <b>" + money(snapshot.totalEarned) + " ج.م</b></div>" +
       "<div>الدخل السلبي المسجل/ث: <b>" + money(snapshot.passivePerSec) + "</b></div>" +
       "<div>الضغطات: <b>" + money(snapshot.totalClicks) + "</b></div>" +
@@ -196,7 +199,8 @@ export function installObserver() {
       "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
       "<div>الخزائن: <b>" + snapshot.pendingVaultCount + " جاهزة</b> — خانات مكتملة: <b>" + snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount + "</b></div>" +
       "<div>Whale Pass: <b>" + (snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
-      "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + "</div>" +
+      "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
+      "<div style=\"color:#fbbf24\">تقدير الثروة جزئي؛ لا يُستخدم وحده لاتخاذ قرار مالي.</div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
     const list = el.querySelector("[data-companies]");
