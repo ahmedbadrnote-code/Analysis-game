@@ -108,3 +108,7 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 `calculateClickUpgradeMarginalValue` estimates one click upgrade's gross value from observed manual clicks/sec plus incremental auto-clicker income over an explicit session duration. It does not estimate idle-cash tax or guarantee that the session remains active.
 
 - Verified in CI run #109: 52 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+### Critical-click special upgrades
+
+`calculateCriticalClickMarginalValue` models the expected manual-click value of one critical chance or multiplier upgrade level. It uses source formulas and requires accepted manual clicks/sec; it does not bypass native click-rate limits.
