@@ -488,3 +488,9 @@
 - Report: `analyses/040-project-catalogue-and-purchase-eligibility.md`.
 
 - CI run #88 (`47325047910`) passed all 44 tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
+
+## Analysis 041 — effective click and auto-click income
+- Verified and documented the exact click-value and auto-clicker formulas, including their different multiplier chains and bank-freeze suppression.
+- Added `calculateEffectiveClickIncome` with tests for chain separation, floor and freeze behavior.
+- Report: `analyses/041-effective-click-and-auto-click-income.md`.
+
