@@ -151,7 +151,7 @@ export function calculateAcquisitionCashflowDelta({
 }
 
 /**
- * Rank eligible full-company acquisitions by absolute founder cashflow first.
+ * Rank eligible full-company acquisitions by absolute incremental acquisition cashflow first.
  * A company slot is scarce, so this refuses to rank if ownership count/cap is
  * unknown or already full. This is an advisory selector, not an executor.
  *
@@ -161,7 +161,7 @@ export function calculateAcquisitionCashflowDelta({
  *   maxOwnedCompanies, balance, reserve.
  * Required candidate evidence:
  * - verified, cashflowVerified, companyId, founderId, isBankrupt,
- *   sharePrice, totalShares, founderCashflowPerSec, capturedAtMs.
+ *   sharePrice, totalShares, acquisitionCashflowPerSec (or verified founderCashflowPerSec), capturedAtMs.
  */
 export function rankCompanyAcquisitions(candidates, context = {}) {
   const now = finiteNonNegative(context.nowMs);
@@ -282,7 +282,7 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
   }
 
   ranked.sort((a, b) =>
-    b.founderCashflowPerHour - a.founderCashflowPerHour ||
+    b.acquisitionCashflowPerHour - a.acquisitionCashflowPerHour ||
     a.paybackHours - b.paybackHours ||
     a.acquisitionPrice - b.acquisitionPrice ||
     a.companyId.localeCompare(b.companyId)
