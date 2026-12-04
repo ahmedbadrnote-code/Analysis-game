@@ -234,3 +234,13 @@
 - Found a rolling click-rate and regular-interval guard, which constrains naive automation.
 - Confirmed local saves and cloud RPC names; server-side rules and lazy-loaded feature logic remain to inspect.
 - Detailed report: `analyses/012-main-bundle-core-engine.md`. Analysis only until explicit «خلصت».
+
+
+
+## Analysis 013 — Main bundle lazy-chunk inventory
+- Re-read the repository state and Analysis 012 before continuing; no prior findings were discarded.
+- Parsed the stored `index-BklVzDTD.js` dependency map and extracted 22 literal lazy-loaded JavaScript asset filenames.
+- Added an initial filename-based classification for the 22 assets, while marking their actual implementation behavior as unverified.
+- Recorded the key evidence limitation: repository bundle filenames do not prove the active live deployment uses the same bundle or chunk hashes.
+- Created detailed report: `analyses/013-main-bundle-lazy-chunk-inventory.md`.
+- Next: verify the live main bundle and fetch/hash its actual dependencies through the game's browser context. Analysis-only until explicit «خلصت».
