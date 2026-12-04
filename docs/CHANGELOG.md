@@ -274,3 +274,19 @@
 - Recorded initial model leads: sector-cycle revenue multipliers, six-hour health decay intervals, maintenance-cost helper and valuation/profitability inputs.
 - Detailed report: `analyses/016-company-automation-handler-trace-part-1.md`.
 - Next: recover exact action costs/effects, payroll, maintenance, HQ/branch/executive modifiers, dividends and contract settlement. Analysis only until explicit «خلصت».
+
+
+## Analysis 017 — Company economics and action-settlement audit
+- Date: 2026-12-04.
+- Traced main-bundle company formulas and handlers for operating profit, health decay, maintenance, employee hiring, division upgrades, HQ, branches, executives, strategic decisions and contracts.
+- Confirmed the contract claim path uses client-side random outcome and best-effort database updates; do not automate without backend confirmation.
+- Confirmed branch, executive, strategic-decision and dividend-policy handlers can report local success despite best-effort persistence failures.
+- Classified company actions by unattended-execution safety and documented why local toast/cache is not proof of server completion.
+- Detailed report: `analyses/017-company-economics-and-settlement-audit.md`.
+
+## Automation bootstrap — branch automation-v1
+- Owner authorized autonomous analysis/design/implementation after final file submission.
+- Created isolated branch `automation-v1`.
+- Added `automation/dragon-engine.js` v0.1.0-dev: read-only save/cache observer with panel, start/stop and refresh.
+- Added `automation/README.md` with Android/Eruda installation steps and safety gates.
+- This milestone does not execute game actions; action adapters are deferred until their exact persistence and verification behavior is proven.
