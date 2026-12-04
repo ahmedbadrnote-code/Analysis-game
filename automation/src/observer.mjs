@@ -4,6 +4,8 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber } from "../observer-core.mjs";
+
 export function installObserver() {
   "use strict";
   const KEY = "__EGP_AUTOMATION_V1__";
