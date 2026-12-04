@@ -88,3 +88,87 @@ export function rankInvestmentCandidates(candidates, {
       b.marginalNetPerSec - a.marginalNetPerSec
     );
 }
+
+const TAX_BRACKETS = [
+  { index: 0, name: "Starter exemption", minNetWorth: 0, idleCashAllowance: 350000, idleCashRatePerMin: 0, operatingOverheadRate: 0 },
+  { index: 1, name: "Rising trader", minNetWorth: 350000, idleCashAllowance: 650000, idleCashRatePerMin: 0.0008, operatingOverheadRate: 0.04 },
+  { index: 2, name: "Investor", minNetWorth: 3500000, idleCashAllowance: 3500000, idleCashRatePerMin: 0.0014, operatingOverheadRate: 0.07 },
+  { index: 3, name: "Market whale", minNetWorth: 50000000, idleCashAllowance: 30000000, idleCashRatePerMin: 0.0022, operatingOverheadRate: 0.11 },
+  { index: 4, name: "Billionaire", minNetWorth: 900000000, idleCashAllowance: 450000000, idleCashRatePerMin: 0.0032, operatingOverheadRate: 0.15 },
+  { index: 5, name: "Emperor", minNetWorth: 25000000000, idleCashAllowance: 8000000000, idleCashRatePerMin: 0.0045, operatingOverheadRate: 0.19 },
+  { index: 6, name: "Trillionaire", minNetWorth: 400000000000, idleCashAllowance: 90000000000, idleCashRatePerMin: 0.0058, operatingOverheadRate: 0.22 },
+  { index: 7, name: "Quadrillion sovereign", minNetWorth: 0x38d7ea4c68000, idleCashAllowance: 0xc816bdd9c000, idleCashRatePerMin: 0.007, operatingOverheadRate: 0.25 },
+  { index: 8, name: "Octillion galaxy", minNetWorth: 1e27, idleCashAllowance: 18e25, idleCashRatePerMin: 0.0082, operatingOverheadRate: 0.27 },
+  { index: 9, name: "Vigintillion", minNetWorth: 1e63, idleCashAllowance: 15e61, idleCashRatePerMin: 0.0095, operatingOverheadRate: 0.29 }
+];
+
+const FINANCIAL_POLICIES = {
+  balanced: { clickMult: 1, passiveMult: 1, taxMult: 1 },
+  aggressive: { clickMult: 1.15, passiveMult: 1.12, taxMult: 1.32 },
+  tax_shelter: { clickMult: 0.85, passiveMult: 0.98, taxMult: 0.8 }
+};
+
+export function calculateTaxProfile({
+  balance = 0,
+  netWorth = 0,
+  portfolioValue = 0,
+  goldValueEgp = 0,
+  grossPassivePerSec = 0,
+  policyId = "balanced",
+  hasTycoonVip = false,
+  extraTaxDiscountPct = 0
+} = {}) {
+  const worth = Math.max(1, Number(netWorth) || 0);
+  const investedValue = Math.max(0, Number(portfolioValue) || 0);
+  const investedRatioPct = Math.min(100, Math.max(0, Math.round(investedValue / worth * 100)));
+  let bracket = TAX_BRACKETS[0];
+  for (let i = TAX_BRACKETS.length - 1; i >= 0; i--) {
+    if (worth >= TAX_BRACKETS[i].minNetWorth) {
+      bracket = TAX_BRACKETS[i];
+      break;
+    }
+  }
+  let investmentShieldDiscountPct = 0;
+  if (investedRatioPct >= 75) investmentShieldDiscountPct = 38;
+  else if (investedRatioPct >= 55) investmentShieldDiscountPct = 28;
+  else if (investedRatioPct >= 35) investmentShieldDiscountPct = 18;
+  else if (investedRatioPct >= 18) investmentShieldDiscountPct = 8;
+
+  let activeInvestorBonusPct = 0;
+  if (investedRatioPct >= 70) activeInvestorBonusPct = 12;
+  else if (investedRatioPct >= 50) activeInvestorBonusPct = 8;
+  else if (investedRatioPct >= 30) activeInvestorBonusPct = 4;
+
+  const goldExemptionBonus = Math.round(Math.max(0, Number(goldValueEgp) || 0) * 0.45);
+  const idleCashAllowance = bracket.idleCashAllowance + goldExemptionBonus;
+  const taxableIdleCash = Math.max(0, (Number(balance) || 0) - idleCashAllowance);
+  const policy = FINANCIAL_POLICIES[policyId] || FINANCIAL_POLICIES.balanced;
+  const extraDiscount = Math.min(45, Math.max(0, Number(extraTaxDiscountPct) || 0));
+  const effectiveTaxMultiplier = Math.max(
+    0.28,
+    (1 - investmentShieldDiscountPct / 100) *
+    policy.taxMult *
+    (hasTycoonVip ? 0.85 : 1) *
+    (1 - extraDiscount / 100)
+  );
+  const effectiveIdleRatePerMin = bracket.idleCashRatePerMin * effectiveTaxMultiplier;
+  const idleCashTaxPerSec = taxableIdleCash * effectiveIdleRatePerMin / 60;
+  const effectiveOverheadRate = Math.min(0.58, bracket.operatingOverheadRate * effectiveTaxMultiplier);
+  const operatingCostPerSec = Math.max(0, Number(grossPassivePerSec) || 0) * effectiveOverheadRate;
+  return {
+    bracket,
+    policy,
+    investedRatioPct,
+    investmentShieldDiscountPct,
+    activeInvestorBonusPct,
+    goldExemptionBonus,
+    idleCashAllowance,
+    taxableIdleCash,
+    effectiveTaxMultiplier,
+    effectiveIdleRatePerMin,
+    idleCashTaxPerSec,
+    effectiveOverheadRate,
+    operatingCostPerSec,
+    totalDrainPerSec: idleCashTaxPerSec + operatingCostPerSec
+  };
+}
