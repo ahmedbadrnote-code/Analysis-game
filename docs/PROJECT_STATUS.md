@@ -917,3 +917,6 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Rechecked the live game bundle: each accepted generator tap adds `Math.max(6.2, 7.2 - difficulty * 0.1)`, so the guaranteed minimum gain is 6.2 percentage points.
 - Kept the adapter's 95% pre-tap close threshold as a conservative margin above the mathematical 93.8% minimum; the outer crisis verifier still rejects an explicit failure toast.
 - Added a pure helper and regression tests for the threshold. No live crisis was triggered.
+
+
+- Drain-charge regression verification: CI [#47371387663](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371387663) passed 124/124 tests, source syntax, browser bundle, bundled syntax and artifact upload. Artifact [#15858967816](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371387663/artifacts/15858967816).
