@@ -844,3 +844,15 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [ ] Capture a complete fresh market listing and source-verified founder cashflow per target before live recommendations or execution.
 - No company acquisition, RPC, click, debit or ownership mutation was performed.
 - Report: `analyses/062-company-acquisition-ranking.md`.
+
+
+## Analysis 062 follow-up — partial company-market cache provenance
+
+- [x] Traced the exact `egp_empire_player_companies_v3` cache writer and refresh query in the verified extraction.
+- [x] Confirmed the cache contains owned rows plus at most 80 non-owned rows; the public refresh query is limited to 45 rows and sorted by featured/updated metadata.
+- [x] Added `splitCompanyMarketCache` to label coverage partial and separate owned from non-owned rows; missing owner marker leaves ownership classification unknown.
+- [x] Observer exposes cached non-owned rows for future candidate analysis, while visibly labelling the count as a partial sample.
+- [x] Added two provenance tests.
+- [x] GitHub Actions run [#47351581225](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351581225) passed 116/116 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+- [ ] Complete market pagination and validate raw company fields before computing per-target founder cashflow.
+- The cache owner UID remains a local label, not authenticated identity evidence. No acquisition or game mutation was performed.
