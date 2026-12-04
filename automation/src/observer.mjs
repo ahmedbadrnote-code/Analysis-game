@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -102,16 +102,28 @@ export function installObserver() {
       isBankrupt: Boolean(company.isBankrupt),
       updatedAtMs: safeNumber(company.updatedAtMs)
     }));
-    const assetValue = Object.values(assets).reduce((sum, item) =>
-      sum + Math.max(0, Number(item?.owned) || 0) * Math.max(0, Number(item?.price) || 0), 0);
-    const globalStockValue = Object.values(save.companyStocks || {}).reduce((sum, item) =>
-      sum + Math.max(0, Number(item?.ownedShares) || 0) * Math.max(0, Number(item?.price) || 0), 0);
-    const luxuryValue = Object.values(save.luxuryAssets || {}).reduce((sum, item) =>
-      sum + Math.max(0, Number(item?.owned) || 0) * Math.max(0, Number(item?.price) || 0), 0);
-    const playerCompanyValue = Object.entries(holdings).reduce((sum, [companyId, holding]) => {
-      const company = companyRows.find(item => String(item.companyId) === String(companyId));
-      return sum + Math.max(0, Number(holding?.shares) || 0) * Math.max(0, Number(company?.sharePrice) || 0);
-    }, 0);
+    const assetValuation = sumOwnedMarketValue(assets);
+    const stockValuation = sumOwnedMarketValue(
+      Object.fromEntries(Object.entries(save.companyStocks || {}).map(([key, item]) => [key, {
+        owned: item?.ownedShares,
+        price: item?.price
+      }]))
+    );
+    const luxuryValuation = sumOwnedMarketValue(save.luxuryAssets);
+    const companyHoldingValuation = sumCompanyHoldingValue(holdings, companyRows);
+    const assetValue = assetValuation.value;
+    const globalStockValue = stockValuation.value;
+    const luxuryValue = luxuryValuation.value;
+    const playerCompanyValue = companyHoldingValuation.value;
+    const valuationCompleteness = {
+      assets: assetValuation.complete,
+      globalStocks: stockValuation.complete,
+      luxuryAssets: luxuryValuation.complete,
+      playerCompanyHoldings: companyHoldingValuation.complete
+    };
+    const missingValuationComponents = Object.entries(valuationCompleteness)
+      .filter(([, complete]) => !complete)
+      .map(([name]) => name);
     const balance = safeNumber(save.balance);
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
@@ -137,6 +149,9 @@ export function installObserver() {
       luxuryValue,
       playerCompanyValue,
       estimatedNetWorth: balance === null ? null : Math.max(0, balance) + assetValue + globalStockValue + luxuryValue + playerCompanyValue,
+      valuationCompleteness,
+      missingValuationComponents,
+      netWorthIsLowerBound: true,
       dailyMissionProgress: missionState ? {
         dayKey: missionState.dayKey,
         completedCount: Object.values(missionState.completed || {}).filter(Boolean).length,
@@ -190,6 +205,7 @@ export function installObserver() {
     el.querySelector("[data-metrics]").innerHTML =
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
       "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
+      "<div>اكتمال تقييم الأصول: <b>" + (snapshot.missingValuationComponents.length ? "ناقص: " + snapshot.missingValuationComponents.join("، ") : "كل الفئات المرصودة مكتملة") + "</b></div>" +
       "<div>إجمالي المكتسب: <b>" + money(snapshot.totalEarned) + " ج.م</b></div>" +
       "<div>الدخل السلبي المسجل/ث: <b>" + money(snapshot.passivePerSec) + "</b></div>" +
       "<div>الضغطات: <b>" + money(snapshot.totalClicks) + "</b></div>" +
