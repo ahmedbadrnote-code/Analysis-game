@@ -651,3 +651,5 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added expected critical-click marginal-value helper; native click rate limits documented and respected.
 - [ ] Trace insider-radar event effects and model trading-volume / fever-duration benefits before scoring those upgrades.
 - Report: `analyses/045-special-upgrade-effects.md`.
+
+- CI verification: run [#115](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47327885226) passed; 53/53 tests and all syntax, browser bundle and artifact steps succeeded.
