@@ -160,3 +160,13 @@ V8 is a distinct, smaller client bundle by filename/size, but chronology and fea
 - [x] Record achievement threshold constants and deterministic 15-minute sector revenue phases.
 - [ ] Verify server authorization/RLS, public promo RPC, official compensation authority and atomic delivery behavior.
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+
+## V8 follow-up — gem RPC wrappers and referrals
+- [x] Trace `spend_gems` client wrapper and exact RPC arguments.
+- [x] Trace `claim_free_game_gems` client wrapper and exact RPC arguments.
+- [x] Trace `redeem_public_promo_code` normalization, session checks and error mapping.
+- [x] Record referral welcome, per-referral and milestone gem reward calculations.
+- [x] Record Whale Pass daily reward source label and server-balance synchronization.
+- [ ] Inspect SQL/RPC bodies, RLS/grants, server-side referral qualification, duplicate protection, atomicity and rollback behavior.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
