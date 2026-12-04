@@ -508,3 +508,5 @@
 - Includes tax and overhead deltas, synergy, multipliers and reduced balance/net worth after spending.
 - Added fail-closed tests for incomplete state, unaffordability and bank freeze.
 - Report: `analyses/043-passive-project-marginal-roi.md`.
+
+- CI run #105 (`47327209855`) passed all 50 tests, source syntax, browser bundle build, bundled syntax and artifact upload.
