@@ -72,3 +72,21 @@ A follow-up trace of `EGP_EMPIRE_VERIFIED_EXTRACTION.txt` (around offset 1,210,2
 This means the observer can safely expose the cached non-owned rows as **partial market candidates**, but cannot claim it has scanned every company in the exchange or found the global best company. The observer now separates owned rows from non-owned rows and labels the cache `partial_non_owned_capped_at_80`; it does not silently treat the cache as a complete market feed. Candidate rows are still normalized by the game with fallback values for some missing database fields, so the current observer does not mark their operating inputs or founder cashflow as verified.
 
 The acquisition ranker continues to require a verified complete market snapshot and verified per-target founder cashflow. Until a complete pagination/search strategy and raw-field completeness checks exist, it must not claim a globally optimal target or trigger an acquisition.
+
+
+## 9. Marginal acquisition cashflow model
+
+The full verified extraction exposes the player-company dividend aggregation (around offset 1,222,437) and the company helper constants around offset 1,210,243:
+
+- Default local company enhancement state is HQ level 1, no branches, no executives, no active decision, and balanced dividend policy.
+- Balanced founder payout is 56%.
+- A non-owner shareholder dividend uses the adjusted profit base `p`; after acquisition the owner-share dividend uses the operating profit `d`.
+- The shareholder ratio is capped at 40%.
+- A qualifying hostile holder receives an additional `p × 0.35 × 0.30` term. The same extraction exposes the hostile threshold helper: `ceil(max(100, floor(max(100,totalShares) × 0.40)) × 0.51)`.
+- The total player-company dividend stream is capped at EGP 60,000,000 per second.
+
+Added `calculateAcquisitionCashflowDelta` to reproduce the marginal change for the buyer: default/verified post-acquisition operating profit, founder payout, the before/after shareholder-dividend difference, removal of the buyer's hostile-holder bonus when the takeover metadata is cleared, and the global EGP 60M/sec cap. This is deliberately an **incremental cashflow** calculation, not the company's gross revenue or gross profit.
+
+The helper refuses to calculate unless the upstream adapter explicitly marks all raw source fields as verified (`sourceFieldsVerified: true`) and supplies the buyer's current aggregate company-dividend rate. The local market cache cannot satisfy this flag because its game normalizer fills defaults for some missing DB fields. Therefore this model is implemented and unit-tested but is not yet fed by the observer.
+
+Latest CI after this model: [#47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
