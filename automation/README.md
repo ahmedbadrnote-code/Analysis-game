@@ -50,3 +50,10 @@ An action will not be enabled until its preconditions, exact cost, persistence b
 Previous verified baseline: run `47318294963`.
 
 Latest verified build: GitHub Actions run `47319691278` passed all 37 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. Daily reward/wheel eligibility is validated; reward settlement remains observe-only until persistence/server behavior is verified.
+
+
+## Persistence trust note — Analysis 036
+
+The observer reads only the local save and local caches. It cannot verify the current authenticated Supabase identity, cloud hydration status or server durability. The game's local owner UID marker is not an identity credential. The normal awaited cloud-save RPC has a response/error path; the page-hide keepalive request is fire-and-forget and must not be counted as a confirmed save. Daily streak gem credit uses a separate authenticated server RPC.
+
+Accordingly, the current observer cannot satisfy the decision scheduler's identity or persistence trust gates. It remains read-only; no claim, purchase, trade or RPC execution is enabled. See [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md).
