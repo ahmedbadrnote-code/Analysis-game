@@ -117,3 +117,14 @@ Detailed report: [Analysis 009](../analyses/009-egp-empire-blueprint-v7-hostile-
 - s0, CT, Gs, kT, tk, server/RLS enforcement, 24-hour protection and full exchange settlement remain open. Continue analysis only until explicit «خلصت».
 
 - The purchase condition also permits the client to write a new hostile-holder record when a different buyer reaches s0 and holds at least the currently recorded hostileShares; no empty-holder requirement appears in the excerpt. Database enforcement is unknown, and this changes metadata rather than transferring the previous holder's shares.
+
+
+## Analysis 010 — V8 RPCs, promo codes and gem rewards
+- Added the extracted client-visible inventory of 16 Supabase RPC names and 21 Supabase table names; schemas, grants and RLS remain unknown.
+- Traced public promo redemption (minimum 4 characters, authenticated non-anonymous session, online/quota checks, 10-second RPC call) and store/compensation redemption (minimum 6 characters, 10-second RPC call, server-returned reward parsing).
+- Recorded VIP entitlement local-storage keys, UID-matched cache behavior, selected bundle/gem/Whale Pass normalization, and a hardcoded hash-like entitlement mapping without assigning it an unsupported security meaning.
+- Added the gem-service catalogue: loan rescue 15, company promotion 25, company heal 10, ticker broadcast 25, royal clan feast 45, instant clan creation 35, iron shield 15, revenge-ticket x2 15, animated name frame 30, Whale Pass 30 days 100.
+- Traced wrappers for company promotion/healing, instant clan creation and royal clan feast; added Whale Pass daily reward wrapper and an observed 3-minute x1.5 click / x1.35 passive timed-boost helper whose promo call site is unconfirmed.
+- Recorded VIP admin reads/approval path for orders, VIP codes and compensation codes; full entitlement update and server authorization remain unresolved.
+- V8 uses a different asset filename and reports 1363.0 KB, materially smaller than prior 1725–1735 KB scans; without hash/build metadata this does not establish chronology or feature deletion.
+- Detailed report: analyses/010-egp-empire-blueprint-v8-gem-codes-promos-rpcs.md.
