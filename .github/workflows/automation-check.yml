@@ -23,6 +23,7 @@ jobs:
       - name: Check browser bootstrap syntax
         run: |
           node --check automation/dragon-engine.js
-          node --check automation/crisis-adapter.mjs\n          node --check automation/decision-core.mjs
+          node --check automation/crisis-adapter.mjs
+          node --check automation/decision-core.mjs
       - name: Run pure economy tests
         run: node --test automation/tests/*.test.mjs
