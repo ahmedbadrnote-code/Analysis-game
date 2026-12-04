@@ -570,3 +570,16 @@ Policy: observer remains read-only. Do not authorize actions from local save/cac
 - [x] Verify GitHub Actions run 47320827754: source syntax, 37/37 unit tests, browser bundle, bundled syntax and artifact upload passed.
 
 No live browser fixture with deliberately incomplete save data has been run yet. This hardening remains source/CI verified, not live-runtime verified.
+
+
+## Analysis 038 — passive income engine audit
+- [x] Confirmed base project income and passive synergy order against the main bundle.
+- [x] Confirmed stock dividends and player-company dividends are added after project synergy.
+- [x] Traced global, Whale Pass, luxury/auction, policy, investor, stage and vault multipliers.
+- [x] Confirmed auto-clicker income is an additive stream with a separate click multiplier chain.
+- [x] Added pure `calculateEffectivePassiveIncome` helper with explicit intermediate values and fail-closed input validation.
+- [x] Added tests for multiplier order, auto-click addition, drains, invalid inputs and bank freeze.
+- [ ] Connect the helper to observer-captured multiplier inputs only after freshness/provenance is verified.
+- [ ] Separately audit tax brackets, progression helper `Od`, full global multiplier `Tt`, and click multiplier details.
+
+The calculation primitive is source-aligned but not yet authorized for live investment decisions. No game action or RPC was executed.
