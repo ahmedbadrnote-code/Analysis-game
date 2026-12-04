@@ -186,3 +186,19 @@ V8 is a distinct, smaller client bundle by filename/size, but chronology and fea
 - [ ] Locate vault rarity selector, dry-streak logic, reward catalogue and authoritative reward-credit path.
 - [ ] Verify VIP product catalogue/prices, Whale Pass purchase/daily reward calculations, and payment-order fulfillment.
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+
+## Analysis 011 — V9 Full X-Ray Part 1 received
+- [x] Record V9 main bundle filename and reported size (1363.0 KB), without unsupported chronology claims.
+- [x] Inventory all 21 discovered lazy-loaded chunks.
+- [x] Analyze visible save-merge conflict selection, bankruptcy-count priority, 0.5% wealth tolerance and tie-break signals.
+- [x] Record new click upgrades, special skills and passive projects.
+- [x] Reconfirm six generic market asset definitions and document the partial Applex stock row.
+- [x] Mark vault chunk and DDA as targets without inventing unprovided implementation details.
+- [x] Create Analysis 011 report and update master analysis/changelog/status.
+- [ ] Inspect the remaining V9 default-state merge object and definitions of `fr`, `pr` and merge helpers.
+- [ ] Inspect V9 chunk contents, especially vault, VIP store, companies, clans and admin analytics.
+- [ ] Obtain full stock catalogue and trading handlers; locate DDA helper and its call sites.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+Part 1 is a targeted excerpt set, not a complete audit of the main bundle or its 21 chunks. The project remains in analysis-only mode.
