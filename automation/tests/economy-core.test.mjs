@@ -16,6 +16,7 @@ import {
   calculateClickUpgradeMarginalValue,
   calculateCriticalClickMarginalValue,
   calculatePassiveSynergyMarginalValue,
+  calculateHypeStabilizerMarginalValue,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -443,6 +444,38 @@ test("passive synergy rejects incomplete inputs and blocks max level", () => {
     passiveSynergyLevel: 5
   });
   assert.equal(maxed.valid, true);
+  assert.equal(maxed.canUpgrade, false);
+  assert.equal(maxed.reason, "max_level_reached");
+});
+
+
+test("hype stabilizer values its verified +2s fever duration using observed active clicks", () => {
+  const result = calculateHypeStabilizerMarginalValue({
+    cost: 75_000,
+    currentLevel: 1,
+    feverActivationsPerHour: 6,
+    acceptedClicksPerSecDuringFever: 2,
+    baseClickValue: 100,
+    feverClickMultiplier: 2.1,
+    measuredExtraFeverSecondsPerActivationFromDecay: 0
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.nextLevel, 2);
+  assert.equal(result.additionalFeverSecondsPerHour, 12);
+  assert.equal(result.incrementalClickValue, 110);
+  assert.equal(result.marginalGrossPerHour, 2640);
+  assert.equal(result.paybackHours, 75000 / 2640);
+});
+
+test("hype stabilizer fails closed without measurements and freezes during bank freeze", () => {
+  const base = { cost: 1000, currentLevel: 0, feverActivationsPerHour: 2,
+    acceptedClicksPerSecDuringFever: 1, baseClickValue: 10, feverClickMultiplier: 2.1 };
+  assert.equal(calculateHypeStabilizerMarginalValue({ ...base, acceptedClicksPerSecDuringFever: null }).valid, false);
+  const frozen = calculateHypeStabilizerMarginalValue({ ...base, bankFrozen: true });
+  assert.equal(frozen.valid, true);
+  assert.equal(frozen.marginalGrossPerHour, 0);
+  assert.equal(frozen.paybackHours, Infinity);
+  const maxed = calculateHypeStabilizerMarginalValue({ ...base, currentLevel: 4 });
   assert.equal(maxed.canUpgrade, false);
   assert.equal(maxed.reason, "max_level_reached");
 });
