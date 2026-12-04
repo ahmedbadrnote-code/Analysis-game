@@ -502,3 +502,9 @@
 - Documented all 10 tax brackets and source-level tax/overhead calculation.
 - Added strict verified tax-profile wrapper and tests; no live actions.
 - Report: `analyses/042-upgrade-catalogue-and-tax-model.md`.
+
+## Analysis 043 — passive project marginal ROI
+- Added a source-aligned passive-project marginal net-income and payback helper.
+- Includes tax and overhead deltas, synergy, multipliers and reduced balance/net worth after spending.
+- Added fail-closed tests for incomplete state, unaffordability and bank freeze.
+- Report: `analyses/043-passive-project-marginal-roi.md`.
