@@ -711,6 +711,10 @@ export function calculateCriticalClickMarginalValue({
       typeof bankFrozen !== "boolean") {
     return { valid: false, reason: "invalid_special_upgrade_state" };
   }
+  if ((upgradeType === "crit_clicks" && Number(critClicksLevel) >= 5) ||
+      (upgradeType === "crit_multiplier" && Number(critMultiplierLevel) >= 4)) {
+    return { valid: true, canUpgrade: false, reason: "max_level_reached", marginalPerClick: 0, marginalGrossPerSec: 0 };
+  }
   const chanceAt = level => Math.min(0.35, 0.045 + level * 0.045);
   const meanCritMultiplierAt = level => 7.5 + Math.floor(level * 0.75);
   const expectedMultiplier = (chanceLevel, multiplierLevel) =>
@@ -722,7 +726,7 @@ export function calculateCriticalClickMarginalValue({
   const marginalPerClick = Number(baseClickValue) * (next - current);
   const marginalGrossPerSec = bankFrozen ? 0 : marginalPerClick * Number(manualClicksPerSec);
   if (!Number.isFinite(marginalGrossPerSec)) return { valid: false, reason: "critical_value_overflow" };
-  return { valid: true, currentExpectedMultiplier: current, nextExpectedMultiplier: next,
+  return { valid: true, canUpgrade: true, currentExpectedMultiplier: current, nextExpectedMultiplier: next,
     marginalPerClick: bankFrozen ? 0 : marginalPerClick,
     marginalGrossPerSec, bankFrozen: !!bankFrozen,
     note: "expected manual-click value only; accepted click rate must exclude anti-bot rejected attempts" };
