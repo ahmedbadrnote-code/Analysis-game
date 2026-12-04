@@ -1,0 +1,99 @@
+# Automation Roadmap — EGP Empire
+
+Last updated: 2026-12-04
+
+## Objective
+
+Build a browser-side automation assistant that can operate the owner's EGP Empire game session, make growth-oriented decisions, and perform eligible routine actions with minimal manual input.
+
+The automation is not to be a blind click macro. It must inspect the current game state, calculate whether an action is worthwhile, check prerequisites and cooldowns, perform a bounded action, verify the result, and record what happened.
+
+## User-defined scope
+
+Growth is the primary objective.
+
+Explicitly excluded from automation:
+- Taking, repaying or rescuing loans.
+- Executing or applying steal outcomes.
+- Sending/applying gifts.
+- Processing incoming financial interactions from other players.
+
+These can be mentioned when mapping dependencies, but must not be implemented as bot objectives.
+
+## Work phases and gates
+
+### Phase A — Focused reverse engineering (in progress)
+1. Trace the main income engine, click/passive income and progression multipliers.
+2. Trace company actions from UI callback to handler, state update and server persistence.
+3. Trace daily claim, wheel, streak and Whale Pass reward selection/settlement.
+4. Trace stage/tax and upgrade prerequisites.
+5. Trace auction relic effects and determine whether their cost/duration produce positive net growth.
+6. Trace any remaining eligible routine game systems.
+7. Record server/client boundaries and identify which actions cannot be safely verified from client code alone.
+
+Deliverable: a complete action catalogue with prerequisites, costs, expected benefit, risk, cooldown, verification signal and confidence level.
+
+### Phase B — Automation specification (after analysis is declared complete)
+1. Define the decision policy: maximize sustainable growth, preserve liquidity, avoid negative-return actions.
+2. Define action priorities, stop conditions, budgets and per-action limits.
+3. Define state observation and result verification.
+4. Define failure recovery, retry policy, duplicate-action prevention and audit logging.
+5. Define the supported runtime and Android/browser limitations.
+
+Deliverable: reviewed technical specification and test plan.
+
+### Phase C — Implementation (only after the owner explicitly says «خلصت»)
+1. Create a separate Git branch; do not change or merge main without explicit approval.
+2. Build a small monitor-only prototype first.
+3. Add one verified action family at a time behind feature flags.
+4. Add a visible control panel with Start, Pause, Stop, status, current action and logs.
+5. Add a dry-run mode that calculates and explains actions without executing them.
+6. Add persistence for bot settings only; never store passwords, session tokens or secrets.
+7. Test each feature against known game states and confirm the server-side result before enabling unattended repetition.
+
+## Intended architecture
+
+- **Observer:** reads visible game state and permitted client state without mutating it.
+- **State normalizer:** converts game values into a consistent snapshot with timestamps and freshness checks.
+- **Decision engine:** evaluates growth opportunities, prerequisites, costs, cooldowns and risk.
+- **Action scheduler:** runs only approved actions in priority order and prevents overlapping actions.
+- **Executor:** uses supported in-game UI flows; no blind coordinate clicking as the primary method.
+- **Verifier:** checks visible/server-confirmed state changes after every action.
+- **Safety controller:** pause/stop, budget limits, maximum action rate, stale-state lockout and excluded-action denylist.
+- **Logger:** records observations, decisions, action attempts, outcomes and errors without secrets.
+
+## Initial action priority (provisional; subject to formula verification)
+
+1. Core income and safe progression actions.
+2. Free daily claims and eligible free rewards.
+3. Company management actions with positive, verified return.
+4. Company maintenance and contracts only when expected value is positive and failure risk is acceptable.
+5. Whale Pass or gem-funded actions only after proving net benefit and accounting for gem opportunity cost.
+6. Auction bids only after calculating expected value over the relic's effective duration.
+7. Other eligible systems only after their effects are traced.
+
+This is a research priority, not yet an execution policy. No action should be automated merely because its UI button exists.
+
+## Runtime constraints to design for
+
+- Initial target is the user's Android browser with Eruda Console.
+- A page-console automation generally requires the game tab to remain open and active enough for JavaScript timers and UI events to run. Android may throttle or suspend background tabs; continuous play with the screen locked or the browser closed cannot be promised.
+- The first prototype should expose clear Start/Pause/Stop controls and a visible heartbeat so the user can see whether it is running.
+- Reconnection, stale state and server errors must stop action execution until state is refreshed and verified.
+
+## Evidence and acceptance rules
+
+- Separate confirmed client behavior, observed server responses, assumptions and unknowns.
+- Never infer server authority or success from a local optimistic UI update alone.
+- Never retry a financial action blindly after a timeout; first reconcile the resulting balance/ownership/state.
+- Every action family requires a dry-run test, a bounded live test and a rollback/recovery assessment.
+- Keep an action denylist for excluded features.
+- No account credentials, cookies, bearer tokens or private session secrets may be copied into project files or logs.
+
+## Current baseline
+
+- Analyses 001–015 are documented.
+- Analysis 015 verified the main bundle plus all 22 real lazy-loaded JavaScript chunks.
+- The main bundle is unchanged from the Analysis 012 baseline.
+- Company UI callback wiring is visible in the main bundle; company business logic is the first focused tracing target.
+- No automation code has been implemented or run.
