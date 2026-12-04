@@ -121,3 +121,9 @@
 - Added exact client argument shapes and guards for `spend_gems`, `claim_free_game_gems`, and `redeem_public_promo_code`.
 - Recorded referral welcome (+5 gems), per-referral (+10), milestone (+20 at 3; +100 at 10) calculations and `whale_daily` reward source.
 - Clarified that local reward mutation precedes RPC synchronization; server validation, rollback, anti-abuse controls and SQL behavior remain unverified.
+
+### V8 follow-up — company/social callback implementation details
+- Added founder-only hostile-takeover recovery sequence: local cost deduction, +10 health, hostile-holder field clearing, remote update and local refund on failure.
+- Added contract settlement outcomes: 45% invested-capital recovery on failure; expected payout, treasury reward and share-bump reporting on success.
+- Added DDA-based steal-chance adjustment, revenge +0.25, 0.88 cap, target shield/cooldown checks and interaction insert fields.
+- Helper formulas and server-side enforcement remain unresolved.
