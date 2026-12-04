@@ -471,6 +471,7 @@ test("hype stabilizer fails closed without measurements and freezes during bank 
   const base = { cost: 1000, currentLevel: 0, feverActivationsPerHour: 2,
     acceptedClicksPerSecDuringFever: 1, baseClickValue: 10, feverClickMultiplier: 2.1 };
   assert.equal(calculateHypeStabilizerMarginalValue({ ...base, acceptedClicksPerSecDuringFever: null }).valid, false);
+  assert.equal(calculateHypeStabilizerMarginalValue({ ...base, feverClickMultiplier: 0.9 }).reason, "invalid_feverClickMultiplier");
   const frozen = calculateHypeStabilizerMarginalValue({ ...base, bankFrozen: true });
   assert.equal(frozen.valid, true);
   assert.equal(frozen.marginalGrossPerHour, 0);
