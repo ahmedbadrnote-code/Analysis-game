@@ -225,7 +225,7 @@ The `companyAcquisition` API exposes:
 - `calculateAcquisitionCashflowDelta(input)` — estimates marginal buyer cashflow after takeover, including founder payout, share-dividend changes, hostile-bonus removal and the global dividend cap; requires verified raw fields.
 - `rankCompanyAcquisitions(candidates, context)` — ranks verified targets by **absolute incremental acquisition cashflow/hour**, then payback and price. It rejects stale/unverified targets, bankrupt companies, the current user's own company, insufficient reserve-safe cash, full company slots and missing online/identity/server/ownership evidence.
 
-The company slot cap is 3 normally / 6 with Tycoon VIP. This is a decision primitive only: the observer does not yet capture a complete market target list or verified founder cashflow for every target. It does not call `acquire_player_company`, click, debit cash or change ownership. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
+The company slot cap is 3 normally / 6 with Tycoon VIP. The ranker marks results as `caller_supplied_candidate_sample_only` and explicitly does not assume market completeness; pass the currently visible 45-company slice to keep recommendations within that scope. The current observer cache is still partial and its normalized rows remain unverified, so it cannot yet feed live acquisition recommendations. This is a decision primitive only: the observer does not yet capture a complete market target list or verified founder cashflow for every target. It does not call `acquire_player_company`, click, debit cash or change ownership. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
 
 
 ### Market-cache provenance hardening
