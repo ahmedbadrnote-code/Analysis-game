@@ -10,6 +10,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 - Includes tested economy helpers, a guarded action-selection core and a DOM-based crisis solver prototype.
 - Includes source-aligned, advisory social-economy calculators for robbery expected value, received gifts, incoming blocked-robbery compensation and successful-robbery losses; sending gifts is modeled as an expense, never income.
 - The observer is read-only. No general purchase/trading/company action executor is enabled.
+- The scheduler exposes an explicit `localOnlyMode` for verified local-only dry-run candidates; it can plan offline from a structurally valid local save without cloud-save acknowledgement. Online/social candidates are rejected in this mode. This is not an action executor.
 - Crisis solver is included but disabled by default; live timing geometry/event behavior still needs verification before enabling it.
 - Does not call RPCs directly, write localStorage, or use React Fiber/private props.
 
