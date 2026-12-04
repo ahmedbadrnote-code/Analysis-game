@@ -149,3 +149,10 @@ Expected critical-click value can now be modeled. Remaining special upgrades req
 ## Analysis 061 update — common growth ranking
 
 A strict common ranking layer now accepts only verified candidates normalized to expected net EGP/hour, with explicit confidence, cost, reserve affordability, payback horizon, cooldown and risk. Local-only mode rejects online/social dependencies; online mode requires explicit network, identity and settlement evidence. Social per-attempt value is not converted to hourly value without a measured event rate. The layer is advisory and cannot execute actions. Remaining gate: connect source-backed subsystem adapters and observer inputs with provenance/freshness.
+
+
+## Analysis 062 — scarce-slot company acquisition policy
+
+The full-acquisition decision policy now prioritizes the target with the highest verified absolute founder cashflow per hour, not the highest market capitalization or cheapest price. Payback and acquisition price are secondary checks. The source price formula is 120% of market capitalization, bounded from EGP 2.5M to EGP 800B; the company cap is 3 normally / 6 with Tycoon VIP. If all slots are occupied, acquisition ranking stops; no sell-and-replace behavior is assumed.
+
+The read-only `companyAcquisition` module is implemented and tested. It requires a fresh verified market snapshot, authenticated buyer identity, online state, server-confirmation availability, verified ownership count/cap, reserve-safe balance and verified target founder cashflow. The current observer does not yet supply a complete market listing or verified per-target founder cashflow, so no live target is selected and no acquisition is executed. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
