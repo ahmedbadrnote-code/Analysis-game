@@ -433,3 +433,13 @@ Detailed report: [Analysis 028](../analyses/028-crisis-mechanics-and-solver.md).
 
 ## Crisis adapter verification rule (Analysis 029)
 A crisis solver's return value or modal disappearance is not sufficient proof of success. The adapter must observe an explicit recognized success marker while the modal remains connected. If the modal disappears without that signal, classify the result as unverified and stop the crisis loop. This is deliberately fail-closed until browser-level integration tests confirm the live modal lifecycle.
+
+
+## Analysis 035 — daily rewards and wheel
+
+Detailed report: [Analysis 035](../analyses/035-daily-reward-and-wheel-settlement-audit.md).
+
+- Daily streak claim checks the game-local day key, computes a reward from the streak table, mutates local state and invokes the game's persistence callback; gem rewards also invoke a separate sync helper whose full server contract is not yet verified.
+- Lucky-wheel settlement in the traced callback is local state mutation plus the persistence callback; no explicit server settlement is visible in that callback.
+- Missing/malformed daily reward keys now produce unknown eligibility in the observer, not a false available state.
+- Daily claim and wheel remain observe-only; streak rescue spends 3 gems and is not a free automation candidate.
