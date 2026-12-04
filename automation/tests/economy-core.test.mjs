@@ -394,10 +394,12 @@ test("click upgrade value requires measured activity and treats bank freeze as z
 test("critical-click chance and multiplier upgrades use source-level expected value", () => {
   const chance = calculateCriticalClickMarginalValue({ upgradeType: "crit_clicks", baseClickValue: 100, manualClicksPerSec: 2, critClicksLevel: 0, critMultiplierLevel: 0 });
   assert.equal(chance.valid, true);
-  assert.ok(Math.abs(chance.marginalPerClick - 45) < 1e-9);
+  assert.ok(Math.abs(chance.marginalPerClick - 29.25) < 1e-9);
   const multiplierFirst = calculateCriticalClickMarginalValue({ upgradeType: "crit_multiplier", baseClickValue: 100, manualClicksPerSec: 2, critClicksLevel: 2, critMultiplierLevel: 0 });
   assert.equal(multiplierFirst.marginalPerClick, 0);
   const multiplierSecond = calculateCriticalClickMarginalValue({ upgradeType: "crit_multiplier", baseClickValue: 100, manualClicksPerSec: 2, critClicksLevel: 2, critMultiplierLevel: 1 });
-  assert.ok(Math.abs(multiplierSecond.marginalPerClick - 4.5) < 1e-9);
-  assert.equal(calculateCriticalClickMarginalValue({ upgradeType: "crit_clicks", baseClickValue: 1, manualClicksPerSec: 1, critClicksLevel: 5, critMultiplierLevel: 0 }).nextExpectedMultiplier, 1 + 0.315);
+  assert.ok(Math.abs(multiplierSecond.marginalPerClick - 13.5) < 1e-9);
+  const maxed = calculateCriticalClickMarginalValue({ upgradeType: "crit_clicks", baseClickValue: 1, manualClicksPerSec: 1, critClicksLevel: 5, critMultiplierLevel: 0 });
+  assert.equal(maxed.canUpgrade, false);
+  assert.equal(maxed.reason, "max_level_reached");
 });
