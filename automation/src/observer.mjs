@@ -196,6 +196,12 @@ export function installObserver() {
       companyCacheAgeMs: companyCache.fetchedAt ? Date.now() - companyCache.fetchedAt : null,
       companyCacheOwnerPresent: Boolean(companyCache.ownerUid),
       companyCacheFresh: isCompanyCacheFresh(companyCache.fetchedAt),
+      companyAcquisitionLocalInputs: {
+        source: "local_save",
+        capturedAtMs: Date.now(),
+        playerCompanyHoldings: holdings && typeof holdings === "object" && !Array.isArray(holdings) ? holdings : null,
+        companyEnhancements: save.companyEnhancements && typeof save.companyEnhancements === "object" && !Array.isArray(save.companyEnhancements) ? save.companyEnhancements : null
+      },
       companyMarketCache: {
         source: companyMarketCache.source,
         coverage: companyMarketCache.coverage,
