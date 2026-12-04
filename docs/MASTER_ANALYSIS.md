@@ -515,3 +515,9 @@ Detailed report: [Analysis 042](../analyses/042-upgrade-catalogue-and-tax-model.
 - Verified all 10 tax brackets and the full `Ct` formula: portfolio-ratio shields, active-investor bonus, gold allowance, policy and Tycoon VIP factors, tax discount cap/floor, idle-cash tax and operating overhead.
 - Added strict `calculateVerifiedTaxProfile` so missing or malformed observer data remains unknown rather than silently becoming zero/default.
 - No executor or live action; next work is category-specific marginal ROI, with active-click rate and session horizon required for click upgrades.
+
+## Analysis 043 — passive project marginal ROI
+
+Detailed report: [Analysis 043](../analyses/043-passive-project-marginal-roi.md).
+
+`calculateProjectMarginalNetIncome` estimates one passive-project level's incremental after-tax cashflow, including synergy, global/Whale Pass/luxury/policy/investor/starter/vault factors, operating overhead and idle-cash tax before/after spending. It requires a complete snapshot and fails closed. It is dry-run only; click and special upgrades need separate models.
