@@ -636,3 +636,14 @@ Detailed report: [Analysis 055](../analyses/055-company-dividend-policy-cashflow
 - Added a read-only policy comparator. It does not model retained treasury, valuation growth or total long-term wealth, so it cannot decide the best growth policy.
 - Policy mutation remains disabled because the visible callback's database write is detached and best-effort.
 - - GitHub Actions run [#165](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341054226) passed all 80/80 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 056 — company HQ, branch and executive investment value
+
+Detailed report: [Analysis 056](../analyses/056-company-enhancement-investment-value.md).
+
+- Added source cost/effect catalogues for HQ upgrades, six branches and CFO/CTO/CMO executives.
+- Added a shared current-phase marginal-profit calculator with VIP cost discount and reserve checks.
+- HQ/branch/executive actions remain `best_effort_hold`: their inspected database writes are detached/best-effort, so no unattended action is allowed.
+- Share-price valuation bonuses are not counted as recurring cash income.
+- - GitHub Actions run [#168](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341395655) passed all 82/82 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
