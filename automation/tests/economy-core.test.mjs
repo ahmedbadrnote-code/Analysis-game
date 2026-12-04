@@ -6,6 +6,8 @@ import {
   computeBasePassiveIncome,
   computeAutoClickerGrossPerSecond,
   calculateEffectivePassiveIncome,
+  calculateGlobalIncomeMultiplier,
+  calculateStarterBoost,
   paybackSeconds,
   rankInvestmentCandidates,
   calculateTaxProfile,
@@ -48,6 +50,38 @@ test("base passive includes synergy and company dividends", () => {
   }), 32);
 });
 
+
+test("global income multiplier matches VIP, clan, temporary boost cap and penalty chain", () => {
+  const result = calculateGlobalIncomeMultiplier({
+    cashbackRate: 0.1,
+    hasBlackCardVip: true,
+    hasStarterCrownVip: true,
+    hasWhalePass: true,
+    clanIncomePct: 30,
+    quizBoostActive: true,
+    vipBoostActive: true,
+    callBoostActive: true,
+    wheelBoostActive: true,
+    penalized: true
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.vipFactor, 1.65);
+  assert.equal(result.clanFactor, 1.2);
+  assert.equal(result.temporaryFactor, 1.85);
+  assert.equal(result.penaltyFactor, 0.55);
+  assert.ok(Math.abs(result.multiplier - (1.1 * 1.65 * 1.2 * 1.85 * 0.55)) < 1e-12);
+  assert.equal(calculateGlobalIncomeMultiplier({ cashbackRate: null }).valid, false);
+});
+
+test("starter boost lasts strictly less than three minutes", () => {
+  assert.deepEqual(calculateStarterBoost(1000, 1000), {
+    valid: true, active: true, clickMultiplier: 1.5, passiveMultiplier: 1.35, remainingSec: 180
+  });
+  assert.equal(calculateStarterBoost(1000, 180999).active, true);
+  assert.equal(calculateStarterBoost(1000, 181000).active, false);
+  assert.equal(calculateStarterBoost(2000, 1000).active, false);
+  assert.equal(calculateStarterBoost(null, 1000).active, null);
+});
 
 test("effective passive income follows verified game multiplier order and keeps auto-click separate", () => {
   const result = calculateEffectivePassiveIncome({
