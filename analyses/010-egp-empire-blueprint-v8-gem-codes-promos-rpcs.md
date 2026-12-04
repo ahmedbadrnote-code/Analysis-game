@@ -214,3 +214,98 @@ The relic excerpt starts partway through an array and shows only partial starter
 - Complete the admin VIP approval flow and determine the server-side authorization boundary.
 - Recover the complete store item catalogue and the truncated relic/ticker-broadcast sections.
 - Continue analysis only. Do not design or implement the automation until the user explicitly says **«خلصت»**.
+
+
+## 12. Follow-up extraction: admin code creation, public gift codes, compensation grants and economy helpers
+
+### 12.1 Admin creation of VIP and compensation codes
+
+The later source window (around positions 1,281,921–1,283,271) exposes two admin callbacks:
+
+- VIP code creation inserts into `vip_codes` with generated `id`/`code_id`, supplied `item_id`, `created_by` set to the current admin user ID, `redeemed:false`, empty `redeemed_by`, and an ISO `created_at`. On success it adds the normalized code to the local admin list (keeps the newest four), plays an unlock sound and returns the code. Errors produce a generic creation failure.
+- Compensation code creation normalizes `cashAmount` and `gemsAmount` through numeric helpers; it rejects the request only when both are nonpositive. The note defaults to an official compensation message, is trimmed and truncated to 140 characters. It inserts into `compensation_codes` with generated code/id, cash/gem amounts, note, creator ID, `redeemed:false`, empty `redeemed_by`, and creation timestamp. On success it adds the code to the local list (newest four) and returns it.
+
+These are client-side admin flows and direct table inserts. The excerpt does not reveal the database authorization policy, constraints, code-generation entropy, or whether the insert is protected by RLS/privileged server logic.
+
+### 12.2 Admin order approval, rejection and supporter-wall actions
+
+Additional admin code windows show:
+
+- Approval changes a `vip_orders` row to `status:'approved'`, writes an admin note and update timestamp, then attempts a direct update to the recipient's `user_saves` gem balance. The UI distinguishes full success from approval where the direct gem update failed; in the latter case it suggests checking Supabase admin permissions or creating an EGP code for delivery. Thus order approval and successful direct gem delivery are separate outcomes in this client path.
+- Rejection updates the selected `vip_orders` row to `status:'rejected'`, writes a fixed explanation in `admin_note`, and mirrors the rejected status in local state.
+- The admin supporter-wall callback validates a name (2–60 chars after trim), truncates UID to 128 chars and title to 60 chars, floors nonnegative EGP/gem amounts, reads `globals` row `supporters_wall`, prepends a generated entry and caps the wall at 50 entries, then upserts the global data. A subsequent path attempts a `user_saves` update for the selected UID/gem balance; failure is reflected in the success message as a partial-delivery condition. The excerpt does not prove the recipient-side entitlement or balance update is transactionally coupled to the wall entry.
+
+### 12.3 Public gift-code redemption path
+
+A separate client path normalizes an entered code by converting Arabic-Indic and Persian digits to ASCII, removing whitespace, hyphen variants, underscores and tatweel, then uppercasing. For normalized strings of at least four characters that do not start with `EGP` or `COMP`, it:
+
+- requires a Google-authenticated, non-anonymous user;
+- requires an online connection;
+- uses a ref guard to prevent concurrent redemption;
+- calls `Cd(normalizedCode)`;
+- on success, accepts a finite numeric `gems` result, floors/clamps the gem amount and the `added` amount, synchronizes server truth with the returned gem balance, and displays the credited amount;
+- handles `already_claimed` separately and has an `expired` response branch (the supplied excerpt is truncated before the complete expiry message/logic).
+
+This is consistent with the earlier `redeem_public_promo_code` RPC path, but the exact implementation of `Cd` is not present in this window. The `EGP`/`COMP` prefix exclusion indicates that this branch deliberately routes those code families elsewhere; it does not by itself establish the complete routing logic for them. Server-side single-use enforcement, expiry checks and account binding remain unverified without the RPC definition.
+
+### 12.4 Hardcoded official-compensation campaign table
+
+A source array `Av` contains eight one-time compensation/grant records keyed by a hash of the account email and an unclaimed compensation ID. The records include:
+
+- wealth-threshold grants with `minBalance` and `minTotalEarned` conditions, commonly paired with 50 gems and optional unlock of all card tiers;
+- one special 238.47-trillion-EGP compensation record with 100 gems and the `vip_crisis_radar` entitlement;
+- a 50-gem purchase-delivery record with zero wealth thresholds and custom confirmation text;
+- a developer/admin grant of 15 trillion EGP, represented by the numeric literal `0xda475abf000`, with a one-time custom confirmation.
+
+Other displayed wealth labels in the table include 70.16T, 90T, 200T, 500T and 1,000T EGP. The source stores hash-like email keys rather than plain email addresses in this table; their security meaning is not established. Do not treat these client-bundled hashes as secrets or as proof of secure identity verification.
+
+A React effect waits for auth/data readiness, hashes the signed-in user's email, finds a matching table entry not already present in `claimedCompensations`, and calls `applyOfficialCompensation` with the record's ID, minimum balance/earned thresholds, cash/gem grants and entitlement unlock options. If applied, it shows the custom compensation modal and schedules a score sync. This demonstrates an automatic client-side eligibility trigger, but the actual grant enforcement/persistence must be checked in the underlying game hook and server/database rules.
+
+The same extraction includes a dated automatic-modal window from 2026-11-27 (start/end and a 12:30 cutoff). This is a separate date-gated UI effect, not evidence that the compensation table itself expires on that date. A daily auto-show marker uses localStorage key `egp_empire_daily_auto_shown_day_v2`.
+
+### 12.5 Achievement thresholds and deterministic sector cycle
+
+A threshold object `Et` exposes the following named values:
+
+| Key | Value |
+|---|---:|
+| BANK_CARD_CLICKS | 20 |
+| BANK_CARD_EARNED_FALLBACK | 25 |
+| HYPE_CLICKS | 45 |
+| HYPE_EARNED_FALLBACK | 60 |
+| PROJECTS_EARNED | 150 |
+| MARQUEE_EARNED | 2,500 |
+| MARKET_EARNED | 15,000 |
+| QUIZ_EARNED | 40,000 |
+| BANK_LOANS_EARNED | 85,000 |
+| COMPANIES_EARNED | 220,000 |
+| WEALTH_EARNED | 500,000 |
+| COMMUNITY_EARNED | 500,000 |
+| CALLS_EARNED | 750,000 |
+| PLAYER_COMPANIES_EARNED | 1,200,000 |
+| VIP_DEALS_EARNED | 1,600,000 |
+| CLANS_EARNED | 2,200,000 |
+| CRISES_EARNED | 3,500,000 |
+
+These are named threshold constants from the client bundle. The full achievement records/callers are not included in the supplied window, so the exact unit and whether each is a cash-earned threshold, click count, or fallback condition must be interpreted from its key rather than assumed uniformly.
+
+A sector macro helper `tn(sectorId, now)` uses a 900,000 ms (15-minute) epoch bucket. It derives a sector index from `Qt`, then deterministically selects one of four phases using the time bucket and sector index. Phase revenue multipliers are:
+
+- `boom` / demand boom: 1.28 (+28%)
+- `growth` / steady growth: 1.10 (+10%)
+- `tight` / intense competition: 0.88 (-12%)
+- `recession` / sector recession: 0.76 (-24%)
+
+It returns phase metadata and seconds until the next 15-minute shift. This adds a concrete deterministic sector-level revenue cycle to the previously observed company financial model. The complete `Qt` sector catalogue and all consumers of this helper are not present in this excerpt.
+
+### 12.6 Repeated/context-only excerpts and scope limits
+
+Other supplied blocks repeat earlier material (executive definitions, stage thresholds, crisis UI, auction bid flow, hostile-takeover recovery and company creation) or contain admin-analytics recommendations. These do not establish a new implementation change by themselves. The admin dashboard text recommending removal of anomalous leaderboard accounts is recommendation/UI copy, not proof that a cleanup action was executed. The crisis excerpt repeats the existing code-entry/sequence challenge; the company recovery excerpt confirms the previously observed founder-only hostile-takeover buyback path but adds no new general redemption behavior.
+
+### 12.7 Follow-up questions
+
+- Inspect the SQL/RPC definition for `redeem_public_promo_code` and the public-gift helper `Cd`.
+- Inspect RLS/grants for `vip_codes`, `compensation_codes`, `vip_orders`, `vip_entitlements`, `user_saves` and `globals`.
+- Trace `applyOfficialCompensation` and determine whether the client-side email-hash match is revalidated by a trusted server.
+- Determine whether VIP order approval, gem delivery and supporter-wall updates are atomic or can partially succeed.
+- Locate the full achievement catalogue/callers and sector list/call sites.
