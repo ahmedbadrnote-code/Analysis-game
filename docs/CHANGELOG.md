@@ -304,3 +304,10 @@
 - Traced all eight wheel prize weights and client-side reward application.
 - Classified free daily claim and wheel as priority candidates pending cloud/server persistence verification; gem rescue remains disabled by default.
 - Detailed report: `analyses/019-daily-streak-and-wheel-audit.md`.
+
+
+## Analysis 020 — Core income and project economics
+- Captured exact project purchase cost: floor(baseCost × costMultiplier^currentLevel), unlock and max-level checks.
+- Traced base click power, passive project income, passive synergy, company dividends, auto-clicker contribution, net passive income and card cashback/gold requirements.
+- Documented the need to use marginal net income and time-weighted temporary boosts in the new optimizer.
+- Detailed report: `analyses/020-core-income-and-project-economics.md`.
