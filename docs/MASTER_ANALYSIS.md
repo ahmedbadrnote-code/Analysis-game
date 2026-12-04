@@ -240,3 +240,13 @@ Detailed report: [Analysis 012 — Main Entry Bundle X-Ray](../analyses/012-main
 - Recovered main click formula, hype/fever, critical-hit chance, 250 ms passive/auto-click loop, and rolling rapid-click/regular-interval guard.
 - Confirmed local save keys/cadence and cloud save RPC path; server-side validation and online feature handlers remain unknown.
 - Feasibility is materially improved for a limited growth assistant, but a full autonomous bot is not yet verified. Continue analysis only until explicit «خلصت».
+
+
+## Main bundle lazy-chunk inventory — Analysis 013
+Detailed report: [Analysis 013 — Main Bundle Lazy-Chunk Inventory](../analyses/013-main-bundle-lazy-chunk-inventory.md).
+
+- Parsed the Vite `__vite__mapDeps` literal in stored `index-BklVzDTD.js` (blob SHA `913a4df02291ae6ee2c61dd82076fbc4bb12ebad`; 1,395,736 characters).
+- Confirmed 22 declared `assets/*.js` dependencies: admin analytics, shared runtime/activity/award/icon/image/phone dependencies, clan drawer/emblem/panel, daily rewards, auction, financial summary, global/private chat, player companies/profile, referrals, support/share, stages/tax, vault opening and VIP store.
+- Exact filenames and initial filename-based classifications are in Analysis 013. These classifications are leads, not verified behavior.
+- Important: this is a repository-artifact inventory, not confirmation of the current live deployment. The active script URL and current dependency hashes still need browser-side verification.
+- No game actions, local-storage writes, RPCs or automation were executed. Continue analysis only until explicit «خلصت».
