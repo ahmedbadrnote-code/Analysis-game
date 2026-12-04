@@ -38,20 +38,20 @@ The 14 global share instruments have fixed per-share dividends per second in the
 |---|---:|---:|---:|
 | APLX | 14,000 | 0.7 | 5.7 hours |
 | MCRS | 40,000 | 1.9 | 6.0 hours |
-| GOGL | 135,000 | 5.5 | 6.8 hours |
-| AMZNX | 450,000 | 17 | 7.3 hours |
-| METO | 1,750,000 | 58 | 8.4 hours |
-| TSLO | 6,800,000 | 200 | 9.4 hours |
-| NVDO | 30,000,000 | 760 | 11.0 hours |
-| TSMX | 125,000,000 | 2,900 | 12.0 hours |
-| ARMK | 480,000,000 | 11,000 | 12.1 hours |
-| LVX | 1,850,000,000 | 36,000 | 14.3 hours |
-| OIA | 6,200,000,000 | 115,000 | 15.0 hours |
-| SPXO | 16,500,000,000 | 280,000 | 16.4 hours |
-| BRKX | 36,000,000,000 | 590,000 | 17.0 hours |
-| BLRK | 78,000,000,000 | 1,180,000 | 18.4 hours |
+| GOGL | 135,000 | 5.5 | 7.0 hours |
+| AMZNX | 450,000 | 17 | 7.6 hours |
+| METO | 1,750,000 | 58 | 8.6 hours |
+| TSLO | 6,800,000 | 200 | 9.8 hours |
+| NVDO | 30,000,000 | 760 | 11.3 hours |
+| TSMX | 125,000,000 | 2,900 | 12.3 hours |
+| ARMK | 480,000,000 | 11,000 | 12.4 hours |
+| LVX | 1,850,000,000 | 36,000 | 14.7 hours |
+| OIA | 6,200,000,000 | 115,000 | 15.5 hours |
+| SPXO | 16,500,000,000 | 280,000 | 17.0 hours |
+| BRKX | 36,000,000,000 | 590,000 | 17.4 hours |
+| BLRK | 78,000,000,000 | 1,180,000 | 18.9 hours |
 
-Payback above is gross catalogue base price divided by per-share dividend, adjusted for the initial purchase fee at the current base fee rate. It excludes operating overhead, tax, policy effects, temporary modifiers, price changes and the liquidity opportunity cost. Actual net payback must use the current price and net incremental passive income.
+Payback above is catalogue base price divided by per-share dividend after adjusting for the initial purchase fee at the ticker's base fee rate. It excludes operating overhead, tax, policy effects, temporary modifiers, price changes and the liquidity opportunity cost. Actual net payback must use the current price and net incremental passive income.
 
 Trading rules:
 - A share ticker unlocks at its `unlockAtEarned` threshold, unless already owned.
