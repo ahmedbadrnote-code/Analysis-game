@@ -319,3 +319,19 @@ The new excerpts add UI and client-calculation evidence but do not establish ser
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 Part 2 is a UI/integration map, not proof of server-side enforcement or complete economic mechanics.
 
+
+
+### Analysis 011 — V11 Dragon Final tables (received and documented)
+- [x] Record five company-sector rows and their base founding/economic parameters.
+- [x] Record four sector phases and deterministic 15-minute time-bucket formula; correct prior earned-threshold interpretation.
+- [x] Record executive modifiers, three tender templates, five HQ levels and six branches.
+- [x] Record visible stage rows 16–35 and visible extra requirements.
+- [x] Flag missing stages 1–15, truncated stage helper/decision list and absent full luxury array.
+- [x] Flag precision risk for stage thresholds above JavaScript's safe integer limit.
+- [x] Append sections 55–59 to Analysis 011 and update master analysis/changelog/status.
+- [ ] Obtain actual regular and royal luxury catalogues and complete effects/upgrade data.
+- [ ] Obtain stages 1–15 and full stage eligibility helper.
+- [ ] Obtain remaining temporary company decisions and the handlers applying all company modifiers.
+- [ ] Obtain contract success/failure and settlement implementation.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+The V11 source excerpt is partial: its heading says four tables, but the pasted content does not include a complete luxury table or the first 15 stage rows.
