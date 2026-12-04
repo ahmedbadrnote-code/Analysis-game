@@ -34,7 +34,7 @@ test("scheduler chooses highest priority verified eligible candidate", () => {
     { ...safeAction, id: "lower", priority: 10 },
     { ...safeAction, id: "higher", priority: 20 },
     { ...safeAction, id: "unverified", priority: 1000, verified: false }
-  ], { persistenceReady: true, online: true, pageVisible: true, maxRisk: "low" });
+  ], { persistenceReady: true, stateVerified: true, identityVerified: true, online: true, pageVisible: true, maxRisk: "low" });
   assert.equal(result.action.id, "higher");
 });
 
@@ -47,7 +47,7 @@ test("scheduler respects reserve, exclusions, risk and authentication", () => {
     { ...safeAction, id: "eligible", spendAmount: 40 }
   ];
   const result = selectNextAction(candidates, {
-    persistenceReady: true, online: true, pageVisible: true,
+    persistenceReady: true, stateVerified: true, identityVerified: true, online: true, pageVisible: true,
     balance: 100, reserve: 50, maxRisk: "medium", authenticated: false
   });
   assert.equal(result.action.id, "eligible");
@@ -57,4 +57,12 @@ test("ambiguous retry is denied until server reconciliation is complete", () => 
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: false, actionIdMatches: true, stateMatchesExpected: false }), false);
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: true, actionIdMatches: true, stateMatchesExpected: false }), true);
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: true, actionIdMatches: true, stateMatchesExpected: true }), false);
+});
+
+test("scheduler requires both trusted game state and verified account identity", () => {
+  const base = { persistenceReady: true, online: true, pageVisible: true, stateVerified: true, identityVerified: true };
+  assert.equal(selectNextAction([safeAction], { ...base, stateVerified: false }).action, null);
+  assert.deepEqual(selectNextAction([safeAction], { ...base, stateVerified: false }).blocked, ["game_state_unverified"]);
+  assert.equal(selectNextAction([safeAction], { ...base, identityVerified: false }).action, null);
+  assert.deepEqual(selectNextAction([safeAction], { ...base, identityVerified: false }).blocked, ["account_identity_unverified"]);
 });
