@@ -109,3 +109,9 @@
 - Recorded Whale Pass daily reward wrapper, a nearby 3-minute x1.5 click / x1.35 passive boost helper, and partial VIP admin order/code/compensation flows.
 - Server SQL, RLS, promo validation/expiry, gem charge/refund behavior, full admin authorization and truncated catalogue sections remain open.
 - Detailed report: analyses/010-egp-empire-blueprint-v8-gem-codes-promos-rpcs.md.
+
+### V8 follow-up extraction
+- Added VIP/compensation-code admin creation, VIP order approval/rejection and supporter-wall partial-delivery paths.
+- Added public gift-code normalization/authentication and `Cd` redemption call path, including server-gem synchronization and already-claimed/expired responses.
+- Recorded eight hardcoded one-time compensation entries, achievement threshold constants and deterministic 15-minute sector revenue phases.
+- Backend authorization/RLS, promo RPC implementation, grant authority and atomicity remain open.
