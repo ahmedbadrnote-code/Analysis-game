@@ -82,3 +82,40 @@ test("scheduler fails closed when any runtime safety signal is missing", () => {
     "game_state_unverified", "account_identity_unverified", "modal_active"
   ]);
 });
+
+
+test("explicit local-only mode works offline without cloud persistence or authenticated identity", () => {
+  const local = {
+    id: "local_project_upgrade", localOnly: true, requiresInternet: false,
+    requiresAuth: false, requiresServerConfirm: false,
+    priority: 50, expectedNetValue: 500, spendAmount: 10,
+    risk: "low", verified: true, preconditionsMet: true
+  };
+  const social = {
+    ...local, id: "online_robbery", localOnly: false,
+    requiresInternet: true, requiresAuth: true, requiresServerConfirm: true,
+    priority: 1000
+  };
+  const result = selectNextAction([social, local], {
+    localOnlyMode: true, localSaveVerified: true,
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false,
+    online: false, persistenceReady: false, identityVerified: false,
+    balance: 100, reserve: 20, maxRisk: "low"
+  });
+  assert.equal(result.action.id, "local_project_upgrade");
+  assert.deepEqual(result.blocked, []);
+});
+
+test("local-only mode fails closed without a valid local save and rejects online actions", () => {
+  const local = {
+    id: "local_project_upgrade", localOnly: true, priority: 50,
+    expectedNetValue: 500, spendAmount: 10, risk: "low",
+    verified: true, preconditionsMet: true
+  };
+  const result = selectNextAction([local], {
+    localOnlyMode: true, localSaveVerified: false,
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false
+  });
+  assert.equal(result.action, null);
+  assert.deepEqual(result.blocked, ["local_save_unverified"]);
+});
