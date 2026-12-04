@@ -626,3 +626,10 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added strict `calculateVerifiedTaxProfile` gate and catalogue/tax regression tests.
 - [ ] Build category-specific marginal ROI models and connect them only to complete, fresh observer inputs.
 - Report: `analyses/042-upgrade-catalogue-and-tax-model.md`.
+
+## Analysis 043 — passive project marginal ROI
+- [x] Added `calculateProjectMarginalNetIncome` for one passive-project level.
+- [x] Models project synergy, full passive multiplier chain, before/after operating overhead, idle-cash tax and purchase-cost effects on balance/net worth.
+- [x] Fails closed on incomplete/invalid snapshots, unaffordability and bank freeze; reports payback only for positive marginal net gain.
+- [ ] Validate against captured live snapshots and expand to click/special upgrades with their own economics.
+- Report: `analyses/043-passive-project-marginal-roi.md`.
