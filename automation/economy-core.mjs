@@ -731,3 +731,47 @@ export function calculateCriticalClickMarginalValue({
     marginalGrossPerSec, bankFrozen: !!bankFrozen,
     note: "expected manual-click value only; accepted click rate must exclude anti-bot rejected attempts" };
 }
+
+
+/**
+ * Values one level of passive-synergy special upgrade using the passive-project
+ * tax/overhead model. The source bonus applies only to project income, not
+ * stock dividends or external company dividends.
+ */
+export function calculatePassiveSynergyMarginalValue({
+  currentProjectIncomePerSec,
+  currentBasePassivePerSec,
+  passiveSynergyLevel,
+  ...purchaseContext
+} = {}) {
+  for (const [key, value] of Object.entries({
+    currentProjectIncomePerSec, currentBasePassivePerSec, passiveSynergyLevel
+  })) {
+    if (value === null || value === undefined ||
+        (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  const level = Number(passiveSynergyLevel);
+  if (!Number.isInteger(level) || level > 5) {
+    return { valid: false, reason: "invalid_passiveSynergyLevel" };
+  }
+  if (level >= 5) {
+    return { valid: true, canUpgrade: false, reason: "max_level_reached",
+      addedBasePassive: 0, marginalNetPerSec: 0, paybackSeconds: Infinity };
+  }
+  const currentSynergyMultiplier = 1 + level * 0.05;
+  const equivalentProjectIncome = Number(currentProjectIncomePerSec) * 0.05 /
+    currentSynergyMultiplier;
+  const result = calculateProjectMarginalNetIncome({
+    ...purchaseContext,
+    projectIncomePerSec: equivalentProjectIncome,
+    currentBasePassivePerSec: Number(currentBasePassivePerSec),
+    passiveSynergyLevel: level
+  });
+  return { ...result, canUpgrade: result.valid === true,
+    upgradeType: "special_passive_synergy",
+    currentProjectIncomePerSec: Number(currentProjectIncomePerSec),
+    nextLevel: level + 1 };
+}
