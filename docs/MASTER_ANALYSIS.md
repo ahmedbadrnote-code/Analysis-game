@@ -13,3 +13,19 @@ Detailed report: [Analysis 004](../analyses/004-egp-empire-blueprint-v4.md).
 - Company sale valuation and health decay helpers are also visible. Exact server validation remains unknown.
 - Royal luxury levels normalize 1–5; auction buff fields have explicit caps (passive 60%, tax 35%, market fee 40%, defense 25%; expiry <=8 days).
 - Loan/luxury implementations, gift transfer details, steal limits/chance, global caps, and server authority remain unresolved.
+
+
+## V5 additions — steal/gift formulas, sovereign loans and endgame stages
+
+Detailed report: [Analysis 005](../analyses/005-egp-empire-blueprint-v5.md).
+
+- V5 remains reported at 1,725.8 KB, same as V4; no hash/build ID proves a separate deployed build.
+- Steal chance now visible: base 38%, attacker luxury bonus up to 14%, scouting +6 points, target luxury defense up to 24%, Royal Vault VIP -16 points, clan defense up to 14 points; clamp 12–62%. Revenge adds 25 points, capped at 88%.
+- Loot formula uses target visible cash (15% cap), attacker net worth (18% cap), another unresolved bound involving $m, and min loot at 35% of candidate maximum. Failure fine is capped at 10% of attacker cash and tied to min loot. $m, cooldown CE, and post-steal shield Hx remain unknown.
+- Economic espionage fee is the lesser of 1.5% target net worth (10k floor) and 4% attacker cash (10k floor); scout lasts 10 minutes and gives +6 percentage points to steal chance.
+- Gift minimum is 1,000 EGP; same-target repeat window is 10 minutes; success message promises recipient a 20-minute shield. Actual authoritative debit/credit/shield mutation is not in the excerpt.
+- Three loan catalogues: starter 5%/min, 3% issue fee, 180s; expansion 8%/min, 4%, 210s; sovereign 12%/min, 5%, 240s. Loan implementation, interest convention, default and rescue details remain missing.
+- Wealth stages 26–35 are now fully visible; stage 35 threshold is 1e93 and requires 75 profitable trades + 15 luxury items. Stage progression checks sequentially and stops at first unmet gate.
+- Card tier 9 Imperial Black: 15T threshold, 22% cashback, 18,000g required.
+- Explicit client-side numeric cap gi=1e300; owner key and FNV-like hash/Base64 helpers surfaced. These do not establish cryptographic security or universal server/database numeric support.
+- Royal luxury catalogue/multiplier formulas remain absent. Previous V4 unresolved xi/Gd/Fs definitions remain unresolved.
