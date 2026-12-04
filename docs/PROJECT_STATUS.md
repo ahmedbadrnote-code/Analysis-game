@@ -217,3 +217,17 @@ Part 1 is a targeted excerpt set, not a complete audit of the main bundle or its
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 Part 2 is still a targeted excerpt set, not a complete audit. Repeated tables are treated as confirmation, and no DDA curve is labeled a probability without its call site.
+
+### Analysis 011 — V9 Full X-Ray Part 2 continuation received
+- [x] Analyze composite `Zd` state-fingerprint fields and distinguish quantized change detection from cryptographic integrity.
+- [x] Trace stale-cloud overwrite guard and its 95% local/cloud `totalEarned` comparison.
+- [x] Trace client-side `br(...).allowed` gates and `save_player_progress` RPC submission/rejection handling.
+- [x] Record community/profile hook receipt of `antiCheatFlagged` without assuming enforcement.
+- [x] Record partial fever/combo UI evidence for ×2.1 and preserve missing handler logic as unresolved.
+- [x] Append continuation to Analysis 011 and update master analysis/changelog/status.
+- [ ] Obtain definitions of `Xd`, `pr`, `br`, `Z`, `Ke` and the `save_player_progress` SQL/RPC plus RLS policies.
+- [ ] Obtain complete main-click/fever/combo handler and trace actual multiplier application.
+- [ ] Receive the promised taxes, stages, companies, clan-war and auction source blocks; this message did not include their implementation bodies.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+This continuation confirms a client-side anti-cheat eligibility gate and server-RPC save path, but not secure server-side enforcement. The project remains analysis-only.
