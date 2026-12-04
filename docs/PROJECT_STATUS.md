@@ -609,3 +609,11 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Report: `analyses/040-project-catalogue-and-purchase-eligibility.md`.
 
 - CI verification: run [#88](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47325047910) passed; 44/44 tests, source syntax, browser bundle, bundled syntax and artifact upload all succeeded.
+
+## Analysis 041 — effective click and auto-click income
+- [x] Verified base click power, passive-income click contribution, hype/fever multiplier, luxury, flash, policy, starter and vault factors.
+- [x] Confirmed auto-click stream excludes hype and the passive additive term; bank freeze suppresses both streams.
+- [x] Added `calculateEffectiveClickIncome` and regression tests.
+- [ ] Wire trusted inputs into observer only after freshness/provenance support; complete catalogue and tax/overhead audit.
+- Report: `analyses/041-effective-click-and-auto-click-income.md`.
+
