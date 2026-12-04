@@ -128,3 +128,5 @@ Detailed report: [Analysis 009](../analyses/009-egp-empire-blueprint-v7-hostile-
 - Recorded VIP admin reads/approval path for orders, VIP codes and compensation codes; full entitlement update and server authorization remain unresolved.
 - V8 uses a different asset filename and reports 1363.0 KB, materially smaller than prior 1725–1735 KB scans; without hash/build metadata this does not establish chronology or feature deletion.
 - Detailed report: analyses/010-egp-empire-blueprint-v8-gem-codes-promos-rpcs.md.
+
+- Follow-up V8 extraction adds concrete VIP-code and compensation-code admin inserts, partial VIP-order approval/rejection and supporter-wall update flows, and a distinct authenticated public gift-code redemption path that synchronizes returned server gem balance. It also records eight hardcoded one-time compensation entries (including a 15T EGP developer grant), achievement threshold constants, and a deterministic 15-minute sector revenue cycle (1.28/1.10/0.88/0.76). Server authorization, RLS, RPC bodies and atomicity remain unverified. See `analyses/010-egp-empire-blueprint-v8-gem-codes-promos-rpcs.md`.
