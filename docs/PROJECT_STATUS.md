@@ -454,10 +454,29 @@ The owner has explicitly completed file submission and authorized autonomous con
 - [x] Create Analysis 017: company economics and action-settlement audit.
 - [x] Add `automation/dragon-engine.js` observer-first runtime scaffold.
 - [x] Add `automation/README.md` Android/Eruda setup instructions.
-- [x] Audit Dragon-bot as a non-authoritative reference (Analysis 018).\n- [ ] Complete company catalogue and enhancement persistence tracing.
-- [x] Trace daily streak and lucky-wheel reward paths (Analysis 019).\n- [x] Trace core click/passive-income formulas, project catalogue and purchase cost (Analysis 020).\n- [x] Trace cloud save, hydration and reconciliation guards (Analysis 021).\n- [x] Trace Whale Pass gem purchase, daily claim and 30-day economics (Analysis 022).\n- [x] Trace financial policy and exact tax/investment-shield calculation (Analysis 023).\n- [x] Trace market simulation, global share dividends, fees and position caps (Analysis 024).\n- [x] Trace free vault generation, rarity rewards and gem-skip exclusions (Analysis 025).\n- [x] Trace daily mission requirements, scalable rewards, grand chest and achievements (Analysis 026).\n- [x] Trace daily relic auction, server bid/refund reconciliation and ROI inputs (Analysis 027).\n- [x] Trace simulated markets and global share dividend economics (Analysis 024).\n- [x] Trace free vault generation and reward economics (Analysis 025).\n- [x] Trace daily missions and achievement claims (Analysis 026).\n- [x] Trace auction relic bidding and ROI model (Analysis 027).\n- [x] Trace nine emergency crisis types, loss penalties and deterministic solver inputs (Analysis 028).\n- [ ] Analyze remaining growth systems in recovered lazy chunks.
+- [x] Audit Dragon-bot as a non-authoritative reference (Analysis 018).
+- [ ] Complete company catalogue and enhancement persistence tracing.
+- [x] Trace daily streak and lucky-wheel reward paths (Analysis 019).
+- [x] Trace core click/passive-income formulas, project catalogue and purchase cost (Analysis 020).
+- [x] Trace cloud save, hydration and reconciliation guards (Analysis 021).
+- [x] Trace Whale Pass gem purchase, daily claim and 30-day economics (Analysis 022).
+- [x] Trace financial policy and exact tax/investment-shield calculation (Analysis 023).
+- [x] Trace market simulation, global share dividends, fees and position caps (Analysis 024).
+- [x] Trace free vault generation, rarity rewards and gem-skip exclusions (Analysis 025).
+- [x] Trace daily mission requirements, scalable rewards, grand chest and achievements (Analysis 026).
+- [x] Trace daily relic auction, server bid/refund reconciliation and ROI inputs (Analysis 027).
+- [x] Trace simulated markets and global share dividend economics (Analysis 024).
+- [x] Trace free vault generation and reward economics (Analysis 025).
+- [x] Trace daily missions and achievement claims (Analysis 026).
+- [x] Trace auction relic bidding and ROI model (Analysis 027).
+- [x] Trace nine emergency crisis types, loss penalties and deterministic solver inputs (Analysis 028).
+- [ ] Analyze remaining growth systems in recovered lazy chunks.
 - [ ] Implement verified economic decision engine and guarded action adapters.
-- [x] Add Node.js CI: browser bootstrap syntax check and 26 pure economy, crisis and scheduler unit tests pass (run 47305977033).\n- [x] Add DOM-based crisis adapter source with explicit fail-closed behavior; Node syntax checks pass.\n- [x] Add guarded action scheduler core with persistence/risk/reserve gates and unit tests.\n- [x] Build modular single-file browser bundle with esbuild and upload artifact; source syntax, bundle syntax and 26 unit tests passed (run 47305977033).\n- [ ] Add browser DOM integration tests and verify crisis timing geometry on a real modal; then bounded live tests only where safe.
+- [x] Add Node.js CI: browser bootstrap syntax check and 26 pure economy, crisis and scheduler unit tests pass (run 47305977033).
+- [x] Add DOM-based crisis adapter source with explicit fail-closed behavior; Node syntax checks pass.
+- [x] Add guarded action scheduler core with persistence/risk/reserve gates and unit tests.
+- [x] Build modular single-file browser bundle with esbuild and upload artifact; source syntax, bundle syntax and 26 unit tests passed (run 47305977033).
+- [ ] Add browser DOM integration tests and verify crisis timing geometry on a real modal; then bounded live tests only where safe.
 - [ ] Prepare release instructions and user-facing operating guide.
 
 ### Current implementation state
@@ -899,9 +918,19 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Confirmed the game's player-company refresh currently fetches a public market slice limited to 45 rows; the local cache retains at most 80 non-owned rows.
 - Confirmed the game's row normalizer fills defaults for missing fields (including share price, total shares, employees, levels, health, revenue, dividend rate and timestamps), so normalized rows cannot prove raw-field completeness.
 - Confirmed the authenticated Supabase client and session token are held in the game's module closure and are not exposed as a documented `window` global. The automation must not scrape or persist session credentials to bypass this boundary.
-- Next safe implementation gate: obtain an explicit authenticated read-only query bridge or supported source integration, then add deterministic pagination and strict raw-row validation. Until then, acquisition ranking remains blocked and read-only.
+- The user approved using the currently visible 45-company market slice instead of waiting for complete pagination. The acquisition ranker may operate on that bounded sample only when candidates pass strict raw-field, freshness, ownership, identity and founder-cashflow checks. The current observer still exposes normalized cached rows marked unverified, so it does not yet provide a live acquisition recommendation. Do not extract session credentials or claim global market coverage.
 - No Analysis 063 created.
-\n\n## Bounded market and repeat-sector founding policy — 2026-12-04\n- [x] Adopted the user's approved 45-visible-company market sample; results must be labelled as best within the visible sample, never globally best.\n- [x] Kept strict raw-field, freshness, ownership, identity and founder-cashflow verification gates; a 45-row limit does not make normalized fallback values trustworthy.\n- [x] Added `company.rankCompanyFoundingSectors(context)` to compare all five founding sectors by initial founder cashflow, with payback and cost as tie-breakers.\n- [x] Added a repeat-sector plan for up to three remaining slots, after the user confirmed in live gameplay that three same-sector companies with unique names/tickers are permitted.\n- [x] The full planned cost must fit balance after reserve; otherwise no repeat-sector plan is recommended.\n- [x] Added regression tests and exposed the helper through the existing `company` API.\n- No Analysis 063 created. No company was founded or acquired; all logic remains advisory.\n
+
+
+## Bounded market and repeat-sector founding policy — 2026-12-04
+- [x] Adopted the user's approved 45-visible-company market sample; results must be labelled as best within the visible sample, never globally best.
+- [x] Kept strict raw-field, freshness, ownership, identity and founder-cashflow verification gates; a 45-row limit does not make normalized fallback values trustworthy.
+- [x] Added `company.rankCompanyFoundingSectors(context)` to compare all five founding sectors by initial founder cashflow, with payback and cost as tie-breakers.
+- [x] Added a repeat-sector plan for up to three remaining slots, after the user confirmed in live gameplay that three same-sector companies with unique names/tickers are permitted.
+- [x] The full planned cost must fit balance after reserve; otherwise no repeat-sector plan is recommended.
+- [x] Added regression tests and exposed the helper through the existing `company` API.
+- No Analysis 063 created. No company was founded or acquired; all logic remains advisory.
+
 
 ## Repeat-sector founding ranker — verification
 - Added `company.rankCompanyFoundingSectors(context)` to compare all five founding sectors at the same timestamp by initial founder cashflow/second, with payback and cost tie-breakers.
