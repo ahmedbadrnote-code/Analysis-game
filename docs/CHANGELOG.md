@@ -377,3 +377,10 @@
 - Added Analysis 024–027 covering stock dividends/market volatility, free vaults, daily missions/achievements and relic auctions.
 - Added pure calculators for fee-adjusted dividend payback, round-trip trading friction, mission rewards, grand chest rewards and auction relic net value.
 - GitHub Actions run `47303437953` passed browser bootstrap syntax validation and all 14 unit tests (0 failures).
+
+
+## Analysis 028 — Emergency crises
+- Traced all nine crisis modes, success rewards, failure penalties and short deadlines.
+- Added deterministic crisis-core helpers for numbered sequences, wire order, fake invoice labels, audit answers, safe arithmetic parsing and virus selection.
+- Added crisis parser/solver unit tests; live DOM geometry and event adapter remain pending.
+- Detailed report: `analyses/028-crisis-mechanics-and-solver.md`.
