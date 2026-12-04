@@ -110,3 +110,8 @@ Next: audit global multiplier and starter boost helpers, then make the observer 
 
 
 Analysis 038 calculation helper is CI-verified (run `47321894769`, 40/40 tests plus syntax/bundle/artifact checks). Live integration and observer capture of every required multiplier remain open gates; the helper must remain advisory until those gates pass.
+
+
+## Analysis 039 update — global multiplier and starter boost
+
+The global income multiplier and initial three-minute starter boost are now source-traced and modeled by pure helpers. CI run `47322237504` passed 42/42 tests and all build checks. They remain advisory until observer inputs are captured with verified identity, freshness and provenance.
