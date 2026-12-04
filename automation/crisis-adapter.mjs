@@ -160,12 +160,14 @@ async function solveDrainCharge(root) {
 
 async function solveAudit(root) {
   for (let step = 0; step < 2 && root.isConnected; step++) {
-    const prompt = [...root.querySelectorAll("p")].find(node => visible(node) &&
-      (node.textContent || "").trim().length > 20);
-    if (!prompt) return false;
+    const prompts = [...root.querySelectorAll("p")].filter(node => visible(node));
     const buttons = [...root.querySelectorAll("button")].filter(visible);
     const labels = buttons.map(button => (button.textContent || "").trim());
-    const index = findAuditAnswer((prompt.textContent || "").trim(), labels);
+    let index = null;
+    for (const prompt of prompts) {
+      index = findAuditAnswer((prompt.textContent || "").trim(), labels);
+      if (index !== null) break;
+    }
     if (index === null || !buttons[index]) return false;
     buttons[index].click();
     await sleep(240);
