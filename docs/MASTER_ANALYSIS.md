@@ -389,3 +389,14 @@ Detailed report: [Analysis 025](../analyses/025-free-vault-economics.md).
 - Free pending vaults and completed free slots are priority rewards. Gem-paid instant skips and flash-shop offers are disabled by default.
 - The minigame uses random rarity upgrades and a dry-streak helper; exact dry-streak mapping remains unresolved. Open through normal UI, never call resolver with a chosen rarity.
 - Main click handler rejects taps after 14 events in its rolling one-second window; automation must use conservative genuine UI interactions, not fabricated trusted events.
+
+
+## Analysis 026 — daily missions and achievements
+
+Detailed report: [Analysis 026](../analyses/026-daily-missions-and-achievements.md).
+
+- Five daily missions pay 0.75× / 0.90× / 1.05× / 1.10× / 1.25× a base `E=max(700,min(800m,round(netWorth×1.8%)))`.
+- Daily grand chest pays max(2,500, round(E×2.4)), 3 gems and x1.65 for 45 seconds.
+- Inspect-only rival action may satisfy the rival mission; gifts are excluded. Company development is preferred over clan donation for community action, but only when ROI-positive.
+- Claim all eligible achievements in bulk; rewards are free and duplicate guarded.
+- Added unit-tested mission/grand-chest reward calculators.
