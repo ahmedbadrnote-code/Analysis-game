@@ -420,3 +420,7 @@
 ## 2026-12-04 — Analysis 030
 - Corrected observer daily mission state validation to match the game's actual local-calendar day key.
 - Added pure validation helper and regression tests. CI run 47318088180 passed all 29 unit tests and browser bundle checks.
+
+
+## 2026-12-04 — Analysis 031
+- Observer now marks net-worth estimate as partial and surfaces whether the company cache is within the game's 18-minute normal refresh interval. Added tested freshness boundaries. CI run 47318294963 passed (30 tests and browser bundle checks).
