@@ -86,10 +86,10 @@ export function installObserver() {
 
   function normalizeSnapshot(save, companyCache) {
     if (!save) return null;
-    const assets = save.assets || {};
+    const assets = save.assets;
     const gold = assets.GOLD24 || {};
     const companyRows = companyCache.list || [];
-    const holdings = save.playerCompanyHoldings || {};
+    const holdings = save.playerCompanyHoldings;
     const companies = companyRows.map(company => ({
       companyId: String(company.companyId || ""),
       name: String(company.name || ""),
@@ -103,12 +103,13 @@ export function installObserver() {
       updatedAtMs: safeNumber(company.updatedAtMs)
     }));
     const assetValuation = sumOwnedMarketValue(assets);
-    const stockValuation = sumOwnedMarketValue(
-      Object.fromEntries(Object.entries(save.companyStocks || {}).map(([key, item]) => [key, {
-        owned: item?.ownedShares,
-        price: item?.price
-      }]))
-    );
+    const stockCollection = save.companyStocks && typeof save.companyStocks === "object" && !Array.isArray(save.companyStocks)
+      ? Object.fromEntries(Object.entries(save.companyStocks).map(([key, item]) => [key, {
+          owned: item?.ownedShares,
+          price: item?.price
+        }]))
+      : null;
+    const stockValuation = sumOwnedMarketValue(stockCollection);
     const luxuryValuation = sumOwnedMarketValue(save.luxuryAssets);
     const companyHoldingValuation = sumCompanyHoldingValue(holdings, companyRows);
     const assetValue = assetValuation.value;
