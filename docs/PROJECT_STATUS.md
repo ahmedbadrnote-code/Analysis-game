@@ -542,3 +542,15 @@ This is still local-save valuation, not server-authoritative net worth. The obse
 - [x] Verify GitHub Actions run 47319691278: all 37 tests passed and bundle checks/artifact upload succeeded.
 
 Policy: daily claim and wheel remain observe-only until persistence/server settlement is independently verified. The 3-gem streak rescue is not an eligible free action. No live action was executed.
+
+ 
+## Analysis 036 — local save and cloud persistence trace
+- [x] Trace the primary local save, backup and per-user save keys and the save writer.
+- [x] Trace Supabase session identity and cloud hydration through `load_my_cloud_save` plus the `user_saves` fallback.
+- [x] Distinguish awaited `save_player_progress` responses from the page-hide fire-and-forget keepalive request.
+- [x] Trace the `claim_free_game_gems` wrapper and daily streak's conditional server gem-balance reconciliation.
+- [x] Document automation trust consequences and unresolved backend SQL/RLS/atomicity questions in [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md).
+
+Confirmed: the primary local key is `egp_empire_save_v1`; local writes do not prove cloud durability. The awaited cloud path checks RPC errors and an explicit `ok:false` response. The separate page-hide keepalive request ignores its response and is not a success signal. The local owner UID marker is not identity proof. Free streak gems use a separate authenticated `claim_free_game_gems` RPC, but its server implementation is unavailable.
+
+Policy: observer remains read-only. Do not authorize actions from local save/cache or owner-marker values. No RPC or live game action was executed. Backend SQL, RLS, duplicate protection and durability guarantees remain unknown.
