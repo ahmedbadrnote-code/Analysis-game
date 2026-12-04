@@ -33,7 +33,7 @@ This intentionally favors false negatives over false positives. A valid game res
 ## Verification
 
 - Source changes committed to `automation-v1`.
-- GitHub Actions run `47308683747` was triggered by the test commit. Its final result must be checked before marking this fix CI-verified.
+- GitHub Actions run `47308683747` completed successfully: source syntax checks, unit tests, single-file bundle build, bundled syntax check and artifact upload all passed.
 - No live game crisis was triggered and no game state was mutated during this audit.
 
 ## Remaining work
