@@ -554,3 +554,9 @@ Policy: daily claim and wheel remain observe-only until persistence/server settl
 Confirmed: the primary local key is `egp_empire_save_v1`; local writes do not prove cloud durability. The awaited cloud path checks RPC errors and an explicit `ok:false` response. The separate page-hide keepalive request ignores its response and is not a success signal. The local owner UID marker is not identity proof. Free streak gems use a separate authenticated `claim_free_game_gems` RPC, but its server implementation is unavailable.
 
 Policy: observer remains read-only. Do not authorize actions from local save/cache or owner-marker values. No RPC or live game action was executed. Backend SQL, RLS, duplicate protection and durability guarantees remain unknown.
+
+
+### Analysis 036 verification addendum
+- [x] Added explicit local-save presence and local-owner-marker diagnostics to the observer.
+- [x] Observer explicitly reports authenticated identity and cloud persistence as unverified; the local owner marker is never treated as identity proof.
+- [x] GitHub Actions run 47320471009 passed: 37/37 tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
