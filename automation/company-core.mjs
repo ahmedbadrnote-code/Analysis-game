@@ -692,7 +692,7 @@ export function calculateCompanyContractExpectedValue({
   const failureProbability = riskPct / 100;
   const expectedCashNet = successProbability * expectedPayout +
     failureProbability * capitalRequired * 0.45 - capitalRequired;
-  const treasuryRoom = Math.max(0, 25_000_000_000 - treasury);
+  const treasuryRoom = Math.max(0, 250_000_000_000 - treasury);
   const expectedTreasuryDelta = successProbability * Math.min(treasuryReward, treasuryRoom);
   const successSharePrice = Math.min(50_000_000, Math.round(
     sharePrice * (1 + contract.shareBumpPct / 100)
