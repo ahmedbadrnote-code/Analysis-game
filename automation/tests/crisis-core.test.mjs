@@ -27,7 +27,7 @@ test("wire parser extracts only ordered cut colors before exclusions", () => {
 });
 
 test("fake invoice classifier matches exact known suspicious labels", () => {
-  assert.equal(isKnownFakeInvoice("فاتورة «كوباية شاي بـ 40 مليون»"), true);
+  assert.equal(isKnownFakeInvoice("فاتورة «كوباية شاي بـ 40 مليون» 40,000,000 ج.م"), true);
   assert.equal(isKnownFakeInvoice("رواتب الموظفين الشهرية المعتمدة"), false);
 });
 
