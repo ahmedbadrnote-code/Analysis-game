@@ -43,7 +43,12 @@ export function sumOwnedMarketValue(collection) {
       invalidCount++;
       continue;
     }
-    value += owned * price;
+    const itemValue = owned * price;
+    if (!Number.isFinite(itemValue) || !Number.isFinite(value + itemValue)) {
+      invalidCount++;
+      continue;
+    }
+    value += itemValue;
     itemCount++;
   }
   return {
@@ -76,7 +81,12 @@ export function sumCompanyHoldingValue(holdings, companies) {
       invalidCount++;
       continue;
     }
-    value += shares * price;
+    const holdingValue = shares * price;
+    if (!Number.isFinite(holdingValue) || !Number.isFinite(value + holdingValue)) {
+      invalidCount++;
+      continue;
+    }
+    value += holdingValue;
     itemCount++;
   }
   return {
