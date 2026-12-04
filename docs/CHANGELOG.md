@@ -453,3 +453,10 @@
 - Observer now displays local-save presence separately from unverified account identity and cloud persistence.
 - Local owner marker presence is shown as diagnostic metadata only, never as authenticated identity.
 - GitHub Actions run 47320471009 passed all 37 tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
+
+
+## 2026-12-04 — Analysis 037
+- Hardened observer normalization for absent/malformed assets and missing daily reward data.
+- Changed missing vault arrays and Whale Pass expiry from false zero/expired values to unknown.
+- CI run 47320827754 passed source syntax, all 37 unit tests, browser bundle build, bundled syntax and artifact upload.
+- Live browser testing with deliberately incomplete save data remains pending.
