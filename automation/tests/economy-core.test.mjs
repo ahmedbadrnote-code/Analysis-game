@@ -269,3 +269,32 @@ test("project purchase eligibility uses current level cost and rejects insuffici
   assert.equal(evaluateProjectPurchase({ ...base, projectsOwned: { p: 0.5 } }).reason, "invalid_owned_level");
   assert.equal(evaluateProjectPurchase({ ...base, catalogue: [] }).valid, false);
 });
+
+
+test("effective click value and auto-clicker follow distinct verified multiplier chains", async () => {
+  const { calculateEffectiveClickIncome } = await import("../economy-core.mjs");
+  const result = calculateEffectiveClickIncome({
+    baseClickPower: 10, basePassivePerSec: 1000,
+    globalIncomeMultiplier: 2, hypeMultiplier: 2.1, luxuryClickFactor: 1.2,
+    flashEventClickMultiplier: 1.1, policyClickMultiplier: 0.9,
+    starterClickMultiplier: 1.5, vaultBoostMultiplier: 2, autoClickerLevel: 2
+  });
+  const factors = 2 * 1.2 * 1.1 * 0.9 * 1.5 * 2;
+  assert.equal(result.valid, true);
+  assert.ok(Math.abs(result.clickValue - ((10 + 1000 * 0.0012) * factors * 2.1)) < 1e-9);
+  assert.ok(Math.abs(result.autoClickerGrossPerSec - (2 * 0.45 * 10 * factors)) < 1e-9);
+  assert.notEqual(result.clickValue, result.autoClickerGrossPerSec);
+});
+
+test("effective click income applies minimum floor, excludes hype from auto-click and respects bank freeze", async () => {
+  const { calculateEffectiveClickIncome } = await import("../economy-core.mjs");
+  const low = calculateEffectiveClickIncome({ baseClickPower: 0, basePassivePerSec: 0, autoClickerLevel: 1, hypeMultiplier: 2.1 });
+  assert.equal(low.clickValue, 1);
+  assert.equal(low.autoClickerGrossPerSec, 0.45);
+  const frozen = calculateEffectiveClickIncome({ baseClickPower: 100, basePassivePerSec: 1000, autoClickerLevel: 3, bankFrozen: true });
+  assert.equal(frozen.clickValue, 0);
+  assert.equal(frozen.autoClickerGrossPerSec, 0);
+  assert.equal(calculateEffectiveClickIncome({ baseClickPower: null, basePassivePerSec: 1 }).valid, false);
+  assert.equal(calculateEffectiveClickIncome({ baseClickPower: 1, basePassivePerSec: 1, autoClickerLevel: 0.5 }).valid, false);
+});
+
