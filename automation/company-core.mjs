@@ -26,6 +26,11 @@ const BRANCH_CATALOGUE = Object.freeze({
 });
 const EXECUTIVE_COST_MULTIPLIER = Object.freeze({ cfo: 1.9, cto: 2.3, cmo: 2.1 });
 const HQ_COST_MULTIPLIER = Object.freeze({ 2: 2, 3: 6.2, 4: 18, 5: 52 });
+const STRATEGIC_DECISIONS = Object.freeze({
+  rd_sprint: { costShareMult: 120, durationSec: 180, cooldownSec: 240, revenueBoostPct: 24, healthDelta: 5 },
+  viral_marketing: { costShareMult: 165, durationSec: 120, cooldownSec: 210, revenueBoostPct: 38, healthDelta: 2 },
+  expansion_deal: { costShareMult: 240, durationSec: 240, cooldownSec: 330, revenueBoostPct: 30, healthDelta: 6 }
+});
 const EXECUTIVE_EFFECTS = Object.freeze({
   cfo: { revenueBonusPct: 0, payrollDiscountPct: 22 },
   cto: { revenueBonusPct: 20, payrollDiscountPct: 0 },
@@ -492,5 +497,92 @@ export function calculateCompanyEnhancementMarginalValue({
     macroRevenueMultiplier: before.macro.revenueMult,
     macroShiftInSec: before.macro.nextShiftInSec,
     paybackBasis: "current_macro_phase_only"
+  };
+}
+
+
+/**
+ * Values a temporary strategic decision over its exact active interval,
+ * splitting at 15-minute macro boundaries. The action remains best-effort held.
+ */
+export function calculateCompanyStrategicDecisionValue({
+  company,
+  enhancements = {},
+  decisionId,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const decision = STRATEGIC_DECISIONS[decisionId];
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const now = Number(nowMs);
+  const sharePrice = finiteNonNegative(company?.sharePrice);
+  if (!company || company.isBankrupt === true || !decision ||
+      typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
+      !Number.isFinite(now) || now < 0 || sharePrice === null) return null;
+  const active = enhancements.activeDecision;
+  const activeExpiry = finiteNonNegative(active?.expiresAtMs);
+  const cooldownUntil = finiteNonNegative(enhancements.decisionCooldownUntilMs) || 0;
+  if ((active && activeExpiry !== null && activeExpiry > now) || cooldownUntil > now) return null;
+  const durationMs = decision.durationSec * 1000;
+  const expiresAtMs = now + durationMs;
+  const beforeEnhancements = { ...enhancements };
+  const afterEnhancements = {
+    ...enhancements,
+    activeDecision: { type: decisionId, startedAtMs: now, expiresAtMs }
+  };
+  const healthScore = finiteNonNegative(company.healthScore);
+  if (healthScore === null || healthScore > 100) return null;
+  const beforeCompany = company;
+  const afterCompany = {
+    ...company,
+    healthScore: Math.min(100, healthScore + decision.healthDelta)
+  };
+  let cursor = now;
+  let timeWeightedMarginalCashflow = 0;
+  const segments = [];
+  while (cursor < expiresAtMs) {
+    const bucket = Math.floor(cursor / 900_000);
+    const segmentEnd = Math.min(expiresAtMs, (bucket + 1) * 900_000);
+    const segmentSeconds = (segmentEnd - cursor) / 1000;
+    const midpoint = cursor + (segmentEnd - cursor) / 2;
+    const before = calculateCompanyOperatingSnapshot({
+      company: beforeCompany, enhancements: beforeEnhancements, nowMs: midpoint
+    });
+    const after = calculateCompanyOperatingSnapshot({
+      company: afterCompany, enhancements: afterEnhancements, nowMs: midpoint
+    });
+    if (!before || !after) return null;
+    const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
+    timeWeightedMarginalCashflow += marginalNetPerSec * segmentSeconds;
+    segments.push({
+      phase: before.macro.phase,
+      durationSec: segmentSeconds,
+      marginalNetPerSec
+    });
+    cursor = segmentEnd;
+  }
+  const vipFactor = hasTycoonVip ? 0.65 : 1;
+  const cost = Math.max(35_000, Math.round(sharePrice * decision.costShareMult * vipFactor));
+  const netBenefitAfterCost = timeWeightedMarginalCashflow - cost;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  return {
+    decisionId,
+    cost,
+    durationSec: decision.durationSec,
+    cooldownSec: decision.cooldownSec,
+    revenueBoostPct: decision.revenueBoostPct,
+    healthDelta: decision.healthDelta,
+    timeWeightedMarginalCashflow,
+    netBenefitAfterCost,
+    segments,
+    affordable,
+    spendable,
+    eligible: affordable && netBenefitAfterCost > 0,
+    automationEligible: false,
+    persistenceClass: "best_effort_hold"
   };
 }
