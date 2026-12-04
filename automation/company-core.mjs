@@ -856,9 +856,11 @@ export function rankCompanyFoundingSectors({
   const cash = finiteNonNegative(balance);
   const cashReserve = finiteNonNegative(reserve);
   const ownedCount = finiteNonNegative(ownedCompanyCount);
+  const founderShareCount = finiteNonNegative(founderShares);
   const now = Number(nowMs);
   if (typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
       ownedCount === null || !Number.isInteger(ownedCount) ||
+      founderShareCount === null || !Number.isInteger(founderShareCount) || founderShareCount > 10_000 ||
       !Number.isFinite(now) || now < 0) return null;
   const maxOwnedCompanies = hasTycoonVip ? 6 : 3;
   const availableSlots = Math.max(0, maxOwnedCompanies - ownedCount);
