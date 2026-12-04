@@ -115,3 +115,9 @@
 - Added public gift-code normalization/authentication and `Cd` redemption call path, including server-gem synchronization and already-claimed/expired responses.
 - Recorded eight hardcoded one-time compensation entries, achievement threshold constants and deterministic 15-minute sector revenue phases.
 - Backend authorization/RLS, promo RPC implementation, grant authority and atomicity remain open.
+
+
+### V8 follow-up — gem RPC wrappers and referral rewards
+- Added exact client argument shapes and guards for `spend_gems`, `claim_free_game_gems`, and `redeem_public_promo_code`.
+- Recorded referral welcome (+5 gems), per-referral (+10), milestone (+20 at 3; +100 at 10) calculations and `whale_daily` reward source.
+- Clarified that local reward mutation precedes RPC synchronization; server validation, rollback, anti-abuse controls and SQL behavior remain unverified.
