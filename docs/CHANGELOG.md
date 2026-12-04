@@ -45,3 +45,16 @@
 - Recorded partial local handlers for referral gem rewards, daily grand chest, financial-policy cooldown and official compensation; server sync internals remain unavailable.
 - Loan, executive and contract catalogues repeat earlier analyses; financial transaction handler bodies remain unprovided.
 - Wire-cutting puzzle rules are captured without assigning an unproven crisis type.
+
+
+## Analysis 007 — EGP Empire V6 God Mode
+- Date: 2026-12-04.
+- Reported size: 1,735.5 KB, +9.7 KB versus Analysis 006; no hash/build ID proves a distinct deployed release.
+- Added diamond-fever ×2.1 and combo UI evidence; exact activation/stacking logic remains unknown.
+- Added tx quantizer and Gu state-fingerprint composition, plus anti-cheat/leaderboard component inputs; no secure or server-authoritative anti-cheat enforcement is proven.
+- Confirmed nine crisis IDs and generator linkage for vault_wire_defuse; quick-math, virus-firewall and audit details remain incomplete.
+- Added six flash-event templates and configured durations/click/passive multipliers; scheduler and price mutation logic remain unknown.
+- Added Black Swan warning UI, partial weighted wheel prizes, achievement/daily-wheel hook names, luxury/social modal wiring and 10% auction-buff defense mapping.
+- Loan/steal/gift handler bodies, royal-luxury catalogue/formulas, full wheel odds and server authority remain unresolved.
+- Detailed report: analyses/007-egp-empire-blueprint-v6-god-mode.md.
+- Next baseline: Analysis 007; analysis-only until explicit «خلصت».
