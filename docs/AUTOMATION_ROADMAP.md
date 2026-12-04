@@ -129,3 +129,7 @@ The click-value and auto-click streams are now source-aligned in a pure helper. 
 ## Analysis 042 update — catalogue and tax model
 
 The full 25-entry upgrade catalogue is now available as a versioned source snapshot. The complete tax/overhead formula is documented, with a strict input gate added. Next ROI models must distinguish passive projects, click upgrades (manual activity/session horizon), and special upgrades; do not rank them using one generic income delta.
+
+## Analysis 043 update — passive project ROI
+
+A passive-project-only marginal after-tax ROI helper now exists. Next validate its outputs against real read-only game snapshots; then model click upgrades using observed active click rate/session horizon and special upgrades individually. Do not mix these categories in one generic score.
