@@ -707,3 +707,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added regression tests; no trades or purchases are performed.
 - Report: `analyses/051-fee-reducer-marginal-value.md`.
 - CI verification: run [#138](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47337276066) passed; 62/62 tests and all syntax, bundle and artifact checks succeeded.
+
+
+## Analysis 052 — browser runtime evidence boundaries
+- [x] Added read-only browser visibility, online-hint and document-readiness signals.
+- [x] Kept busy/modal, authenticated identity, cloud persistence and live game-state verification explicitly unknown.
+- [x] Added tests for known and unknown browser signals.
+- [x] Preserved fail-closed scheduler behavior; no executor or game mutation was enabled.
+- Report: `analyses/052-browser-runtime-evidence-boundaries.md`.
+- [ ] Inspect the CI run for this change before marking verification complete.
