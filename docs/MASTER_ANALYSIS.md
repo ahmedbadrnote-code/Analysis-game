@@ -552,3 +552,12 @@ Detailed report: [Analysis 047](../analyses/047-insider-radar-reward-and-crisis-
 - Each level adds 3 seconds to crisis deadlines. VIP crisis radar separately adds 5 seconds.
 - Quiz penalty percentage and quiz duration do not use insider-radar level.
 - The reward benefit is probabilistic/cap-sensitive; the time benefit is defensive and is not treated as direct cash income. No purchase or live event was performed.
+
+## Analysis 048 — hype-stabilizer measured marginal value
+
+Detailed report: [Analysis 048](../analyses/048-hype-stabilizer-measured-marginal-value.md).
+
+- Source sets fever duration to 11 seconds plus 2 seconds per level.
+- The periodic hype decay multiplier is `max(0.42, 1 - level × 0.14)`; at catalogue max level 4 it is 0.44.
+- Added a gross active-click marginal calculator using observed fever frequency and accepted click rate. The exact +2 seconds is valued; decay-related uptime is counted only when explicitly measured from comparable sessions.
+- No live click, fever activation, purchase or game mutation is performed.
