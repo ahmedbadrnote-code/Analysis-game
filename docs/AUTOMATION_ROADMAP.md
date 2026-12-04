@@ -125,3 +125,7 @@ The source-level project purchase cost and eligibility rules are now documented 
 
 The click-value and auto-click streams are now source-aligned in a pure helper. Auto-click excludes hype and the passive-income additive term, an important distinction for ROI. The helper is not wired to live observer data and cannot authorize upgrades.
 
+
+## Analysis 042 update — catalogue and tax model
+
+The full 25-entry upgrade catalogue is now available as a versioned source snapshot. The complete tax/overhead formula is documented, with a strict input gate added. Next ROI models must distinguish passive projects, click upgrades (manual activity/session horizon), and special upgrades; do not rank them using one generic income delta.
