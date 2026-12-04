@@ -134,3 +134,19 @@ Block 3 adds integration evidence but does not provide new loan/steal/gift handl
 Analysis 009 adds real client-side company-control and acquisition paths. The hostile threshold's exact helper body, dividend settlement conversion, server-side authorization and advertised 24-hour acquisition protection remain unverified.
 
 Potential edge case recorded: purchase handler's hostile-holder condition does not visibly require an empty hostile_holder_id; another qualifying buyer may overwrite the single hostile metadata record. Backend enforcement and treatment of the previous holder's shares remain unknown.
+
+
+## Analysis 010 received — V8 gem codes, promos, RPCs and secret rewards
+- [x] Record 16 extracted Supabase RPC names and 21 table names.
+- [x] Analyze public promo-code RPC client path and preconditions.
+- [x] Analyze store-code and compensation-code response handling.
+- [x] Record VIP entitlement cache keys, UID check, selected item normalization and unresolved hash-like mapping.
+- [x] Record gem-service price catalogue and directly visible wrappers.
+- [x] Analyze Whale Pass daily reward wrapper and nearby timed-boost helper without assuming an unshown promo call site.
+- [x] Record VIP admin order/code/compensation reads and partial approval flow.
+- [x] Create Analysis 010 report and update master analysis/changelog/status.
+- [ ] Inspect Supabase SQL definitions, schemas, grants and RLS policies where available.
+- [ ] Trace all RPC call sites and complete promo/store validation, gem charge/refund and admin approval flows.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+V8 is a distinct, smaller client bundle by filename/size, but chronology and feature-removal claims remain unproven without build hashes or deployment metadata.
