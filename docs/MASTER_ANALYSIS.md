@@ -562,4 +562,4 @@ Detailed report: [Analysis 048](../analyses/048-hype-stabilizer-measured-margina
 - Added a gross active-click marginal calculator using observed fever frequency and accepted click rate. The exact +2 seconds is valued; decay-related uptime is counted only when explicitly measured from comparable sessions.
 - No live click, fever activation, purchase or game mutation is performed.
 
-- CI verification: run [#125](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336199212) passed all 57 tests and the source/bundle/artifact checks.
+- CI verification: run [#128](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336319864) passed all 57 tests and the source/bundle/artifact checks.
