@@ -96,8 +96,10 @@ export function installObserver() {
 
   function normalizeSnapshot(save, companyCache) {
     if (!save) return null;
-    const assets = save.assets;
-    const gold = assets.GOLD24 || {};
+    const assets = save.assets && typeof save.assets === "object" && !Array.isArray(save.assets)
+      ? save.assets
+      : null;
+    const gold = assets?.GOLD24 || {};
     const companyRows = companyCache.list || [];
     const holdings = save.playerCompanyHoldings;
     const companies = companyRows.map(company => ({
@@ -138,8 +140,8 @@ export function installObserver() {
     const balance = safeNumber(save.balance);
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
-    const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : [];
-    const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : [];
+    const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
+    const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : null;
     const today = localDayKey();
     const dailyReward = save.dailyReward;
     const dailyRewardAvailability = getDailyRewardAvailability(dailyReward, today);
@@ -179,11 +181,11 @@ export function installObserver() {
       dailyRewardStateValid: dailyRewardAvailability.valid,
       dailyClaimAvailable: dailyRewardAvailability.dailyClaimAvailable,
       wheelAvailable: dailyRewardAvailability.wheelAvailable,
-      streakDay: safeNumber(dailyReward.streakDay),
-      pendingVaultCount: pendingVaults.length,
-      vaultSlotCount: vaultSlots.length,
-      readyVaultSlotCount: vaultSlots.filter(slot => slot && slot.unlockAtMs > 0 && Date.now() >= slot.unlockAtMs).length,
-      whalePassActive: Number(save.whalePassExpiresAtMs || 0) > Date.now(),
+      streakDay: safeNumber(dailyReward?.streakDay),
+      pendingVaultCount: pendingVaults === null ? null : pendingVaults.length,
+      vaultSlotCount: vaultSlots === null ? null : vaultSlots.length,
+      readyVaultSlotCount: vaultSlots === null ? null : vaultSlots.filter(slot => slot && slot.unlockAtMs > 0 && Date.now() >= slot.unlockAtMs).length,
+      whalePassActive: save.whalePassExpiresAtMs == null ? null : Number(save.whalePassExpiresAtMs) > Date.now(),
       whalePassExpiresAtMs: safeNumber(save.whalePassExpiresAtMs),
       unlockedAchievementCount: Array.isArray(save.unlockedAchievements) ? save.unlockedAchievements.length : 0,
       claimedAchievementCount: Array.isArray(save.claimedAchievements) ? save.claimedAchievements.length : 0,
@@ -232,8 +234,8 @@ export function installObserver() {
       "<div>الجواهر: <b>" + money(snapshot.gems) + "</b> — الذهب: <b>" + money(snapshot.goldGrams) + " جم</b></div>" +
       "<div>المهام اليومية: <b>" + missions + "</b></div>" +
       "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable === null ? "غير معروف" : snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable === null ? "غير معروف" : snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
-      "<div>الخزائن: <b>" + snapshot.pendingVaultCount + " جاهزة</b> — خانات مكتملة: <b>" + snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount + "</b></div>" +
-      "<div>Whale Pass: <b>" + (snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
+      "<div>الخزائن المعلقة: <b>" + (snapshot.pendingVaultCount === null ? "غير متاح" : snapshot.pendingVaultCount) + "</b> — الخانات الجاهزة: <b>" + (snapshot.readyVaultSlotCount === null ? "غير متاح" : snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount) + "</b></div>" +
+      "<div>Whale Pass: <b>" + (snapshot.whalePassActive === null ? "غير متاح" : snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
       "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
       "<div style=\"color:#fbbf24\">تقدير الثروة جزئي؛ لا يُستخدم وحده لاتخاذ قرار مالي.</div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
