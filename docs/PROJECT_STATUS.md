@@ -91,3 +91,15 @@ Additional V6 evidence: 21 achievement entries, 17 rank thresholds, five sector 
 - The displayed block contains React synthetic-event constructors/runtime helpers. The names Cc, Ua, Lr, kn, Sc and Rc are false-positive matches in this excerpt.
 - The other two candidate regions per function were not provided as source excerpts. Their contents remain unknown.
 - No new transaction implementation, loan lifecycle or authoritative server behavior has been verified. Analysis 005 remains the current source for static loan terms and previously captured client-side steal/gift rules.
+
+
+### Analysis 008 — V7 Block 2 received
+- [x] Receive second source window for the six targeted loan/steal/gift callbacks.
+- [x] Confirm the six identifiers in game-hook callback assignments and returned API; distinguish this from the earlier React-runtime false-positive window.
+- [x] Append verified client-side handler bodies to the existing Analysis 008 report.
+- [x] Update master analysis and changelog with the correction and new findings.
+- [x] Verify report and all three central documents after the updates.
+- [ ] Trace the separate interest-accrual, overdue/default/liquidation and backend transaction paths.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+Block 2 confirms loan principal/fee/net-proceeds handling, full repayment and five-minute cooldown, gem rescue state changes, sender gift shield, incoming gift/steal reconciliation, wheel prize effects, royal-luxury purchase/upgrade flow, local chest/mission guards, whale-pass/referral rewards and compensation application. All are client-side evidence; server-authoritative settlement remains unverified.
