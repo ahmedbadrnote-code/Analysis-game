@@ -51,3 +51,18 @@ Detailed report: [Analysis 006](../analyses/006-egp-empire-blueprint-v6.md).
 - Referral, daily chest, policy cooldown and official-compensation local handlers are partially visible; follow-up gem sync calls exist, but the sync implementation/server authority is not included.
 - Loan catalogue, executive bonuses and contract definitions repeat prior findings. No loan/steal/gift transaction handler body is newly exposed; server-authoritative money movement remains unresolved.
 - Wire-cutting puzzle rules are visible but their enclosing crisis mapping/outcome is incomplete.
+
+
+## Analysis 007 — V6 God Mode additions
+
+Detailed report: [Analysis 007 — V6 God Mode](../analyses/007-egp-empire-blueprint-v6-god-mode.md).
+
+- Reported bundle size: 1,735.5 KB, +9.7 KB versus Analysis 006 (1,725.8 KB). No hash/build ID or full raw bundle proves a distinct deployed release.
+- Fever UI displays diamond-explosion ×2.1 and combo count; activation threshold, combo timing/reset, multiplier scope and stacking remain unknown.
+- Anti-cheat/leaderboard excerpt exposes lossy numeric quantization and a composite state fingerprint string, plus antiCheatFlagged and server-truth-sync inputs. Enforcement, server verification and cryptographic integrity are not established.
+- Nine crisis IDs are explicitly enumerated. The generator links the Y1 wire-rule selection to vault_wire_defuse; quick-math and virus-firewall branches remain truncated.
+- Six flash-event templates expose durations and click/passive multipliers. Scheduler, overlap rules and actual market-price mutations remain unknown.
+- Black Swan warning UI describes falling company stocks/BYTC and rising gold; trigger and price mutations are not shown.
+- Partial weighted wheel prizes, achievement/daily-wheel hook names, profile-modal luxury/social wiring and a 10% auction-buff defense field are captured.
+- Loan/steal/gift transaction bodies, royal-luxury catalogue/formulas, complete wheel odds and backend authority remain unresolved.
+- Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
