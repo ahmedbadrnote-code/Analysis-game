@@ -148,3 +148,11 @@
 - Documented vault-state defaults/normalization, pending-vault and slot limits, 30-minute boost cap, DDA normalization and dry-streak modal wiring.
 - Added six visible daily-wheel entries and reconfirmed the six flash templates; full wheel contents and selection logic remain unknown.
 - Corrected the Part 1 BTC base-price conversion: `435e4` is 4,350,000, not 43,500.
+
+### V9 Full X-Ray — Part 2 continuation: anti-cheat and leaderboard
+- Added the `Zd` composite player-state fingerprint inputs and identified the missing quantizer/helper definitions.
+- Recorded the 95% local-vs-cloud `totalEarned` stale-overwrite guard, conditional on the visible bankruptcy/forced-path logic.
+- Traced client-side `br(...).allowed` checks into the `save_player_progress` RPC path and its explicit rejection/server-truth response handling.
+- Confirmed the community/profile hook receives `antiCheatFlagged`, without inferring an enforcement consequence.
+- Recorded partial fever/combo JSX showing ×2.1 copy; operational click/fever behavior remains unprovided.
+- Taxes, stages, companies, clan wars and auctions were not covered by the actual excerpts received in this continuation. Backend anti-cheat, RPC SQL/RLS and helper definitions remain open.
