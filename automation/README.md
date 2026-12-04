@@ -47,10 +47,13 @@ An action will not be enabled until its preconditions, exact cost, persistence b
 - Server-state verifier / reconciliation
 - Safety controller, dry-run, logs and recovery
 
-Latest verified build/test run: `47318294963` (syntax checks, bundle build, 30 unit tests, artifact upload succeeded).
+Previous verified baseline: run `47318294963`.
 
 
-Latest verified run: GitHub Actions run 47318657473 completed successfully. It includes strict observer number parsing, 31 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload.
 
 
-Latest verified run: GitHub Actions run 47318891919 completed successfully with 32 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. The planner requires explicit persistence, game-state and account-identity verification; the observer-only build does not yet satisfy these mutation gates.
+
+
+
+
+Latest verified build: GitHub Actions run `47319437155` passed all 36 unit tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. Portfolio valuation reports incomplete coverage and remains a lower-bound local estimate. Scheduler still requires persistence, state and identity trust gates; no general executor is enabled.
