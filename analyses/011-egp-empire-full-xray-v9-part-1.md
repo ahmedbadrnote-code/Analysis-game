@@ -657,3 +657,80 @@ Unresolved:
 - The full companies/wealth/community subviews and their actual data/action logic.
 
 Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
+
+
+## V10 UI GPS Map — Part 1 continuation (new excerpts)
+
+### 42. Daily flash offers and clan-solidarity vault: API exposure only
+The supplied buyDailyFlashOffer window is a fragment of the returned game API object. It confirms that the hook exposes:
+- buyDailyFlashOffer as a callable action;
+- claimClanDailySolidarityVault as a callable action;
+- neighboring vault actions (resolveVaultReward, startVaultSlotCountdown, claimReadyVaultSlot, skipVaultSlotWithGems) and external-boost synchronization methods.
+
+This fragment does not include the function bodies, arguments, return contracts, offer catalogue, gem prices, purchase guards, daily limits, clan eligibility checks, reward values or server/RPC paths. The Wikipedia thumbnail helper that follows is a separate profile-image utility with in-memory promise/result caches and English-then-Arabic Wikipedia summary lookup; it is not evidence about the daily Flash Shop or clan-vault economy.
+
+### 43. FX market controls and maintenance-status polling
+The FX UI excerpt visibly includes:
+- A sell-to-EGP button whose displayed amount is price × (1 - feeFactor) using the local variables in the component; the exact fee-factor source and trade handler are outside this window.
+- A “convert to gold” button whose title describes converting all held USD, EUR and SAR directly into 24-karat gold. The button is visually enabled when the local variable g is at least 10. The excerpt does not define g, so its unit/meaning and whether this condition represents a minimum aggregate amount must remain unresolved.
+
+The same supplied window includes an incidental maintenance-status component:
+- Reads the maintenance_status row from globals.
+- Uses local-storage cache key egp_empire_maintenance_cache_v1.
+- Sets Pp = 900000 ms (15 minutes) as the non-forced refresh freshness interval and Fp = 15000 ms (15 seconds) for an admin forced-refresh throttle.
+- Normalizes enabled/start/end/reason/update metadata; invalid or expired intervals resolve to disabled state.
+- Polling is delayed on visibility/maintenance guards and network availability; a visibility-change listener can trigger refresh. The shown component marks active maintenance for non-admin clients.
+
+This is client-side status display/cache behavior. It does not establish server maintenance enforcement or whether every financial RPC is blocked during maintenance.
+
+### 44. Global-stock UI: visible 25% single-stock concentration ceiling
+The global-stock card displays a “single-stock concentration limit” indicator as currentPercent / 25%, with a warning state when the local le flag is true. The displayed percentage is derived from the card's local holding-value calculation; the excerpt shows ownedShares × price as the selected holding value and a denominator based on the maximum of balance/portfolio-related local values. The exact definitions of all denominator inputs are not present, so the precise concentration denominator should not be generalized beyond the UI's stated single-stock concentration label.
+
+When the concentration warning is active, both buy buttons are disabled:
+- Buy 10% of the local available amount.
+- Buy 25% of the local available amount.
+
+The UI also disables these buttons when the local available amount is below 10. Sell-half and sell-all controls remain exposed when shares are owned; the sell-all label displays an estimated proceeds value after the visible fee factor. The selected stock card shows dividend per share per second and, when shares are owned, an estimated per-second income equal to ownedShares × dividendPerSharePerSec.
+
+The list visibility logic allows a stock to appear when unlocked by the earned threshold or already owned; it also progressively previews a subsequent stock when a prior unlock threshold reaches the visible 45% preview condition. This is UI filtering only. The excerpt does not show the trade handlers, server enforcement of the 25% concentration ceiling, settlement cadence or whether displayed dividends are credited in real time.
+
+### 45. Upgrades/projects panel: categories, visibility and affordability calculation
+The upgrades component defines three sections:
+- click: click-strength upgrades;
+- project: passive-income projects;
+- special: special strategic skills.
+
+For each item, the visible UI computes the next cost through $f(baseCost, costMultiplier, currentLevel). It counts an item as affordable when the player's local balance is at least that computed cost, subject to the visible max-level/invalid-cost check.
+
+Visibility is not simply “all items after unlock”: the fragment shows several progressive preview rules based on earned thresholds, the preceding item threshold and current owned level. Existing levels and prestige-like state can also affect visibility. The UI filters by the selected category and can calculate visible/affordable counts per category and overall.
+
+When the panel is configured with both projects and companies, a second tab is offered for companies. If the local s permission/state is false, selecting it triggers a lock feedback instead of switching; otherwise it changes the selected subview. The source window does not include the upgrade purchase handler, exact $f formula, the underlying catalogue in this component, effect application, or server-side purchase validation.
+
+### 46. Stages/tax modal: financial-policy selector integration
+The separately supplied StagesAndTaxModal-CxPXVCK0.js excerpt confirms:
+- The modal receives taxProfile, policyCooldownUntilMs, current time and an onSelectPolicy callback.
+- It calculates and displays remaining cooldown as max(0, ceil((cooldownUntilMs - now)/1000)).
+- It formats idle-cash tax per minute from idleCashTaxPerSec × 60, and displays operating cost per second.
+- The policy-selection wrapper calls onSelectPolicy(policyId) and renders the returned {ok, message} as local feedback.
+- The UI has separate “stages” and “tax” tabs and shows the current stage count/current bracket name.
+
+This establishes the modal-to-parent callback contract and displayed cooldown, not the policy catalogue, policy multipliers, actual cooldown duration, mutation/persistence sequence or server authority. The Dt/Et imports are references to definitions in the main bundle; their import names alone do not supply those definitions here.
+
+### 47. Confirmed vs unresolved — V10 continuation
+Confirmed from the new excerpts:
+- Daily Flash offer purchase and clan-solidarity vault claim are exposed through the game API, but their bodies are absent.
+- FX UI offers sell-to-EGP and a bulk USD/EUR/SAR-to-24K-gold conversion control; the latter is visually gated by an unresolved local value g >= 10.
+- The client maintenance component reads globals.maintenance_status, caches normalized status locally, and uses visible 15-minute freshness / 15-second admin forced-refresh intervals.
+- Global-stock UI communicates a 25% single-stock concentration ceiling, disables buy controls in the warning state, and displays per-share/per-holding dividend estimates.
+- Upgrades are grouped into click, passive project and special-skill categories, with next-cost/affordability and progressive unlock-preview calculations.
+- The stages/tax modal displays cooldown and tax/cost metrics and forwards policy selection to a callback that returns an {ok, message} result.
+
+Still unresolved:
+- buyDailyFlashOffer and claimClanDailySolidarityVault implementations, offers, prices, eligibility and reward settlement.
+- FX trade/conversion handler bodies, the meaning/unit of g, and authoritative fee/conversion calculations.
+- Server-side maintenance enforcement and exact behavior of all RPCs while maintenance is active.
+- Exact stock concentration denominator, buy/sell handlers, 25% enforcement authority and dividend crediting/settlement.
+- $f next-upgrade cost formula, purchase handler, catalogue-to-effect wiring and server validation.
+- Financial-policy definitions, policy multipliers, mutation handler, cooldown length and persistence/authority.
+
+Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
