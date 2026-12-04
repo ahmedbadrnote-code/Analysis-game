@@ -314,3 +314,13 @@ Detailed report: [Analysis 018](../analyses/018-dragon-bot-reference-audit.md).
 - Retain concepts only: controls, logs, cooldown awareness, task serialization, priority scheduling and ROI comparison. Reimplement them in separate modules.
 - Do not copy the old bot's fixed market thresholds, company planner or risky financial automation.
 - The replacement remains observer-only at v0.1.0-dev; no game actions were executed.
+
+
+## Analysis 019 — daily streak and lucky wheel
+
+Detailed report: [Analysis 019](../analyses/019-daily-streak-and-wheel-audit.md).
+
+- Daily streak is a 7-day cycle, with day-7 reward including 10 gems, 6g gold, timed boosts/shield and a guaranteed legendary vault. Cash is based on balance percentage with a day-specific floor and a global cap.
+- Lucky wheel has eight weighted prizes (weights total 100); the UI selects randomly client-side and the main callback applies the selected reward locally.
+- Daily streak gem rewards call a gem synchronization helper; the inspected wheel callback has no separate server reward RPC. Both require cloud-save/server reconciliation before being treated as durable.
+- Free daily claim and wheel are priority automation candidates after normal UI interaction and persistence checks. Gem-based streak rescue remains disabled by default.
