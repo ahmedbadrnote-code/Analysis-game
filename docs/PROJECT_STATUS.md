@@ -231,3 +231,19 @@ Part 2 is still a targeted excerpt set, not a complete audit. Repeated tables ar
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 This continuation confirms a client-side anti-cheat eligibility gate and server-RPC save path, but not secure server-side enforcement. The project remains analysis-only.
+
+### Analysis 011 — V9 Full X-Ray Part 2 continuation: anomalies, taxes, stages and companies
+- [x] Analyze admin anomalous-player aggregation and the visible isAnomalous exclusion from today's leaders.
+- [x] Record the admin UI >50T EGP anomaly label and confirmation cleanup interaction without claiming database deletion.
+- [x] Derive the visible Ct investment shield, gold-backed idle-cash allowance, VIP/extra discount multipliers, idle tax and operating overhead formulas.
+- [x] Record all visible feature-unlock click/earned constants and distinguish them from the incomplete 20-stage table.
+- [x] Trace founder buyback and RPC-first company-sale client handlers, including the 2,000-share floor and conditional delete fallback.
+- [x] Append sections 22–26 to Analysis 011 and update master analysis/changelog.
+- [ ] Obtain anomalous predicate, cleanup handler, complete analytics aggregation and backend policies.
+- [ ] Obtain xt bracket values, St tax policies, cooldown handler and tax authority.
+- [ ] Obtain all 20 stage records and complete wealth-stage thresholds.
+- [ ] Obtain max-owned-company calculation, dividend formula/cap, buyback helper and sale RPC implementation/valuation.
+- [ ] Receive actual clan-war and auction source bodies; current excerpts contain no such implementation.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+The extraction headings overstate some supplied windows: player-company cap/dividend cap values, clan wars and auctions were not actually present. All conclusions remain limited to visible client code; backend enforcement is unverified.
