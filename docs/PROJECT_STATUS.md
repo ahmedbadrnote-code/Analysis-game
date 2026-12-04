@@ -588,3 +588,11 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 ### Analysis 038 verification
 - [x] GitHub Actions run 47321894769 passed: 40/40 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Live browser integration with a known game state remains pending; no live decision authorization.
+
+
+## Analysis 039 — global income and starter boost
+- [x] Traced global multiplier components: card cashback, three VIP entitlements, clan income cap, temporary boosts cap and active penalty.
+- [x] Traced starter boost boundary: 180 seconds, click ×1.5 and passive ×1.35.
+- [x] Added pure global multiplier and starter boost helpers; corrected passive model naming to starter boost.
+- [x] CI run 47322237504 passed 42/42 tests, syntax, browser bundle, bundled syntax and artifact upload.
+- [ ] Observer capture/provenance for these inputs and live browser verification remain open.
