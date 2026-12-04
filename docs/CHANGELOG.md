@@ -478,3 +478,11 @@
 - Added exact global income multiplier helper with cashback, VIP, clan cap, temporary boost cap and penalty.
 - Added the exact three-minute starter boost helper and corrected passive helper terminology.
 - CI run 47322237504 passed 42/42 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 040 — project catalogue and purchase eligibility
+- Verified `Ft` catalogue fields and the actual `buyProject` callback.
+- Confirmed exact exponent/floor cost rule, first-purchase unlock gate, prestige/owned-level bypass, max-level check and balance check.
+- Added `evaluateProjectPurchase` read-only helper and tests for eligibility and malformed inputs.
+- No live purchase, RPC or cloud-settlement claim. Server authority remains unresolved.
+- Report: `analyses/040-project-catalogue-and-purchase-eligibility.md`.
