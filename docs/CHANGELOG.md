@@ -460,3 +460,10 @@
 - Changed missing vault arrays and Whale Pass expiry from false zero/expired values to unknown.
 - CI run 47320827754 passed source syntax, all 37 unit tests, browser bundle build, bundled syntax and artifact upload.
 - Live browser testing with deliberately incomplete save data remains pending.
+
+
+## 2026-12-04 — Analysis 038
+- Audited the actual passive-income multiplier chain against the verified main bundle.
+- Confirmed project synergy affects project income only; company/stock dividends are added afterward.
+- Added `calculateEffectivePassiveIncome` with separate auto-click, operating-cost, idle-tax and loan-drag components.
+- Added unit coverage for multiplier order, missing inputs and bank freeze. Live decision integration remains gated.
