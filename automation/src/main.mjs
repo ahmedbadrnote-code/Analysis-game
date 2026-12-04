@@ -1,6 +1,7 @@
 import { installObserver } from "./observer.mjs";
 import { installCrisisAdapter } from "../crisis-adapter.mjs";
 import { selectNextAction } from "../decision-core.mjs";
+import * as economy from "../economy-core.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -12,6 +13,7 @@ const crisis = installCrisisAdapter({
 const api = {
   ...observer,
   crisis,
+  economy,
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
@@ -22,6 +24,14 @@ const api = {
   },
   plan(candidates, context) {
     return selectNextAction(candidates, context);
+  },
+  help() {
+    return {
+      monitor: "start() / stop() / collect()",
+      crisis: "enableCrisisSolver() / disableCrisisSolver()",
+      planning: "plan(candidates, context) returns a candidate only; it never executes actions",
+      safety: "No general action executor is enabled in this build."
+    };
   },
   status() {
     return {
