@@ -653,3 +653,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Report: `analyses/045-special-upgrade-effects.md`.
 
 - CI verification: run [#115](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47327885226) passed; 53/53 tests and all syntax, browser bundle and artifact steps succeeded.
+
+
+## Analysis 046 — passive-synergy special-upgrade value
+- [x] Confirmed the +5% per-level bonus applies only to project income; dividends are added after synergy.
+- [x] Added a strict marginal-value wrapper that values only the next 5% increment and reuses the verified passive tax/overhead model.
+- [x] Added regression tests for project-only increment, incomplete inputs and max level.
+- [x] Kept the helper advisory; no live purchase or action authorization.
+- [ ] Trace insider-radar reward/time effects and hype-stabilizer fever uptime before assigning either a cash ROI.
+- Report: `analyses/046-passive-synergy-special-upgrade-value.md`.
