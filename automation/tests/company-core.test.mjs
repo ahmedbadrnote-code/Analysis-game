@@ -7,7 +7,8 @@ import {
   calculateCompanyHiringMarginalValue,
   calculateCompanyDivisionUpgradeMarginalValue,
   calculateCompanyMaintenanceMarginalValue,
-  calculateCompanyFounderDividendPolicy
+  calculateCompanyFounderDividendPolicy,
+  calculateCompanyEnhancementMarginalValue
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -278,4 +279,61 @@ test("company dividend policy rejects incomplete ownership and profit inputs", (
   assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: null, founderShares: 1, totalShares: 100 }), null);
   assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: 1, founderShares: 101, totalShares: 100 }), null);
   assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: 1, founderShares: 1, totalShares: 100, currentPolicy: "invalid" }), null);
+});
+
+
+test("HQ, branch and executive models use verified cost catalogues and operating effects", () => {
+  const common = {
+    company: { ...baseCompany, sectorId: "food_retail", employees: 10, healthScore: 90 },
+    enhancements: { hqLevel: 1, branches: [], executives: [] },
+    balance: 20_000_000,
+    reserve: 1_000_000,
+    nowMs: 1_000_000
+  };
+  const hq = calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "hq"
+  });
+  const branch = calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "branch", enhancementId: "alexandria"
+  });
+  const cfo = calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "executive", enhancementId: "cfo"
+  });
+  assert.equal(hq.cost, 400_000 * 2);
+  assert.equal(hq.healthDelta, 8);
+  assert.equal(branch.cost, 400_000 * 2.8);
+  assert.equal(branch.healthDelta, 5);
+  assert.equal(cfo.cost, 400_000 * 1.9);
+  assert.ok(cfo.afterNetProfitPerSec > cfo.beforeNetProfitPerSec);
+  for (const item of [hq, branch, cfo]) {
+    assert.equal(item.automationEligible, false);
+    assert.equal(item.persistenceClass, "best_effort_hold");
+    assert.equal(item.paybackBasis, "current_macro_phase_only");
+  }
+});
+
+test("HQ, branch and executive marginal models apply VIP discount and reject duplicate or maxed enhancements", () => {
+  const common = {
+    company: { ...baseCompany, sectorId: "food_retail", employees: 10, healthScore: 90 },
+    enhancements: { hqLevel: 5, branches: ["alexandria"], executives: ["cfo"] },
+    balance: 20_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  assert.equal(calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "hq"
+  }), null);
+  assert.equal(calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "branch", enhancementId: "alexandria"
+  }), null);
+  assert.equal(calculateCompanyEnhancementMarginalValue({
+    ...common, enhancementType: "executive", enhancementId: "cfo"
+  }), null);
+  const vip = calculateCompanyEnhancementMarginalValue({
+    ...common,
+    enhancements: { hqLevel: 1, branches: [], executives: [] },
+    enhancementType: "hq",
+    hasTycoonVip: true
+  });
+  assert.equal(vip.cost, Math.round(400_000 * 2 * 0.65));
 });
