@@ -172,3 +172,14 @@ Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-ful
 - Royal-luxury levels merge/normalize to integer 1–5. Active auction-buff fields are clamped (passive 0–60%, tax 0–35%, market fee 0–40%, defense 0–25%) and expiry is capped at eight days from normalization time. Purchase/upgrade prices and buff-consumption formulas remain unknown.
 - Achievement and daily-grand-chest claim functions are exposed in the returned game API, but handler bodies and reward tables are absent.
 - Detailed addendum: `analyses/011-egp-empire-full-xray-v9-part-1.md`. Continue analysis only until explicit «خلصت».
+
+
+## V10 UI GPS Map — Part 1: main navigation, vault tray, markets and upgrades
+Detailed report: [Analysis 011 — V9/V10 cumulative X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), sections 35–41.
+
+- Mapped visible bottom navigation for click, projects/upgrades, market, player companies and community/wealth, including feature-gated rendering and notification indicators.
+- Markets route to FX or bank/loans. The FX child receives asset/trading inputs and callbacks; the bank child receives loan, freeze and tax-notice state and loan/tax action callbacks.
+- Companies route to player companies or global exchange. The player-company child receives holdings, enhancements, max-owned-company and dividend/sec values; their formulas are not included.
+- The vault tray appears for marquee access or when pending vaults/slots exist, and receives pending/slot state, gem balance, boost state and open/start/skip/claim callbacks.
+- The header exposes conditional profile/property-market, gems and VIP shortcuts.
+- Flash Shop internals, project-upgrade mechanics, tax-policy definitions/cooldown enforcement and vault callback implementations were not supplied. This is UI-routing evidence only; continue analysis until explicit «خلصت».
