@@ -13,6 +13,7 @@ import {
   calculateTaxProfile,
   calculateVerifiedTaxProfile,
   calculateProjectMarginalNetIncome,
+  calculateClickUpgradeMarginalValue,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -359,4 +360,31 @@ test("project marginal ROI fails closed for incomplete or unaffordable snapshots
   assert.equal(frozen.valid, true);
   assert.equal(frozen.marginalNetPerSec, 0);
   assert.equal(frozen.paybackSeconds, Infinity);
+});
+
+
+test("click upgrade value combines measured manual clicks and incremental auto-clicker power", () => {
+  const result = calculateClickUpgradeMarginalValue({
+    baseClickPower: 10, basePassivePerSec: 1000, clickBonus: 5,
+    manualClicksPerSec: 2, autoClickerLevel: 3,
+    globalIncomeMultiplier: 1.5, hypeMultiplier: 2,
+    luxuryClickFactor: 1.1, flashEventClickMultiplier: 1,
+    policyClickMultiplier: 1, starterClickMultiplier: 1,
+    vaultBoostMultiplier: 1, sessionSeconds: 3600
+  });
+  assert.equal(result.valid, true);
+  assert.ok(Math.abs(result.marginalClickValue - 16.5) < 1e-9);
+  assert.ok(Math.abs(result.marginalAutoClickPerSec - 2.475) < 1e-9);
+  assert.ok(Math.abs(result.marginalGrossPerSec - (33 + 2.475)) < 1e-9);
+  assert.ok(Math.abs(result.sessionValue - result.marginalGrossPerSec * 3600) < 1e-8);
+});
+
+test("click upgrade value requires measured activity and treats bank freeze as zero", () => {
+  const base = { baseClickPower: 1, basePassivePerSec: 0, clickBonus: 2,
+    manualClicksPerSec: 1, autoClickerLevel: 1, sessionSeconds: 60 };
+  assert.equal(calculateClickUpgradeMarginalValue({ ...base, manualClicksPerSec: null }).valid, false);
+  const frozen = calculateClickUpgradeMarginalValue({ ...base, bankFrozen: true });
+  assert.equal(frozen.valid, true);
+  assert.equal(frozen.marginalGrossPerSec, 0);
+  assert.equal(frozen.sessionValue, 0);
 });
