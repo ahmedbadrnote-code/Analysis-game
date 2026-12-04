@@ -88,3 +88,222 @@ For each of the six target functions:
 - [x] Record the extraction limitation and next-pass requirements.
 - [ ] Obtain verified game-handler bodies for loans, steal, gifts and incoming interactions.
 - [ ] Continue analysis only; wait for the user's explicit **«خلصت»** before automation design or implementation.
+
+
+## Block 2 addendum — verified game-hook implementations
+
+Received as a continuation of the same V7 extraction, headed “BLOCK 2 | APPLY STEAL OUTCOME / APPLY GIFT SENT / APPLY INCOMING INTERACTIONS / TAKE BANK LOAN / REPAY BANK LOAN / RESCUE LOAN WITH GEMS”. This block is materially different from the earlier React-runtime false-positive window in this report: the identifiers now appear as assignments inside the game hook, and the returned hook object maps them to the named game actions. This **corrects the earlier conclusion for the six target handlers**. The first displayed window remains React infrastructure; this second window contains the actual client-side game callbacks.
+
+No new bundle size, hash or build ID is supplied with Block 2. Retain the V7 artifact identity caution from the report (1,725.8 KB reported for the extraction; no proof of a distinct deployed build).
+
+### 1. applyStealOutcome — Cc
+
+The callback receives an outcome object and:
+- Displays the supplied message, using a success/gold or failure/red presentation.
+- Normalizes positive cash gain through fn. For a negative delta, it prevents the balance from falling below zero when starting from a non-negative balance; if the balance is already negative, the expression prevents this handler from making it more negative.
+- Recalculates bankruptcy using Ss and the current company-portfolio value; triggers the bank-seizure alarm if the result indicates bankruptcy.
+- Stores the target-specific steal cooldown from w.cooldownUntil.
+- Increments stealsWon or stealsFailed according to w.success.
+- Adds only positive deltaCash to totalEarned and the associated Zr accounting helper.
+
+The callback consumes an already-formed outcome (deltaCash, success, message, targetId, cooldownUntil). This excerpt does **not** show who calculates that outcome, whether it came from a trusted backend, or how the target's state is authoritatively debited. It is a local outcome-application function, not proof of server-side steal settlement.
+
+### 2. applyGiftSent — Ua
+
+After a gift is sent, the callback:
+- Shows the gift amount and a shield message.
+- Deducts the supplied gift amount from the sender's local balance, clamped at zero.
+- Increments giftsSent.
+- Extends the sender's shield to at least Date.now() + 1,200,000 ms = **20 minutes**.
+- Persists the resulting local state through Pt.
+
+This resolves the earlier ambiguity about the sender-side effect: the sender receives a 20-minute shield after a successful gift application. The callback itself does not show the gift-send database/API call or recipient credit; those must be traced separately. The 10-minute repeat restriction from Analysis 005 remains a separate earlier client-side rule.
+
+### 3. applyIncomingInteractions — Lr
+
+The callback:
+- Reads processedInteractionIds and filters out interaction IDs already processed, preventing the same inbox event from being applied again locally.
+- Processes the newly received interactions in reverse array order.
+- For incoming gifts with positive amounts, adds the full amount to cash, increments giftsReceived, and includes the gift amount in totalEarned.
+- For successful incoming steals, calculates a local loss as the lesser of the event amount and 5% of the running cash balance. With vip_royal_vault, only 25% of that calculated loss is charged (a **75% reduction**).
+- For unsuccessful/blocked steal events, a finite positive amount is credited as compensation/fine to the target's balance and totalEarned.
+- If at least one successful steal is processed, applies an automatic shield. The base duration is Hx; Royal Vault uses round(Hx × 1.5). Hx is not defined in this excerpt.
+- Retains the most recent processed interaction IDs, capped to the last 60.
+- Updates the processed IDs, giftsReceived, shieldUntil, balance, bankruptcy state and totalEarned locally.
+
+The displayed notification text describes a 30-minute shield after a normal successful incoming steal and 45 minutes with Royal Vault, consistent with a 1.5× modifier. However, the actual duration is computed from Hx, whose literal value is not present here; treat 30/45 minutes as UI copy, not a verified constant until Hx is located.
+
+The loop aggregates financial changes across all new interactions, but the excerpt only retains one notification object in the variable It after iteration. This is a UI-notification detail, not a change to the aggregate accounting.
+
+**Important boundary:** this is the local inbox reconciliation callback. It does not prove that the incoming interaction rows, success flag, amount or compensation were validated by a trusted server, nor does it expose the sender-side authoritative transaction.
+
+### 4. takeBankLoan — kn
+
+The actual client-side loan creation callback is now visible:
+
+1. Rejects a new loan if activeLoan already exists.
+2. Enforces a **5-minute credit-review cooldown after repayment**, using Hs.current + 300,000 ms. Hs is set when repayment succeeds.
+3. Looks up the requested tier in C2 and rejects unknown tier IDs.
+4. Requires current net worth Wt to meet the tier's minNetWorth.
+5. Calculates principal:
+   principal = min(maxAmount, max(minAmount, floor(netWorth × multiplierOfNetWorth))).
+6. Calculates the origination fee as round(principal × originationFeeRate).
+7. Credits net proceeds = max(1,000, principal − fee).
+8. Creates activeLoan with tierId, title, principal, amountOwed initially equal to principal, interestRatePerMin, takenAt and dueAt = now + durationSec × 1,000.
+9. Updates local game state and displays the net deposit and warning that default confiscates gold/stocks with a 15% fine.
+
+This clarifies that the fee is deducted from the loan proceeds, while the initial amountOwed is the **full principal**, not the net deposited amount. It also confirms that the stored per-minute interest rate is separate from the initial amountOwed.
+
+**Still unknown:** this body does not accrue interest or update amountOwed. The actual interest clock/formula, default trigger, liquidation order, 15% fine calculation, server-side eligibility and authoritative loan creation remain outside the supplied block. Do not assume the stored interestRatePerMin is applied as simple or compound interest without locating its update path.
+
+The three C2 product values remain those recorded in Analysis 005: starter 5%/min, 3% fee, 180s; expansion 8%/min, 4%, 210s; sovereign 12%/min, 5%, 240s. This block uses C2 but does not reproduce its object literals.
+
+### 5. repayBankLoan — Sc
+
+The repayment callback:
+- Rejects if there is no active loan.
+- Sets the required payoff to ceil(activeLoan.amountOwed).
+- Requires enough cash to pay the full amount; **partial repayment is not supported by this callback**.
+- On success, records Hs.current = Date.now(), deducts the full payoff, clears activeLoan and reports that the bank seizure risk is cleared.
+- Rechecks activeLoan and balance inside the state update before committing.
+
+This establishes full-payoff-only client behavior and the start of the five-minute cooldown before another loan. It does not show how amountOwed grows, whether another background handler can change it concurrently, or whether the backend independently validates repayment.
+
+### 6. rescueActiveLoanWithGems — Rc
+
+The rescue callback:
+- Rejects if there is no active loan.
+- Rejects if interestFrozen is already true.
+- Uses an 800 ms local action guard.
+- Spends Na.LOAN_RESCUE gems through ss; on spend failure it returns the required gem count. A rollback callback restores the prior activeLoan if the gem-spend service rejects the purchase.
+- Sets interestFrozen = true.
+- Extends dueAt to max(Date.now(), previous dueAt) + 240,000 ms = **four minutes beyond the later of now or the old due time**.
+- Does not change amountOwed in this callback.
+- Reports that the loan's interest is frozen at 0% and the deadline extended by four minutes.
+
+The callback confirms the intended rescue effect and that the rescue cost is the constant Na.LOAN_RESCUE. The literal gem price is not present in this block. The code sets a state flag; the separate interest-accrual path must be inspected to prove that every interest update honors interestFrozen. Backend confirmation and liquidation cancellation are also not shown.
+
+### 7. Lucky-wheel prize application
+
+The visible wheel-prize mutation branch now supplies concrete reward effects:
+- A 3-gram 24K gold reward increases GOLD24.owned by 3; if no average purchase price exists, it initializes avgBuyPrice from the current gold price.
+- A boost reward sets wheelBoostUntil to at least now + 45 seconds; the UI message identifies this as **×1.65 for 45 seconds**.
+- A fever reward sets feverUntil to at least now + 16 seconds, sets hype to 100 and identifies **×3.2 for 16 seconds**.
+- A shield reward extends socialState.shieldUntil by **45 minutes**.
+- The remaining visible branch adds 75 hype and cash equal to floor(3% of the helper input he), bounded from 2,500 to 80,000,000.
+- Cash rewards update balance and totalEarned; gold, hype, fever, boost and shield fields are updated in the same state mutation.
+- The daily wheel day key is stored to prevent a second claim for that day in this local state path.
+
+This is stronger than Analysis 007's partial prize-array evidence: it shows the effect application for several prize kinds. The complete prize catalogue, weights, and source of helper value he are not included in this block.
+
+### 8. Royal-luxury purchase and upgrade handlers
+
+The block exposes actual callbacks for buying and upgrading royal-luxury items:
+- Item lookup is through Dn; unknown IDs are rejected.
+- Purchase is blocked if the ID is already owned and uses the item's gemsCost.
+- A successful purchase adds the ID to royalLuxuryIds and initializes its level to 1.
+- The success message reports item-provided clickBoostPct, passiveBoostPct, taxDiscountPct and defenseBonusPct.
+- Upgrade requires ownership, reads the current level (minimum 1), and stops at level 5.
+- Upgrade cost is calculated by fb(item.gemsCost, nextLevel).
+- On success, royalLuxuryLevels is updated and Bd(item, nextLevel) returns the level-specific click/passive/tax/defense bonuses shown in the message.
+
+The actual catalogue Dn, cost scaling helper fb, and bonus formula Bd are not included. Thus purchase/upgrade flow and level cap are confirmed, but item names, base prices, per-level prices and bonus scaling remain unresolved.
+
+### 9. Daily grand chest, clan chests and daily missions
+
+**Daily grand chest callback fl:**
+- Normalizes cash to a positive finite integer capped at gi × 0.05.
+- Clamps gems to 0–3 and boost duration to 0–180 seconds.
+- Uses a date key and the sentinel __grand_chest__ to prevent a second local claim for that day.
+- Adds cash to balance and totalEarned, adds gems, and extends wheelBoostUntil by the requested duration from max(existing expiry, now).
+- Persists the date's claim list, retaining the latest seven dates.
+- If gems are awarded, calls the gem-sync service asynchronously.
+
+This reveals the shape and client-side claim guard, but not the source of reward arguments or backend claim validation.
+
+**Clan chest callback Ci:**
+- Accepts only a week key formatted YYYY-Www and chest tiers 1–5.
+- Rejects a duplicate tier for that week.
+- Stores unique claimed tiers and retains the latest six week keys.
+- This callback records claim state only; it does not calculate or grant chest rewards.
+
+**Daily mission callback Si:**
+- Accepts a YYYY-MM-DD date key and a non-empty mission ID.
+- Rejects duplicate mission IDs for that date.
+- Stores unique claims and retains the latest seven dates.
+- This callback records claim state only; reward calculation is elsewhere.
+
+### 10. Whale pass, referrals and other reward handlers
+
+**Whale pass purchase and daily claim:**
+- Purchase spends Na.WHALE_PASS_30D gems and extends expiry by 30 days from max(now, existing expiry).
+- The UI message advertises +25% income, a Blue Whale card and 2 gems every three days; the actual +25% income implementation is not shown here.
+- Daily claim requires an unexpired pass, no claim for the current day and a 1,000 ms local action guard.
+- Cash reward = round(max(250,000, min(5,000,000,000, max($t × 450, netWorth × 0.03)))).
+- Claim count increments; every third claim awards 2 gems.
+- Cash is added to balance and totalEarned; gems are updated locally and sent to the gem service.
+
+**Referral rewards:**
+- Welcome referral callback awards 5 gems once, marks referralWelcomeClaimed and calls the gem service.
+- Referral milestone callback awards 10 gems per newly counted referral, plus a one-time +20 at 3 referrals and +100 at 10 referrals. It tracks claimed count and milestone IDs and syncs the gem grant.
+
+**Royal feast cash reward:**
+- Calculates round(max(250,000, min(5,000,000,000, max($t × 600, netWorth × 0.04)))).
+- Adds the result to balance and totalEarned.
+- The supplied callback does not show its eligibility/cooldown/claim-once gate; the caller must be inspected.
+
+**Financial policy switch:**
+- Rejects invalid IDs by falling back to the first h0 policy.
+- Prevents reselecting the active policy and enforces a 60-second cooldown.
+- Updates financialPolicy and policyCooldownUntilMs locally.
+
+**Official compensation callback:**
+- Requires a non-empty compId (trimmed to 64 characters) not already in claimedCompensations.
+- Normalizes optional cash, minimum balance, minimum total earned, gems and VIP-item grants.
+- Can raise balance and totalEarned to configured minima, raise the highest card tier (or unlock all tiers when requested), add gems and add up to ten distinct compensated VIP items.
+- Records the compensation ID locally (up to 50 IDs) and persists the updated state.
+- Calls the gem service for positive gem grants.
+- This is a local application/deduplication path; the origin and authenticity of the compensation payload and any server-side one-time validation are not included.
+
+### 11. Gem spending and server synchronization observations
+
+The spendGems helper ss:
+- Deducts gems locally first.
+- For calls without an immediate server transaction token, schedules the server spend call after 150 ms; calls with a token invoke it immediately.
+- If the server returns an explicit failure, invokes the supplied rollback callback and can reconcile the server gem balance/whale-pass expiry.
+- The code shown does not specify what happens when the asynchronous helper resolves to null/undefined, so do not assume a confirmed server spend or automatic rollback in that case.
+
+The server-truth helpers Or and Ec reconcile gems, whale-pass expiry and cumulative granted-gem totals. Or avoids decreasing an already-known expiry or cumulative granted-gem total; Ec computes newly granted gems relative to syncedGrantedGemsTotal and can use serverSaveGems when supplied. These are synchronization paths, not proof that all cash/social state is server-authoritative.
+
+### 12. Corrected comparison and remaining gaps
+
+**Now verified by Block 2 (client-side implementation):**
+- Actual callback bodies for applyStealOutcome, applyGiftSent, applyIncomingInteractions, takeBankLoan, repayBankLoan and rescueActiveLoanWithGems.
+- Loan principal/fee/net-proceeds calculation, full repayment requirement and five-minute post-repayment cooldown.
+- Gem-rescue state change, four-minute due-date extension and interestFrozen flag.
+- Sender-side 20-minute gift shield; incoming gift credit; local incoming-steal loss cap and Royal Vault reduction.
+- Concrete effects for several wheel rewards and the local claim mutation.
+- Royal-luxury purchase/upgrade flow and level-5 cap.
+- Local guards/recording for daily grand chest, clan chest and daily mission claims.
+- Whale-pass and referral reward calculations, policy cooldown and compensation application.
+
+**Still not established:**
+- Server-authoritative loan creation, repayment, interest accrual, overdue/default processing, liquidation, fines and rescue settlement.
+- Actual value of Na.LOAN_RESCUE, Na.WHALE_PASS_30D, Hx, $t, and the complete C2/Dn catalogues.
+- Whether interestFrozen is honored by the separate interest-accrual path.
+- Backend validation/credit/debit for gifts, steals, incoming interactions, rewards and compensation claims.
+- Complete lucky-wheel catalogue/weights and the exact meaning/source of he.
+- Royal-luxury level cost and bonus formulas (fb/Bd).
+- Whale pass's advertised +25% income implementation and royal-feast eligibility/cooldown.
+- Whether the local anti-duplicate guards are mirrored authoritatively on the backend.
+
+**Correction to the first-block finding:** the earlier React-runtime excerpt was correctly classified as a false positive, but it was not the only supplied source window. This Block 2 places the same short identifiers in the game hook's callback assignments and returned API, so the six requested game handlers are now verified as client-side functions. Do not retain the earlier blanket statement that V7 supplied no handler bodies.
+
+## Updated status
+
+- [x] Receive and inspect Block 2 source window.
+- [x] Validate the six target callbacks in the game-hook scope and returned hook object.
+- [x] Append the verified implementation evidence and correct the first-block-only conclusion.
+- [x] Update master analysis, changelog and project status.
+- [ ] Locate interest accrual/default/liquidation and server transaction paths.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
