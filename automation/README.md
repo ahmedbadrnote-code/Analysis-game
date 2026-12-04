@@ -2,29 +2,42 @@
 
 This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
-## Current milestone: 0.1.0-dev — observer only
+## Current build: 0.1.0-dev — observer + guarded modules
 
-- Reads the local game save and the locally cached company list.
-- Displays a small status panel.
-- Supports start, stop and manual refresh.
-- Performs **no game actions**, clicks, RPC calls, purchases, claims, or state writes.
-- Uses no React Fiber or private React props.
+- Reads the local save, exact company cache and daily-mission store.
+- Estimates net worth from cash, assets, global shares, luxuries and cached player-company holdings.
+- Monitors clicks, daily mission progress, daily reward/wheel eligibility, free vaults, Whale Pass, achievements and company cache freshness.
+- Includes tested economy helpers, a guarded action-selection core and a DOM-based crisis solver prototype.
+- The observer is read-only. No general purchase/trading/company action executor is enabled.
+- Crisis solver is included but disabled by default; live timing geometry/event behavior still needs verification before enabling it.
+- Does not call RPCs directly, write localStorage, or use React Fiber/private props.
 
-## Install / run
+## Get the browser-ready script
 
-1. Open the game in the Android browser.
-2. Open Eruda Console.
-3. Paste the complete contents of `dragon-engine.js`.
-4. Press Enter. The observer panel appears.
-5. Use Start / Stop / Refresh.
+The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
-The observer depends on the game being loaded and the browser tab remaining alive. Android may suspend background tabs; this is not a 24/7 background service.
+1. Open the [latest successful Automation code checks run](https://github.com/ahmedbadrnote-code/Analysis-game/actions/workflows/automation-check.yml?query=branch%3Aautomation-v1).
+2. Open the successful run and download the artifact named `egp-empire-automation`.
+3. Extract `dragon-engine.js` from the ZIP.
+4. Open the game in the Android browser, open Eruda Console, paste the complete script and press Enter.
+5. The observer panel appears. Use Start / Stop / Refresh for monitoring.
 
-## Safety gates before action automation
+The current bundle exposes:
+- `window.__EGP_AUTOMATION_V1__.status()`
+- `window.__EGP_AUTOMATION_V1__.collect()`
+- `window.__EGP_AUTOMATION_V1__.plan(candidates, context)` — returns a candidate only; it does not execute it.
+- `window.__EGP_AUTOMATION_V1__.economy` — pure, tested calculators.
+- `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete.
 
-An action will not be enabled until its preconditions, exact cost, persistence behavior, server confirmation, timeout/retry handling and post-action verification have been documented and tested. In particular, company contracts and enhancement actions have weak client-side persistence evidence in the inspected bundle.
+## Runtime limitation
 
-## Planned modules
+The browser tab must remain open and active. Android may suspend background tabs; this is not a 24/7 background service.
+
+## Safety gates before full automation
+
+An action will not be enabled until its preconditions, exact cost, persistence behavior, server confirmation, timeout/retry handling and post-action verification are documented and tested. In particular, company contracts and several enhancement handlers have weak client-side persistence evidence in the inspected bundle.
+
+## Architecture
 
 - Observer and normalized snapshot
 - Verified game adapter
@@ -32,13 +45,6 @@ An action will not be enabled until its preconditions, exact cost, persistence b
 - Decision engine with reserves and priority scheduling
 - Executor with one action at a time
 - Server-state verifier / reconciliation
-- Safety controller, logs and recovery
+- Safety controller, dry-run, logs and recovery
 
-
-## Source modules added (not yet enabled by the observer)
-
-- `crisis-core.mjs`: deterministic parsers for visible crisis puzzles; tested.
-- `crisis-adapter.mjs`: DOM-based solver prototype for the nine crisis modes. It uses visible UI text/geometry and standard DOM events, never React Fiber/private props or spoofed `isTrusted`. It is **not yet connected to the read-only bootstrap** because timing geometry and event behavior still need live-modal verification.
-- `decision-core.mjs`: pure action-selection gate. It requires verified persistence, online/visible page, no active modal, explicit risk allowance, reserve, authentication and server-confirmation flags. It chooses candidates only; it never executes them.
-
-Latest CI run: `47305513680` — syntax checks and 26 unit tests passed.
+Latest verified build/test run: `47305827280` (syntax checks, bundle build, 26 unit tests, artifact upload succeeded).
