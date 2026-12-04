@@ -424,3 +424,7 @@
 
 ## 2026-12-04 — Analysis 031
 - Observer now marks net-worth estimate as partial and surfaces whether the company cache is within the game's 18-minute normal refresh interval. Added tested freshness boundaries. CI run 47318294963 passed (30 tests and browser bundle checks).
+
+
+## 2026-12-04 — Analysis 032
+- Strict observer number parsing now distinguishes a true zero from missing/blank/invalid values; missing balance no longer produces a fabricated net-worth estimate. Added regression tests and explicit observer-core syntax checking. GitHub Actions runs 53 and 54 passed.
