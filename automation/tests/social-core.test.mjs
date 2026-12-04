@@ -50,7 +50,7 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
   assert.ok(revenge);
   assert.equal(revenge.revengeTicketShadowCost, 5_000);
   assert.equal(revenge.successChance, 0.63);
-  assert.equal(revenge.expectedNetCash, 5_814.685);
+  assert.ok(Math.abs(revenge.expectedNetCash - 5_814.685) < 1e-9);
   assert.equal(revenge.cooldownMs, 600_000);
 });
 
