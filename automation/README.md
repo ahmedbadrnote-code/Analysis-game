@@ -131,3 +131,9 @@ The source-level fever duration is 11 seconds + 2 seconds per owned level; perio
 The decision scheduler now requires explicit safe values for every runtime safety signal; missing or unknown busy, visibility, network, persistence, state, identity or modal status blocks selection. The observer is not yet capable of proving identity/cloud persistence/live freshness, so this does not enable execution. See [Analysis 049](../analyses/049-fail-closed-scheduler-safety-signals.md).
 
 - Verified in CI run #131: 58/58 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+### Tax-accountant special upgrade
+
+`calculateTaxAccountantMarginalValue` values the next +6 percentage-point discount against strict before/after tax profiles, including idle-cash tax, operating overhead, purchase-cost effects and the 45% combined cap. It is advisory only and requires trusted snapshot inputs. See [Analysis 050](../analyses/050-tax-accountant-marginal-value.md).
+
+- Verified in CI run #134: 60/60 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
