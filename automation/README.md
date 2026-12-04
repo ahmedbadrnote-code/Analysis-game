@@ -9,6 +9,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 - Monitors clicks, daily mission progress, daily reward/wheel eligibility, free vaults, Whale Pass, achievements and company cache freshness.
 - Includes tested economy helpers, a guarded action-selection core and a DOM-based crisis solver prototype.
 - Includes source-aligned, advisory social-economy calculators for robbery expected value, received gifts, incoming blocked-robbery compensation and successful-robbery losses; sending gifts is modeled as an expense, never income.
+- Includes a strict common growth-ranking layer that accepts only verified, confidence-scored expected net EGP/hour candidates and never executes them.
 - The observer is read-only. No general purchase/trading/company action executor is enabled.
 - The scheduler exposes an explicit `localOnlyMode` for verified local-only dry-run candidates; it can plan offline from a structurally valid local save without cloud-save acknowledgement. Online/social candidates are rejected in this mode. This is not an action executor.
 - Crisis solver is included but disabled by default; live timing geometry/event behavior still needs verification before enabling it.
@@ -30,6 +31,7 @@ The current bundle exposes:
 - `window.__EGP_AUTOMATION_V1__.plan(candidates, context)` — returns a candidate only; it does not execute it.
 - `window.__EGP_AUTOMATION_V1__.economy` — pure, tested calculators.
 - `window.__EGP_AUTOMATION_V1__.social` — pure, advisory calculators (`estimateStealOutcome`, `evaluateCashGift`, `summarizeIncomingSocialCash`); no social transaction is executed.
+- `window.__EGP_AUTOMATION_V1__.growthRanking` — strict normalized candidate ranking (`rankGrowthCandidates`); requires expected net EGP/hour and confidence, and is not an executor.
 - `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete.
 
 ## Runtime limitation
