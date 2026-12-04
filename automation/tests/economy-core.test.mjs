@@ -91,7 +91,7 @@ test("effective passive income follows verified game multiplier order and keeps 
     luxuryPassiveFactor: 1.1,
     policyPassiveMultiplier: 0.98,
     activeInvestorBonusPct: 8,
-    stagePassiveMultiplier: 1.05,
+    starterPassiveMultiplier: 1.05,
     vaultBoostMultiplier: 2,
     autoClickerGrossPerSec: 25,
     operatingCostPerSec: 30,
