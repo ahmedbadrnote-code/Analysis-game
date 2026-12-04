@@ -3,6 +3,7 @@ import { installCrisisAdapter } from "../crisis-adapter.mjs";
 import { selectNextAction } from "../decision-core.mjs";
 import * as economy from "../economy-core.mjs";
 import * as company from "../company-core.mjs";
+import * as social from "../social-core.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -16,6 +17,7 @@ const api = {
   crisis,
   economy,
   company,
+  social,
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
@@ -32,6 +34,7 @@ const api = {
       monitor: "start() / stop() / collect()",
       crisis: "enableCrisisSolver() / disableCrisisSolver()",
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
+      social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       safety: "No general action executor is enabled in this build."
     };
   },
