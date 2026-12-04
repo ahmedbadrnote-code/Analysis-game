@@ -867,3 +867,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Latest GitHub Actions run [#47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Build a raw-field-complete market adapter and supply the live aggregate company-dividend baseline before ranking targets from the observer.
 - No company was acquired; all acquisition logic remains advisory/read-only.
+
+
+## Analysis 062 follow-up — acquisition observer handoff
+
+- [x] Exposed local-save company share holdings and company enhancement settings as separate observer inputs.
+- [x] Forced cached market rows to remain `sourceFieldsVerified: false` and `cashflowVerified: false`; the game normalizer's fallback values cannot be mistaken for verified DB fields.
+- [x] Latest GitHub Actions run [#47352302462](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462) passed 120/120 tests, syntax, bundle and artifact upload.
+- Artifact: [egp-empire-automation #15850678472](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462/artifacts/15850678472).
+- [ ] Trusted live adapter for current company-dividend aggregate and complete market pagination remain open gates.
