@@ -668,3 +668,14 @@ Detailed report: [Analysis 058](../analyses/058-company-contract-expected-value.
 - Includes exact capital/payout/treasury/duration/risk formulas, executive and legal modifiers, macro effects, failure refund and separate treasury/equity estimates.
 - The start state is local-only and claim settlement uses client-side randomness plus best-effort persistence. Contract automation is explicitly disabled.
 - - GitHub Actions run [#176](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342223654) passed all 87/87 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 059 — company founding value
+
+Detailed report: [Analysis 059](../analyses/059-company-founding-value.md).
+
+- Added five-sector founding calculator with exact VIP cost factor, ownership caps, initial treasury, revenue, share price, shares and founder cashflow.
+- Initial persisted revenue uses `S_`; current-phase operating profit uses `x_`. The two are not interchangeable.
+- The founder callback uses an awaited database insert with refund on failure, a stronger persistence path than best-effort company enhancement actions.
+- The model remains advisory and does not create a company or mutate game state.
+- - GitHub Actions run [#183](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342914301) passed all 90/90 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
