@@ -29,9 +29,9 @@ test("company sector catalogue matches all five verified game sectors", () => {
 test("company macro phase is deterministic within a 15-minute bucket and changes by bucket", () => {
   const first = calculateCompanyMacroPhase("food_retail", 1_800_000);
   const sameBucket = calculateCompanyMacroPhase("food_retail", 1_899_999);
-  const nextBucket = calculateCompanyMacroPhase("food_retail", 1_800_000);
+  const nextBucket = calculateCompanyMacroPhase("food_retail", 2_700_000);
   assert.deepEqual(first, sameBucket);
-  assert.deepEqual(first, nextBucket);
+  assert.equal(nextBucket.bucket, first.bucket + 1);
   assert.equal(first.nextShiftInSec, 900);
   assert.equal(calculateCompanyMacroPhase("unknown", 1_800_000), null);
 });
@@ -105,7 +105,11 @@ test("employee hiring marginal value includes nonlinear cost, VIP discount and n
   assert.ok(vip);
   assert.ok(standard.cost > vip.cost);
   assert.equal(standard.eligible, standard.affordable && standard.marginalNetPerSec > 0);
-  assert.equal(vip.cost, Math.round(standard.cost * 0.65));
+  const currentEmployees = Math.max(1, args.company.employees);
+  const scale = 1 + currentEmployees * 0.18 + Math.min(currentEmployees, 2500) ** 1.38 * 0.045;
+  const baseCost = 24_500 * args.requestedCount * 1.55 * scale;
+  assert.equal(standard.cost, Math.round(baseCost));
+  assert.equal(vip.cost, Math.round(baseCost * 0.65));
 });
 
 test("employee hiring blocks reserve violations, nonpositive gains and the 10,000 employee cap", () => {
