@@ -8,7 +8,8 @@ import {
   matchNumericChoice,
   isCrisisSolverComplete,
   verifyCrisisOutcome,
-  hasExplicitCrisisFailure
+  hasExplicitCrisisFailure,
+  isDrainChargeCompletionSafe
 } from "./crisis-core.mjs";
 
 const CRISIS_TITLES = [
@@ -161,7 +162,7 @@ async function solveDrainCharge(root) {
     if (charge !== null && charge >= 100) return true;
     if (!pointerDown(button)) return false;
     await sleep(85);
-    if (!root.isConnected) return charge !== null && charge >= 95;
+    if (!root.isConnected) return isDrainChargeCompletionSafe(charge);
   }
   await sleep(180);
   const finalCharge = (root.textContent || "").match(/طاقة المولّد الاحتياطي[\s\S]{0,80}?(\d{1,3})%/u);
