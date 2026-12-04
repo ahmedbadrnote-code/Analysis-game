@@ -1,0 +1,216 @@
+/** Source-aligned, calculation-only helpers for player-owned company economics. */
+
+export const COMPANY_SECTORS = Object.freeze([
+  Object.freeze({ id: "food_retail", foundingCost: 400_000, initialSharePrice: 150, totalShares: 10_000, baseRevenuePerEmp: 420, payrollPerEmpPerMin: 10_800 }),
+  Object.freeze({ id: "tech_ai", foundingCost: 900_000, initialSharePrice: 320, totalShares: 10_000, baseRevenuePerEmp: 880, payrollPerEmpPerMin: 24_500 }),
+  Object.freeze({ id: "real_estate", foundingCost: 2_200_000, initialSharePrice: 680, totalShares: 10_000, baseRevenuePerEmp: 1_550, payrollPerEmpPerMin: 40_000 }),
+  Object.freeze({ id: "fintech", foundingCost: 4_800_000, initialSharePrice: 1_350, totalShares: 10_000, baseRevenuePerEmp: 3_100, payrollPerEmpPerMin: 82_000 }),
+  Object.freeze({ id: "green_energy", foundingCost: 10_000_000, initialSharePrice: 2_600, totalShares: 10_000, baseRevenuePerEmp: 6_200, payrollPerEmpPerMin: 165_000 })
+]);
+
+const MACRO_PHASES = Object.freeze([
+  Object.freeze({ phase: "boom", revenueMult: 1.28 }),
+  Object.freeze({ phase: "growth", revenueMult: 1.10 }),
+  Object.freeze({ phase: "tight", revenueMult: 0.88 }),
+  Object.freeze({ phase: "recession", revenueMult: 0.76 })
+]);
+
+const HQ_REVENUE_BONUS = Object.freeze({ 1: 0, 2: 18, 3: 42, 4: 78, 5: 125 });
+const BRANCH_REVENUE_BONUS = Object.freeze({
+  new_cairo: 11, alexandria: 14, new_alamein: 18,
+  new_capital: 24, dubai: 32, riyadh: 42
+});
+const EXECUTIVE_EFFECTS = Object.freeze({
+  cfo: { revenueBonusPct: 0, payrollDiscountPct: 22 },
+  cto: { revenueBonusPct: 20, payrollDiscountPct: 0 },
+  cmo: { revenueBonusPct: 8, payrollDiscountPct: 0 }
+});
+const DECISION_REVENUE_BONUS = Object.freeze({
+  rd_sprint: 24, viral_marketing: 38, expansion_deal: 30
+});
+const MAX_NET_PROFIT_PER_SEC = 25_000_000;
+
+function finiteNonNegative(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+export function calculateCompanyMacroPhase(sectorId, nowMs = Date.now()) {
+  const sectorIndex = COMPANY_SECTORS.findIndex(sector => sector.id === sectorId);
+  const now = Number(nowMs);
+  if (sectorIndex < 0 || !Number.isFinite(now) || now < 0) return null;
+  const bucket = Math.floor(now / 900_000);
+  const phaseIndex = (bucket * 3 + sectorIndex * 5 + ((bucket ^ (sectorIndex * 7)) & 3)) % 4;
+  const phase = MACRO_PHASES[Math.abs(phaseIndex) % MACRO_PHASES.length];
+  return {
+    sectorId,
+    bucket,
+    phase: phase.phase,
+    revenueMult: phase.revenueMult,
+    nextShiftInSec: Math.max(1, Math.ceil(((bucket + 1) * 900_000 - now) / 1000))
+  };
+}
+
+function calculateEffectiveCompanyHealth(company, nowMs) {
+  if (company.isBankrupt === true) return 0;
+  const rawHealth = Number.isFinite(company.healthScore)
+    ? Math.max(0, Math.min(100, company.healthScore))
+    : 85;
+  const maintainedAt = finiteNonNegative(company.lastMaintainedAtMs) ||
+    finiteNonNegative(company.updatedAtMs) || nowMs;
+  const elapsedHours = Math.max(0, (nowMs - maintainedAt) / 3_600_000);
+  const decay = Math.floor(elapsedHours / 6) * 4;
+  if (decay <= 0) return rawHealth;
+  return Math.max(Math.min(rawHealth, 20), rawHealth - decay);
+}
+
+function calculateEnhancementEffects(enhancements, nowMs) {
+  const hqLevel = Number.isInteger(enhancements.hqLevel) ? enhancements.hqLevel : 1;
+  if (hqLevel < 1 || hqLevel > 5) return null;
+  const hqBonus = HQ_REVENUE_BONUS[hqLevel];
+  const branchBonus = Array.isArray(enhancements.branches)
+    ? enhancements.branches.reduce((sum, id) => sum + (BRANCH_REVENUE_BONUS[id] || 0), 0)
+    : 0;
+  const executives = Array.isArray(enhancements.executives) ? enhancements.executives : [];
+  let executiveRevenueBonus = 0;
+  let payrollDiscountPct = 0;
+  for (const role of executives) {
+    const effect = EXECUTIVE_EFFECTS[role];
+    if (effect) {
+      executiveRevenueBonus += effect.revenueBonusPct;
+      payrollDiscountPct += effect.payrollDiscountPct;
+    }
+  }
+  let decisionBonus = 0;
+  const decision = enhancements.activeDecision;
+  if (decision && finiteNonNegative(decision.expiresAtMs) > nowMs) {
+    decisionBonus = DECISION_REVENUE_BONUS[decision.type] || 0;
+  }
+  return {
+    revenueMult: 1 + (hqBonus + branchBonus + executiveRevenueBonus + decisionBonus) / 100,
+    payrollDiscountPct: Math.min(40, payrollDiscountPct),
+    hqBonusPct: hqBonus,
+    branchesBonusPct: branchBonus,
+    executiveBonusPct: executiveRevenueBonus,
+    decisionBonusPct: decisionBonus
+  };
+}
+
+/**
+ * Mirrors the visible company calculator x_ for a single timestamped snapshot.
+ * Returns null on incomplete required inputs. This function never mutates game state.
+ */
+export function calculateCompanyOperatingSnapshot({
+  company,
+  enhancements = {},
+  nowMs = Date.now()
+} = {}) {
+  if (!company || typeof company !== "object" || Array.isArray(company)) return null;
+  const now = Number(nowMs);
+  if (!Number.isFinite(now) || now < 0) return null;
+  const sector = COMPANY_SECTORS.find(item => item.id === company.sectorId);
+  if (!sector) return null;
+  const employees = finiteNonNegative(company.employees);
+  const productLv = finiteNonNegative(company.productLv);
+  const marketingLv = finiteNonNegative(company.marketingLv);
+  const efficiencyLv = finiteNonNegative(company.efficiencyLv);
+  if ([employees, productLv, marketingLv, efficiencyLv].some(value => value === null)) return null;
+  const macro = calculateCompanyMacroPhase(company.sectorId, now);
+  const effectiveHealth = calculateEffectiveCompanyHealth(company, now);
+  const enhancementEffects = calculateEnhancementEffects(enhancements, now);
+  if (!macro || !enhancementEffects) return null;
+  if (company.isBankrupt === true) {
+    return {
+      sectorId: company.sectorId, macro, effectiveHealth: 0, enhancementEffects,
+      grossRevenuePerSec: 0, payrollPerSec: 0, netProfitPerSec: 0,
+      marginPct: 0, payrollRatioPct: 0
+    };
+  }
+  const employeeFactor = Math.max(1, employees) ** 0.78;
+  const productMarketingFactor = 1 +
+    Math.max(0, productLv - 1) * 0.14 +
+    Math.max(0, marketingLv - 1) * 0.11;
+  const healthFactor = Math.max(0.2, effectiveHealth / 100);
+  const grossRevenuePerSec = Math.round(
+    employeeFactor * sector.baseRevenuePerEmp * productMarketingFactor *
+    healthFactor * enhancementEffects.revenueMult * macro.revenueMult
+  );
+  const efficiencyPayrollFactor = Math.max(0.42, 1 - Math.max(0, efficiencyLv - 1) * 0.07);
+  const executivePayrollFactor = Math.max(0.55, 1 - enhancementEffects.payrollDiscountPct / 100);
+  const payrollPerSec = Math.round(
+    Math.max(1, employees) * (sector.payrollPerEmpPerMin / 60) *
+    efficiencyPayrollFactor * executivePayrollFactor
+  );
+  const netProfitPerSec = Math.min(
+    MAX_NET_PROFIT_PER_SEC,
+    Math.max(Math.round(grossRevenuePerSec * 0.12), grossRevenuePerSec - payrollPerSec)
+  );
+  const marginPct = grossRevenuePerSec > 0
+    ? Math.max(12, Math.min(92, Math.round(netProfitPerSec / grossRevenuePerSec * 100)))
+    : 0;
+  const payrollRatioPct = grossRevenuePerSec > 0
+    ? Math.min(120, Math.round(payrollPerSec / grossRevenuePerSec * 100))
+    : 0;
+  return {
+    sectorId: company.sectorId,
+    macro,
+    effectiveHealth,
+    enhancementEffects,
+    grossRevenuePerSec,
+    payrollPerSec,
+    netProfitPerSec,
+    marginPct,
+    payrollRatioPct
+  };
+}
+
+/**
+ * Values an employee-hiring batch using the game's nonlinear hiring cost and
+ * before/after company profit model. Advisory only; no hiring action is called.
+ */
+export function calculateCompanyHiringMarginalValue({
+  company,
+  enhancements = {},
+  requestedCount,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const count = Number(requestedCount);
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  if (!company || !Number.isInteger(count) || count <= 0 ||
+      typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null) return null;
+  const sector = COMPANY_SECTORS.find(item => item.id === company.sectorId);
+  const currentEmployees = finiteNonNegative(company.employees);
+  if (!sector || currentEmployees === null || currentEmployees + count > 10_000) return null;
+  const before = calculateCompanyOperatingSnapshot({ company, enhancements, nowMs });
+  const after = calculateCompanyOperatingSnapshot({
+    company: { ...company, employees: currentEmployees + count },
+    enhancements,
+    nowMs
+  });
+  if (!before || !after) return null;
+  const scale = 1 + count * 0.18 + Math.min(count, 2500) ** 1.38 * 0.045;
+  const vipFactor = hasTycoonVip ? 0.65 : 1;
+  const cost = Math.round(sector.payrollPerEmpPerMin * count * 1.55 * scale * vipFactor);
+  const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  const paybackSeconds = marginalNetPerSec > 0 ? cost / marginalNetPerSec : null;
+  return {
+    cost,
+    requestedCount: count,
+    beforeNetProfitPerSec: before.netProfitPerSec,
+    afterNetProfitPerSec: after.netProfitPerSec,
+    marginalNetPerSec,
+    paybackSeconds,
+    affordable,
+    spendable,
+    eligible: affordable && marginalNetPerSec > 0,
+    macroPhase: before.macro.phase,
+    macroRevenueMultiplier: before.macro.revenueMult,
+    effectiveHealth: before.effectiveHealth
+  };
+}
