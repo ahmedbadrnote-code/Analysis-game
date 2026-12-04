@@ -91,6 +91,11 @@ export function calculateEffectivePassiveIncome({
     Number(globalIncomeMultiplier) *
     Number(whalePassPassiveMultiplier) *
     Number(luxuryPassiveFactor);
+  if (activeInvestorBonusPct === null || activeInvestorBonusPct === undefined ||
+      (typeof activeInvestorBonusPct === "string" && activeInvestorBonusPct.trim() === "") ||
+      !Number.isFinite(Number(activeInvestorBonusPct))) {
+    return { valid: false, reason: "invalid_activeInvestorBonusPct" };
+  }
   const investorMultiplier = 1 + Number(activeInvestorBonusPct) / 100;
   if (!Number.isFinite(investorMultiplier) || investorMultiplier < 0) {
     return { valid: false, reason: "invalid_activeInvestorBonusPct" };
