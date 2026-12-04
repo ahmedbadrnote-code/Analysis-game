@@ -25,7 +25,7 @@ Completing all five and claiming them unlocks the daily grand chest:
 - 3 gems
 - x1.65 income boost for 45 seconds
 
-The daily mission UI tracks progress/claims by Cairo day key in localStorage. Claiming a mission calls the game state helpers to mark the mission and add the cash reward. The grand chest similarly updates local save state and applies cash, gems and timed boost.
+The daily mission UI tracks progress/claims by the device's local calendar date (using JavaScript local year/month/day) in localStorage. This differs from the daily streak and wheel, which use the Cairo game-day key. Claiming a mission calls the game state helpers to mark the mission and add the cash reward. The grand chest similarly updates local save state and applies cash, gems and timed boost.
 
 ## 2. User-scope compatibility
 
