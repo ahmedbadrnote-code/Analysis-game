@@ -9,7 +9,8 @@ import {
   calculateCompanyMaintenanceMarginalValue,
   calculateCompanyFounderDividendPolicy,
   calculateCompanyEnhancementMarginalValue,
-  calculateCompanyStrategicDecisionValue
+  calculateCompanyStrategicDecisionValue,
+  calculateCompanyContractExpectedValue
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -388,4 +389,94 @@ test("strategic decision model applies VIP cost factor and blocks active decisio
       activeDecision: { type: "rd_sprint", expiresAtMs: 1_000_500 }
     }
   }), null);
+});
+
+
+test("corporate contract model reproduces capital, executive bonuses, risk, duration and expected cash", () => {
+  const result = calculateCompanyContractExpectedValue({
+    company: {
+      ...baseCompany,
+      sectorId: "tech_ai",
+      employees: 30,
+      productLv: 5,
+      legalLv: 2,
+      healthScore: 80,
+      sharePrice: 1_000,
+      totalShares: 10_000,
+      treasury: 0
+    },
+    enhancements: {
+      hqLevel: 1, branches: [], executives: ["cfo", "cto", "cmo"],
+      activeContract: null, lastContractAtMs: 0
+    },
+    contractId: "sovereign_mega_tender",
+    balance: 2_000_000,
+    reserve: 100_000,
+    nowMs: 1_000_000
+  });
+  assert.ok(result);
+  assert.equal(result.capitalRequired, 260_000);
+  assert.equal(result.expectedPayout, 534_040);
+  assert.equal(result.treasuryReward, 130_000);
+  assert.equal(result.durationSec, 288);
+  assert.equal(result.riskPct, 20);
+  assert.equal(result.successProbability, 0.8);
+  assert.equal(result.expectedCashNet, 190_632);
+  assert.equal(result.expectedTreasuryDelta, 104_000);
+  assert.equal(result.expectedSharePriceDelta, 56);
+  assert.equal(result.expectedFounderEquityValueDelta, 336_000);
+  assert.equal(result.settlementModel, "client_side_random_best_effort");
+  assert.equal(result.automationEligible, false);
+});
+
+test("corporate contracts apply the 0.85 VIP capital factor and reject missing requirements or cooldown", () => {
+  const args = {
+    company: {
+      ...baseCompany, sectorId: "food_retail", employees: 5,
+      productLv: 1, legalLv: 1, healthScore: 90,
+      sharePrice: 1_000, totalShares: 10_000, treasury: 0
+    },
+    enhancements: { hqLevel: 1, branches: [], executives: [], activeContract: null, lastContractAtMs: 0 },
+    contractId: "local_supply",
+    balance: 1_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  const standard = calculateCompanyContractExpectedValue(args);
+  const vip = calculateCompanyContractExpectedValue({ ...args, hasTycoonVip: true });
+  assert.equal(standard.capitalRequired, 75_000);
+  assert.equal(vip.capitalRequired, 75_000);
+  assert.equal(standard.meetsRequirements, true);
+  const missing = calculateCompanyContractExpectedValue({
+    ...args,
+    company: { ...args.company, employees: 2 }
+  });
+  assert.equal(missing.meetsRequirements, false);
+  assert.deepEqual(missing.missingRequirements, ["employees"]);
+  assert.equal(calculateCompanyContractExpectedValue({
+    ...args,
+    enhancements: { ...args.enhancements, lastContractAtMs: 999_000 }
+  }), null);
+  assert.equal(calculateCompanyContractExpectedValue({
+    ...args,
+    enhancements: { ...args.enhancements, activeContract: { contractId: "local_supply" } }
+  }), null);
+});
+
+test("corporate contract model rejects invalid company and financial snapshots", () => {
+  const args = {
+    company: {
+      ...baseCompany, sectorId: "tech_ai", employees: 30,
+      productLv: 5, legalLv: 1, healthScore: 90,
+      sharePrice: 1_000, totalShares: 10_000, treasury: 0
+    },
+    enhancements: { hqLevel: 1, branches: [], executives: [], lastContractAtMs: 0 },
+    contractId: "regional_project",
+    balance: 1_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  assert.equal(calculateCompanyContractExpectedValue({ ...args, company: { ...args.company, treasury: null } }), null);
+  assert.equal(calculateCompanyContractExpectedValue({ ...args, contractId: "unknown" }), null);
+  assert.equal(calculateCompanyContractExpectedValue({ ...args, balance: null }), null);
 });
