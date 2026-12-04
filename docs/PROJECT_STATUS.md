@@ -779,3 +779,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Marked contracts client-random/best-effort and blocked from automation; no contract was started or claimed.
 - Report: `analyses/058-company-contract-expected-value.md`.
 - GitHub Actions run [#176](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342223654) passed all 87/87 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 059 — company founding value
+- [x] Traced founding cost, VIP discount, ownership cap and server-owned company-count refresh.
+- [x] Reproduced initial employees, health, treasury, share count, initial revenue and initial share-price formulas.
+- [x] Added reserve-aware five-sector founding comparison with founder cashflow and portfolio-value outputs.
+- [x] Distinguished the stronger awaited insert/refund path from best-effort enhancement actions.
+- [x] Kept founding advisory only; no company was created.
+- Report: `analyses/059-company-founding-value.md`.
+- GitHub Actions run [#183](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342914301) passed all 90/90 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
