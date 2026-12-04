@@ -27,7 +27,7 @@ test("steal expected value reproduces source loot bounds and defense modifiers",
   assert.equal(result.failFine, 2_625);
   assert.equal(result.expectedGrossLoot, 2_024.9);
   assert.equal(result.expectedFailureFine, 2_100);
-  assert.equal(result.expectedNetCash, -75.1);
+  assert.ok(Math.abs(result.expectedNetCash - (-75.1)) < 1e-9);
   assert.equal(result.requiresInternet, true);
   assert.equal(result.automationEligible, false);
 });
@@ -38,6 +38,7 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
     ownBalance: 100_000,
     targetNetWorth: 1_000_000,
     targetCashVisible: 200_000,
+    ddaLossAdjustmentPct: 0,
     nowMs: 1_000_000
   };
   assert.equal(estimateStealOutcome({ ...args, targetShieldUntilMs: 1_000_001 }).eligible, false);
