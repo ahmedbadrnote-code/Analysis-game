@@ -510,3 +510,8 @@
 - Report: `analyses/043-passive-project-marginal-roi.md`.
 
 - CI run #105 (`47327209855`) passed all 50 tests, source syntax, browser bundle build, bundled syntax and artifact upload.
+
+## Analysis 044 — click upgrade active value
+- Added a measured-activity click upgrade valuation helper, including incremental auto-clicker gains and session horizon.
+- Kept manual and auto-clicker multiplier chains separate; added freeze and invalid-input tests.
+- Report: `analyses/044-active-click-upgrade-value.md`.
