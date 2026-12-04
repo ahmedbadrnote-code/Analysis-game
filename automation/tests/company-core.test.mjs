@@ -627,4 +627,7 @@ test("founding-sector ranker rejects invalid caps, plans and financial inputs", 
   assert.equal(rankCompanyFoundingSectors({
     balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000
   }), null);
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 20_000_000, ownedCompanyCount: 0, founderShares: 10_001, nowMs: 1_000_000
+  }), null);
 });
