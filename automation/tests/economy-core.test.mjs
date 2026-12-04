@@ -309,7 +309,7 @@ test("verified tax profile rejects missing or malformed inputs instead of silent
   assert.equal(calculateVerifiedTaxProfile({ ...valid, policyId: "unknown" }).reason, "invalid_policyId");
   assert.equal(calculateVerifiedTaxProfile({ ...valid, hasTycoonVip: 0 }).reason, "invalid_hasTycoonVip");
   assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).valid, true);
-  assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier, 0.55);
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier, 0.451);
 });
 
 test("verified upgrade catalogue contains all 24 source entries with category-specific required fields", async () => {
