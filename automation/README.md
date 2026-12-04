@@ -185,3 +185,10 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 `company.calculateCompanyStrategicDecisionValue` models the three source decisions over their exact 120–240 second windows, including revenue/health effects, source cost, VIP discount, cooldown and cash reserve. It splits the projection at 15-minute macro boundaries and returns incremental cashflow after cost. Results are explicitly held from automation because the source persistence path is best-effort. See [Analysis 057](../analyses/057-company-strategic-decision-value.md).
 
 - Verified in CI run #172: 84/84 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Corporate contract expected value — Analysis 058
+
+`company.calculateCompanyContractExpectedValue` models the three verified corporate contracts, including eligibility, VIP capital factor, executive/legal/health/macro risk, success payout, 45% failure refund, treasury reward and founder-equity mark-to-market effect. Cash, treasury and equity results are reported separately. Contract start is local-only and claim settlement is client-random/best-effort, so the result is explicitly `automationEligible: false`. See [Analysis 058](../analyses/058-company-contract-expected-value.md).
+
+- Verified in CI run #176: 87/87 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
