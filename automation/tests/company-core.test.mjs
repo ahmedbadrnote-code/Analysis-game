@@ -4,7 +4,9 @@ import {
   COMPANY_SECTORS,
   calculateCompanyMacroPhase,
   calculateCompanyOperatingSnapshot,
-  calculateCompanyHiringMarginalValue
+  calculateCompanyHiringMarginalValue,
+  calculateCompanyDivisionUpgradeMarginalValue,
+  calculateCompanyMaintenanceMarginalValue
 } from "../company-core.mjs";
 
 const baseCompany = {
