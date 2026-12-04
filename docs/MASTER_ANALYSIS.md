@@ -475,3 +475,14 @@ Detailed report: [Analysis 038](../analyses/038-passive-income-engine-audit.md).
 - Auto-clicker income is added separately and follows a distinct click multiplier chain.
 - Operating overhead is calculated from the pre-policy passive base; idle-cash tax and loan interest are separate drains.
 - Added pure `calculateEffectivePassiveIncome` and unit tests. It is not yet connected to live decision authorization because the observer does not yet provide every multiplier with verified freshness/provenance.
+
+
+## Analysis 039 — global multiplier and starter boost
+
+Detailed report: [Analysis 039](../analyses/039-global-income-and-starter-boost-audit.md).
+
+- Global multiplier is the product of card cashback, VIP factor (Black Card +30%, Starter Crown +15%, active Whale Pass +20%), clan factor capped at +20%, temporary boost product capped at ×1.85, and active penalty factor ×0.55.
+- Flash-event passive multiplier and luxury/auction passive factor are separate multipliers.
+- New-player starter boost lasts strictly less than 180 seconds: click ×1.5 and passive ×1.35, then ×1.
+- Helpers `calculateGlobalIncomeMultiplier` and `calculateStarterBoost` added; passive helper uses `starterPassiveMultiplier`, not a stage multiplier.
+- CI run `47322237504` passed 42 tests and all source/bundle/artifact checks.
