@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -101,6 +101,7 @@ export function installObserver() {
       : null;
     const gold = assets?.GOLD24 || {};
     const companyRows = companyCache.list || [];
+    const companyMarketCache = splitCompanyMarketCache(companyCache, Date.now());
     const holdings = save.playerCompanyHoldings;
     const companies = companyRows.map(company => ({
       companyId: String(company.companyId || ""),
@@ -195,6 +196,17 @@ export function installObserver() {
       companyCacheAgeMs: companyCache.fetchedAt ? Date.now() - companyCache.fetchedAt : null,
       companyCacheOwnerPresent: Boolean(companyCache.ownerUid),
       companyCacheFresh: isCompanyCacheFresh(companyCache.fetchedAt),
+      companyMarketCache: {
+        source: companyMarketCache.source,
+        coverage: companyMarketCache.coverage,
+        ownerUidPresent: companyMarketCache.ownerUidPresent,
+        ownedCount: companyMarketCache.ownedCompanies.length,
+        marketCandidateCount: companyMarketCache.marketCandidates.length,
+        fetchedAt: companyMarketCache.fetchedAt,
+        ageMs: companyMarketCache.ageMs,
+        fresh: companyMarketCache.fresh,
+        candidates: companyMarketCache.marketCandidates
+      },
       netWorthCompleteness: "partial",
       companies
     };
@@ -241,7 +253,7 @@ export function installObserver() {
       "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable === null ? "غير معروف" : snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable === null ? "غير معروف" : snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
       "<div>الخزائن المعلقة: <b>" + (snapshot.pendingVaultCount === null ? "غير متاح" : snapshot.pendingVaultCount) + "</b> — الخانات الجاهزة: <b>" + (snapshot.readyVaultSlotCount === null ? "غير متاح" : snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount) + "</b></div>" +
       "<div>Whale Pass: <b>" + (snapshot.whalePassActive === null ? "غير متاح" : snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
-      "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
+      "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — أهداف غير مملوكة مرصودة: <b>" + snapshot.companyMarketCache.marketCandidateCount + "</b> (عينة غير كاملة) — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
       "<div style=\"color:#fbbf24\">تقدير الثروة جزئي؛ لا يُستخدم وحده لاتخاذ قرار مالي.</div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
