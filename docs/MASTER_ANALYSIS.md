@@ -215,3 +215,15 @@ Detailed report: [Analysis 011 — cumulative X-Ray](../analyses/011-egp-empire-
 - Recorded visible stage rows 16–35, including profitable-trade and luxury-ownership gates and the stage-25 minimum clan donation.
 - Important limits: stages 1–15 absent; stage helper is truncated; luxury array is not actually present in the supplied fragment; several high stage thresholds exceed JavaScript safe-integer precision.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 55–59. Analysis-only until explicit «خلصت».
+
+
+## V12 — Card ranks, cashback and Power Fantasy
+Detailed report: [Analysis 011 — cumulative EGP Empire X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), sections 60–63.
+
+- Added the 17-entry net-worth rank ladder (r1–r17), from zero to 1e93 EGP, and the descending threshold/progress helper.
+- Recorded bank-card levels 0–7 with cashback rates 0%, 1%, 2.5%, 4.5%, 7%, 10%, 13% and 16%, plus their wealth thresholds and required gold. Level 8 is only partial (threshold 3.2T EGP); its rate/requirements and any later tiers are unknown.
+- Recovered partial stage gating: the stage resolver checks both wealth and extra requirements; profitable-trade and luxury-owned checks are visible, and a company-owned check begins in the truncated helper.
+- Mapped rank UI and Power Fantasy/vault-tray integration: active remaining-time display, advertised ×1.5 label, separate vault-boost inputs and exposed 500-click vault target.
+- Cashback settlement mechanics and Power Fantasy activation/reward/stacking are not present. Do not infer actual credited cashback or which gameplay subsystem receives ×1.5.
+- Keep net-worth ranks, stage progression and bank-card tiers as three distinct systems.
+- Analysis-only until explicit «خلصت».
