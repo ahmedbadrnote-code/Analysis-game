@@ -436,3 +436,7 @@
 
 ## 2026-12-04 — Analysis 034
 - Portfolio valuation now reports missing/invalid asset records instead of silently treating them as zero; absent collections and arithmetic overflow are marked incomplete. Added lower-bound display coverage. GitHub Actions run 47319437155 passed all 36 tests and bundle checks.
+
+
+## 2026-12-04 — Analysis 035
+- Traced daily streak and lucky-wheel callbacks. Both mutate local state through the game's persistence callback; daily streak may separately sync gems through an incompletely traced helper. Observer now reports unknown eligibility for missing/malformed reward state. Both remain observe-only pending persistence/server verification. CI run 47319691278 passed 37 tests.
