@@ -172,3 +172,19 @@ export function calculateTaxProfile({
     totalDrainPerSec: idleCashTaxPerSec + operatingCostPerSec
   };
 }
+
+export function stockDividendPaybackSeconds(price, dividendPerSharePerSec, feeRate = 0, feeMultiplier = 1) {
+  const p = Number(price);
+  const dividend = Number(dividendPerSharePerSec);
+  const effectiveFee = Number(feeRate) * Number(feeMultiplier);
+  if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(dividend) || dividend <= 0) return Infinity;
+  if (!Number.isFinite(effectiveFee) || effectiveFee < 0 || effectiveFee >= 1) return Infinity;
+  const effectiveCostPerShare = p / (1 - effectiveFee);
+  return effectiveCostPerShare / dividend;
+}
+
+export function roundTripBreakEvenRise(feeRate, feeMultiplier = 1) {
+  const effectiveFee = Number(feeRate) * Number(feeMultiplier);
+  if (!Number.isFinite(effectiveFee) || effectiveFee < 0 || effectiveFee >= 1) return Infinity;
+  return 1 / ((1 - effectiveFee) ** 2) - 1;
+}
