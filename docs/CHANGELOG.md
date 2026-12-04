@@ -396,3 +396,9 @@
 
 ## Daily mission date-key correction
 - Corrected Analysis 026: daily missions use the device's local calendar date; daily streak/wheel use the Cairo game-day key. The observer intentionally reads these with separate date functions.
+
+
+## Crisis adapter and decision scheduler
+- Added DOM-only crisis adapter prototype for all nine challenge modes; it uses visible state and standard UI events, and fails closed on unknown mode or unverified timing geometry. Not yet wired into observer pending live-modal verification.
+- Added decision-core scheduler that requires verified persistence, visible/online page, no active modal, explicit risk budget, reserve and auth/server gates before returning an action candidate.
+- Added scheduler unit tests and syntax checks. Latest run `47305513680`: 26/26 tests passed.
