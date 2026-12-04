@@ -99,3 +99,13 @@
 - Detailed report: analyses/009-egp-empire-blueprint-v7-hostile-takeover-acquisition-exchange.md.
 
 - Noted a potential hostile-holder metadata replacement path: a different qualifying buyer can overwrite the recorded holder when its holding is at least the existing hostileShares; backend enforcement is unknown.
+
+
+## Analysis 010 — V8 RPCs, promo codes and gem rewards
+- Added client-visible inventory of 16 Supabase RPC names and 21 table names.
+- Documented public promo and store/compensation code redemption preconditions and RPC response handling.
+- Recorded VIP entitlement cache keys, UID check, selected bundle/gem/Whale Pass normalization, and a hash-like entitlement mapping with security meaning unresolved.
+- Added 10 gem-service prices and traced company promotion/healing, instant clan creation and royal clan feast wrappers.
+- Recorded Whale Pass daily reward wrapper, a nearby 3-minute x1.5 click / x1.35 passive boost helper, and partial VIP admin order/code/compensation flows.
+- Server SQL, RLS, promo validation/expiry, gem charge/refund behavior, full admin authorization and truncated catalogue sections remain open.
+- Detailed report: analyses/010-egp-empire-blueprint-v8-gem-codes-promos-rpcs.md.
