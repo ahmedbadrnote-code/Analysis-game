@@ -47,12 +47,10 @@ export function estimateStealOutcome({
   const targetDefenseLuxury = Math.min(0.14, targetLux * 0.015);
   const scoutBonus = targetHasActiveScout ? 0.06 : 0;
   const targetRoyalVaultReduction = targetHasRoyalVault ? 0.16 : 0;
-  const defense = Math.min(0.14, clanDefense / 100);
+  const defense = Math.min(0.14, clanDefense);
   const baseChance = 0.38 + ownDefenseLuxury + scoutBonus -
     targetDefenseLuxury - targetRoyalVaultReduction - defense;
-  const chance = Math.max(0.12, Math.min(0.62, Math.round(
-    (revenge ? baseChance + 0.25 : baseChance) * 100
-  ) / 100 + dda));
+  const chance = Math.min(0.88, (revenge ? baseChance + 0.25 : baseChance) + dda);
   const maxVisibleLootBase = Math.max(10_000, targetCash || Math.round(targetWorth * 0.22));
   const ownWorthCap = Math.max(50_000, ownWorth * 0.18);
   const ownLootCap = Math.min(5_000_000_000 * 0.05, Math.max(1_000, ownWorth * 0.15));
