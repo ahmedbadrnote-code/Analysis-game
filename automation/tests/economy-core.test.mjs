@@ -243,3 +243,29 @@ test("auction relic valuation returns no passive benefit for zero base income", 
   assert.equal(result.passiveBenefit, 0);
   assert.equal(result.netValue, -100);
 });
+
+
+test("project purchase eligibility mirrors first-purchase unlock, prestige bypass and max level", async () => {
+  const { evaluateProjectPurchase } = await import("../economy-core.mjs");
+  const catalogue = [{ id: "project_a", baseCost: 100, costMultiplier: 2, incomePerSec: 5, unlockAtEarned: 500, maxLevel: 2 }];
+  const base = { id: "project_a", balance: 500, totalEarned: 100, prestigeCount: 0, projectsOwned: {}, catalogue };
+  assert.equal(evaluateProjectPurchase(base).reason, "locked_by_total_earned");
+  assert.equal(evaluateProjectPurchase({ ...base, totalEarned: 500 }).cost, 100);
+  assert.equal(evaluateProjectPurchase({ ...base, totalEarned: 500 }).canBuy, true);
+  assert.equal(evaluateProjectPurchase({ ...base, prestigeCount: 1 }).canBuy, true);
+  assert.equal(evaluateProjectPurchase({ ...base, projectsOwned: { project_a: 1 } }).canBuy, true);
+  assert.equal(evaluateProjectPurchase({ ...base, projectsOwned: { project_a: 2 } }).reason, "max_level_reached");
+});
+
+test("project purchase eligibility uses current level cost and rejects insufficient or malformed state", async () => {
+  const { evaluateProjectPurchase } = await import("../economy-core.mjs");
+  const catalogue = [{ id: "p", baseCost: 100, costMultiplier: 1.5, unlockAtEarned: 0 }];
+  const base = { id: "p", balance: 149, totalEarned: 0, prestigeCount: 0, projectsOwned: { p: 1 }, catalogue };
+  const blocked = evaluateProjectPurchase(base);
+  assert.equal(blocked.reason, "insufficient_balance");
+  assert.equal(blocked.cost, 150);
+  assert.equal(evaluateProjectPurchase({ ...base, balance: 150 }).canBuy, true);
+  assert.equal(evaluateProjectPurchase({ ...base, balance: null }).valid, false);
+  assert.equal(evaluateProjectPurchase({ ...base, projectsOwned: { p: 0.5 } }).reason, "invalid_owned_level");
+  assert.equal(evaluateProjectPurchase({ ...base, catalogue: [] }).valid, false);
+});
