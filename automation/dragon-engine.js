@@ -69,11 +69,29 @@
     }
   }
 
+  function localDayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function readDailyMissions() {
+    try {
+      const raw = localStorage.getItem("egp_empire_daily_missions_v2");
+      const value = raw ? JSON.parse(raw) : null;
+      if (!value || value.dayKey !== localDayKey()) return null;
+      return value;
+    } catch {
+      return null;
+    }
+  }
+
   function normalizeSnapshot(save, companyCache) {
     if (!save) return null;
     const assets = save.assets || {};
     const gold = assets.GOLD24 || {};
-    const companies = companyCache.list.map(company => ({
+    const companyRows = companyCache.list || [];
+    const holdings = save.playerCompanyHoldings || {};
+    const companies = companyRows.map(company => ({
       companyId: String(company.companyId || ""),
       name: String(company.name || ""),
       ticker: String(company.ticker || ""),
@@ -85,18 +103,58 @@
       isBankrupt: Boolean(company.isBankrupt),
       updatedAtMs: safeNumber(company.updatedAtMs)
     }));
+    const assetValue = Object.values(assets).reduce((sum, item) =>
+      sum + Math.max(0, Number(item?.owned) || 0) * Math.max(0, Number(item?.price) || 0), 0);
+    const globalStockValue = Object.values(save.companyStocks || {}).reduce((sum, item) =>
+      sum + Math.max(0, Number(item?.ownedShares) || 0) * Math.max(0, Number(item?.price) || 0), 0);
+    const luxuryValue = Object.values(save.luxuryAssets || {}).reduce((sum, item) =>
+      sum + Math.max(0, Number(item?.owned) || 0) * Math.max(0, Number(item?.price) || 0), 0);
+    const playerCompanyValue = Object.entries(holdings).reduce((sum, [companyId, holding]) => {
+      const company = companyRows.find(item => String(item.companyId) === String(companyId));
+      return sum + Math.max(0, Number(holding?.shares) || 0) * Math.max(0, Number(company?.sharePrice) || 0);
+    }, 0);
+    const balance = Math.max(0, Number(save.balance) || 0);
+    const missionState = readDailyMissions();
+    const behavior = save.behaviorState || {};
+    const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : [];
+    const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : [];
+    const today = localDayKey();
+    const dailyReward = save.dailyReward || {};
     return {
       capturedAt: Date.now(),
       balance: safeNumber(save.balance),
       totalEarned: safeNumber(save.totalEarned),
       dailyEarned: safeNumber(save.dailyEarned),
       passivePerSec: safeNumber(save.passivePerSec),
+      totalClicks: safeNumber(save.stats?.totalClicks),
       prestigeCount: safeNumber(save.prestigeCount),
       gems: safeNumber(save.gems),
       goldGrams: safeNumber(gold.owned),
       goldPrice: safeNumber(gold.price),
       financialPolicy: String(save.financialPolicy || "unknown"),
       projectsOwned: save.projectsOwned && typeof save.projectsOwned === "object" ? save.projectsOwned : {},
+      assetValue,
+      globalStockValue,
+      luxuryValue,
+      playerCompanyValue,
+      estimatedNetWorth: balance + assetValue + globalStockValue + luxuryValue + playerCompanyValue,
+      dailyMissionProgress: missionState ? {
+        dayKey: missionState.dayKey,
+        completedCount: Object.values(missionState.completed || {}).filter(Boolean).length,
+        claimedCount: Object.values(missionState.claimed || {}).filter(Boolean).length,
+        grandChestClaimed: Boolean(missionState.grandChestClaimed),
+        counts: missionState.counts || {}
+      } : null,
+      dailyClaimAvailable: dailyReward.lastClaimDayKey !== today,
+      wheelAvailable: dailyReward.lastWheelSpinDayKey !== today,
+      streakDay: safeNumber(dailyReward.streakDay),
+      pendingVaultCount: pendingVaults.length,
+      vaultSlotCount: vaultSlots.length,
+      readyVaultSlotCount: vaultSlots.filter(slot => slot && slot.unlockAtMs > 0 && Date.now() >= slot.unlockAtMs).length,
+      whalePassActive: Number(save.whalePassExpiresAtMs || 0) > Date.now(),
+      whalePassExpiresAtMs: safeNumber(save.whalePassExpiresAtMs),
+      unlockedAchievementCount: Array.isArray(save.unlockedAchievements) ? save.unlockedAchievements.length : 0,
+      claimedAchievementCount: Array.isArray(save.claimedAchievements) ? save.claimedAchievements.length : 0,
       companyCacheFetchedAt: companyCache.fetchedAt,
       companyCacheAgeMs: companyCache.fetchedAt ? Date.now() - companyCache.fetchedAt : null,
       companies
@@ -108,6 +166,12 @@
     return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+  }
+
   function render(snapshot) {
     if (!state.panel) return;
     const el = state.panel;
@@ -117,15 +181,23 @@
       return;
     }
     const age = snapshot.companyCacheAgeMs === null ? "غير متاح" : Math.round(snapshot.companyCacheAgeMs / 1000) + "ث";
+    const missions = snapshot.dailyMissionProgress
+      ? snapshot.dailyMissionProgress.claimedCount + "/5 مطالبات، " + snapshot.dailyMissionProgress.completedCount + "/5 مكتملة"
+      : "غير متاح";
     el.querySelector("[data-status]").textContent = state.running ? "المراقبة تعمل — قراءة فقط" : "متوقف";
     el.querySelector("[data-metrics]").innerHTML =
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
+      "<div>صافي الثروة التقديري: <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
       "<div>إجمالي المكتسب: <b>" + money(snapshot.totalEarned) + " ج.م</b></div>" +
-      "<div>الدخل السلبي/ث: <b>" + money(snapshot.passivePerSec) + "</b></div>" +
-      "<div>الجواهر: <b>" + money(snapshot.gems) + "</b></div>" +
-      "<div>الذهب: <b>" + money(snapshot.goldGrams) + " جم</b></div>" +
+      "<div>الدخل السلبي المسجل/ث: <b>" + money(snapshot.passivePerSec) + "</b></div>" +
+      "<div>الضغطات: <b>" + money(snapshot.totalClicks) + "</b></div>" +
+      "<div>الجواهر: <b>" + money(snapshot.gems) + "</b> — الذهب: <b>" + money(snapshot.goldGrams) + " جم</b></div>" +
+      "<div>المهام اليومية: <b>" + missions + "</b></div>" +
+      "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
+      "<div>الخزائن: <b>" + snapshot.pendingVaultCount + " جاهزة</b> — خانات مكتملة: <b>" + snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount + "</b></div>" +
+      "<div>Whale Pass: <b>" + (snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
       "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + "</div>" +
-      "<div>السياسة المالية: <b>" + snapshot.financialPolicy + "</b></div>" +
+      "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
     const list = el.querySelector("[data-companies]");
     list.textContent = snapshot.companies.length
