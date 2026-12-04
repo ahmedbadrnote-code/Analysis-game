@@ -368,3 +368,17 @@ V12 confirms catalogue and UI integration, not cashback crediting or Power Fanta
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before implementation.
 
 Conclusion: core local economy is now substantially understood; full autonomous online automation is not yet verified.
+
+
+## Analysis 013 — Main bundle lazy-chunk inventory
+- [x] Re-read repository README, project status and Analysis 012.
+- [x] Verify stored main bundle `index-BklVzDTD.js` (1,395,736 characters; blob SHA `913a4df02291ae6ee2c61dd82076fbc4bb12ebad`).
+- [x] Extract the 22 literal Vite dependency filenames from its `__vite__mapDeps` array.
+- [x] Create `analyses/013-main-bundle-lazy-chunk-inventory.md`.
+- [x] Record that static repository inventory is not proof of the currently deployed live asset set.
+- [ ] Verify the active live main bundle URL/hash through the game's browser context.
+- [ ] Fetch/archive the 22 active dependencies with status, content type, byte length and SHA-256.
+- [ ] Analyze relevant feature chunks individually and compare against prior findings.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+Analysis 013 confirms the 22 filenames in the stored Analysis 012 bundle. The live deployment identity is still unverified; do not assume these filenames are current until checked in the game browser.
