@@ -572,3 +572,12 @@ Detailed report: [Analysis 049](../analyses/049-fail-closed-scheduler-safety-sig
 - Unknown or missing safety signals block candidate selection rather than being treated as safe.
 - The live observer still cannot verify account identity, cloud persistence or trusted live-state freshness; no executor is enabled.
 - CI run [#131](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336539028) passed 58/58 tests and all source/bundle/artifact checks.
+
+## Analysis 050 — tax-accountant marginal value
+
+Detailed report: [Analysis 050](../analyses/050-tax-accountant-marginal-value.md).
+
+- Each level adds 6 percentage points to the combined extra tax discount, capped at 45%.
+- Added a strict before/after tax-profile helper that measures the combined idle-cash-tax and operating-overhead reduction, while accounting for purchase cost reducing balance/net worth.
+- Max level, cap, affordability and incomplete inputs fail closed. This is advisory only; no purchase or RPC is enabled.
+- CI run [#134](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336886071) passed 60/60 tests and all source/bundle/artifact checks.
