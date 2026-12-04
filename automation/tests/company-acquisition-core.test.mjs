@@ -50,7 +50,7 @@ test("full acquisition price follows 120% market cap with source floor and ceili
   assert.equal(calculateFullAcquisitionPrice({ sharePrice: 100, totalShares: 99 }), null);
 });
 
-test("ranks the highest absolute founder cashflow before cheaper low-yield companies", () => {
+test("ranks the highest absolute acquisition cashflow before cheaper low-yield companies", () => {
   const result = rankCompanyAcquisitions([
     candidate("low-cost", 10),
     candidate("highest-yield", 100),
@@ -60,7 +60,7 @@ test("ranks the highest absolute founder cashflow before cheaper low-yield compa
   assert.deepEqual(result.ranked.map(item => item.companyId), [
     "highest-yield", "middle", "low-cost"
   ]);
-  assert.equal(result.ranked[0].founderCashflowPerHour, 360_000);
+  assert.equal(result.ranked[0].acquisitionCashflowPerHour, 360_000);
   assert.equal(result.ranked[0].executionEnabled, false);
 });
 
