@@ -531,3 +531,14 @@ The scheduler still only selects a candidate and never executes it. The current 
 - [x] Verify GitHub Actions run 47319437155: all 36 unit tests passed; source syntax, browser bundle, bundled syntax and artifact upload passed.
 
 This is still local-save valuation, not server-authoritative net worth. The observer remains read-only, and company holdings remain incomplete unless matching company prices are available in the cache.
+
+
+## Analysis 035 — daily reward and wheel settlement audit
+- [x] Trace the daily streak claim callback, local persistence path and optional gem-sync call.
+- [x] Trace the lucky-wheel callback and confirm that its traced settlement is local state plus the game's persistence callback.
+- [x] Confirm that missing/malformed daily reward day keys must not be interpreted as available claims; observer now reports unknown.
+- [x] Add regression tests for empty/default, claimed, missing and malformed daily reward state.
+- [x] Add source-trace report: [Analysis 035](../analyses/035-daily-reward-and-wheel-settlement-audit.md).
+- [x] Verify GitHub Actions run 47319691278: all 37 tests passed and bundle checks/artifact upload succeeded.
+
+Policy: daily claim and wheel remain observe-only until persistence/server settlement is independently verified. The 3-gem streak rescue is not an eligible free action. No live action was executed.
