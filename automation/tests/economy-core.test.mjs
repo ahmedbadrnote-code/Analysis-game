@@ -12,6 +12,7 @@ import {
   rankInvestmentCandidates,
   calculateTaxProfile,
   calculateVerifiedTaxProfile,
+  calculateProjectMarginalNetIncome,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -324,4 +325,38 @@ test("verified upgrade catalogue contains all 24 source entries with category-sp
     if (item.category === "click") assert.ok(Number.isFinite(item.clickBonus));
     if (item.maxLevel !== undefined) assert.ok(Number.isInteger(item.maxLevel) && item.maxLevel > 0);
   }
+});
+
+
+test("project marginal ROI includes synergy, multiplier chain, overhead and idle-cash tax changes", () => {
+  const result = calculateProjectMarginalNetIncome({
+    cost: 100_000, projectIncomePerSec: 100, currentBasePassivePerSec: 500,
+    passiveSynergyLevel: 2, balance: 1_000_000, netWorth: 2_000_000,
+    portfolioValue: 1_000_000, goldValueEgp: 100_000,
+    globalIncomeMultiplier: 1.2, whalePassPassiveMultiplier: 1,
+    luxuryPassiveFactor: 1.1, policyPassiveMultiplier: 1,
+    activeInvestorBonusPct: 8, starterPassiveMultiplier: 1,
+    vaultBoostMultiplier: 1, policyId: "balanced", hasTycoonVip: false,
+    extraTaxDiscountPct: 0
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.addedBasePassive, 110);
+  assert.ok(result.marginalNetPerSec > 0);
+  assert.ok(Math.abs(result.paybackSeconds - 100_000 / result.marginalNetPerSec) < 1e-9);
+  assert.ok(result.afterTax.operatingCostPerSec > result.beforeTax.operatingCostPerSec);
+});
+
+test("project marginal ROI fails closed for incomplete or unaffordable snapshots and freezes at zero", () => {
+  const base = { cost: 100, projectIncomePerSec: 10, currentBasePassivePerSec: 20,
+    passiveSynergyLevel: 0, balance: 1000, netWorth: 2000, portfolioValue: 500,
+    goldValueEgp: 0, globalIncomeMultiplier: 1, whalePassPassiveMultiplier: 1,
+    luxuryPassiveFactor: 1, policyPassiveMultiplier: 1, activeInvestorBonusPct: 0,
+    starterPassiveMultiplier: 1, vaultBoostMultiplier: 1, policyId: "balanced",
+    hasTycoonVip: false, extraTaxDiscountPct: 0 };
+  assert.equal(calculateProjectMarginalNetIncome({ ...base, balance: null }).valid, false);
+  assert.equal(calculateProjectMarginalNetIncome({ ...base, cost: 2000 }).reason, "unaffordable_or_invalid_cost");
+  const frozen = calculateProjectMarginalNetIncome({ ...base, bankFrozen: true });
+  assert.equal(frozen.valid, true);
+  assert.equal(frozen.marginalNetPerSec, 0);
+  assert.equal(frozen.paybackSeconds, Infinity);
 });
