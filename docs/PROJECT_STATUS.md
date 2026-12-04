@@ -662,3 +662,11 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept the helper advisory; no live purchase or action authorization.
 - [ ] Trace insider-radar reward/time effects and hype-stabilizer fever uptime before assigning either a cash ROI.
 - Report: `analyses/046-passive-synergy-special-upgrade-value.md`.
+
+## Analysis 047 — insider-radar reward and crisis timing
+- [x] Traced the source-level quiz reward formula: +15% per owned level, with 2,500 EGP floor and 35m cap.
+- [x] Traced crisis deadline extension: +3 seconds per level; VIP crisis radar independently adds 5 seconds.
+- [x] Confirmed the quiz penalty percentage and quiz duration do not use insider-radar level.
+- [x] Kept the feature unscored for automatic purchase until event frequency and risk-reduction value can be measured.
+- [ ] Verify crisis adapter selectors/event behavior and obtain real modal evidence before enabling it.
+- Report: `analyses/047-insider-radar-reward-and-crisis-time-audit.md`.
