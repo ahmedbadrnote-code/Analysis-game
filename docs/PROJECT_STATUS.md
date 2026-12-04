@@ -739,3 +739,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept both calculators advisory and current-macro-phase-only; no action or RPC is enabled.
 - Report: `analyses/054-company-division-and-maintenance-marginal-value.md`.
 - GitHub Actions run [#162](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340715649) passed all 77/77 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 055 — company dividend policy cashflow
+- [x] Traced growth, balanced and generous founder/public dividend rates.
+- [x] Traced the founder direct-payout and separate share-dividend components; share ratio is capped at 40%.
+- [x] Added cashflow-only policy comparison for explicit profit and founder share inputs.
+- [x] Documented that retained treasury, valuation and total long-term wealth are not modeled; no policy is auto-selected.
+- [x] Kept policy changes disabled because the source callback's database write is detached/best-effort.
+- Report: `analyses/055-company-dividend-policy-cashflow.md`.
+- GitHub Actions run [#165](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341054226) passed all 80/80 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
