@@ -90,3 +90,15 @@ Added `calculateAcquisitionCashflowDelta` to reproduce the marginal change for t
 The helper refuses to calculate unless the upstream adapter explicitly marks all raw source fields as verified (`sourceFieldsVerified: true`) and supplies the buyer's current aggregate company-dividend rate. The local market cache cannot satisfy this flag because its game normalizer fills defaults for some missing DB fields. Therefore this model is implemented and unit-tested but is not yet fed by the observer.
 
 Latest CI after this model: [#47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## 10. Observer handoff and latest verification
+
+The observer now includes the user's local `playerCompanyHoldings` and `companyEnhancements` as explicitly local-save inputs, plus the partial non-owned market rows. Every cached market row is forcibly marked:
+- `sourceFieldsVerified: false`
+- `cashflowVerified: false`
+- `sourceFieldStatus: "normalized_local_cache_not_raw_db"`
+
+This prevents the game-normalized cache (which supplies defaults for missing fields) from being accidentally passed into the acquisition cashflow calculator as raw verified data. The current company-dividend aggregate still has to come from a trusted live adapter; it is not inferred from generic passive income.
+
+Latest full CI [#47352302462](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload. Artifact: [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462/artifacts/15850678472).
