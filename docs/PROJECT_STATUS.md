@@ -282,3 +282,22 @@ This continuation adds client-side integration evidence but does not establish b
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 V10 Part 1 currently documents UI navigation and integration contracts, not the underlying business logic.
+
+
+### Analysis 011 — V10 UI GPS Map Part 1 continuation: markets, stocks, upgrades and tax selector
+- [x] Record daily Flash offer and clan-solidarity vault action exposure without claiming handler behavior.
+- [x] Analyze FX sell/conversion controls and preserve the unresolved meaning of local gate variable g.
+- [x] Record maintenance-status table/cache/polling behavior and visible refresh intervals.
+- [x] Record global-stock UI's 25% single-stock concentration warning, buy-disable behavior and dividend estimates.
+- [x] Map upgrade categories, progressive visibility and local affordability calculation.
+- [x] Record stages/tax modal cooldown display and onSelectPolicy callback contract.
+- [x] Append sections 42–47 to Analysis 011 and update master analysis/changelog/status.
+- [ ] Obtain daily Flash offer and clan-solidarity vault handler bodies, catalogues, prices and server paths.
+- [ ] Obtain FX buy/sell/conversion handlers and define the meaning of g.
+- [ ] Verify backend maintenance enforcement and transaction behavior during maintenance.
+- [ ] Obtain stock trade handlers, exact concentration denominator/enforcement and dividend settlement logic.
+- [ ] Obtain $f, upgrade purchase/effect handlers and server validation.
+- [ ] Obtain financial-policy catalogue, multipliers, cooldown duration, mutation/persistence and authority.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+The new excerpts add UI and client-calculation evidence but do not establish server-side enforcement or complete financial mechanics.
