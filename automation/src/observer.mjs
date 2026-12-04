@@ -68,6 +68,16 @@ export function installObserver() {
     }
   }
 
+  // This browser marker is diagnostic metadata only; it is not authenticated identity.
+  function readLocalOwnerMarkerPresence() {
+    try {
+      const value = localStorage.getItem("egp_empire_save_owner_uid_v1");
+      return typeof value === "string" && value.trim().length > 0;
+    } catch {
+      return null;
+    }
+  }
+
   function localDayKey() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -135,6 +145,11 @@ export function installObserver() {
     const dailyRewardAvailability = getDailyRewardAvailability(dailyReward, today);
     return {
       capturedAt: Date.now(),
+      localSavePresent: true,
+      localOwnerMarkerPresent: readLocalOwnerMarkerPresence(),
+      authenticatedIdentityVerified: null,
+      cloudPersistenceVerified: null,
+      persistenceEvidence: "local_only_unverified",
       balance: safeNumber(save.balance),
       totalEarned: safeNumber(save.totalEarned),
       dailyEarned: safeNumber(save.dailyEarned),
@@ -206,6 +221,8 @@ export function installObserver() {
       : "غير متاح";
     el.querySelector("[data-status]").textContent = state.running ? "المراقبة تعمل — قراءة فقط" : "متوقف";
     el.querySelector("[data-metrics]").innerHTML =
+      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
+      "<div>علامة مالك محلية: <b>" + (snapshot.localOwnerMarkerPresent === null ? "غير قابلة للقراءة" : snapshot.localOwnerMarkerPresent ? "موجودة (ليست إثبات هوية)" : "غير موجودة") + "</b></div>" +
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
       "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
       "<div>اكتمال تقييم الأصول: <b>" + (snapshot.missingValuationComponents.length ? "ناقص: " + snapshot.missingValuationComponents.join("، ") : "كل الفئات المرصودة مكتملة") + "</b></div>" +
