@@ -86,3 +86,14 @@
 - Recorded loanDragPerSec = amountOwed × interestRatePerMin / 60 when interest is not frozen, plus active-loan countdown/rescue/repayment UI.
 - Flagged possible UI-vs-handler rounding mismatch: UI checks balance >= amountOwed; repayment handler requires balance >= ceil(amountOwed).
 - Interest accrual, default/liquidation and server-authoritative transaction paths remain open. Detailed addendum is in analyses/008-egp-empire-blueprint-v7-actual-functions.md.
+
+
+## Analysis 009 — V7 hostile takeover and acquisition
+- Added persistent hostile-holder DB fields and legacy-schema fallback behavior.
+- Recorded takeover metadata writes on qualifying share purchases and metadata clearing when the hostile holder sells below the threshold.
+- Confirmed 30% reduction of the founder payout component while hostile control is active, plus a separate hostile-holder term nt × 0.35 × CT whose conversion/settlement remains unresolved.
+- Recovery formula: 15% premium over hostile block value, minimum EGP 150,000; recovery clears hostile state and raises health by 10 (cap 100).
+- Full acquisition: 1.2× market cap, bounded EGP 2.5m–800b; RPC-first ownership transfer with a missing-function direct-update fallback.
+- Reviewed public-share buyback snippet: no explicit hostile-immunity logic is present in that block.
+- Player Exchange tab/count confirmed; full trading handlers and server-side authority remain unresolved.
+- Detailed report: analyses/009-egp-empire-blueprint-v7-hostile-takeover-acquisition-exchange.md.
