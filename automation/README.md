@@ -150,3 +150,10 @@ The decision scheduler now requires explicit safe values for every runtime safet
 The observer now reports page visibility, the browser's `navigator.onLine` hint and document readiness. These are diagnostic browser facts only; they do not prove backend reachability, completed cloud hydration or fresh game state. Busy/modal state, authenticated identity, cloud persistence and live game-state verification remain explicitly unknown. The scheduler remains fail-closed and no executor is enabled. See [Analysis 052](../analyses/052-browser-runtime-evidence-boundaries.md).
 
 - Verified in CI run #145: source syntax, unit-test step, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company operating and hiring economics — Analysis 053
+
+The read-only `company` API exposes `calculateCompanyMacroPhase`, `calculateCompanyOperatingSnapshot` and `calculateCompanyHiringMarginalValue`. It models all five verified sectors, 15-minute macro phases, effective health decay, HQ/branch/executive/decision effects, gross revenue, payroll and the game's capped net-profit formula. Hiring cost uses the current employee count in its nonlinear scale and applies the Tycoon VIP factor. Payback is labelled current-macro-phase-only because the persisted revenue field uses a distinct source helper. These calculations are advisory only; no company action or RPC is called. See [Analysis 053](../analyses/053-company-operating-and-hiring-marginal-value.md).
+
+- Verified in CI run #158: 72/72 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
