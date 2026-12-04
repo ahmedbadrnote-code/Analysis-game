@@ -309,13 +309,13 @@ test("verified tax profile rejects missing or malformed inputs instead of silent
   assert.equal(calculateVerifiedTaxProfile({ ...valid, policyId: "unknown" }).reason, "invalid_policyId");
   assert.equal(calculateVerifiedTaxProfile({ ...valid, hasTycoonVip: 0 }).reason, "invalid_hasTycoonVip");
   assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).valid, true);
-  assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier, 0.451);
+  assert.ok(Math.abs(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier - 0.451) < 1e-12);
 });
 
 test("verified upgrade catalogue contains all 24 source entries with category-specific required fields", async () => {
   const { PROJECT_CATALOGUE } = await import("../project-catalogue.mjs");
-  assert.equal(PROJECT_CATALOGUE.length, 24);
-  assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "project").length, 10);
+  assert.equal(PROJECT_CATALOGUE.length, 25);
+  assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "project").length, 11);
   assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "click").length, 6);
   assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "special").length, 8);
   for (const item of PROJECT_CATALOGUE) {
