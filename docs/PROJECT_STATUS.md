@@ -382,3 +382,17 @@ Conclusion: core local economy is now substantially understood; full autonomous 
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 Analysis 013 confirms the 22 filenames in the stored Analysis 012 bundle. The live deployment identity is still unverified; do not assume these filenames are current until checked in the game browser.
+
+
+## Analysis 014 — Live extraction audit (2026-12-04)
+- [x] Read `EGP_EMPIRE_LIVE_EXTRACTION.txt` directly from GitHub.
+- [x] Verified its main bundle is an exact 1,395,736-character match for stored `index-BklVzDTD.js`.
+- [x] Audited all 22 purported dependency downloads: all are 6,880-byte HTML fallback responses with one repeated SHA-256, despite HTTP 200.
+- [x] Found URL construction defect: `new URL("assets/" + name, mainUrl)` duplicates the `/assets/` directory.
+- [x] Added corrected sibling URL construction and response validation requirements.
+- [ ] Re-run extraction using `new URL(name, mainUrl)`; verify JavaScript content type/body and unique per-file hashes.
+- [ ] Archive and analyze actual feature chunks.
+- [ ] Analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+The uploaded file is useful and its main bundle is valid. The 22 chunk sections are not source files; they are SPA HTML fallback pages and must be fetched again.
+
