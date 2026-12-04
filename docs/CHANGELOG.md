@@ -428,3 +428,7 @@
 
 ## 2026-12-04 — Analysis 032
 - Strict observer number parsing now distinguishes a true zero from missing/blank/invalid values; missing balance no longer produces a fabricated net-worth estimate. Added regression tests and explicit observer-core syntax checking. GitHub Actions runs 53 and 54 passed.
+
+
+## 2026-12-04 — Analysis 033
+- Decision scheduler now requires verified persistence, game state and account identity. Regression suite confirms missing trust evidence blocks candidate selection. Final CI run 47318891919 passed 32 tests and browser bundle checks.
