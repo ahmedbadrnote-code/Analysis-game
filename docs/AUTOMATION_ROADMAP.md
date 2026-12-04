@@ -133,3 +133,7 @@ The full 25-entry upgrade catalogue is now available as a versioned source snaps
 ## Analysis 043 update — passive project ROI
 
 A passive-project-only marginal after-tax ROI helper now exists. Next validate its outputs against real read-only game snapshots; then model click upgrades using observed active click rate/session horizon and special upgrades individually. Do not mix these categories in one generic score.
+
+## Analysis 044 update — click upgrade model
+
+Click upgrades now have a separate active-session gross-value model requiring measured clicks/sec and a session horizon. Next: collect rolling click-rate samples, model special upgrades individually, and normalize all candidate values to a common horizon without assuming the player is continuously active.
