@@ -319,7 +319,7 @@ test("verified tax profile rejects missing or malformed inputs instead of silent
   assert.ok(Math.abs(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier - 0.451) < 1e-12);
 });
 
-test("verified upgrade catalogue contains all 24 source entries with category-specific required fields", async () => {
+test("verified upgrade catalogue contains all 25 source entries with category-specific required fields", async () => {
   const { PROJECT_CATALOGUE } = await import("../project-catalogue.mjs");
   assert.equal(PROJECT_CATALOGUE.length, 25);
   assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "project").length, 11);
