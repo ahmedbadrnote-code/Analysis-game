@@ -123,9 +123,9 @@ The `Pt()` asset initializer confirms six generic assets:
 | `EUR` | 53.8 | 48 | 72 | 0.011 | 1.3% | safe | boom / 28 |
 | `SAR` | 13.2 | 12.1 | 17.5 | 0.0065 | 0.8% | safe | accumulation / 45 |
 | `APEX` | 260 | 115 | 880 | 0.044 | 2.0% | moderate | dip / 22 |
-| `BTC` / BYTC | 43,500 | 1,900,000? | 12,500,000 | 0.06 | 2.8% | extreme | accumulation / 18 |
+| `BTC` / BYTC | 43,500 | 1,900,000 | 12,500,000 | 0.06 | 2.8% | extreme | accumulation / 18 |
 
-Correction to the table above: the BTC literal is `minPrice:19e5`, i.e. **1,900,000**, not 1,900,000?; the question mark is not part of the value. `maxPrice:125e5` is 12,500,000. Base price `435e4` is 43,500. This is consistent with earlier V1/V3 asset definitions.
+The BTC literals are `minPrice:19e5` (1,900,000), `maxPrice:125e5` (12,500,000), and base price `435e4` (43,500). This is consistent with earlier V1/V3 asset definitions.
 
 All six entries initialize owned quantity and average buy price to zero. `Nt()` builds a 36-point randomized starting history around the base price and forces the final point to equal the base price. This is an initialization helper, not evidence of the live market update interval.
 
