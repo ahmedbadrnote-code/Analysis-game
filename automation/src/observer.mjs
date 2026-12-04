@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -131,7 +131,8 @@ export function installObserver() {
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : [];
     const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : [];
     const today = localDayKey();
-    const dailyReward = save.dailyReward || {};
+    const dailyReward = save.dailyReward;
+    const dailyRewardAvailability = getDailyRewardAvailability(dailyReward, today);
     return {
       capturedAt: Date.now(),
       balance: safeNumber(save.balance),
@@ -160,8 +161,9 @@ export function installObserver() {
         grandChestClaimed: Boolean(missionState.grandChestClaimed),
         counts: missionState.counts || {}
       } : null,
-      dailyClaimAvailable: dailyReward.lastClaimDayKey !== today,
-      wheelAvailable: dailyReward.lastWheelSpinDayKey !== today,
+      dailyRewardStateValid: dailyRewardAvailability.valid,
+      dailyClaimAvailable: dailyRewardAvailability.dailyClaimAvailable,
+      wheelAvailable: dailyRewardAvailability.wheelAvailable,
       streakDay: safeNumber(dailyReward.streakDay),
       pendingVaultCount: pendingVaults.length,
       vaultSlotCount: vaultSlots.length,
@@ -212,7 +214,7 @@ export function installObserver() {
       "<div>الضغطات: <b>" + money(snapshot.totalClicks) + "</b></div>" +
       "<div>الجواهر: <b>" + money(snapshot.gems) + "</b> — الذهب: <b>" + money(snapshot.goldGrams) + " جم</b></div>" +
       "<div>المهام اليومية: <b>" + missions + "</b></div>" +
-      "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
+      "<div>المكافأة اليومية: <b>" + (snapshot.dailyClaimAvailable === null ? "غير معروف" : snapshot.dailyClaimAvailable ? "متاحة" : "تم استلامها") + "</b> — العجلة: <b>" + (snapshot.wheelAvailable === null ? "غير معروف" : snapshot.wheelAvailable ? "متاحة" : "تم تدويرها") + "</b></div>" +
       "<div>الخزائن: <b>" + snapshot.pendingVaultCount + " جاهزة</b> — خانات مكتملة: <b>" + snapshot.readyVaultSlotCount + "/" + snapshot.vaultSlotCount + "</b></div>" +
       "<div>Whale Pass: <b>" + (snapshot.whalePassActive ? "نشط" : "غير نشط") + "</b></div>" +
       "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
