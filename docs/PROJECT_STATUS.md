@@ -417,3 +417,16 @@ The uploaded file is useful and its main bundle is valid. The 22 chunk sections 
 - Main bundle exact-matches the stored 1,395,736-character baseline.
 - The highest-priority newly recovered UI surface is `PlayerCompaniesPanel`; daily rewards and VIP/Whale Pass follow. These are UI/callback findings, not yet proof of complete handler or server behavior.
 - Excluded from bot scope by user: loan take/repay/rescue, steal outcomes, gifts and incoming financial interactions.
+
+
+## Automation roadmap — focused analysis phase (2026-12-04)
+- [x] Define the target: a state-aware growth automation, not a blind click macro.
+- [x] Record the user's exclusions: loans (take/repay/rescue), steal outcomes, gifts and incoming financial interactions.
+- [x] Add `docs/AUTOMATION_ROADMAP.md` with phases, architecture, runtime constraints, safety gates and acceptance criteria.
+- [ ] Trace company callbacks to their underlying handlers and persistence; identify safe positive-return growth actions.
+- [ ] Trace daily rewards, wheel, streak and Whale Pass settlement.
+- [ ] Trace auction relic effects and cost/duration return.
+- [ ] Complete the eligible action catalogue and dry-run decision specification.
+- [ ] Wait for the user's explicit **«خلصت»** before implementation, as previously agreed.
+
+The goal is to move directly toward a working automation. Analysis is now focused only on facts required to make its decisions reliable; unrelated UI/social features are not priorities. The first implementation target, after the explicit completion signal, is a monitor-only Android/Eruda prototype with visible Start/Pause/Stop, dry-run and logs.
