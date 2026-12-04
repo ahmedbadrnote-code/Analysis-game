@@ -411,3 +411,13 @@ Detailed report: [Analysis 027](../analyses/027-daily-auction-and-relic-roi.md).
 - Bidding uses server RPC `place_empire_auction_bid`; local cash is deducted then refunded on failure/overbid. Timeout is reconciled against server highest bidder and bid amount.
 - Added a pure auction valuation helper that compares passive net gain, tax savings and expected fee savings over duration against the bid.
 - No fixed-time blind bids; auction execution remains gated until live model integration and bounded test.
+
+
+## Analysis 028 — crisis mechanics and solver design
+
+Detailed report: [Analysis 028](../analyses/028-crisis-mechanics-and-solver.md).
+
+- Nine crisis modes have 13–20 sec deadlines. Success grants min(globalCap×2%, max(2,500, balance×2.5%)); failure removes 4–18% of balance (with a separate low-balance/bankruptcy path).
+- Most puzzle data is visible in the modal; code target is displayed, sequence labels numbered, wire rule explicit, arithmetic equations visible, audit prompts/choices known, and virus nodes visually labeled.
+- Added deterministic parser/solver helpers for sequence, wires, fake invoices, audit answers, arithmetic and virus selection; no eval or private React access.
+- Crisis UI adapter still needs live DOM geometry and event-type verification before it can execute automatically.
