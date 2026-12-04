@@ -324,3 +324,10 @@
 - Added pure, browser-independent economy helpers for exact project cost, base click/passive income, auto-clicker gross contribution, payback and reserve-aware candidate ranking.
 - Added seven Node.js unit tests and a GitHub Actions workflow that checks browser bootstrap syntax and runs the tests.
 - First CI run exposed an incorrect expected value in one test; corrected the test and reran successfully. Latest run: `47301649407` (success).
+
+
+## Analysis 022 — Whale Pass
+- Traced 100-gem purchase, 30-day expiry extension, 25% income benefit and daily claim cash formula.
+- Confirmed 2 gems are earned every third daily claim; 30 claims produce at least 7.5m EGP cash plus 20 gems, before income uplift.
+- Classified active-pass daily claims as priority free reward; purchase/renewal requires gem opportunity-cost analysis.
+- Detailed report: `analyses/022-whale-pass-economics.md`.
