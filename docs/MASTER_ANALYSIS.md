@@ -347,3 +347,13 @@ Detailed report: [Analysis 021](../analyses/021-cloud-save-and-reconciliation-au
 - The bot must pause spending while cloud status is offline/syncing/error/unknown and reconcile ambiguous outcomes before retrying.
 - Never write localStorage or call the save RPC directly; rely on the game's own save path and verify with returned success or fresh hydration.
 - SQL/RLS implementation remains uninspected; no RPC was executed.
+
+
+## Analysis 022 — Whale Pass economics
+
+Detailed report: [Analysis 022](../analyses/022-whale-pass-economics.md).
+
+- Whale Pass costs 100 gems, extends expiry by 30 days and advertises +25% income plus 2 gems every third daily claim.
+- Daily cash = round(max(250k, min(5b, max(netPassivePerSec × 450, netWorth × 3%)))). Thirty daily claims yield at least 7.5m EGP cash and 20 gems, before the 25% income uplift.
+- If already active, daily claim is a priority free action. Purchase/renewal is not automatic until gem opportunity-cost analysis proves positive net value.
+- Gem spend has a server-backed spend helper; ambiguous purchase outcomes require reconciliation against gem balance and pass expiry before retry.
