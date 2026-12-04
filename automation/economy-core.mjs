@@ -937,3 +937,68 @@ export function calculateTaxAccountantMarginalValue({
     note: "snapshot-based tax and operating-overhead reduction; purchase reduces balance/net worth; future bracket and cash changes are not forecast"
   };
 }
+
+
+/**
+ * Values one fee-reducer level using observed/planned base trading fees per hour.
+ * The crisis-radar VIP reduction and luxury market-fee factor are separate layers.
+ */
+export function calculateFeeReducerMarginalValue({
+  cost,
+  spendableBalance,
+  currentLevel,
+  crisisRadarVip,
+  expectedBaseTradingFeesPerHour,
+  luxuryMarketFeeFactor = 1
+} = {}) {
+  const required = { cost, spendableBalance, currentLevel, expectedBaseTradingFeesPerHour, luxuryMarketFeeFactor };
+  for (const [key, value] of Object.entries(required)) {
+    if (value === null || value === undefined ||
+        (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  const level = Number(currentLevel);
+  if (!Number.isInteger(level) || level > 5 || typeof crisisRadarVip !== "boolean" ||
+      Number(luxuryMarketFeeFactor) > 1) {
+    return { valid: false, reason: "invalid_fee_reducer_state" };
+  }
+  if (level >= 5) {
+    return { valid: true, canUpgrade: false, reason: "max_level_reached",
+      marginalFeeSavingsPerHour: 0, paybackHours: Infinity };
+  }
+  if (Number(cost) <= 0 || Number(cost) > Number(spendableBalance)) {
+    return { valid: false, reason: "unaffordable_or_invalid_cost" };
+  }
+  const factorAt = ownedLevel => Math.max(0.3,
+    1 - ownedLevel * 0.1 - (crisisRadarVip ? 0.2 : 0));
+  const currentFeeMultiplier = factorAt(level);
+  const nextFeeMultiplier = factorAt(level + 1);
+  const marginalFeeSavingsPerHour = Number(expectedBaseTradingFeesPerHour) *
+    Number(luxuryMarketFeeFactor) * (currentFeeMultiplier - nextFeeMultiplier);
+  if (!Number.isFinite(marginalFeeSavingsPerHour)) {
+    return { valid: false, reason: "fee_reducer_value_overflow" };
+  }
+  if (nextFeeMultiplier >= currentFeeMultiplier || marginalFeeSavingsPerHour <= 0) {
+    return { valid: true, canUpgrade: false, reason: "fee_floor_or_no_trading_volume",
+      currentFeeMultiplier, nextFeeMultiplier, marginalFeeSavingsPerHour: 0, paybackHours: Infinity };
+  }
+  return {
+    valid: true,
+    canUpgrade: true,
+    upgradeType: "special_fee_reducer",
+    currentLevel: level,
+    nextLevel: level + 1,
+    cost: Number(cost),
+    currentFeeMultiplier,
+    nextFeeMultiplier,
+    expectedBaseTradingFeesPerHour: Number(expectedBaseTradingFeesPerHour),
+    luxuryMarketFeeFactor: Number(luxuryMarketFeeFactor),
+    marginalFeeSavingsPerHour,
+    paybackHours: marginalFeeSavingsPerHour > 0
+      ? Number(cost) / marginalFeeSavingsPerHour
+      : Infinity,
+    note: "savings apply only to explicitly expected trading fees; no assumed market volume or price gains"
+  };
+}
