@@ -819,3 +819,140 @@ Still unresolved:
 - Auction bid callback arguments, server-side balance/eligibility checks, outbid refund, auction settlement and buff-consumption behavior.
 
 Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
+
+
+## V11 — Dragon Final 4 Tables (received source excerpt)
+
+### 55. Company sectors table (Qt) and deterministic sector-cycle function
+
+The supplied V11 excerpt exposes five company sectors with their founding economics:
+
+| Sector ID | Sector | Founding cost (EGP) | Initial share price | Total shares | Revenue per employee (base) | Payroll per employee/min | Risk label |
+|---|---|---:|---:|---:|---:|---:|---|
+| food_retail | Restaurant and food chains | 400,000 | 150 | 10,000 | 420 | 10,800 | Balanced start / stable margin |
+| tech_ai | AI and software | 900,000 | 320 | 10,000 | 880 | 24,500 | Strong return / high payroll |
+| real_estate | Real-estate development and resorts | 2,200,000 | 680 | 10,000 | 1,550 | 40,000 | Stable / strong dividends |
+| fintech | Financial technology and banks | 4,800,000 | 1,350 | 10,000 | 3,100 | 82,000 | Elite / exceptional return |
+| green_energy | Solar energy and industry | 10,000,000 | 2,600 | 10,000 | 6,200 | 165,000 | Giant / large investors |
+
+The table describes base inputs only. It does not establish actual net revenue, payroll discounts, company valuation, or realized dividends; those depend on other mechanics and handlers.
+
+The same excerpt defines the sector phase catalogue:
+- boom / “طفرة طلب”: revenue multiplier 1.28 (+28%).
+- growth / “نمو مستقر”: 1.10 (+10%).
+- tight / “منافسة حادة”: 0.88 (−12%).
+- recession / “ركود قطاعي”: 0.76 (−24%).
+
+The cycle duration constant is `$t = 9e5` milliseconds = 900,000 ms = 15 minutes. Function `tn(sectorId, t=Date.now())` computes:
+- `n = floor(t / 900000)`
+- sector index `i = max(1, Qt.findIndex(...))`
+- phase index `a = (n*3 + i*5 + ((n ^ (i*7)) & 3)) % 4`
+- selects the corresponding phase from the four-entry catalogue.
+It returns sectorId, phase, label, revenueMult, pctLabel, tone and seconds until the next 15-minute boundary.
+
+**Correction to the earlier V10 interpretation:** the related UI's `floor(r/9e5)` index is a time-bucket index when `r` is the supplied current timestamp; the V11 function explicitly defaults its time argument to `Date.now()`. It is not evidence of a 900,000-EGP earnings threshold. Phase changes are deterministic from time bucket and sector index, not random in this function. The exact point at which company revenue consumes this multiplier is not shown in this excerpt.
+
+### 56. Executives, contracts, headquarters, branches and temporary decisions
+
+**Executive catalogue (`nn`):**
+
+| Role | Hire cost multiplier | Payroll discount | Revenue bonus | Valuation bonus | Contract risk reduction | Contract payout bonus | Contract speed bonus |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CFO | 1.9 | 22% | 0% | 8% | 4% | 15% | 0% |
+| CTO | 2.3 | 0% | 20% | 10% | 10% | 5% | 0% |
+| CMO | 2.1 | 0% | 8% | 16% | 0% | 10% | 20% |
+
+The source summaries describe CFO as lowering operating payroll and improving tender returns; CTO as increasing productivity and lowering contract failure risk; CMO as improving fair share valuation and tender execution speed. The table gives percentage inputs, but the exact order of stacking/rounding and the base cost to which each hire multiplier applies are not included.
+
+**Tender/contract catalogue (`rn`):**
+
+| Contract ID | Minimum employees | Minimum product level | Minimum health | Capital-share multiplier | Duration | Payout multiplier | Treasury share | Share-price bump | Base risk |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| local_supply | 3 | 1 | 55 | 65 | 120 sec | 1.22 | 25% | 3% | 16% |
+| regional_project | 12 | 3 | 65 | 140 | 240 sec | 1.38 | 38% | 5% | 26% |
+| sovereign_mega_tender | 28 | 5 | 75 | 260 | 360 sec | 1.58 | 50% | 8% | 36% |
+
+The excerpt does not include the formula that converts capitalShareMult into a required amount, the contract success roll, failure consequences, or payout settlement. Executive bonuses may affect some of these fields, but the actual combination is not proven here.
+
+**Headquarters catalogue (`an`):**
+
+| Level | Name | Cost multiplier | Revenue bonus | Share valuation bonus |
+|---|---|---:|---:|---:|
+| 1 | Shared office | 0 | 0% | 0% |
+| 2 | Modern administrative HQ | 2 | 18% | 10% |
+| 3 | Smart glass tower | 6.2 | 42% | 24% |
+| 4 | Integrated business complex | 18 | 78% | 44% |
+| 5 | Imperial skyscraper | 52 | 125% | 72% |
+
+**Regional branches catalogue (`on`):**
+
+| Branch ID | City | Cost multiplier | Revenue bonus | Share-price bump |
+|---|---|---:|---:|---:|
+| new_cairo | New Cairo | 1.4 | 11% | 5% |
+| alexandria | Alexandria | 2.8 | 14% | 6% |
+| new_alamein | New Alamein | 5.8 | 18% | 8% |
+| new_capital | New Administrative Capital | 12 | 24% | 10% |
+| dubai | Dubai regional | 28 | 32% | 14% |
+| riyadh | Riyadh financial | 60 | 42% | 18% |
+
+A temporary decision catalogue begins in the excerpt with `rd_sprint` (“product R&D”), described as +24% company income for 3 minutes, +5% company health and +4% share price; costShareMult 120, duration 180 sec, cooldown 240 sec. The following fields and remaining decision entries are cut off, so this is a partial record only.
+
+### 57. Regular luxury assets table — incomplete excerpt
+
+The supplied section labelled “REGULAR LUXURY ASSETS TABLE” begins in the middle of a preceding project catalogue, then continues into the global-stocks catalogue. It does **not** expose a complete regular-luxury array or a reliable start/end boundary for that table.
+
+Therefore no complete luxury item names, prices, categories, income/effects, or unlock requirements are added from this fragment. The visible `real_estate` token is not sufficient to identify a luxury asset row; nearby text clearly includes project and global-stock records. This table remains outstanding and must be resent with its actual declaration and full array.
+
+### 58. Stage progression — visible stages 16–35, requirements and precision cautions
+
+The excerpt contains the tail of the stage array, stages 16 through 35. It does not include rows 1–15, despite the heading calling this the “full 35 stages table”. The visible thresholds and extra requirements are:
+
+| Stage | Threshold (EGP) | Label | Extra requirements visible |
+|---:|---:|---|---|
+| 16 | 4.5e11 (450 billion) | Nile Imperial Bank | None shown |
+| 17 | 2e12 (2 trillion) | Global Financial Capital | None shown |
+| 18 | 18e12 (18 trillion) | Trillionaire Emperor | None shown |
+| 19 | 75e12 (75 trillion) | Lord of International Reserves | None shown |
+| 20 | 0xe35fa931a000 = 2.5e14 (250 trillion) | Eternal Legend | 5 profitable trades; 2 luxury assets |
+| 21 | 0x8e1bc9bf04000 = 2.5e15 (2.5 quadrillion) | Quadrillion Gate | 8 profitable trades; 3 luxury assets |
+| 22 | 0x8e1bc9bf040000 = 4e16 (40 quadrillion) | Quadrillions Emperor | 10 profitable trades; 4 luxury assets |
+| 23 | 0xb1a2bc2ec500000 = 8e17 (800 quadrillion) | Quintillion Lord | 12 profitable trades; 5 luxury assets |
+| 24 | 0x1158e460913d00000 = 2e19 (20 quintillion) | Cosmic Vault Guardian | 15 profitable trades; 6 luxury assets |
+| 25 | 1e21 (1 sextillion) | Sextillion Sovereign | 18 profitable trades; 6 luxury assets; minimum clan donation 1,000,000 |
+| 26 | 5e23 | Septillion Ruler | 22 profitable trades; 7 luxury assets |
+| 27 | 5e26 | Octillion Emperor | 25 profitable trades; 8 luxury assets |
+| 28 | 1e30 | Nonillion Sultan | 30 profitable trades; 9 luxury assets |
+| 29 | 1e34 | Decillion Caesar | 35 profitable trades; 10 luxury assets |
+| 30 | 1e40 | Dodecillion Lord | 40 profitable trades; 10 luxury assets |
+| 31 | 1e48 | Quindecillion King | 45 profitable trades; 11 luxury assets |
+| 32 | 1e56 | Vigintillion Vanguard | 50 profitable trades; 12 luxury assets |
+| 33 | 1e63 | Vigintillion Ceiling Breaker | 55 profitable trades; 12 luxury assets |
+| 34 | 1e75 | Beyond-Vigintillion Emperor | 65 profitable trades; 14 luxury assets |
+| 35 | 1e93 | Eternal Trigintillion Lord | 75 profitable trades; 15 luxury assets |
+
+The stage rows also contain themeIndex, labels, emoji, theme names, palettes and perkSummary text. These are retained in the original user-provided excerpt; the table above focuses on progression gates.
+
+The visible helper `kt(stage, stats)` checks `minProfitableTrades` against `profitableTradesCount` and `minLuxuryOwned` against `luxuryOwnedCount`, returning unmet-label strings. The excerpt ends partway through a further `minCompaniesOwned` condition, so additional requirement types and the remainder of the helper are unknown. Do not treat the two visible counters as the complete requirement schema.
+
+**Numeric precision warning:** several stage thresholds are above JavaScript's safe-integer range (2^53−1). They are written as Number literals, including hexadecimal literals. Their runtime Number representation may be rounded; exact comparisons at these magnitudes require inspection of the actual comparison/storage path. This is a code-level precision risk, not proof that players can exploit or bypass progression.
+
+**Stage-count reconciliation:** V9/V10 UI showed `d.length = 20` in an earlier bundle excerpt. V11 visibly contains stage entries 16–35, proving a later/different source snapshot has at least 35 stage rows. No build hash or deployment identity was supplied, so record this as a version/source discrepancy rather than asserting when the change went live.
+
+### 59. V11 evidence boundary and remaining requests
+
+Confirmed in this V11 excerpt:
+- Five company sectors and their founding/base economic parameters.
+- Four deterministic sector phases and the 15-minute time-bucket formula.
+- Three executive roles with their listed modifiers.
+- Three tender templates and their requirements/risk/payout parameters.
+- Five HQ levels, six branch locations, and the first visible temporary-decision record.
+- Stage rows 16–35 and the visible profitable-trade/luxury/clan-donation gates.
+
+Still missing or incomplete:
+- Full regular luxury array and royal-luxury array/upgrade values.
+- Stages 1–15 and the full stage eligibility helper, including the cut-off `minCompaniesOwned` and any further conditions.
+- Remaining temporary company decisions.
+- Actual handlers applying sector, executive, HQ, branch and tender modifiers to company revenue, costs, health, valuation and settlement.
+- Contract success/failure and treasury/share-price settlement implementation.
+
+Continue analysis only. Do not design or implement automation until the user explicitly says «خلصت».
