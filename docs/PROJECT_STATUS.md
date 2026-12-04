@@ -797,7 +797,7 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added cash-gift outflow and defensive shield model; gifts are not treated as income.
 - [x] Added deduplicated incoming gift, blocked-robbery compensation and successful-robbery loss accounting.
 - [x] Distinguished offline local-save continuity from online-only player-to-player actions.
-- [ ] Isolate the DDA robbery-loss adjustment helper and validate social settlement constraints.
+- [x] Isolated the exact robbery DDA helper: 0/1/2/3/4+ losses map to +0/+5/+16/+26/+32 percentage points.
 - [ ] Run CI and inspect test/build logs before considering this stage verified.
 - Report: `analyses/060-social-economy-robbery-gifts-player-interactions.md`.
 - Loans remain excluded; robbery, gifts and player financial interactions are included.
