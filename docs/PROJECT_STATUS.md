@@ -445,3 +445,26 @@ The goal is to move directly toward a working automation. Analysis is now focuse
 - [ ] Keep implementation gated until explicit **«خلصت»**.
 
 Analysis 016 is an integration trace, not a completed company strategy. No company actions or RPCs were executed.
+
+
+## Automation authorization — 2026-12-04
+The owner has explicitly completed file submission and authorized autonomous continuation through analysis, design and implementation without repeated per-step approvals. The prior analysis-only gate is superseded.
+
+- [x] Create isolated implementation branch `automation-v1` from `main`; do not overwrite the analysis baseline.
+- [x] Create Analysis 017: company economics and action-settlement audit.
+- [x] Add `automation/dragon-engine.js` observer-first runtime scaffold.
+- [x] Add `automation/README.md` Android/Eruda setup instructions.
+- [ ] Complete company catalogue and enhancement persistence tracing.
+- [ ] Analyze remaining growth systems in recovered lazy chunks.
+- [ ] Implement verified economic decision engine and guarded action adapters.
+- [ ] Run syntax, static and dry-run tests; then bounded live tests only where safe.
+- [ ] Prepare release instructions and user-facing operating guide.
+
+### Current implementation state
+Version 0.1.0-dev is READ-ONLY. It reads the local save and company cache and displays a monitor. It does not click, spend, claim, call RPCs or write game state. This is an intentional safe foundation, not the finished bot.
+
+### Important new company findings
+Analysis 017 shows that contract outcome is randomized client-side in the inspected bundle and several company enhancement/policy handlers treat database persistence as best-effort. These actions are blocked from unattended execution pending backend/reconciliation evidence. Hiring, division upgrades and maintenance have stronger error paths but still require refreshed-state verification.
+
+### User exclusions remain active
+No loan lifecycle/rescue, steal, gifts, or incoming player-to-player financial interactions. Risky expansion, bailouts, share issuance/buybacks and market trading are not in the default unattended growth policy.
