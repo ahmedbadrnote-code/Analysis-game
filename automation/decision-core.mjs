@@ -6,13 +6,13 @@ const RISK = { low: 0, medium: 1, high: 2 };
 
 export function selectNextAction(candidates, context = {}) {
   const blocked = [];
-  if (context.busy) blocked.push("busy");
-  if (context.pageVisible === false) blocked.push("page_hidden");
-  if (context.online === false) blocked.push("offline");
+  if (context.busy !== false) blocked.push("busy");
+  if (context.pageVisible !== true) blocked.push("page_hidden");
+  if (context.online !== true) blocked.push("offline");
   if (context.persistenceReady !== true) blocked.push("persistence_unverified");
   if (context.stateVerified !== true) blocked.push("game_state_unverified");
   if (context.identityVerified !== true) blocked.push("account_identity_unverified");
-  if (context.activeModal) blocked.push("modal_active");
+  if (context.activeModal !== false) blocked.push("modal_active");
   if (blocked.length) return { action: null, blocked };
 
   const maxRisk = RISK[context.maxRisk || "low"] ?? RISK.low;
