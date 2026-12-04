@@ -511,3 +511,12 @@ Company-cache freshness is not equivalent to authenticated ownership verificatio
 - [x] Verify GitHub Actions runs 47318652459 and 47318657473 completed successfully; syntax, unit tests, bundle build, bundled syntax and artifact upload passed.
 
 This change fixes data-quality ambiguity only. It does not authorize actions or make local save/cache values server-authoritative. The runtime remains read-only.
+
+
+## Analysis 033 — mandatory trust gates in the decision scheduler
+- [x] Require `persistenceReady === true` before selecting any action.
+- [x] Add mandatory `stateVerified === true` and `identityVerified === true` gates; missing or false values block selection.
+- [x] Add regression tests for both trust gates and update scheduler test fixtures.
+- [x] Confirm final GitHub Actions run 47318891919 passed all 32 unit tests, source syntax checks, browser bundle build, bundle syntax and artifact upload.
+
+The scheduler still only selects a candidate and never executes it. The current observer does not establish server-authoritative state or a verified authenticated identity, so its output cannot satisfy these new gates. This is intentional: no local-cache-only action can be promoted to unattended execution.
