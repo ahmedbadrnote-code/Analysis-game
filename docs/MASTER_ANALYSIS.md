@@ -206,3 +206,12 @@ Detailed report: [Analysis 011 — cumulative X-Ray](../analyses/011-egp-empire-
 - Recorded auction minimum/mid/bold bid calculations at 1.0×/1.25×/1.6× and local balance eligibility check; bid submission and settlement remain unresolved.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 48–54. Analysis-only until explicit «خلصت».
 
+
+
+### V11 Dragon Final tables — sectors, company expansion and stages
+- Added all five company-sector base rows: founding cost, initial share price, 10,000 total shares, base revenue/employee and payroll/employee/minute.
+- Captured four sector phases (1.28 / 1.10 / 0.88 / 0.76) and the deterministic 900,000-ms time-bucket formula. Corrected the earlier interpretation: this is a 15-minute time index, not an earned-EGP threshold.
+- Added CFO/CTO/CMO modifier table, three tender templates, five HQ levels, six branch locations and the first partial R&D decision record.
+- Recorded visible stage rows 16–35, including profitable-trade and luxury-ownership gates and the stage-25 minimum clan donation.
+- Important limits: stages 1–15 absent; stage helper is truncated; luxury array is not actually present in the supplied fragment; several high stage thresholds exceed JavaScript safe-integer precision.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 55–59. Analysis-only until explicit «خلصت».
