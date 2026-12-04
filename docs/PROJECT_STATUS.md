@@ -884,3 +884,20 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added a regression case where the highest-yield company costs more and has a longer payback than a cheaper lower-yield target.
 - [x] GitHub Actions run [#47352553715](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352553715) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - No acquisition executor or game mutation enabled.
+
+
+## Crisis adapter lifecycle correction — 2026-12-04
+- [x] Corrected all nine crisis solvers so modal disappearance is success only after the required final action; premature closure returns failure.
+- [x] Updated `runCrisisOnce`: completed solver + closed modal is accepted without a success toast; an open modal still requires explicit success.
+- [x] Added explicit failure-toast detection so a newly emitted crisis-failure signal overrides modal closure.
+- [x] Updated the Analysis 029 regression test in place; no Analysis 063 was created.
+- [x] CI [#47361954946](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47361954946) passed 120/120 tests, source syntax, esbuild bundle, bundled syntax and artifact upload.
+- Commit: `2f4bcbeb4a810aa137c8f41b56470bcba47af686`.
+- Crisis automation remains opt-in; no crisis was run against the live game during this code change.
+
+## Market adapter integration boundary — 2026-12-04
+- Confirmed the game's player-company refresh currently fetches a public market slice limited to 45 rows; the local cache retains at most 80 non-owned rows.
+- Confirmed the game's row normalizer fills defaults for missing fields (including share price, total shares, employees, levels, health, revenue, dividend rate and timestamps), so normalized rows cannot prove raw-field completeness.
+- Confirmed the authenticated Supabase client and session token are held in the game's module closure and are not exposed as a documented `window` global. The automation must not scrape or persist session credentials to bypass this boundary.
+- Next safe implementation gate: obtain an explicit authenticated read-only query bridge or supported source integration, then add deterministic pagination and strict raw-row validation. Until then, acquisition ranking remains blocked and read-only.
+- No Analysis 063 created.

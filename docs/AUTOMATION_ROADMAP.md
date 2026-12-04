@@ -164,3 +164,13 @@ The game cache `egp_empire_player_companies_v3` contains all owned rows plus at 
 
 
 The acquisition ranker was hardened with a regression test where the highest incremental cashflow target is more expensive and has a longer payback than a cheaper target. Absolute incremental cashflow/hour is the primary ordering; payback is secondary. CI [#47352553715](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352553715) passed 120/120 tests and all bundle checks.
+
+
+## Crisis adapter lifecycle correction — 2026-12-04
+
+- Crisis solvers now report completion only after their full required action sequence; an early modal disappearance remains a failure.
+- A completed solver may be accepted when the modal unmounts without a visible success toast, while an open modal still requires an explicit success marker.
+- A newly emitted explicit crisis-failure toast overrides modal disappearance.
+- Regression tests cover completed/partial solver progress, open-modal uncertainty, and explicit failure.
+- CI [#47361954946](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47361954946) passed 120/120 tests, source syntax, esbuild bundle, bundled syntax and artifact upload.
+- This change does not enable the crisis adapter automatically; it remains opt-in through `enableCrisisSolver()`.
