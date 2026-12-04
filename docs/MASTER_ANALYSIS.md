@@ -227,3 +227,16 @@ Detailed report: [Analysis 011 — cumulative EGP Empire X-Ray](../analyses/011-
 - Cashback settlement mechanics and Power Fantasy activation/reward/stacking are not present. Do not infer actual credited cashback or which gameplay subsystem receives ×1.5.
 - Keep net-worth ranks, stage progression and bank-card tiers as three distinct systems.
 - Analysis-only until explicit «خلصت».
+
+
+## Main bundle X-Ray — `index-BklVzDTD.js` (Analysis 012)
+Detailed report: [Analysis 012 — Main Entry Bundle X-Ray](../analyses/012-main-bundle-core-engine.md).
+
+- Inspected the 1,395,736-character Vite/React main entry bundle (blob SHA `913a4df02291ae6ee2c61dd82076fbc4bb12ebad`). It contains real core economy and state logic, but references 22 separately loaded feature chunks and does not include backend RPC implementations.
+- Recovered all 35 stage definitions and the full extra-requirement evaluator: profitable trades, luxury ownership, company ownership and clan contributions.
+- Recovered the complete 10-level bank-card table. Corrected card tier progression: thresholds are evaluated against `totalEarned`, not net worth.
+- Resolved cashback: `1 + cashbackRate` is part of a shared game-income multiplier affecting click and passive/auto-click income; no purchase rebate ledger is visible.
+- Resolved Power Fantasy: first 3 minutes after `stats.startedAt`, click ×1.5 and passive ×1.35.
+- Recovered main click formula, hype/fever, critical-hit chance, 250 ms passive/auto-click loop, and rolling rapid-click/regular-interval guard.
+- Confirmed local save keys/cadence and cloud save RPC path; server-side validation and online feature handlers remain unknown.
+- Feasibility is materially improved for a limited growth assistant, but a full autonomous bot is not yet verified. Continue analysis only until explicit «خلصت».
