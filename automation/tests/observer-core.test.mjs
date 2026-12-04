@@ -24,3 +24,16 @@ test("company cache is fresh only within the verified 18-minute refresh window",
   assert.equal(isCompanyCacheFresh(now + 1, now), false);
   assert.equal(isCompanyCacheFresh(0, now), false);
 });
+
+test("numeric normalization distinguishes a real zero from missing or invalid data", async () => {
+  const { toFiniteNumber } = await import("../observer-core.mjs");
+  assert.equal(toFiniteNumber(0), 0);
+  assert.equal(toFiniteNumber("0"), 0);
+  assert.equal(toFiniteNumber(null), null);
+  assert.equal(toFiniteNumber(undefined), null);
+  assert.equal(toFiniteNumber(""), null);
+  assert.equal(toFiniteNumber("   "), null);
+  assert.equal(toFiniteNumber(true), null);
+  assert.equal(toFiniteNumber("not-a-number"), null);
+  assert.equal(toFiniteNumber("12.5"), 12.5);
+});
