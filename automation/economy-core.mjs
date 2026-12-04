@@ -686,3 +686,44 @@ export function calculateClickUpgradeMarginalValue({
     marginalGrossPerSec, sessionSeconds: Number(sessionSeconds), sessionValue,
     bankFrozen: !!bankFrozen, note: "gross active-session estimate; idle-cash tax and future boost expiry are not forecast" };
 }
+
+
+/** Expected-value delta for one critical-click special upgrade level (manual clicks only). */
+export function calculateCriticalClickMarginalValue({
+  upgradeType,
+  baseClickValue,
+  manualClicksPerSec,
+  critClicksLevel,
+  critMultiplierLevel,
+  bankFrozen = false
+} = {}) {
+  if (!["crit_clicks", "crit_multiplier"].includes(upgradeType)) {
+    return { valid: false, reason: "invalid_upgradeType" };
+  }
+  for (const [key, value] of Object.entries({ baseClickValue, manualClicksPerSec, critClicksLevel, critMultiplierLevel })) {
+    if (value === null || value === undefined || (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  if (!Number.isInteger(Number(critClicksLevel)) || Number(critClicksLevel) > 5 ||
+      !Number.isInteger(Number(critMultiplierLevel)) || Number(critMultiplierLevel) > 4 ||
+      typeof bankFrozen !== "boolean") {
+    return { valid: false, reason: "invalid_special_upgrade_state" };
+  }
+  const chanceAt = level => Math.min(0.35, 0.045 + level * 0.045);
+  const meanCritMultiplierAt = level => 7.5 + Math.floor(level * 0.75);
+  const expectedMultiplier = (chanceLevel, multiplierLevel) =>
+    1 + chanceAt(chanceLevel) * (meanCritMultiplierAt(multiplierLevel) - 1);
+  const current = expectedMultiplier(Number(critClicksLevel), Number(critMultiplierLevel));
+  const next = upgradeType === "crit_clicks"
+    ? expectedMultiplier(Number(critClicksLevel) + 1, Number(critMultiplierLevel))
+    : expectedMultiplier(Number(critClicksLevel), Number(critMultiplierLevel) + 1);
+  const marginalPerClick = Number(baseClickValue) * (next - current);
+  const marginalGrossPerSec = bankFrozen ? 0 : marginalPerClick * Number(manualClicksPerSec);
+  if (!Number.isFinite(marginalGrossPerSec)) return { valid: false, reason: "critical_value_overflow" };
+  return { valid: true, currentExpectedMultiplier: current, nextExpectedMultiplier: next,
+    marginalPerClick: bankFrozen ? 0 : marginalPerClick,
+    marginalGrossPerSec, bankFrozen: !!bankFrozen,
+    note: "expected manual-click value only; accepted click rate must exclude anti-bot rejected attempts" };
+}
