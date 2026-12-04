@@ -519,7 +519,8 @@ export function calculateCompanyStrategicDecisionValue({
   const cashReserve = finiteNonNegative(reserve);
   const now = Number(nowMs);
   const sharePrice = finiteNonNegative(company?.sharePrice);
-  if (!company || company.isBankrupt === true || !decision ||
+  if (!company || !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements) ||
+      company.isBankrupt === true || !decision ||
       typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
       !Number.isFinite(now) || now < 0 || sharePrice === null) return null;
   const active = enhancements.activeDecision;
