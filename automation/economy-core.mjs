@@ -843,3 +843,97 @@ export function calculateHypeStabilizerMarginalValue({
     note: "baseClickValue must be the pre-fever click value; gross active-click estimate only; decay benefit requires measured comparable-session input; excludes passive income and taxes"
   };
 }
+
+
+/**
+ * Values one tax-accountant level (+6 percentage points to the combined extra
+ * tax discount, capped at 45%) against the current verified tax/overhead model.
+ * Purchase spending reduces balance and modeled net worth; no live action occurs.
+ */
+export function calculateTaxAccountantMarginalValue({
+  cost,
+  currentLevel,
+  balance,
+  netWorth,
+  portfolioValue,
+  goldValueEgp,
+  grossPassivePerSec,
+  policyId,
+  hasTycoonVip,
+  currentExtraTaxDiscountPct
+} = {}) {
+  const required = {
+    cost, currentLevel, balance, netWorth, portfolioValue, goldValueEgp,
+    grossPassivePerSec, currentExtraTaxDiscountPct
+  };
+  for (const [key, value] of Object.entries(required)) {
+    if (value === null || value === undefined ||
+        (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  const level = Number(currentLevel);
+  if (!Number.isInteger(level) || level > 5 ||
+      typeof hasTycoonVip !== "boolean" ||
+      !["balanced", "aggressive", "tax_shelter"].includes(policyId) ||
+      Number(currentExtraTaxDiscountPct) > 45) {
+    return { valid: false, reason: "invalid_tax_accountant_state" };
+  }
+  if (level >= 5) {
+    return { valid: true, canUpgrade: false, reason: "max_level_reached",
+      marginalDrainReductionPerSec: 0, paybackSeconds: Infinity };
+  }
+  const currentDiscount = Number(currentExtraTaxDiscountPct);
+  const nextDiscount = Math.min(45, currentDiscount + 6);
+  if (nextDiscount <= currentDiscount) {
+    return { valid: true, canUpgrade: false, reason: "discount_cap_reached",
+      currentDiscount, nextDiscount, marginalDrainReductionPerSec: 0, paybackSeconds: Infinity };
+  }
+  if (Number(cost) <= 0 || Number(cost) > Number(balance) || Number(cost) > Number(netWorth)) {
+    return { valid: false, reason: "unaffordable_or_invalid_cost" };
+  }
+  const common = {
+    portfolioValue: Number(portfolioValue),
+    goldValueEgp: Number(goldValueEgp),
+    grossPassivePerSec: Number(grossPassivePerSec),
+    policyId,
+    hasTycoonVip
+  };
+  const beforeTax = calculateVerifiedTaxProfile({
+    ...common,
+    balance: Number(balance),
+    netWorth: Number(netWorth),
+    extraTaxDiscountPct: currentDiscount
+  });
+  const afterTax = calculateVerifiedTaxProfile({
+    ...common,
+    balance: Number(balance) - Number(cost),
+    netWorth: Number(netWorth) - Number(cost),
+    extraTaxDiscountPct: nextDiscount
+  });
+  if (!beforeTax.valid || !afterTax.valid) {
+    return { valid: false, reason: "tax_profile_unavailable", beforeTax, afterTax };
+  }
+  const marginalDrainReductionPerSec = beforeTax.totalDrainPerSec - afterTax.totalDrainPerSec;
+  if (!Number.isFinite(marginalDrainReductionPerSec)) {
+    return { valid: false, reason: "tax_accountant_value_overflow" };
+  }
+  return {
+    valid: true,
+    canUpgrade: true,
+    upgradeType: "special_tax_accountant",
+    currentLevel: level,
+    nextLevel: level + 1,
+    cost: Number(cost),
+    currentDiscount,
+    nextDiscount,
+    beforeTax,
+    afterTax,
+    marginalDrainReductionPerSec,
+    paybackSeconds: marginalDrainReductionPerSec > 0
+      ? Number(cost) / marginalDrainReductionPerSec
+      : Infinity,
+    note: "snapshot-based tax and operating-overhead reduction; purchase reduces balance/net worth; future bracket and cash changes are not forecast"
+  };
+}
