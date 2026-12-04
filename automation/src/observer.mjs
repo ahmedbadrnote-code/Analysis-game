@@ -158,7 +158,7 @@ export function installObserver() {
       companyCacheFetchedAt: companyCache.fetchedAt,
       companyCacheAgeMs: companyCache.fetchedAt ? Date.now() - companyCache.fetchedAt : null,
       companyCacheOwnerPresent: Boolean(companyCache.ownerUid),
-      companyCacheFresh: Boolean(companyCache.fetchedAt && Date.now() - companyCache.fetchedAt <= 18 * 60 * 1000),
+      companyCacheFresh: isCompanyCacheFresh(companyCache.fetchedAt),
       netWorthCompleteness: "partial",
       companies
     };
