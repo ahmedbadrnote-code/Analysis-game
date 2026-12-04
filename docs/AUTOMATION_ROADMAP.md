@@ -144,3 +144,8 @@ Click upgrades now have a separate active-session gross-value model requiring me
 ## Analysis 045 update — special upgrades
 
 Expected critical-click value can now be modeled. Remaining special upgrades require context-aware scoring: fever uptime, trading volume, and complete insider-radar event effects. Do not score them from their display labels alone. Respect native click throttling and count accepted interactions only.
+
+
+## Analysis 061 update — common growth ranking
+
+A strict common ranking layer now accepts only verified candidates normalized to expected net EGP/hour, with explicit confidence, cost, reserve affordability, payback horizon, cooldown and risk. Local-only mode rejects online/social dependencies; online mode requires explicit network, identity and settlement evidence. Social per-attempt value is not converted to hourly value without a measured event rate. The layer is advisory and cannot execute actions. Remaining gate: connect source-backed subsystem adapters and observer inputs with provenance/freshness.
