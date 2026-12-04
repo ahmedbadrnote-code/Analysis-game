@@ -261,3 +261,18 @@ Detailed report: [Analysis 014 — Live Extraction Audit and URL Fix](../analyse
 - Correct URL construction: `new URL(name, mainUrl)`.
 - Earlier core-engine findings remain valid; only this failed chunk-download attempt is rejected. Actual chunk implementations remain uninspected.
 
+
+
+## Verified live lazy chunks — Analysis 015
+Detailed report: [Analysis 015 — Verified Live Lazy-Chunk Recovery](../analyses/015-verified-live-lazy-chunk-recovery.md).
+
+- The new extraction (2026-12-04T08:19:03.563Z; Git blob SHA `2d6d6b2381fcccd640c0d3031a699f19edfdb9a7`) contains 23 valid JavaScript entries: the main bundle plus all 22 declared lazy dependencies.
+- Every entry reports HTTP 200, JavaScript content type and `valid: true`; all 23 SHA-256 hashes are unique. The repeated 6,880-byte HTML fallback fingerprint from Analysis 014 is absent.
+- The extracted main bundle exactly matches the stored 1,395,736-character Analysis 012 main source. This upload recovers missing chunks; it does not establish a new main-engine version.
+- First-pass component inspection confirms a broad company-management callback surface (founding, hiring/upgrades, maintenance, expansion, HQ/branches, executives, contracts, dividends, share trading and acquisitions). These callbacks still need tracing to their actual handlers before profitability or safety can be concluded.
+- Daily rewards expose daily-claim, wheel and streak-rescue callbacks; complete odds, reset rules and authoritative award settlement remain open.
+- VIP store exposes Whale Pass daily claim/purchase and company benefit paths alongside cosmetic/admin and excluded loan-rescue surfaces. Separate real economic value from presentation and excluded actions.
+- Auction relic UI displays passive-income, tax and market-fee bonuses with duration/minimum bid; auction ROI and buff application remain unverified.
+- Stage/tax, financial-summary and vault-opening chunks are now available for targeted inspection.
+- User exclusions remain: do not build bot flows for taking/repaying/rescuing loans, steal outcomes, gifts or incoming financial interactions.
+- Next priority: trace company callbacks and recurring-income effects, then daily rewards and Whale Pass, then auction relic return. Analysis only until explicit «خلصت».
