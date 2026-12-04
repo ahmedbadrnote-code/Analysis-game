@@ -183,3 +183,15 @@ Detailed report: [Analysis 011 — V9/V10 cumulative X-Ray](../analyses/011-egp-
 - The vault tray appears for marquee access or when pending vaults/slots exist, and receives pending/slot state, gem balance, boost state and open/start/skip/claim callbacks.
 - The header exposes conditional profile/property-market, gems and VIP shortcuts.
 - Flash Shop internals, project-upgrade mechanics, tax-policy definitions/cooldown enforcement and vault callback implementations were not supplied. This is UI-routing evidence only; continue analysis until explicit «خلصت».
+
+
+## V10 UI GPS Map — Part 1 continuation: flash/clan actions, market controls, stock concentration, upgrades and tax selector
+Detailed report: [Analysis 011 — cumulative X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), sections 42–47.
+
+- Recorded buyDailyFlashOffer and claimClanDailySolidarityVault as exposed game-hook actions only; their implementation bodies, pricing and reward paths are not present.
+- FX UI exposes sell-to-EGP and bulk USD/EUR/SAR-to-24K-gold controls. The conversion button's local g >= 10 display gate is visible, but g is undefined in this excerpt.
+- Documented the incidental client maintenance-status reader/cache: globals.maintenance_status, local cache key, 15-minute freshness interval and 15-second admin forced-refresh throttle. Server enforcement remains unknown.
+- Global-stock UI displays a 25% single-stock concentration ceiling, disables buy controls in the warning state, and estimates per-second dividends from owned shares and per-share rate. Trade enforcement and dividend settlement remain unverified.
+- Upgrades UI groups click, passive-project and special-skill items and computes visible affordability using $f(baseCost, costMultiplier, level); the helper and purchase/effect handlers are absent.
+- Stages/tax modal displays cooldown and tax/cost metrics and calls the parent onSelectPolicy callback; policy definitions and persistence remain unresolved.
+- Analysis-only until explicit «خلصت».
