@@ -45,6 +45,67 @@ export function computeBasePassiveIncome({
 }
 
 /**
+ * Mirrors the game's global income multiplier (Tt) from the verified bundle.
+ * Flash-event passive multiplier and luxury/auction factor are applied separately.
+ */
+export function calculateGlobalIncomeMultiplier({
+  cashbackRate = 0,
+  hasBlackCardVip = false,
+  hasStarterCrownVip = false,
+  hasWhalePass = false,
+  clanIncomePct = 0,
+  quizBoostActive = false,
+  vipBoostActive = false,
+  callBoostActive = false,
+  wheelBoostActive = false,
+  penalized = false
+} = {}) {
+  const cashback = Number(cashbackRate);
+  const clan = Number(clanIncomePct);
+  if (cashbackRate === null || cashbackRate === undefined || !Number.isFinite(cashback) || cashback < 0) {
+    return { valid: false, reason: "invalid_cashbackRate" };
+  }
+  if (clanIncomePct === null || clanIncomePct === undefined || !Number.isFinite(clan)) {
+    return { valid: false, reason: "invalid_clanIncomePct" };
+  }
+  const vipFactor = 1 + (hasBlackCardVip ? 0.3 : 0) +
+    (hasStarterCrownVip ? 0.15 : 0) + (hasWhalePass ? 0.2 : 0);
+  const clanFactor = 1 + Math.min(20, Math.max(0, clan)) / 100;
+  const temporaryFactor = Math.min(1.85,
+    (quizBoostActive ? 1.2 : 1) *
+    (vipBoostActive ? 1.35 : 1) *
+    (callBoostActive ? 1.22 : 1) *
+    (wheelBoostActive ? 1.3 : 1)
+  );
+  const penaltyFactor = penalized ? 0.55 : 1;
+  const multiplier = (1 + cashback) * vipFactor * clanFactor * temporaryFactor * penaltyFactor;
+  return Number.isFinite(multiplier)
+    ? { valid: true, multiplier, vipFactor, clanFactor, temporaryFactor, penaltyFactor }
+    : { valid: false, reason: "multiplier_overflow" };
+}
+
+/** The game's first-three-minutes starter boost (source helper Od). */
+export function calculateStarterBoost(startedAtMs, nowMs) {
+  if (startedAtMs === null || startedAtMs === undefined ||
+      nowMs === null || nowMs === undefined ||
+      !Number.isFinite(Number(startedAtMs)) || !Number.isFinite(Number(nowMs)) ||
+      Number(startedAtMs) <= 0) {
+    return { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null, remainingSec: null };
+  }
+  const elapsed = Number(nowMs) - Number(startedAtMs);
+  if (elapsed < 0 || elapsed >= 180_000) {
+    return { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1, remainingSec: 0 };
+  }
+  return {
+    valid: true,
+    active: true,
+    clickMultiplier: 1.5,
+    passiveMultiplier: 1.35,
+    remainingSec: Math.max(1, Math.ceil((180_000 - elapsed) / 1000))
+  };
+}
+
+/**
  * Reproduces the game's passive-income multiplier chain from the verified main bundle.
  * The base is project + synergy + stock dividends + external company dividends.
  * Auto-click income is supplied separately because its click multiplier chain differs.
@@ -58,7 +119,7 @@ export function calculateEffectivePassiveIncome({
   luxuryPassiveFactor = 1,
   policyPassiveMultiplier = 1,
   activeInvestorBonusPct = 0,
-  stagePassiveMultiplier = 1,
+  starterPassiveMultiplier = 1,
   vaultBoostMultiplier = 1,
   autoClickerGrossPerSec = 0,
   operatingCostPerSec = 0,
@@ -74,7 +135,7 @@ export function calculateEffectivePassiveIncome({
   }
   const factors = {
     globalIncomeMultiplier, whalePassPassiveMultiplier, luxuryPassiveFactor,
-    policyPassiveMultiplier, stagePassiveMultiplier, vaultBoostMultiplier
+    policyPassiveMultiplier, starterPassiveMultiplier, vaultBoostMultiplier
   };
   for (const [name, raw] of Object.entries(factors)) {
     if (raw === null || raw === undefined || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
@@ -104,7 +165,7 @@ export function calculateEffectivePassiveIncome({
     prePolicyPassivePerSec *
     Number(policyPassiveMultiplier) *
     investorMultiplier *
-    Number(stagePassiveMultiplier) *
+    Number(starterPassiveMultiplier) *
     Number(vaultBoostMultiplier);
   const autoClick = bankFrozen ? 0 : Number(autoClickerGrossPerSec);
   const grossPassivePerSec = boostedPassivePerSec + autoClick;
