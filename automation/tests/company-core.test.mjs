@@ -8,7 +8,8 @@ import {
   calculateCompanyDivisionUpgradeMarginalValue,
   calculateCompanyMaintenanceMarginalValue,
   calculateCompanyFounderDividendPolicy,
-  calculateCompanyEnhancementMarginalValue
+  calculateCompanyEnhancementMarginalValue,
+  calculateCompanyStrategicDecisionValue
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -336,4 +337,55 @@ test("HQ, branch and executive marginal models apply VIP discount and reject dup
     hasTycoonVip: true
   });
   assert.equal(vip.cost, Math.round(400_000 * 2 * 0.65));
+});
+
+
+test("strategic decision model time-weights temporary uplift across a macro boundary", () => {
+  const result = calculateCompanyStrategicDecisionValue({
+    company: {
+      ...baseCompany, sectorId: "tech_ai", employees: 100,
+      healthScore: 90, sharePrice: 1_000
+    },
+    enhancements: { hqLevel: 1, branches: [], executives: [], decisionCooldownUntilMs: 0 },
+    decisionId: "rd_sprint",
+    balance: 2_000_000,
+    reserve: 100_000,
+    nowMs: 899_000
+  });
+  assert.ok(result);
+  assert.equal(result.cost, 120_000);
+  assert.equal(result.durationSec, 180);
+  assert.equal(result.segments.length, 2);
+  assert.equal(result.segments.reduce((sum, item) => sum + item.durationSec, 0), 180);
+  assert.ok(result.timeWeightedMarginalCashflow > 0);
+  assert.equal(result.automationEligible, false);
+  assert.equal(result.persistenceClass, "best_effort_hold");
+});
+
+test("strategic decision model applies VIP cost factor and blocks active decisions or cooldown", () => {
+  const args = {
+    company: {
+      ...baseCompany, sectorId: "food_retail", employees: 100,
+      healthScore: 90, sharePrice: 1_000
+    },
+    enhancements: { hqLevel: 1, branches: [], executives: [], decisionCooldownUntilMs: 0 },
+    decisionId: "viral_marketing",
+    balance: 1_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  const standard = calculateCompanyStrategicDecisionValue(args);
+  const vip = calculateCompanyStrategicDecisionValue({ ...args, hasTycoonVip: true });
+  assert.equal(standard.cost, 165_000);
+  assert.equal(vip.cost, Math.round(165_000 * 0.65));
+  assert.equal(calculateCompanyStrategicDecisionValue({
+    ...args, enhancements: { ...args.enhancements, decisionCooldownUntilMs: 1_000_001 }
+  }), null);
+  assert.equal(calculateCompanyStrategicDecisionValue({
+    ...args,
+    enhancements: {
+      ...args.enhancements,
+      activeDecision: { type: "rd_sprint", expiresAtMs: 1_000_500 }
+    }
+  }), null);
 });
