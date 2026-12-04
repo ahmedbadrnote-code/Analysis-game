@@ -394,3 +394,90 @@ The exact DDA helper `Pn` and its scaling/meaning are not shown here. The excerp
 ### 14.4 Repeated material in this batch
 
 The stage 26–35 excerpts, crisis code-entry UI, public company creation preconditions, official compensation table, and public promo-code branch overlap material already recorded in this report or earlier analyses. They are retained as corroboration, not counted as new rules unless the source supplied a new implementation detail above.
+
+
+## 15. V8.1 follow-up — VIP store, vault opening and referrals
+
+### Source scope
+The user supplied three separately bundled UI chunks:
+- `VipStoreModal-C1R8W5vV.js` (60.8 KB)
+- `VaultOpeningModal-vkPR9OOL.js` (12.5 KB)
+- `ReferralInviteModal-Dz9RHdfd.js` (8.3 KB)
+
+These are UI component excerpts, not the underlying game-hook implementations, database schema, SQL/RPC bodies or server authorization. The source does not provide a bundle hash/build ID, so this is recorded as a V8.1 sub-chunk follow-up, not proof of a newly deployed game build.
+
+### 15.1 Referral invite UI — explicit reward values
+The referral modal receives `referralLink` and `referralCount` as props. When signed in and a link exists, it:
+- Builds a WhatsApp invitation message containing the personal referral link.
+- Offers copy-link and WhatsApp share actions.
+- Displays a welcome reward of **+5 gems** for the friend on registration.
+- Displays **+10 gems** for the inviter per friend who joins.
+- Displays a milestone bonus of **+20 gems at 3 referrals**.
+- Displays a further milestone bonus of **+100 gems at 10 referrals**.
+- Shows progress using `Math.min(3, referralCount)` and `Math.min(10, referralCount)`; these are presentation caps, not proof of server-side qualification or payout rules.
+- States that Google sign-in is required to generate/show the personal referral link, and that gems are added automatically when a friend enters through the link and registers with Google.
+
+The component itself contains no referral creation, attribution, qualifying-registration check, reward mutation, anti-abuse check, or server transaction. The reward amounts and automatic-credit statement are therefore **UI claims/call-site expectations**, not independently verified backend behavior. The actual referral callback/RPC and database constraints remain open.
+
+### 15.2 Vault opening — seven-tap reveal flow
+The vault modal receives:
+- `vault`
+- `vaultDryStreak`
+- `onResolveReward`
+
+When a vault becomes active, its local state is reset: tap count to zero, rarity to `vault.baseRarity`, mode to `tapping`, reveal state and visual effects cleared.
+
+Observed interaction:
+- Tapping is accepted only while mode is `tapping`.
+- The component uses `performance.now()` and ignores a tap if fewer than **80 ms** have elapsed since the previous accepted tap.
+- Each accepted tap increments the count and alternates the hit animation.
+- At the seventh accepted tap (`g=7`), it switches to `suspense`, schedules reveal effects, then calls `onResolveReward(vault.id, selectedRarity, nearMissFlag)` and enters `revealed`.
+- The displayed crack stage is derived from the pre-increment tap count: 0–1 before two taps, stage 1 from two, stage 2 from four, and stage 3 from six onward.
+- The modal locks document/body scrolling while active and clears scheduled timeouts on reset/unmount.
+
+Rarity evidence:
+- Four visual rarity classes are defined: `common`, `rare`, `epic`, `legendary`.
+- Each has its own visual palette/background, but these styles do not establish probability.
+- The rarity-selection call is `l(currentRarity, tapIndex, vault.guaranteedRarity)`. Its implementation is imported from the main bundle and is not included here. Thus the existence of a `guaranteedRarity` input is confirmed, but its guarantee conditions and probability table are unknown.
+- The component also receives `vaultDryStreak`, but this excerpt does not reference it directly in the visible logic. It may be used by the imported selector or by the parent when constructing `vault`; this is unresolved.
+- An Epic near-miss branch can set a local flag; at reveal the callback's third argument is true if that flag is set or if the selected rarity is Epic and a random check is below 0.55. This is a callback argument/near-miss signal, not proof that the next vault's probability is changed.
+- The callback result is expected to expose fields used by the UI: `headline`, `cashAmount`, `gemsAmount`, `goldGrams`, `boostDurationSec`, `boostMultiplier`, and `wasNearMissLegendary`. The component displays positive reward fields and a near-miss legendary message. It does not calculate the reward amounts.
+
+No vault price, vault catalogue, rarity probabilities, dry-streak guarantee formula, reward-generation formula, or actual reward-credit persistence is present in this component excerpt.
+
+### 15.3 VIP store modal — integration surface and visible actions
+The VIP store receives a broad set of game-state props and callbacks, including:
+- Whale Pass active/expiry/daily-claim state and `onClaimWhalePassDaily`, `onBuyWhalePassWithGems`.
+- Royal luxury IDs/levels and buy/upgrade callbacks.
+- Active loan and rescue callback.
+- Company promotion/heal callbacks.
+- Broadcast publishing, Royal Feast, Iron Shield and Revenge Ticket actions.
+- Name-frame purchase, referral count/open-referrals action.
+- VIP order loading/submission, code redemption, admin approval/rejection, VIP-code and compensation-code creation, and supporter-wall administration.
+
+Specific UI evidence:
+- The Whale Pass action checks local gem balance against the displayed `gemsCost`, then calls `onBuyWhalePassWithGems()`; it displays the returned `ok/message`. A local busy flag is cleared after 600 ms. This is UI wiring, not proof of the callback's debit/persistence semantics.
+- The Whale Pass purchase UI can say “activate” or “extend +30 days” depending on whether the pass is already active. This confirms a 30-day extension label, not the exact server expiry calculation.
+- Company promotion is labelled as a 24-hour top-of-exchange placement plus 100% health restoration; company healing is labelled as restoring health to 100%. Costs are read from props (e.g. `companyPromote24h`, `companyHealOnly`), not defined in this chunk.
+- Broadcast input requires at least four trimmed characters; the UI passes the text to `onPublishBroadcast` and displays the `tickerBroadcast24h` gem cost. Actual duration, charge and server validation are not shown here.
+- The store shows a one-time activation code field with a 32-character maximum and normalizes pasted text by removing zero-width/bidi characters, converting dash variants to hyphen and uppercasing. The form delegates redemption to `onRedeemCode`; actual redemption behavior is in the game hook/backend.
+- Admin UI exposes one-time gem/VIP/bundle code generation and compensation-code generation. It also offers supporter-wall insertion with a name, optional UID/title, EGP amount and gem gift. The mutation logic is outside this UI component and was analyzed separately in earlier V8 sections.
+- Payment-order UI includes Vodafone Cash instructions: transfer first, enter the payer's phone number, optionally enter the last four transaction digits or transfer time, submit, then send a receipt image through WhatsApp. This is a manual review workflow; this component does not prove payment verification or automatic fulfillment.
+- The component shows order states and admin controls, but the order approval/fulfillment caveats already recorded in §12 remain: approval and successful gem delivery can be separate outcomes.
+
+The chunk includes references to product IDs such as `gems_50`, `gems_125`, `gems_250`, `gems_600` and VIP IDs such as `vip_starter_crown`, `vip_royal_vault`, `vip_crisis_radar`, `vip_black_card`, `vip_royal_clan`, `vip_tycoon_license`. These are display/icon mappings only; this excerpt does not supply their prices, entitlements or full catalogue definitions.
+
+### 15.4 What this follow-up does and does not establish
+Newly confirmed at the UI level:
+- Referral reward amounts and milestone display thresholds.
+- Seven accepted taps to reveal a vault, with an 80 ms tap debounce.
+- Four rarity presentation tiers and the `guaranteedRarity` selector input.
+- The vault reward callback's expected result fields.
+- VIP store wiring for Whale Pass, Royal Luxury, company services, broadcasts, shields/tickets, code redemption and admin/payment workflows.
+
+Still unresolved:
+- Server-side referral attribution, eligibility, duplicate prevention and reward delivery.
+- Vault rarity probabilities, dry-streak logic, guarantee rules, reward tables and credit persistence.
+- Exact Whale Pass daily reward and purchase/extension calculations.
+- Product prices/entitlements and authoritative charge logic for the store actions.
+- Payment receipt verification and atomic order-to-gem fulfillment.
