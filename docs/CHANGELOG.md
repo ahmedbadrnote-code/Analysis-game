@@ -384,3 +384,11 @@
 - Added deterministic crisis-core helpers for numbered sequences, wire order, fake invoice labels, audit answers, safe arithmetic parsing and virus selection.
 - Added crisis parser/solver unit tests; live DOM geometry and event adapter remain pending.
 - Detailed report: `analyses/028-crisis-mechanics-and-solver.md`.
+
+
+## Crisis solver core and observer expansion
+- Added deterministic crisis parsing/solving helpers for all visible puzzle types; first CI run found a wire-rule parsing edge case (rules omit the repeated noun after "then"), fixed it and reran successfully.
+- Crisis core test run `47304281785`: 21/21 tests passed.
+- Expanded observer with estimated net worth, assets/global shares/luxury/player-company holdings, total clicks, mission progress, daily reward/wheel state, pending/ready vaults, Whale Pass and achievement counts.
+- Daily reward availability uses Africa/Cairo day key; mission progress uses the game's local-device day key.
+- Observer syntax check passed in run `47304610175`.
