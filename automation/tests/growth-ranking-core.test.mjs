@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeGrowthCandidate, rankGrowthCandidates } from "../growth-ranking-core.mjs";
 
 const local = {
-  id: "project_a", category: "passive_project", localOnly: true,
+  id: "project_a", category: "passive_project", localOnly: true, requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
   verified: true, preconditionsMet: true, risk: "low",
   cost: 100, expectedNetValuePerHour: 50, confidence: 0.9
 };
@@ -74,5 +74,13 @@ test("social opportunity rate is never inferred by the ranker", () => {
   assert.equal(normalizeGrowthCandidate(perEventOnly, {
     localOnlyMode: false, online: true, identityVerified: true,
     serverConfirmationAvailable: true, balance: 1000, nowMs: 1000
+  }), null);
+});
+
+
+test("local-only candidates must explicitly declare all online dependencies false", () => {
+  const incomplete = { ...local, requiresAuth: undefined };
+  assert.equal(normalizeGrowthCandidate(incomplete, {
+    localOnlyMode: true, balance: 1000, nowMs: 1000
   }), null);
 });
