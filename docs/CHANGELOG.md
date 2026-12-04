@@ -318,3 +318,9 @@
 - Distinguished awaited regular saves from fire-and-forget page-hide keepalive attempts; only the former's successful response or a fresh hydration can confirm durability.
 - Added scheduler rules to pause spending while cloud state is uncertain and reconcile before retries.
 - Detailed report: `analyses/021-cloud-save-and-reconciliation-audit.md`.
+
+
+## Automation core and CI
+- Added pure, browser-independent economy helpers for exact project cost, base click/passive income, auto-clicker gross contribution, payback and reserve-aware candidate ranking.
+- Added seven Node.js unit tests and a GitHub Actions workflow that checks browser bootstrap syntax and runs the tests.
+- First CI run exposed an incorrect expected value in one test; corrected the test and reran successfully. Latest run: `47301649407` (success).
