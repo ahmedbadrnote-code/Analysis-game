@@ -70,7 +70,7 @@ test("rejects malformed and non-positive normalized values", () => {
 });
 
 test("social opportunity rate is never inferred by the ranker", () => {
-  const perEventOnly = { ...local, category: "social_robbery", expectedNetValuePerEvent: 500 };
+  const perEventOnly = { ...local, category: "social_robbery", expectedNetValuePerHour: undefined, expectedNetValuePerEvent: 500 };
   assert.equal(normalizeGrowthCandidate(perEventOnly, {
     localOnlyMode: false, online: true, identityVerified: true,
     serverConfirmationAvailable: true, balance: 1000, nowMs: 1000
