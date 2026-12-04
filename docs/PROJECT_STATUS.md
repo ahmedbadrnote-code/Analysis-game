@@ -48,3 +48,12 @@
 - V6 confirms exposed hook references for takeBankLoan, repayBankLoan, rescueActiveLoanWithGems, applyStealOutcome, applyGiftSent and applyIncomingInteractions.
 - Function bodies, loan object literals, transaction reconciliation and server-side authority remain unprovided; V6 adds no verified financial formulas beyond Analysis 005.
 - Artifact identity remains unproven: reported size matches V4/V5 and no hash/build ID was supplied.
+
+
+### V6 follow-up source blocks
+- [x] Review additional source block containing achievement/rank/sector/macro catalogues and local reward handlers.
+- [x] Append the additional evidence to `analyses/006-egp-empire-blueprint-v6.md`.
+- [x] Update master analysis and changelog with the addendum.
+- [ ] Receive next source file; continue analysis only until explicit **«خلصت»**.
+
+Additional V6 evidence: 21 achievement entries, 17 rank thresholds, five sector definitions, deterministic 15-minute sector phase rotation, and partial referral/chest/policy/compensation handlers. Loan/steal/gift financial handler bodies and server-side transaction authority remain unresolved.
