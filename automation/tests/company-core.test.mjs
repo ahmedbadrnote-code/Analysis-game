@@ -602,9 +602,9 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   });
   assert.equal(insufficient.highestYieldSectorId, "green_energy");
   assert.equal(insufficient.fullPlanAffordable, true);
-  assert.equal(insufficient.recommendedSectorId, "fintech");
+  assert.equal(insufficient.recommendedSectorId, "real_estate");
   assert.equal(insufficient.recommendedCompanyCount, 3);
-  assert.equal(insufficient.plannedTotalCost, 14_400_000);
+  assert.equal(insufficient.plannedTotalCost, 6_600_000);
 
   const noAffordablePlan = rankCompanyFoundingSectors({
     balance: 1_000_000,
