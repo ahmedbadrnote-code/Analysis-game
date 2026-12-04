@@ -600,9 +600,21 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     ownedCompanyCount: 0,
     nowMs: 1_000_000
   });
-  assert.equal(insufficient.fullPlanAffordable, false);
-  assert.equal(insufficient.recommendedSectorId, null);
-  assert.equal(insufficient.recommendedCompanyCount, 0);
+  assert.equal(insufficient.highestYieldSectorId, "green_energy");
+  assert.equal(insufficient.fullPlanAffordable, true);
+  assert.equal(insufficient.recommendedSectorId, "fintech");
+  assert.equal(insufficient.recommendedCompanyCount, 3);
+  assert.equal(insufficient.plannedTotalCost, 14_400_000);
+
+  const noAffordablePlan = rankCompanyFoundingSectors({
+    balance: 1_000_000,
+    reserve: 0,
+    ownedCompanyCount: 0,
+    nowMs: 1_000_000
+  });
+  assert.equal(noAffordablePlan.fullPlanAffordable, false);
+  assert.equal(noAffordablePlan.recommendedSectorId, null);
+  assert.equal(noAffordablePlan.recommendedCompanyCount, 0);
 });
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
