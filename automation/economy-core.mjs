@@ -216,3 +216,65 @@ export function dailyGrandChestReward(netWorth) {
     boostDurationSec: 45
   };
 }
+
+export function calculateAuctionRelicValue({
+  basePassiveBeforeRelicPerSec = 0,
+  currentPassiveFactor = 1,
+  passiveBonusPct = 0,
+  policyPassiveMultiplier = 1,
+  activeInvestorBonusPct = 0,
+  otherIncomeMultiplier = 1,
+  taxInputs = {},
+  currentTaxDiscountPct = 0,
+  relicTaxDiscountPct = 0,
+  currentMarketDiscountPct = 0,
+  relicMarketFeeDiscountPct = 0,
+  expectedBaseMarketFeesEgp = 0,
+  durationDays = 0,
+  bidAmount = 0
+} = {}) {
+  const basePassive = Math.max(0, Number(basePassiveBeforeRelicPerSec) || 0);
+  const passiveFactor = Math.max(0, Number(currentPassiveFactor) || 0);
+  const addedPassive = Math.max(0, Number(passiveBonusPct) || 0) / 100;
+  const grossBefore = basePassive * passiveFactor;
+  const grossAfter = basePassive * (passiveFactor + addedPassive);
+  const beforeTax = calculateTaxProfile({
+    ...taxInputs,
+    grossPassivePerSec: grossBefore,
+    extraTaxDiscountPct: currentTaxDiscountPct
+  });
+  const afterTax = calculateTaxProfile({
+    ...taxInputs,
+    grossPassivePerSec: grossAfter,
+    extraTaxDiscountPct: Math.min(45, Math.max(0, Number(currentTaxDiscountPct) || 0) + Math.max(0, Number(relicTaxDiscountPct) || 0))
+  });
+  const policyFactor = Math.max(0, Number(policyPassiveMultiplier) || 0);
+  const investorFactor = 1 + Math.max(0, Number(activeInvestorBonusPct) || 0) / 100;
+  const otherFactor = Math.max(0, Number(otherIncomeMultiplier) || 0);
+  const netBefore = grossBefore * policyFactor * investorFactor * otherFactor
+    - beforeTax.operatingCostPerSec - beforeTax.idleCashTaxPerSec;
+  const netAfter = grossAfter * policyFactor * investorFactor * otherFactor
+    - afterTax.operatingCostPerSec - afterTax.idleCashTaxPerSec;
+  const incrementalNetPerSec = netAfter - netBefore;
+  const days = Math.max(0, Number(durationDays) || 0);
+  const passiveBenefit = incrementalNetPerSec * days * 86400;
+  const beforeFeeFactor = Math.max(0.4, 1 - Math.min(60, Math.max(0, Number(currentMarketDiscountPct) || 0)) / 100);
+  const afterFeeFactor = Math.max(0.4, 1 - Math.min(60,
+    Math.max(0, Number(currentMarketDiscountPct) || 0) + Math.max(0, Number(relicMarketFeeDiscountPct) || 0)
+  ) / 100);
+  const feeSavings = Math.max(0, Number(expectedBaseMarketFeesEgp) || 0) * (beforeFeeFactor - afterFeeFactor);
+  const totalBenefit = passiveBenefit + feeSavings;
+  const bid = Math.max(0, Number(bidAmount) || 0);
+  return {
+    grossBefore,
+    grossAfter,
+    netBeforePerSec: netBefore,
+    netAfterPerSec: netAfter,
+    incrementalNetPerSec,
+    passiveBenefit,
+    feeSavings,
+    totalBenefit,
+    bidAmount: bid,
+    netValue: totalBenefit - bid
+  };
+}
