@@ -53,7 +53,7 @@ test("full acquisition price follows 120% market cap with source floor and ceili
 test("ranks the highest absolute acquisition cashflow before cheaper low-yield companies", () => {
   const result = rankCompanyAcquisitions([
     candidate("low-cost", 10),
-    candidate("highest-yield", 100),
+    candidate("highest-yield", 100, { sharePrice: 5_000 }),
     candidate("middle", 40)
   ], context);
   assert.equal(result.eligible, true);
