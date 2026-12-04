@@ -769,3 +769,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept launch disabled because persistence is best-effort.
 - Report: `analyses/057-company-strategic-decision-value.md`.
 - GitHub Actions run [#172](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341747271) passed all 84/84 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 058 — corporate contract expected value
+- [x] Traced all three contract catalogues, eligibility, capital, payout, treasury reward, duration and risk formulas.
+- [x] Traced executive, legal, health and macro risk modifiers.
+- [x] Traced success/failure settlement, 45% capital refund on failure, health and share-price outcomes.
+- [x] Added expected cash value, expected treasury change and founder-equity mark-to-market estimates.
+- [x] Marked contracts client-random/best-effort and blocked from automation; no contract was started or claimed.
+- Report: `analyses/058-company-contract-expected-value.md`.
+- GitHub Actions run [#176](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342223654) passed all 87/87 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
