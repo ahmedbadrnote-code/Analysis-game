@@ -195,3 +195,14 @@ Detailed report: [Analysis 011 — cumulative X-Ray](../analyses/011-egp-empire-
 - Upgrades UI groups click, passive-project and special-skill items and computes visible affordability using $f(baseCost, costMultiplier, level); the helper and purchase/effect handlers are absent.
 - Stages/tax modal displays cooldown and tax/cost metrics and calls the parent onSelectPolicy callback; policy definitions and persistence remain unresolved.
 - Analysis-only until explicit «خلصت».
+
+
+### V10 UI GPS Map — Part 2: companies, daily/wheel, clans, profile/luxury and auctions
+- Mapped player-company discovery/sorting, creation and founder 60% share label, operations/management/equity tabs, employee hiring controls and visually capped level-50 enhancements.
+- Recorded company list integration with max-owned-company and dividend/sec props, plus its local sector-cycle index based on 900,000 EGP earned; derivations remain unknown.
+- Traced daily claim and wheel callback sequence. The wheel selects an entry before its animation; the adjacent-jackpot near-miss treatment changes the visual landing offset, not the already-selected ID in the supplied code.
+- Recorded clan UI labels for a 48-hour weekly war, solidarity vault, weekly profit chest and advertised +10% treasury / −10% tax shield for seven days; scoring and settlement are absent.
+- Mapped profile/luxury UI callbacks for ordinary/royal luxury, scouting, steals, gifts and social actions; the UI advertises a 3% luxury sale commission.
+- Recorded auction minimum/mid/bold bid calculations at 1.0×/1.25×/1.6× and local balance eligibility check; bid submission and settlement remain unresolved.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 48–54. Analysis-only until explicit «خلصت».
+
