@@ -70,3 +70,6 @@ Observer normalization now preserves missing optional save fields as unknown: ab
 ## Passive income model — Analysis 038
 
 The source-aligned `calculateEffectivePassiveIncome` helper is available in `economy-core.mjs`. It keeps project-synergy base income, passive multipliers, separate auto-click income, operating overhead, idle-cash tax and loan drag visible as distinct components. It rejects missing base income and invalid factors. This helper is currently a tested calculation primitive only; do not use it to authorize live purchases until observer inputs and their freshness/provenance are verified. See [Analysis 038](../analyses/038-passive-income-engine-audit.md).
+
+
+Latest passive-income model verification: GitHub Actions run `47321894769` passed 40/40 tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. This does not establish live multiplier capture or authorize live purchases.
