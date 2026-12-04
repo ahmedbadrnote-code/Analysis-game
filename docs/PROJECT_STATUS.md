@@ -689,3 +689,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Confirmed the current observer cannot satisfy identity/cloud-persistence/live-state trust gates; planner remains blocked absent trusted runtime context.
 - Report: `analyses/049-fail-closed-scheduler-safety-signals.md`.
 - CI verification: run [#131](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336539028) passed; 58/58 tests and all syntax, bundle and artifact checks succeeded.
+
+## Analysis 050 — tax-accountant marginal value
+- [x] Added a one-level marginal model for the verified +6 percentage-point tax discount.
+- [x] Compares strict before/after tax profiles, including idle-cash tax, operating overhead, purchase-cost effect on balance/net worth, tax bracket and portfolio shield.
+- [x] Enforces the combined 45% discount cap, max level 5, affordability and strict required inputs.
+- [x] Added regression tests for positive savings, cap, max level, affordability and missing data.
+- [x] Kept the helper advisory; observer trust and server-confirmed purchase remain unresolved.
+- Report: `analyses/050-tax-accountant-marginal-value.md`.
+- CI verification: run [#134](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336886071) passed; 60/60 tests and all syntax, bundle and artifact checks succeeded.
