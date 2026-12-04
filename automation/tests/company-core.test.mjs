@@ -10,7 +10,8 @@ import {
   calculateCompanyFounderDividendPolicy,
   calculateCompanyEnhancementMarginalValue,
   calculateCompanyStrategicDecisionValue,
-  calculateCompanyContractExpectedValue
+  calculateCompanyContractExpectedValue,
+  calculateCompanyFoundingValue
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -479,4 +480,68 @@ test("corporate contract model rejects invalid company and financial snapshots",
   assert.equal(calculateCompanyContractExpectedValue({ ...args, company: { ...args.company, treasury: null } }), null);
   assert.equal(calculateCompanyContractExpectedValue({ ...args, contractId: "unknown" }), null);
   assert.equal(calculateCompanyContractExpectedValue({ ...args, balance: null }), null);
+});
+
+
+test("company founding model mirrors initial employees, treasury, shares and base sector economics", () => {
+  const result = calculateCompanyFoundingValue({
+    sectorId: "food_retail",
+    balance: 2_000_000,
+    reserve: 100_000,
+    ownedCompanyCount: 0,
+    nowMs: 1_000_000
+  });
+  assert.ok(result);
+  assert.equal(result.cost, 400_000);
+  assert.equal(result.initialTreasury, 180_000);
+  assert.equal(result.initialPersistedRevenuePerSec, Math.round(Math.max(
+    (5 ** 0.78 * 420 * 0.9) * 0.12,
+    5 ** 0.78 * 420 * 0.9 - 5 * (10_800 / 60)
+  )));
+  assert.equal(result.totalShares, 10_000);
+  assert.equal(result.availableShares, 4_000);
+  assert.equal(result.founderShares, 6_000);
+  assert.equal(result.founderShareRatio, 0.4);
+  assert.ok(result.initialSharePrice >= 10);
+  assert.ok(result.founderCashflowPerSec > 0);
+  assert.equal(result.paybackBasis, "current_macro_phase_only");
+  assert.equal(result.persistenceClass, "awaited_server_insert_with_refund");
+});
+
+test("company founding applies VIP discount and the 3/6 company ownership caps", () => {
+  const standard = calculateCompanyFoundingValue({
+    sectorId: "green_energy", balance: 20_000_000, reserve: 0,
+    ownedCompanyCount: 3, nowMs: 1_000_000
+  });
+  const vip = calculateCompanyFoundingValue({
+    sectorId: "green_energy", hasTycoonVip: true,
+    balance: 20_000_000, reserve: 0, ownedCompanyCount: 3, nowMs: 1_000_000
+  });
+  assert.equal(standard.maxOwnedCompanies, 3);
+  assert.equal(standard.slotAvailable, false);
+  assert.equal(standard.eligible, false);
+  assert.equal(vip.maxOwnedCompanies, 6);
+  assert.equal(vip.slotAvailable, true);
+  assert.equal(vip.cost, Math.round(10_000_000 * 0.65));
+  assert.equal(vip.eligible, true);
+  const vipAtCap = calculateCompanyFoundingValue({
+    sectorId: "food_retail", hasTycoonVip: true,
+    balance: 2_000_000, reserve: 0, ownedCompanyCount: 6, nowMs: 1_000_000
+  });
+  assert.equal(vipAtCap.slotAvailable, false);
+});
+
+test("company founding rejects insufficient reserve-safe cash and incomplete snapshots", () => {
+  assert.equal(calculateCompanyFoundingValue({
+    sectorId: "food_retail", balance: 400_000, reserve: 100_000,
+    ownedCompanyCount: 0, nowMs: 1_000_000
+  }).affordable, false);
+  assert.equal(calculateCompanyFoundingValue({
+    sectorId: "unknown", balance: 1_000_000, reserve: 0,
+    ownedCompanyCount: 0, nowMs: 1_000_000
+  }), null);
+  assert.equal(calculateCompanyFoundingValue({
+    sectorId: "food_retail", balance: 1_000_000, reserve: 0,
+    ownedCompanyCount: null, nowMs: 1_000_000
+  }), null);
 });
