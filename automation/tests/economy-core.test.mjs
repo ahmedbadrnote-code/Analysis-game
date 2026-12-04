@@ -12,7 +12,8 @@ import {
   roundTripBreakEvenRise,
   dailyMissionBase,
   dailyMissionReward,
-  dailyGrandChestReward
+  dailyGrandChestReward,
+  calculateAuctionRelicValue
 } from "../economy-core.mjs";
 
 test("project cost matches the game's floor(baseCost * multiplier^level) rule", () => {
@@ -118,4 +119,36 @@ test("daily mission and grand chest rewards scale with net worth and cap", () =>
     cash: 43_200_000, gems: 3, boostMultiplier: 1.65, boostDurationSec: 45
   });
   assert.equal(dailyMissionBase(1e15), 800_000_000);
+});
+
+test("auction relic valuation includes passive gain, tax and fee savings", () => {
+  const result = calculateAuctionRelicValue({
+    basePassiveBeforeRelicPerSec: 100_000,
+    currentPassiveFactor: 1,
+    passiveBonusPct: 20,
+    policyPassiveMultiplier: 1,
+    activeInvestorBonusPct: 0,
+    taxInputs: {
+      balance: 0,
+      netWorth: 100_000_000,
+      portfolioValue: 60_000_000,
+      goldValueEgp: 0,
+      policyId: "balanced"
+    },
+    relicTaxDiscountPct: 10,
+    relicMarketFeeDiscountPct: 10,
+    expectedBaseMarketFeesEgp: 1_000_000,
+    durationDays: 3,
+    bidAmount: 5_000_000
+  });
+  assert.ok(result.incrementalNetPerSec > 0);
+  assert.ok(result.feeSavings > 0);
+  assert.equal(result.bidAmount, 5_000_000);
+  assert.equal(result.netValue, result.totalBenefit - 5_000_000);
+});
+
+test("auction relic valuation returns no passive benefit for zero base income", () => {
+  const result = calculateAuctionRelicValue({ basePassiveBeforeRelicPerSec: 0, durationDays: 5, bidAmount: 100 });
+  assert.equal(result.passiveBenefit, 0);
+  assert.equal(result.netValue, -100);
 });
