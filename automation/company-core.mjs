@@ -192,7 +192,7 @@ export function calculateCompanyHiringMarginalValue({
     nowMs
   });
   if (!before || !after) return null;
-  const scale = 1 + count * 0.18 + Math.min(count, 2500) ** 1.38 * 0.045;
+  const costEmployeeBase = Math.max(1, currentEmployees);\n  const scale = 1 + costEmployeeBase * 0.18 + Math.min(costEmployeeBase, 2500) ** 1.38 * 0.045;
   const vipFactor = hasTycoonVip ? 0.65 : 1;
   const cost = Math.round(sector.payrollPerEmpPerMin * count * 1.55 * scale * vipFactor);
   const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
