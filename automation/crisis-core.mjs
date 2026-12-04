@@ -42,7 +42,8 @@ export function parseWireCutOrder(rule) {
 }
 
 export function isKnownFakeInvoice(label) {
-  return FAKE_INVOICES.has(String(label || "").trim());
+  const text = String(label || "").trim();
+  return FAKE_INVOICES.has(text) || [...FAKE_INVOICES].some(fake => text.includes(fake));
 }
 
 export function findAuditAnswer(prompt, choices = []) {
