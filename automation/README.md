@@ -243,3 +243,10 @@ The observer also exposes local `playerCompanyHoldings` and `companyEnhancements
 
 
 Latest ranking comparator verification: [GitHub Actions run 47352553715](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352553715) passed 120/120 tests and all build checks.
+
+
+### Founding-sector ranking — repeat-sector plan
+
+`company.rankCompanyFoundingSectors(context)` compares all five founding sectors by initial founder cashflow/second at one timestamp, then payback and cost. It can recommend repeating the best sector across up to three remaining slots, reflecting the user's in-game confirmation that duplicate sectors are allowed when names and tickers are unique. The entire planned cost must fit balance after reserve. This helper is advisory only; it does not generate or submit names/tickers and does not create companies. Macro comparisons reflect the current 15-minute phase only.
+
+The market acquisition strategy is intentionally bounded to the 45 companies currently visible in the game's market slice. Any result must be described as best within that visible sample, not best in the full game. Existing raw-field and founder-cashflow verification gates remain mandatory.
