@@ -112,3 +112,5 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 ### Critical-click special upgrades
 
 `calculateCriticalClickMarginalValue` models the expected manual-click value of one critical chance or multiplier upgrade level. It uses source formulas and requires accepted manual clicks/sec; it does not bypass native click-rate limits.
+
+- Verified in CI run #115: 53 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
