@@ -140,3 +140,14 @@ Detailed report: [Analysis 009](../analyses/009-egp-empire-blueprint-v7-hostile-
 
 
 - **V9 Full X-Ray — Part 2:** completes the visible 14-stock catalogue and stock initializer; records wealth-bracket risk interpolation and a price-relative stock updater with random volatility/clamps. Adds DDA helper curves and loss-counter behavior, vault-state normalization (up to 6 pending vaults/3 slots), dry-streak modal wiring, and six visible wheel entries. Corrects the Part 1 BTC base-price conversion to 4,350,000 (`435e4`). DDA helper meanings, vault spawn/reward logic, stock trading handlers and server authority remain unresolved. Detailed report: `analyses/011-egp-empire-full-xray-v9-part-1.md`.
+
+## V9 Full X-Ray — Part 2 continuation: anti-cheat and leaderboard sync
+Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), Part 2 continuation.
+
+- Recorded the `Zd` composite change-detection fingerprint inputs: quantized wealth/balance, gems, prestige helper output, company shares/enhancements, 100-click buckets, bankruptcy, compensation claims, clan chests, daily missions and royal-luxury count.
+- Documented stale-cloud overwrite protection: local `totalEarned` below 95% of cloud value is blocked under the visible non-forced/no-new-bankruptcy conditions.
+- Traced client-side `br(...).allowed` checks, leaderboard sync decision logic and the `save_player_progress` RPC call with explicit `ok:false` rejection handling and server-returned gems/Whale Pass synchronization.
+- Confirmed `antiCheatFlagged` is passed into the community/profile hook; downstream enforcement is not shown.
+- Fever JSX displays combo/fever UI and ×2.1 copy, but no click handler or economic multiplier application is included.
+- Critical unknowns: definitions of `Xd`, `pr`, `br`, `Z`, `Ke`; RPC SQL/RLS and backend enforcement; full fever logic. Taxes, stages, company, clan-war and auction implementation bodies were not included in this message despite the section title.
+- Do not describe the fingerprint as cryptographic or the client gate as proof of secure anti-cheat. Continue analysis only until explicit «خلصت».
