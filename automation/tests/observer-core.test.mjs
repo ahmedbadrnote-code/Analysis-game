@@ -146,6 +146,8 @@ test("company market cache separates owned and non-owned rows but labels coverag
   assert.equal(result.ownedCompanies.length, 1);
   assert.equal(result.marketCandidates.length, 1);
   assert.equal(result.marketCandidates[0].companyId, "market-1");
+  assert.equal(result.marketCandidates[0].sourceFieldsVerified, false);
+  assert.equal(result.marketCandidates[0].cashflowVerified, false);
   assert.equal(result.fresh, true);
 });
 
