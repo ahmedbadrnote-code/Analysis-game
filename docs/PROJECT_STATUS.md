@@ -806,3 +806,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - GitHub Actions run [#194](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47345567139) passed all 94/94 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
 
 - GitHub Actions run [#197](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47345777177) passed all 95/95 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## 2026-12-04 continuation — social scope and local-first scheduler
+
+- User scope is now explicit: loans remain excluded; robbery expected value, received gifts, incoming blocked-robbery compensation and incoming player-interaction losses are included in the growth model. Sending gifts are treated as an expense, not income.
+- Analysis 060 documents the exact social formulas, online-only requirements and interaction-ID deduplication. The social calculators are exposed as `window.__EGP_AUTOMATION_V1__.social`; they remain advisory and execute no social transaction.
+- The roadmap now distinguishes local-first game progress from online social settlement. A structurally valid local save is sufficient for the separate local-only planning mode; cloud acknowledgement is not required for that mode.
+- The decision scheduler has an explicit `localOnlyMode` that rejects online/authenticated/server-confirmed actions and requires visible page, verified local game state, valid local-save structure, no modal/busy state, and candidate-level safety checks.
+- GitHub Actions run [47349634809](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47349634809) passed 97/97 unit tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
+- Current implementation remains monitor/planning only. No live game action executor is enabled, and `main` has not been changed or merged.
