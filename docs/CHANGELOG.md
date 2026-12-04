@@ -496,3 +496,9 @@
 
 
 - CI run #92 (`47325387642`) passed 46/46 tests, source syntax checks, browser bundle build, bundled syntax and artifact upload.
+
+## Analysis 042 — catalogue and tax model
+- Added source-aligned 25-entry upgrade catalogue snapshot (6 click, 8 special, 11 passive projects).
+- Documented all 10 tax brackets and source-level tax/overhead calculation.
+- Added strict verified tax-profile wrapper and tests; no live actions.
+- Report: `analyses/042-upgrade-catalogue-and-tax-model.md`.
