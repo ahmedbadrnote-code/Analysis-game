@@ -352,3 +352,19 @@ The V11 source excerpt is partial: its heading says four tables, but the pasted 
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 V12 confirms catalogue and UI integration, not cashback crediting or Power Fantasy's underlying gameplay formula.
+
+
+### Analysis 012 — Main entry bundle X-Ray
+- [x] Fetch and inspect `index-BklVzDTD.js`; record source SHA and scope.
+- [x] Recover full stages 1–35 and the complete visible stage requirement evaluator.
+- [x] Recover all ten bank-card tiers and identify `totalEarned` as the tier threshold metric.
+- [x] Trace cashback into the actual shared income multiplier.
+- [x] Resolve Power Fantasy activation window and click/passive multipliers.
+- [x] Trace main click, hype/fever, critical hits, click guard and vault progress.
+- [x] Trace passive income, auto-clicker and 250 ms loop.
+- [x] Trace local persistence, cloud save RPC path and online/server boundary.
+- [ ] Inspect relevant lazy-loaded chunks for online features and automation scope.
+- [ ] Obtain or otherwise verify server-side RPC rules; client bundle alone cannot establish them.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before implementation.
+
+Conclusion: core local economy is now substantially understood; full autonomous online automation is not yet verified.
