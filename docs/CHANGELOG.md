@@ -311,3 +311,10 @@
 - Traced base click power, passive project income, passive synergy, company dividends, auto-clicker contribution, net passive income and card cashback/gold requirements.
 - Documented the need to use marginal net income and time-weighted temporary boosts in the new optimizer.
 - Detailed report: `analyses/020-core-income-and-project-economics.md`.
+
+
+## Analysis 021 — Cloud save and reconciliation
+- Traced authenticated `save_player_progress` RPC packaging, cloud hydration, stale-overwrite guards and sync-status handling.
+- Distinguished awaited regular saves from fire-and-forget page-hide keepalive attempts; only the former's successful response or a fresh hydration can confirm durability.
+- Added scheduler rules to pause spending while cloud state is uncertain and reconcile before retries.
+- Detailed report: `analyses/021-cloud-save-and-reconciliation-audit.md`.
