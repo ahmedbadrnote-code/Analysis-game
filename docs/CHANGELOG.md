@@ -297,3 +297,10 @@
 - Documented fragile React Fiber/private-prop access, fabricated pointer-event fields, broad localStorage cache scanning, fixed company estimates and tightly coupled scheduler/executor design.
 - Retained useful concepts (controls, logs, cooldowns, serialization, priorities and ROI) for clean reimplementation.
 - Detailed report: `analyses/018-dragon-bot-reference-audit.md`.
+
+
+## Analysis 019 — Daily streak and lucky wheel
+- Traced the seven-day streak catalogue, cash formula, gem sync path, streak rescue cost and day-7 guaranteed legendary vault.
+- Traced all eight wheel prize weights and client-side reward application.
+- Classified free daily claim and wheel as priority candidates pending cloud/server persistence verification; gem rescue remains disabled by default.
+- Detailed report: `analyses/019-daily-streak-and-wheel-audit.md`.
