@@ -209,3 +209,5 @@ Offline local-save continuity does not make social transactions offline-capable:
 
 
 - Verified in CI run #194: 94/94 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+- Final social model verification: CI run #197 passed 95/95 tests, syntax, browser bundle, bundled syntax and artifact upload. Robbery DDA tiers are now reproduced from source: 0/1/2/3/4+ losses = 0/5/16/26/32 percentage points.
