@@ -28,4 +28,4 @@ This repository is the durable source of truth for reverse-engineering and docum
 - `analyses/` — detailed report for each supplied file/version.
 
 ## Current status
-Repository initialized. No game source files have been received or analyzed yet.
+Main bundle analyses 001–014 are documented. The uploaded live extraction's main bundle matches the stored source; its 22 dependency downloads were HTML fallback pages caused by an incorrect duplicated asset path. See Analysis 014 before re-running chunk extraction.
