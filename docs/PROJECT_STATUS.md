@@ -789,3 +789,15 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept founding advisory only; no company was created.
 - Report: `analyses/059-company-founding-value.md`.
 - GitHub Actions run [#183](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342914301) passed all 90/90 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 060 — social economy and player interactions
+- [x] Added robbery success-chance, loot-bound, expected-loot and failure-fine model.
+- [x] Added revenge-ticket shadow-cost and shield/cooldown guards.
+- [x] Added cash-gift outflow and defensive shield model; gifts are not treated as income.
+- [x] Added deduplicated incoming gift, blocked-robbery compensation and successful-robbery loss accounting.
+- [x] Distinguished offline local-save continuity from online-only player-to-player actions.
+- [ ] Isolate the DDA robbery-loss adjustment helper and validate social settlement constraints.
+- [ ] Run CI and inspect test/build logs before considering this stage verified.
+- Report: `analyses/060-social-economy-robbery-gifts-player-interactions.md`.
+- Loans remain excluded; robbery, gifts and player financial interactions are included.
