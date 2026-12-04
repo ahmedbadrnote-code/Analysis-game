@@ -523,3 +523,5 @@
 - Documented critical-chance and multiplier catalogue mismatches; added expected-value helper and tests.
 - Documented native click rate limits; no bypass or live action.
 - Report: `analyses/045-special-upgrade-effects.md`.
+
+- CI run #115 (`47327885226`) passed 53/53 tests, source syntax, browser bundle, bundled syntax and artifact upload.
