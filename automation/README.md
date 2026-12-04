@@ -123,3 +123,5 @@ The next +5% passive-synergy level is now valued only against raw project income
 ### Hype-stabilizer special upgrade
 
 The source-level fever duration is 11 seconds + 2 seconds per owned level; periodic hype decay is multiplied by `max(0.42, 1 - level × 0.14)`. `calculateHypeStabilizerMarginalValue` conservatively values the exact +2-second extension using observed fever frequency and accepted click rate. Decay-related extra uptime is not assumed without matched-session measurements. See [Analysis 048](../analyses/048-hype-stabilizer-measured-marginal-value.md).
+
+- Verified in CI run #125: 57/57 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
