@@ -1,4 +1,5 @@
 import {
+  hasExplicitCrisisSuccess,
   parseSequenceOrder,
   parseWireCutOrder,
   isKnownFakeInvoice,
@@ -75,11 +76,7 @@ function clickButton(root, predicate, eventType = "click") {
 }
 
 function successVisible(root) {
-  return !root?.isConnected || (root.textContent || "").includes("تم إحباط") ||
-    (root.textContent || "").includes("اجتياز التفتيش") ||
-    (root.textContent || "").includes("فك تجميد السيولة") ||
-    (root.textContent || "").includes("إعادة تشغيل السيرفرات") ||
-    (root.textContent || "").includes("تثبيت السوق بنجاح");
+  return Boolean(root?.isConnected) && hasExplicitCrisisSuccess(root.textContent || "");
 }
 
 async function solveCodeEntry(root) {
@@ -262,7 +259,7 @@ export async function runCrisisOnce(documentRef = document) {
   const root = findCrisisRoot(documentRef);
   if (!root) return { detected: false, success: false, reason: "no_crisis" };
   await sleep(1100);
-  if (!root.isConnected) return { detected: true, success: true, reason: "closed_before_action" };
+  if (!root.isConnected) return { detected: true, success: false, reason: "modal_closed_without_success_signal" };
   const mode = detectMode(root);
   const solvers = {
     code_entry: solveCodeEntry,
@@ -278,7 +275,14 @@ export async function runCrisisOnce(documentRef = document) {
   const solver = solvers[mode];
   if (!solver) return { detected: true, success: false, mode, reason: "unknown_mode" };
   const success = await solver(root);
-  return { detected: true, success, mode, reason: success ? "verified_modal_resolution" : "solver_uncertain" };
+  const stillOpen = root.isConnected;
+  const verified = stillOpen && success && successVisible(root);
+  return {
+    detected: true,
+    success: verified,
+    mode,
+    reason: verified ? "explicit_success_signal" : (!stillOpen ? "modal_closed_without_success_signal" : "solver_uncertain")
+  };
 }
 
 export function installCrisisAdapter({
