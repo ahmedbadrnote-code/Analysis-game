@@ -60,3 +60,8 @@ Accordingly, the current observer cannot satisfy the decision scheduler's identi
 
 
 Latest verified build: GitHub Actions run `47320471009` passed all 37 tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. The observer explicitly labels local-save presence separately from unverified identity/cloud persistence.
+
+
+## Missing-save robustness — Analysis 037
+
+Observer normalization now preserves missing optional save fields as unknown: absent assets mark valuation incomplete; missing daily reward data does not crash streak reading; missing vault arrays and Whale Pass expiry are not rendered as zero/expired. CI run `47320827754` passed all 37 tests and the source/bundle checks. A live browser fixture with incomplete save data remains unverified.
