@@ -432,3 +432,7 @@
 
 ## 2026-12-04 — Analysis 033
 - Decision scheduler now requires verified persistence, game state and account identity. Regression suite confirms missing trust evidence blocks candidate selection. Final CI run 47318891919 passed 32 tests and browser bundle checks.
+
+
+## 2026-12-04 — Analysis 034
+- Portfolio valuation now reports missing/invalid asset records instead of silently treating them as zero; absent collections and arithmetic overflow are marked incomplete. Added lower-bound display coverage. GitHub Actions run 47319437155 passed all 36 tests and bundle checks.
