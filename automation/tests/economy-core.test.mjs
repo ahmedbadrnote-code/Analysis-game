@@ -7,7 +7,9 @@ import {
   computeAutoClickerGrossPerSecond,
   paybackSeconds,
   rankInvestmentCandidates,
-  calculateTaxProfile
+  calculateTaxProfile,
+  stockDividendPaybackSeconds,
+  roundTripBreakEvenRise
 } from "../economy-core.mjs";
 
 test("project cost matches the game's floor(baseCost * multiplier^level) rule", () => {
@@ -91,4 +93,15 @@ test("tax policy multiplier increases aggressive tax and discounts tax shelter",
   assert.equal(shelter.effectiveTaxMultiplier, 0.8);
   assert.ok(aggressive.totalDrainPerSec > balanced.totalDrainPerSec);
   assert.ok(shelter.totalDrainPerSec < balanced.totalDrainPerSec);
+});
+
+test("stock dividend payback includes the initial purchase fee", () => {
+  const payback = stockDividendPaybackSeconds(14000, 0.7, 0.024);
+  assert.ok(Math.abs(payback - (14000 / 0.976 / 0.7)) < 1e-8);
+  assert.equal(stockDividendPaybackSeconds(100, 0, 0.02), Infinity);
+});
+
+test("round-trip fee friction computes the required price rise", () => {
+  assert.ok(Math.abs(roundTripBreakEvenRise(0.024) - (1 / (0.976 ** 2) - 1)) < 1e-12);
+  assert.equal(roundTripBreakEvenRise(1), Infinity);
 });
