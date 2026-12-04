@@ -759,3 +759,13 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Explicitly marked these candidates as best-effort-persistence holds; no unattended action is authorized.
 - Report: `analyses/056-company-enhancement-investment-value.md`.
 - GitHub Actions run [#168](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341395655) passed all 82/82 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 057 — time-weighted company strategic decisions
+- [x] Traced all three strategic decisions, cost multipliers, durations, cooldowns, revenue bonuses and health effects.
+- [x] Added exact cost and VIP discount calculation.
+- [x] Added time-weighted marginal cashflow integration across 15-minute macro boundaries.
+- [x] Added active-decision and cooldown guards plus reserve-aware affordability.
+- [x] Kept launch disabled because persistence is best-effort.
+- Report: `analyses/057-company-strategic-decision-value.md`.
+- GitHub Actions run [#172](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341747271) passed all 84/84 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
