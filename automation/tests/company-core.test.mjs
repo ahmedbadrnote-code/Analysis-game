@@ -506,6 +506,7 @@ test("company founding model mirrors initial employees, treasury, shares and bas
   assert.ok(result.founderCashflowPerSec > 0);
   assert.equal(result.paybackBasis, "current_macro_phase_only");
   assert.equal(result.persistenceClass, "awaited_server_insert_with_refund");
+  assert.equal(result.automationEligible, false);
 });
 
 test("company founding applies VIP discount and the 3/6 company ownership caps", () => {
