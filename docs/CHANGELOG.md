@@ -163,3 +163,12 @@
 - Recorded feature-unlock click/earned thresholds; full 20-stage definitions remain unavailable.
 - Traced founder company buyback and RPC-first sale paths, including the 2,000-share minimum and conditional direct-delete fallback.
 - Explicitly marked max-owned-company cap, dividend cap/formula, company sale valuation, clan wars, auctions, tax brackets/policies and backend authority as unresolved.
+
+### V9 Full X-Ray — Part 2 continuation: anomaly cap, company trading, clans, auctions and royal luxury
+- Added the admin >50T EGP anomaly warning and `isAnomalous` exclusion from visible today-leaders; the cleanup action implementation and actual deletion semantics remain unknown.
+- Traced the player-company share-buy client flow, including quote/reservation/refund, `trade_player_company_shares` arguments, server-returned state fields and missing-RPC fallback.
+- Added clan-war weekly-row lookup, three-minute fetch throttle, periodic/visibility refresh and local two-day synthetic matchup fallback; battle scoring and rewards remain unprovided.
+- Catalogued ten visible relic auction entries with their tiers, minimum bids, durations and advertised passive/tax/market-fee perks; auction lifecycle and settlement remain unknown.
+- Recorded royal-luxury level normalization (1–5), active auction-buff caps (passive 60%, tax 35%, fee 40%, defense 25%) and eight-day expiry horizon.
+- Recorded achievement/daily-grand-chest claim API names only; handler bodies and reward tables are absent.
+- Detailed report: `analyses/011-egp-empire-full-xray-v9-part-1.md`, sections 27–34. Analysis-only until explicit «خلصت».
