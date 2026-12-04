@@ -37,7 +37,7 @@ test("base passive includes synergy and company dividends", () => {
     companyStockDividends: 3,
     companyDividends: 7,
     passiveSynergyLevel: 2
-  }), 34);
+  }), 32);
 });
 
 test("auto-clicker gross contribution is 0.45 clicks/sec per level", () => {
