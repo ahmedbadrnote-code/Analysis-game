@@ -563,3 +563,12 @@ Detailed report: [Analysis 048](../analyses/048-hype-stabilizer-measured-margina
 - No live click, fever activation, purchase or game mutation is performed.
 
 - CI verification: run [#128](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336319864) passed all 57 tests and the source/bundle/artifact checks.
+
+## Analysis 049 — fail-closed scheduler safety signals
+
+Detailed report: [Analysis 049](../analyses/049-fail-closed-scheduler-safety-signals.md).
+
+- The scheduler now requires explicit `busy:false`, `pageVisible:true`, `online:true`, `persistenceReady:true`, `stateVerified:true`, `identityVerified:true`, and `activeModal:false`.
+- Unknown or missing safety signals block candidate selection rather than being treated as safe.
+- The live observer still cannot verify account identity, cloud persistence or trusted live-state freshness; no executor is enabled.
+- CI run [#131](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336539028) passed 58/58 tests and all source/bundle/artifact checks.
