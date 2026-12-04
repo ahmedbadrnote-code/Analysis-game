@@ -454,3 +454,13 @@ Detailed report: [Analysis 036](../analyses/036-local-save-cloud-persistence-and
 - The awaited `save_player_progress` path checks RPC errors and explicit `ok:false`; the separate page-hide keepalive request is fire-and-forget and ignores its response.
 - Daily streak gems are synchronized through the authenticated `claim_free_game_gems` RPC; local gem balance is replaced only when the response supplies a finite server gem balance.
 - Backend SQL/RPC bodies, RLS, atomicity, duplicate protection and durability guarantees remain unknown. The automation stays read-only until a fresh server-backed state and authenticated identity can be established.
+
+
+## Analysis 037 — observer missing-save-field hardening
+
+Detailed report: [Analysis 037](../analyses/037-observer-missing-save-fields-hardening.md).
+
+- Missing/malformed asset collections now remain unknown/incomplete instead of crashing normalization.
+- Missing daily reward data no longer crashes streak-day reading.
+- Missing vault arrays and Whale Pass expiry remain unknown instead of being displayed as zero/expired.
+- CI run `47320827754` passed source syntax, 37 unit tests, browser bundle build, bundled syntax and artifact upload. A live incomplete-save fixture is still pending.
