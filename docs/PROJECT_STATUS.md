@@ -132,3 +132,5 @@ Block 3 adds integration evidence but does not provide new loan/steal/gift handl
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 Analysis 009 adds real client-side company-control and acquisition paths. The hostile threshold's exact helper body, dividend settlement conversion, server-side authorization and advertised 24-hour acquisition protection remain unverified.
+
+Potential edge case recorded: purchase handler's hostile-holder condition does not visibly require an empty hostile_holder_id; another qualifying buyer may overwrite the single hostile metadata record. Backend enforcement and treatment of the previous holder's shares remain unknown.
