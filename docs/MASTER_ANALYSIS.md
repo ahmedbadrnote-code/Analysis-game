@@ -486,3 +486,14 @@ Detailed report: [Analysis 039](../analyses/039-global-income-and-starter-boost-
 - New-player starter boost lasts strictly less than 180 seconds: click ×1.5 and passive ×1.35, then ×1.
 - Helpers `calculateGlobalIncomeMultiplier` and `calculateStarterBoost` added; passive helper uses `starterPassiveMultiplier`, not a stage multiplier.
 - CI run `47322237504` passed 42 tests and all source/bundle/artifact checks.
+
+
+## Analysis 040 — project catalogue and purchase eligibility
+
+Detailed report: [Analysis 040](../analyses/040-project-catalogue-and-purchase-eligibility.md).
+
+- Catalogue `Ft` separates project, click and special upgrades; project entries carry base cost, cost multiplier, passive income and earned-total unlock threshold.
+- Purchase cost is `floor(baseCost * costMultiplier ** currentLevel)` via `$f`; invalid/overflowing results become Infinity.
+- `buyProject` checks first-purchase earned-total unlock (bypassed after prestige or when already owned), optional truthy `maxLevel`, and available balance.
+- The local callback mutates local state and invokes the app persistence callback; server-authoritative validation/acknowledgement is not proven.
+- Added a pure read-only eligibility helper. It is not an executor and does not authorize purchases.
