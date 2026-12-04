@@ -602,3 +602,15 @@ Detailed report: [Analysis 052](../analyses/052-browser-runtime-evidence-boundar
 - Tests cover known and unknown browser signals. No private React internals, token extraction, RPCs, clicks, purchases or state mutation were added.
 - The scheduler remains fail-closed and no executor is enabled.
 - CI run [#145](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47338998245) passed source syntax, unit-test step, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 053 — company operating economics and hiring marginal value
+
+Detailed report: [Analysis 053](../analyses/053-company-operating-and-hiring-marginal-value.md).
+
+- Added all five company sector inputs, deterministic 15-minute macro calculation, health decay and the source-level enhancement chain.
+- Added a pure company operating model for gross revenue, payroll and capped net profit.
+- Added employee-hiring marginal value using the exact nonlinear hiring-cost formula. The cost scale depends on current employee count, not the requested batch size.
+- Hiring payback is explicitly current-macro-phase-only; the persisted company revenue field uses a distinct helper, so this is not a long-horizon or server-confirmed result.
+- No company actions or RPCs are executed. Trusted ownership, fresh server state and persistence reconciliation remain required before any action.
+- - GitHub Actions run [#158](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340256215) passed all 72/72 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
