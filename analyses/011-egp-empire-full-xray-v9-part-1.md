@@ -734,3 +734,88 @@ Still unresolved:
 - Financial-policy definitions, policy multipliers, mutation handler, cooldown length and persistence/authority.
 
 Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
+
+
+## V10 UI GPS Map — Part 2: player companies, daily rewards, clans, profile/luxury and auctions
+
+### 48. Player-company panel: tabs, operating controls and founder-share display
+
+The PlayerCompaniesPanel excerpt confirms company discovery/filtering: all companies, friends' companies and the user's companies; text search by company name, ticker or founder; sector filter; and sorting by market capitalization, dividend yield, share price and operating health.
+
+Company creation fields include name, English ticker and sector. A label states that the founder owns 60% and the shares offered are available to other investors; this is the UI's displayed ownership model, not proof of database-enforced allocation.
+
+Company detail tabs cover operations, management/contracts and headquarters/equity. The management tab label changes to a tender-related label when local flag K is true. Operations controls hire one or five employees and expose enhancement buttons. The visible enhancement level is treated as MAX at 50; costs are calculated by external helper ve(sectorId, currentLevel, macroState). Buttons use local busy, max-level and balance checks.
+
+A founder-control recovery button displays cost et and is disabled by local busy/balance checks. Its handler body is not included. The fragment does not provide the complete enhancement catalogue, employee costs, founding fee, tender/contract settlement, ownership enforcement or server authorization. Callback props such as onHire, onUpgrade, onStartContract, onClaimContract, onBuybackHostile, onBuyShares and onSellShares are integration points, not implementations.
+
+### 49. Company share-exchange UI and company discovery
+
+The component receives maxOwnedCompanies, dividendPerSec, portfolioValue, company holdings/profiles, and callbacks including onBuyShares/onSellShares. It locally computes the owned-company count and whether another company slot is available (owned count < maxOwnedCompanies). It computes a sector macro-cycle index as floor(totalEarned / 900,000), then obtains sector macro state through an imported helper.
+
+Search results are filtered by ownership/friends/sector and sorted with bankrupt companies last, then featured status and the selected metric. This is UI-level list behavior. The excerpt does not expose the numeric maxOwnedCompanies value, its derivation, share purchase/sale math, quote rules, dividend cap or server-side checks. Earlier V9 share-trade handler evidence remains separate and should not be conflated with this component's props.
+
+### 50. Daily rewards and wheel: claim callbacks and animation behavior
+
+The daily modal receives dailyReward, daily-claim and wheel-availability flags, streak-rescue state, gem balance, and callbacks for daily claim, streak rescue and wheel reward claim.
+
+The initial tab is selected from current availability flags. When the modal opens, the effect resets result state and chooses the streak tab when a daily claim is available, otherwise the wheel tab when a free spin is available. The daily claim action calls parent callback D(); on an {ok} result it displays the returned summary and a day/streak celebration. The visible day calculation advances the streak day, wrapping after day 7.
+
+The wheel spin is guarded locally by spinning state and canSpinWheelToday. A local selector y() chooses an entry from imported array u; after the animation, the selected entry ID is passed to onClaimWheelPrize (k(t.id)) and the returned summary is displayed.
+
+The near-miss presentation changes the pointer's final animation offset when the already-selected entry is adjacent to the jackpot entry. In this excerpt, the near-miss adjustment affects the visual landing angle after selection; it does not demonstrate changing the selected reward. The wheel prize array, weights, selector implementation, reward handler, streak reward table and persistence are not supplied here. Earlier V9 wheel excerpts remain partial; do not infer a complete probability distribution.
+
+### 51. Clan panel: solidarity vault, weekly war and reward labels
+
+The clan component receives activeClanWar, clan state, role, treasury, claimed chest tiers, daily-claim key and callback onClaimClanDailyVault. It also receives callbacks for donations, member management, clan challenges, support, chest-tier claims, chat and other clan actions.
+
+Visible labels advertise a weekly clan war with a 48-hour duration; a clan solidarity/cooperation activity and daily solidarity vault claim; a weekly clan profit chest; and a war-related reward statement of +10% clan treasury and a −10% tax shield for all members for seven days. Donation tiers shown are no minimum, 1M, 10M, 100M and 1B EGP; separate labels show 50K, 10% cash and 25% cash.
+
+These are UI labels and callback contracts. The excerpt does not show war scoring, battle resolution, eligibility, donation-to-score conversion, chest contents, daily solidarity reward, reward distribution, tax-shield implementation or server-side authorization. The clan side drawer adds chat/member/mission tabs and pinned-message/role-management UI, but no additional war-resolution logic.
+
+### 52. Player profile, luxury market and interaction controls
+
+The profile modal exposes self-profile and target-profile modes, profile identity/name editing, wealth-card display, luxury-market categories (real estate, cars, lifestyle and empire), and target-player actions.
+
+The self-profile receives luxury assets, portfolio value, defense percentage, click-bonus factor, shield expiry, gems, royal-luxury IDs/levels, name-frame/supporter data and callbacks for buying/selling ordinary luxury and buying/upgrading royal luxury.
+
+The target-profile UI exposes friend-request/invite actions, economic espionage/scouting, risky steal and cash-gift callbacks. It displays scouting state and estimated steal chance/bounds through supplied props/helpers. The luxury-market UI advertises live prices and a 3% sale commission, and presents exclusive royal-luxury items purchased with gems and profile/wealth-card visual effects.
+
+The supplied window does not include the full catalogue, buy/sell handler bodies, price update engine, exact 3% fee application, royal-luxury prices/effects, espionage fee formula, steal settlement or cash-gift transfer logic. Existing V8/V9 handler findings remain separate evidence where applicable; this UI alone does not add backend guarantees.
+
+### 53. Auction house: tier selection and bid amount multipliers
+
+The auction component receives the current eligible tier, per-tier rooms/auctions, minimum next bid, active auction buff and an onPlaceBid callback. On open it resets the selected tier to the supplied eligible tier and the bid mode to min.
+
+The visible bid modes are minimum, middle and bold. The bid amount used by the local affordability check is minNextBid for minimum, ceil(minNextBid × 1.25) for middle, and ceil(minNextBid × 1.6) for bold. The local button eligibility check compares player balance against that computed amount. The UI detects whether the current user is already the highest bidder and whether an auction buff has a future expiry.
+
+The supplied excerpt ends before the complete bid button handler and does not show arguments passed to onPlaceBid, server validation, outbid refunds, bid locking, auction close/settlement, winner selection or buff consumption. The multipliers are confirmed as client-side amount calculations only. Earlier V9 auction catalogue observations remain separate and do not fill in the missing lifecycle.
+
+### 54. Confirmed vs unresolved — V10 UI GPS Map Part 2
+
+Confirmed from the supplied excerpts:
+
+- Player-company UI exposes company discovery/sorting, founder creation with a displayed 60% founder share, operations/management/equity tabs, employee hiring controls and enhancement levels capped visually at 50.
+
+- The company list component receives a max-owned-company value and dividend/sec value, and uses a local 900,000-EGP earned-based sector-cycle index; the cap/dividend derivations remain unavailable.
+
+- Daily rewards use parent callbacks for daily claim and wheel reward; the wheel locally selects an entry before animating and then submits its ID. Near-miss is an animation treatment applied to the already-selected result in the shown code.
+
+- Clan UI advertises a 48-hour weekly war, solidarity vault, weekly profit chest and +10% treasury / −10% tax-shield reward for seven days; war scoring and reward mechanics are not present.
+
+- Profile UI wires ordinary/royal luxury purchases, sales, scouting, stealing, gifts and social interactions through callbacks, and advertises a 3% luxury sale commission.
+
+- Auction UI computes minimum/mid/bold bid amounts at 1.0×/1.25×/1.6× and performs a local balance check before the unseen bid callback.
+
+Still unresolved:
+
+- Company creation/ownership enforcement, exact employee/enhancement costs, contract/tender flows, max-owned-company calculation and dividend formula/cap.
+
+- Complete daily reward and wheel catalogues, weights, selector logic, reward settlement and persistent streak rules.
+
+- Clan-war scoring/resolution, donation scoring, eligibility, daily solidarity and weekly chest reward handlers, and tax-shield implementation.
+
+- Full luxury catalogue/prices/effects, 3% fee settlement, royal-luxury handlers and target-interaction transaction paths.
+
+- Auction bid callback arguments, server-side balance/eligibility checks, outbid refund, auction settlement and buff-consumption behavior.
+
+Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
