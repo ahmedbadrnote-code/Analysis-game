@@ -219,3 +219,133 @@ export function calculateCompanyHiringMarginalValue({
     effectiveHealth: before.effectiveHealth
   };
 }
+
+
+/** Values one source-supported company division level without executing it. */
+export function calculateCompanyDivisionUpgradeMarginalValue({
+  company,
+  enhancements = {},
+  divisionKey,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const allowed = ["productLv", "marketingLv", "efficiencyLv", "legalLv"];
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  if (!company || !allowed.includes(divisionKey) || company.isBankrupt === true ||
+      typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null) return null;
+  const sector = COMPANY_SECTORS.find(item => item.id === company.sectorId);
+  const currentLevel = finiteNonNegative(company[divisionKey]);
+  const healthScore = finiteNonNegative(company.healthScore);
+  if (!sector || currentLevel === null || !Number.isInteger(currentLevel) ||
+      currentLevel < 1 || currentLevel >= 50 || healthScore === null || healthScore > 100) return null;
+  const before = calculateCompanyOperatingSnapshot({ company, enhancements, nowMs });
+  if (!before) return null;
+  const healthDelta = divisionKey === "legalLv" ? 6 : 2;
+  const nextCompany = {
+    ...company,
+    [divisionKey]: currentLevel + 1,
+    healthScore: Math.min(100, healthScore + healthDelta)
+  };
+  const after = calculateCompanyOperatingSnapshot({
+    company: nextCompany,
+    enhancements,
+    nowMs
+  });
+  if (!after) return null;
+  const vipFactor = hasTycoonVip ? 0.65 : 1;
+  const cost = Math.round(
+    sector.foundingCost * 0.28 * 1.66 ** Math.max(0, currentLevel - 1) * vipFactor
+  );
+  const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  return {
+    divisionKey,
+    currentLevel,
+    nextLevel: currentLevel + 1,
+    cost,
+    beforeNetProfitPerSec: before.netProfitPerSec,
+    afterNetProfitPerSec: after.netProfitPerSec,
+    marginalNetPerSec,
+    paybackSeconds: marginalNetPerSec > 0 ? cost / marginalNetPerSec : null,
+    affordable,
+    spendable,
+    eligible: affordable && marginalNetPerSec > 0,
+    healthDelta,
+    macroPhase: before.macro.phase,
+    macroRevenueMultiplier: before.macro.revenueMult,
+    macroShiftInSec: before.macro.nextShiftInSec,
+    paybackBasis: "current_macro_phase_only"
+  };
+}
+
+/** Values the source-defined restore-to-100%-health maintenance action. */
+export function calculateCompanyMaintenanceMarginalValue({
+  company,
+  enhancements = {},
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  if (!company || company.isBankrupt === true ||
+      typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null) return null;
+  const revenuePerSec = finiteNonNegative(company.revenuePerSec);
+  const sharePrice = finiteNonNegative(company.sharePrice);
+  const healthScore = finiteNonNegative(company.healthScore);
+  if (revenuePerSec === null || sharePrice === null || healthScore === null || healthScore > 100) return null;
+  const before = calculateCompanyOperatingSnapshot({ company, enhancements, nowMs });
+  if (!before) return null;
+  if (before.effectiveHealth >= 99 && healthScore >= 99) {
+    return {
+      cost: 0,
+      needsMaintenance: false,
+      marginalNetPerSec: 0,
+      paybackSeconds: null,
+      affordable: true,
+      eligible: false,
+      reason: "company_already_healthy"
+    };
+  }
+  const healthDeficitFactor = Math.max(5, 100 - before.effectiveHealth) / 100;
+  const cost = Math.max(
+    25_000,
+    Math.round((revenuePerSec * 12 + sharePrice * 18) * healthDeficitFactor)
+  );
+  const after = calculateCompanyOperatingSnapshot({
+    company: {
+      ...company,
+      healthScore: 100,
+      lastMaintainedAtMs: Number(nowMs),
+      updatedAtMs: Number(nowMs)
+    },
+    enhancements,
+    nowMs
+  });
+  if (!after) return null;
+  const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  return {
+    cost,
+    needsMaintenance: true,
+    beforeEffectiveHealth: before.effectiveHealth,
+    afterEffectiveHealth: after.effectiveHealth,
+    beforeNetProfitPerSec: before.netProfitPerSec,
+    afterNetProfitPerSec: after.netProfitPerSec,
+    marginalNetPerSec,
+    paybackSeconds: marginalNetPerSec > 0 ? cost / marginalNetPerSec : null,
+    affordable,
+    spendable,
+    eligible: affordable && marginalNetPerSec > 0,
+    macroPhase: before.macro.phase,
+    macroRevenueMultiplier: before.macro.revenueMult,
+    macroShiftInSec: before.macro.nextShiftInSec,
+    paybackBasis: "current_macro_phase_only"
+  };
+}
