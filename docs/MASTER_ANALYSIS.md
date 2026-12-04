@@ -429,3 +429,7 @@ Detailed report: [Analysis 028](../analyses/028-crisis-mechanics-and-solver.md).
 - `automation/crisis-adapter.mjs` is a DOM-only solver prototype. It detects the visible modal, uses visible text/geometry and dispatches only the UI event type used by each control. It fails closed if timing geometry does not move or a step cannot be verified. It is not yet connected to the observer because live-modal geometry and event behavior have not been verified.
 - `automation/decision-core.mjs` chooses among verified candidates only; it blocks while persistence is unverified, page hidden/offline, busy, modal active, risk disallowed, cash reserve insufficient, auth missing or server confirmation unavailable.
 - Latest CI run `47305513680`: browser bootstrap, crisis adapter and decision core syntax checks passed; 26 unit tests passed, 0 failed.
+
+
+## Crisis adapter verification rule (Analysis 029)
+A crisis solver's return value or modal disappearance is not sufficient proof of success. The adapter must observe an explicit recognized success marker while the modal remains connected. If the modal disappears without that signal, classify the result as unverified and stop the crisis loop. This is deliberately fail-closed until browser-level integration tests confirm the live modal lifecycle.
