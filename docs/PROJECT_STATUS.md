@@ -396,3 +396,24 @@ Analysis 013 confirms the 22 filenames in the stored Analysis 012 bundle. The li
 
 The uploaded file is useful and its main bundle is valid. The 22 chunk sections are not source files; they are SPA HTML fallback pages and must be fetched again.
 
+
+
+## Analysis 015 — Verified live lazy-chunk recovery (2026-12-04)
+- [x] Read `EGP_EMPIRE_VERIFIED_EXTRACTION.txt` directly from GitHub.
+- [x] Validate all 23 manifest entries: HTTP 200, JavaScript content type, `valid: true`, and 23 unique SHA-256 hashes.
+- [x] Confirm all 22 dependencies are real sibling assets; the prior HTML-fallback fingerprint is absent.
+- [x] Confirm the extracted main bundle is an exact text match for stored `index-BklVzDTD.js`; this is chunk recovery, not a new main-engine version.
+- [x] Create `analyses/015-verified-live-lazy-chunk-recovery.md`.
+- [x] Record the first-pass feature/callback map for companies, daily rewards, VIP store, auction, stages/tax, financial summary and vault UI.
+- [ ] Trace company UI callbacks into their actual handlers and rank recurring-growth actions by verified return/risk.
+- [ ] Trace daily reward/wheel selection, reset and authoritative award application.
+- [ ] Trace Whale Pass benefits and auction relic buff application/ROI.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before bot design or implementation.
+
+### Analysis 015 source identity
+- Extraction timestamp: `2026-12-04T08:19:03.563Z`.
+- Extraction file blob SHA: `2d6d6b2381fcccd640c0d3031a699f19edfdb9a7`.
+- Main bundle SHA-256 in manifest: `87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4`.
+- Main bundle exact-matches the stored 1,395,736-character baseline.
+- The highest-priority newly recovered UI surface is `PlayerCompaniesPanel`; daily rewards and VIP/Whale Pass follow. These are UI/callback findings, not yet proof of complete handler or server behavior.
+- Excluded from bot scope by user: loan take/repay/rescue, steal outcomes, gifts and incoming financial interactions.
