@@ -14,11 +14,13 @@ Growth is the primary objective.
 
 Explicitly excluded from automation:
 - Taking, repaying or rescuing loans.
-- Executing or applying steal outcomes.
-- Sending/applying gifts.
-- Processing incoming financial interactions from other players.
 
-These can be mentioned when mapping dependencies, but must not be implemented as bot objectives.
+Included in the growth model:
+- Robbery/steal: evaluate source-aligned expected net value, chance, loot/fine bounds, shields, cooldowns and revenge-ticket shadow cost. Only positive, eligible opportunities may become dry-run candidates; live execution remains disabled until transaction identity, authorization, settlement and post-action verification are proven.
+- Gifts: count received gifts as irregular incoming cash. Sending gifts is not income and is not a growth objective; consider it only as a separately valued defensive expense if protection value can be measured.
+- Other-player financial interactions: reconcile incoming gifts, blocked-robbery compensation and successful-robbery losses exactly once by interaction ID. Never assume these are recurring or guaranteed cashflow.
+
+Social interactions are online-only. Never queue or replay an uncertain transaction after reconnect; reconcile the interaction IDs and current server-backed state first.
 
 ## Work phases and gates
 
