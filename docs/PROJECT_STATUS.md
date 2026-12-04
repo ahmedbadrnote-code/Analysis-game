@@ -489,3 +489,14 @@ The crisis adapter now fails closed when the modal disappears without an explici
 - [x] Verify CI run 47318088180 succeeded (29 unit tests, syntax checks, bundle build, bundle syntax and artifact upload).
 
 An intermediate test run failed because the date-format regex was over-escaped. The failure was diagnosed from the workflow logs, corrected, and the final commit passed. A proposed Cairo-specific mission reset was rejected after source inspection showed the game itself uses local browser date; the automation now mirrors the game's actual rule.
+
+
+## Analysis 031 — company cache trust and net-worth coverage
+- [x] Trace the live company-panel cache constants and refresh behavior in the main bundle.
+- [x] Confirm the normal visible-panel refresh interval is 18 minutes; cached founder/company data may be reused for up to 45 minutes in the fallback path.
+- [x] Add a pure freshness check with boundary tests using the 18-minute normal refresh window.
+- [x] Expose company-cache freshness in the observer snapshot and panel.
+- [x] Change the displayed wealth figure to an explicitly partial observed estimate; company founder equity and other unobserved values are not silently represented as a complete net worth.
+- [x] CI run 47318294963 passed syntax checks, 30 unit tests, bundle build, bundle syntax and artifact upload.
+
+Company-cache freshness is not equivalent to authenticated ownership verification. The observer still does not know a trusted current user UID from its local-only inputs, so it must not use cached companies as authority for mutating decisions. A stale or absent cache is a hard block for company actions until a server-backed read and identity match are available.
