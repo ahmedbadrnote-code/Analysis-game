@@ -92,3 +92,7 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 
 
 - Verified in CI run #92: 46 tests passed; syntax checks, browser bundle build and artifact upload succeeded.
+
+### Source upgrade catalogue and strict tax profile
+
+`project-catalogue.mjs` contains the verified 25-entry source catalogue. `calculateVerifiedTaxProfile` validates every required tax input before calling the source-aligned tax calculator; missing observer values are not treated as zero. Use this strict wrapper for decision inputs.
