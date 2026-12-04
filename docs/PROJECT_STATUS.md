@@ -170,3 +170,10 @@ V8 is a distinct, smaller client bundle by filename/size, but chronology and fea
 - [x] Record Whale Pass daily reward source label and server-balance synchronization.
 - [ ] Inspect SQL/RPC bodies, RLS/grants, server-side referral qualification, duplicate protection, atomicity and rollback behavior.
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+## V8 follow-up — company/social callback implementation details
+- [x] Trace hostile-takeover recovery preconditions, cost debit, +10 health and hostile-holder clearing.
+- [x] Record local recovery-cost refund on remote failure.
+- [x] Record contract failure refund (45% of invested capital) and success payout/treasury/share-bump outcomes.
+- [x] Trace steal-attempt shield/cooldown checks, DDA modifier, revenge bonus and 0.88 chance cap.
+- [ ] Locate helper definitions for recovery cost and DDA modifier; inspect server authorization and transaction enforcement.
