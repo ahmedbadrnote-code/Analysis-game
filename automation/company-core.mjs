@@ -349,3 +349,55 @@ export function calculateCompanyMaintenanceMarginalValue({
     paybackBasis: "current_macro_phase_only"
   };
 }
+
+
+export const COMPANY_DIVIDEND_POLICIES = Object.freeze({
+  growth: Object.freeze({ founderPayoutRate: 0.42, publicDividendRate: 0.16 }),
+  balanced: Object.freeze({ founderPayoutRate: 0.56, publicDividendRate: 0.24 }),
+  generous: Object.freeze({ founderPayoutRate: 0.70, publicDividendRate: 0.32 })
+});
+
+/**
+ * Compares founder cashflow under the three source policies. This does not
+ * estimate retained-treasury value or authorize the weakly-persisted policy action.
+ */
+export function calculateCompanyFounderDividendPolicy({
+  companyProfitPerSec,
+  founderShares,
+  totalShares,
+  currentPolicy = "balanced",
+  hostileControl = false
+} = {}) {
+  const profit = finiteNonNegative(companyProfitPerSec);
+  const ownedShares = finiteNonNegative(founderShares);
+  const issuedShares = finiteNonNegative(totalShares);
+  if (profit === null || ownedShares === null || issuedShares === null ||
+      issuedShares < 100 || ownedShares > issuedShares ||
+      typeof hostileControl !== "boolean" ||
+      !Object.hasOwn(COMPANY_DIVIDEND_POLICIES, currentPolicy)) return null;
+  const founderShareRatio = Math.min(0.4, ownedShares / Math.max(100, issuedShares));
+  const scenarios = Object.entries(COMPANY_DIVIDEND_POLICIES).map(([policy, rates]) => {
+    const directFounderPayoutPerSec = profit * rates.founderPayoutRate *
+      (hostileControl ? 0.7 : 1);
+    const founderShareDividendPerSec = profit * rates.publicDividendRate * founderShareRatio;
+    return {
+      policy,
+      founderPayoutRate: rates.founderPayoutRate,
+      publicDividendRate: rates.publicDividendRate,
+      directFounderPayoutPerSec,
+      founderShareDividendPerSec,
+      totalFounderCashflowPerSec: directFounderPayoutPerSec + founderShareDividendPerSec
+    };
+  });
+  const current = scenarios.find(item => item.policy === currentPolicy);
+  return {
+    currentPolicy,
+    founderShareRatio,
+    hostileControl,
+    basis: "founder_cashflow_only",
+    scenarios: scenarios.map(item => ({
+      ...item,
+      deltaVsCurrentPerSec: item.totalFounderCashflowPerSec - current.totalFounderCashflowPerSec
+    }))
+  };
+}
