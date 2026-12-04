@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -94,7 +94,7 @@ export function installObserver() {
     }
   }
 
-  function normalizeSnapshot(save, companyCache) {
+  function normalizeSnapshot(save, companyCache, runtimeSignals) {
     if (!save) return null;
     const assets = save.assets && typeof save.assets === "object" && !Array.isArray(save.assets)
       ? save.assets
@@ -147,6 +147,7 @@ export function installObserver() {
     const dailyRewardAvailability = getDailyRewardAvailability(dailyReward, today);
     return {
       capturedAt: Date.now(),
+      runtimeSignals,
       localSavePresent: true,
       localOwnerMarkerPresent: readLocalOwnerMarkerPresence(),
       authenticatedIdentityVerified: null,
@@ -223,7 +224,7 @@ export function installObserver() {
       : "غير متاح";
     el.querySelector("[data-status]").textContent = state.running ? "المراقبة تعمل — قراءة فقط" : "متوقف";
     el.querySelector("[data-metrics]").innerHTML =
-      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
+      "<div>حالة المتصفح: <b>" + (snapshot.runtimeSignals.pageVisible === null ? "الظهور غير معروف" : snapshot.runtimeSignals.pageVisible ? "ظاهر" : "في الخلفية") + "</b> — الشبكة: <b>" + (snapshot.runtimeSignals.online === null ? "غير معروفة" : snapshot.runtimeSignals.online ? "متصل حسب المتصفح" : "غير متصل") + "</b> — تحميل الصفحة: <b>" + (snapshot.runtimeSignals.documentReady === null ? "غير معروف" : snapshot.runtimeSignals.documentReady ? "جاهز" : "جارٍ التحميل") + "</b></div>" +\n      "<div>الهوية/الحفظ السحابي/حداثة حالة اللعبة/النوافذ المنبثقة/الانشغال: <b>غير متحقق منها</b></div>" +\n      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
       "<div>علامة مالك محلية: <b>" + (snapshot.localOwnerMarkerPresent === null ? "غير قابلة للقراءة" : snapshot.localOwnerMarkerPresent ? "موجودة (ليست إثبات هوية)" : "غير موجودة") + "</b></div>" +
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
       "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
@@ -249,7 +250,7 @@ export function installObserver() {
   }
 
   function collect() {
-    const snapshot = normalizeSnapshot(readSave(), readCompanyCache());
+    const runtimeSignals = collectBrowserRuntimeSignals(window, document, Date.now());\n    const snapshot = normalizeSnapshot(readSave(), readCompanyCache(), runtimeSignals);
     state.lastSnapshot = snapshot;
     render(snapshot);
     return snapshot;
