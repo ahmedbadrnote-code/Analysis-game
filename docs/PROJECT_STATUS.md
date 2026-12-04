@@ -57,3 +57,20 @@
 - [ ] Receive next source file; continue analysis only until explicit **«خلصت»**.
 
 Additional V6 evidence: 21 achievement entries, 17 rank thresholds, five sector definitions, deterministic 15-minute sector phase rotation, and partial referral/chest/policy/compensation handlers. Loan/steal/gift financial handler bodies and server-side transaction authority remain unresolved.
+
+
+## Analysis 007 received — V6 God Mode
+- [x] Receive the new 1,735.5 KB V6 God Mode extraction; distinguish it from the earlier V6 hook inventory.
+- [x] Compare with Analysis 006 and preserve prior unresolved items.
+- [x] Record fever/combo UI, anti-cheat fingerprint evidence, nine crisis IDs, flash-event templates, Black Swan warning, partial wheel prizes and luxury/social UI wiring.
+- [x] Create analyses/007-egp-empire-blueprint-v6-god-mode.md.
+- [x] Update master analysis, changelog and project status.
+- [ ] Receive next source file and compare against Analysis 007.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+### File 007
+- Report: analyses/007-egp-empire-blueprint-v6-god-mode.md
+- Reported size is 9.7 KB larger than the previous V6 extraction, but no hash/build ID proves a new deployed release.
+- Newly visible: diamond fever ×2.1 UI, combo display, lossy quantization/fingerprint inputs, nine crisis IDs, six flash templates, Black Swan warning, partial weighted wheel entries and profile-modal wiring.
+- Critical unknowns remain: fever activation/stacking, flash scheduling and market mutations, crisis handlers for truncated puzzles, secure/server anti-cheat enforcement, complete wheel odds, royal-luxury formulas and authoritative social/financial transactions.
+- Analysis only; no automation implementation before explicit **«خلصت»**.
