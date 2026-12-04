@@ -78,3 +78,8 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 ## Global multiplier and starter boost — Analysis 039
 
 `calculateGlobalIncomeMultiplier` models card cashback, VIP factors, clan income cap, temporary boost cap and penalty. `calculateStarterBoost` models the strict first-180-second click/passive boost. These are pure calculation helpers, not connected to live action authorization. CI run `47322237504` passed 42/42 tests and all source/bundle checks. See [Analysis 039](../analyses/039-global-income-and-starter-boost-audit.md).
+
+
+### Project purchase evaluation
+
+`evaluateProjectPurchase` mirrors the visible client-side catalogue, first-purchase unlock, prestige/owned-level bypass, optional max-level, cost and balance checks. It is a pure read-only helper for dry-run evaluation only. It does not call `buyProject`, mutate game state, or prove server/cloud acceptance. Keep purchase execution disabled until identity, state freshness, persistence and server truth are verified.
