@@ -409,3 +409,9 @@
 - Runtime API now exposes observer controls, tested economy helpers, candidate-only planning and an optional disabled crisis adapter.
 - GitHub Actions bundles a single-file browser script with esbuild, syntax-checks it, and uploads `egp-empire-automation` artifact.
 - Latest build `47305977033`: all source/bundle checks passed, 26 unit tests passed, artifact upload succeeded.
+
+
+## 2026-12-04 — Analysis 029
+- Added explicit crisis success verification. Modal disappearance alone no longer counts as success.
+- Added regression coverage for explicit success markers versus generic/empty text.
+- CI run 47308683747 is pending verification.
