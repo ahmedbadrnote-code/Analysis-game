@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { selectNextAction, canRetryAfterAmbiguousResult } from "../decision-core.mjs";
 
+const trustedContext = {
+  busy: false, pageVisible: true, online: true,
+  persistenceReady: true, stateVerified: true,
+  identityVerified: true, activeModal: false
+};
+
 const safeAction = {
   id: "daily_claim",
   priority: 900,
@@ -13,9 +19,9 @@ const safeAction = {
 };
 
 test("scheduler blocks all mutations until persistence is verified", () => {
-  const result = selectNextAction([safeAction], { online: true, pageVisible: true, persistenceReady: false });
+  const result = selectNextAction([safeAction], { ...trustedContext, persistenceReady: false });
   assert.equal(result.action, null);
-  assert.deepEqual(result.blocked, ["persistence_unverified", "game_state_unverified", "account_identity_unverified"]);
+  assert.deepEqual(result.blocked, ["persistence_unverified"]);
 });
 
 test("scheduler serializes and blocks when busy, hidden, offline or modal is active", () => {
@@ -25,7 +31,7 @@ test("scheduler serializes and blocks when busy, hidden, offline or modal is act
     { online: false },
     { activeModal: true }
   ]) {
-    assert.equal(selectNextAction([safeAction], { ...context, persistenceReady: true }).action, null);
+    assert.equal(selectNextAction([safeAction], { ...trustedContext, ...context }).action, null);
   }
 });
 
@@ -34,7 +40,7 @@ test("scheduler chooses highest priority verified eligible candidate", () => {
     { ...safeAction, id: "lower", priority: 10 },
     { ...safeAction, id: "higher", priority: 20 },
     { ...safeAction, id: "unverified", priority: 1000, verified: false }
-  ], { persistenceReady: true, stateVerified: true, identityVerified: true, online: true, pageVisible: true, maxRisk: "low" });
+  ], { ...trustedContext, maxRisk: "low" });
   assert.equal(result.action.id, "higher");
 });
 
@@ -47,7 +53,7 @@ test("scheduler respects reserve, exclusions, risk and authentication", () => {
     { ...safeAction, id: "eligible", spendAmount: 40 }
   ];
   const result = selectNextAction(candidates, {
-    persistenceReady: true, stateVerified: true, identityVerified: true, online: true, pageVisible: true,
+    ...trustedContext,
     balance: 100, reserve: 50, maxRisk: "medium", authenticated: false
   });
   assert.equal(result.action.id, "eligible");
@@ -60,9 +66,19 @@ test("ambiguous retry is denied until server reconciliation is complete", () => 
 });
 
 test("scheduler requires both trusted game state and verified account identity", () => {
-  const base = { persistenceReady: true, online: true, pageVisible: true, stateVerified: true, identityVerified: true };
+  const base = { ...trustedContext };
   assert.equal(selectNextAction([safeAction], { ...base, stateVerified: false }).action, null);
   assert.deepEqual(selectNextAction([safeAction], { ...base, stateVerified: false }).blocked, ["game_state_unverified"]);
   assert.equal(selectNextAction([safeAction], { ...base, identityVerified: false }).action, null);
   assert.deepEqual(selectNextAction([safeAction], { ...base, identityVerified: false }).blocked, ["account_identity_unverified"]);
+});
+
+
+test("scheduler fails closed when any runtime safety signal is missing", () => {
+  const result = selectNextAction([safeAction], {});
+  assert.equal(result.action, null);
+  assert.deepEqual(result.blocked, [
+    "busy", "page_hidden", "offline", "persistence_unverified",
+    "game_state_unverified", "account_identity_unverified", "modal_active"
+  ]);
 });
