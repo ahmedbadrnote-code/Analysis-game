@@ -307,3 +307,81 @@ The server-truth helpers Or and Ec reconcile gems, whale-pass expiry and cumulat
 - [x] Update master analysis, changelog and project status.
 - [ ] Locate interest accrual/default/liquidation and server transaction paths.
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+
+## Block 3 addendum — top-level call sites, loan UI and identifier-scope validation
+
+Received a third source window headed “BLOCK 3 | APPLY STEAL OUTCOME / APPLY GIFT SENT / APPLY INCOMING INTERACTIONS / TAKE BANK LOAN / REPAY BANK LOAN / RESCUE LOAN WITH GEMS”. Unlike Block 2, this window is **not the six handler definitions**. It is a large excerpt from the app's top-level React component, showing how several hook APIs and local callbacks are wired into the UI. The short identifiers are reused in this different lexical scope.
+
+### 1. Critical identifier-scope correction
+
+The assignments in this block show the following meanings in the top-level component scope:
+
+| Identifier | What this block actually assigns/contains | Not the Block 2 game handler |
+|---|---|---|
+| `Cc` | A callback that finds an auction relic and calls `t.activateAuctionBuff(...)`, copying relic perks and setting a 10% defense bonus. | Not `applyStealOutcome` here. |
+| `Ua` | Result of calling `iE(...)`, a hook supplied with user, balance/net worth, panel state, `onAdjustCash`, and `onClaimRelicBuff`. | Not `applyGiftSent` here. |
+| `Lr` | Boolean: `dt.playerCompanies || ua.myCompanies.length > 0`. | Not `applyIncomingInteractions` here. |
+| `kn` | A `useMemo` object containing passive-income, tax, company-dividend, loan-drag and portfolio metrics. | Not `takeBankLoan` here. |
+| `Sc` | Numeric total drain: `idleCashTaxPerSec + incomeTaxPerSec + loanDragPerSec`. | Not `repayBankLoan` here. |
+| `Rc` | A callback opening another player's profile, or the user's own profile if the selected user is self. | Not `rescueActiveLoanWithGems` here. |
+
+This is direct evidence that minified names are reused across scopes. It does **not** invalidate the Block 2 handler identification, which was established from the handler assignments and returned game-hook API in that separate scope. It does mean candidate labels based only on a short identifier or text-search position are unsafe without the enclosing scope and call sites.
+
+### 2. Loan interest-cost display path
+
+The `kn` memo computes:
+- `operatingCostPerSec` from the tax profile;
+- `grossPassivePerSec = passivePerSec + operatingCostPerSec`;
+- company dividends and estimated auto-project income;
+- idle-cash tax and operating-income tax per second;
+- `loanDragPerSec = max(0, amountOwed × interestRatePerMin / 60)`, but only when an active loan exists and `interestFrozen` is false;
+- `totalLoanDebt = activeLoan.amountOwed` and active-loan count (0 or 1).
+
+The next assignment sets `Sc = idleCashTaxPerSec + incomeTaxPerSec + loanDragPerSec`.
+
+**Interpretation boundary:** this proves that the UI/summary metrics calculate a per-second loan-cost estimate directly from the current `amountOwed` and stored per-minute rate, and suppress that displayed drag while `interestFrozen` is true. It does **not** show a timer that mutates `amountOwed`, whether the same expression is used by the authoritative accrual path, or whether interest is simple/compound. Do not treat `loanDragPerSec` as proof that debt is actually compounded or even accrued by this memo.
+
+### 3. Active-loan UI and user actions
+
+The rendered UI confirms:
+- An active loan panel displays `amountOwed` and a countdown derived from `dueAt - now`.
+- When the remaining time is at most 30 seconds, the panel switches to a red warning style.
+- The rescue button is shown only while `interestFrozen` is false. Its tooltip says the rescue freezes interest and extends the deadline by four minutes; it displays the required gem count from `Na.loanRescue`.
+- If the gem balance is below that displayed cost, the rescue button routes the user to the gems store; otherwise it calls the wrapper `Ee`, which invokes `t.rescueActiveLoanWithGems()`.
+- The repayment button is shown when cash is at least the displayed `amountOwed`; it calls `t.repayBankLoan()`. If the balance is lower, the UI routes to the bank.
+- This UI wiring is consistent with the Block 2 rescue and full-repayment callbacks.
+
+**Small UI/handler threshold mismatch:** Block 2's repayment handler requires cash at least `ceil(amountOwed)`, whereas this UI visibility test compares cash against the unrounded `amountOwed`. If `amountOwed` is fractional and cash is between the raw amount and its ceiling, the UI may show “Repay now” even though the handler rejects the attempt. Whether this can occur in normal state depends on the unseen debt-update/rounding path.
+
+### 4. Other integration evidence
+
+- The top-level component passes `t.applyStealOutcome`, `t.applyGiftSent`, and `t.applyIncomingInteractions` into the community/social hook `BE(...)` as `onApplyStealOutcome`, `onApplyGiftSent`, and `onReceiveIncomingInteractions`. This is a concrete call-site connection between the game-state handlers documented in Block 2 and the social/community hook.
+- The same hook receives `antiCheatFlagged`, clan-defense data, VIP items, supporter status, and the revenge-ticket consumer, showing the inputs available to the social action layer. This still does not prove backend authority.
+- A separate company hook is initialized with `onAdjustCash`, `onUpdateHolding`, and `onUpdateCompanyEnhancement`; this is context only, not a new company-financial formula.
+- The active-loan UI calls the repayment and rescue callbacks directly; the excerpt does not expose their backend/API calls.
+
+### 5. Updated findings and remaining gaps
+
+**Newly verified from Block 3**
+- The three social handlers from Block 2 are wired into the community/social hook.
+- Loan cost per second is represented in the summary metrics as `amountOwed × interestRatePerMin / 60`, gated by `!interestFrozen`.
+- Loan debt and due time are surfaced in the active-loan UI, with a 30-second urgency style and direct rescue/repayment actions.
+- Identifier collisions across the top-level component and game-hook scope are real and demonstrated, so lexical-scope validation is mandatory.
+
+**Still unresolved**
+- The actual state mutation that accrues interest into `amountOwed`.
+- Whether the displayed loan-drag formula matches the accrual formula and how/when it is applied.
+- Default detection, liquidation ordering, 15% fine implementation and bankruptcy consequences.
+- Backend/API/database validation and authoritative settlement for loans, gifts and steals.
+- The exact literal value of `Na.loanRescue` and whether gem spending is confirmed remotely.
+
+## Block 3 status
+
+- [x] Inspect top-level React component source window.
+- [x] Map the six short identifiers to their actual meanings in this lexical scope.
+- [x] Trace social handler props into the community/social hook.
+- [x] Record the loan interest-cost metric and active-loan UI wiring.
+- [x] Compare UI repayment threshold with the Block 2 handler's rounded payoff threshold.
+- [ ] Locate the separate interest-accrual and default/liquidation paths.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
