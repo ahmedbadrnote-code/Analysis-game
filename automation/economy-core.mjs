@@ -808,6 +808,9 @@ export function calculateHypeStabilizerMarginalValue({
   if (!Number.isInteger(level) || level > 4 || typeof bankFrozen !== "boolean") {
     return { valid: false, reason: "invalid_hype_stabilizer_state" };
   }
+  if (Number(feverClickMultiplier) < 1) {
+    return { valid: false, reason: "invalid_feverClickMultiplier" };
+  }
   if (level >= 4) {
     return { valid: true, canUpgrade: false, reason: "max_level_reached",
       additionalFeverSecondsPerHour: 0, marginalGrossPerHour: 0, paybackHours: Infinity };
@@ -837,6 +840,6 @@ export function calculateHypeStabilizerMarginalValue({
     marginalGrossPerHour,
     paybackHours: marginalGrossPerHour > 0 ? Number(cost) / marginalGrossPerHour : Infinity,
     bankFrozen: !!bankFrozen,
-    note: "gross active-click estimate only; decay benefit requires measured comparable-session input; excludes passive income and taxes"
+    note: "baseClickValue must be the pre-fever click value; gross active-click estimate only; decay benefit requires measured comparable-session input; excludes passive income and taxes"
   };
 }
