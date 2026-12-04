@@ -596,3 +596,14 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Added pure global multiplier and starter boost helpers; corrected passive model naming to starter boost.
 - [x] CI run 47322237504 passed 42/42 tests, syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Observer capture/provenance for these inputs and live browser verification remain open.
+
+
+## Analysis 040 — project catalogue and purchase eligibility
+- [x] Confirmed catalogue `Ft`, project fields, click/special fields, and the exported `buyProject` callback.
+- [x] Verified exact cost helper `$f`: `floor(baseCost * costMultiplier ** currentLevel)`; overflow/non-finite becomes Infinity.
+- [x] Verified first-purchase unlock rule, prestige/existing-level bypass, optional max-level gate, and balance check.
+- [x] Added pure read-only `evaluateProjectPurchase` helper and regression tests.
+- [ ] Verify all project catalogue entries and connect full catalogue to observer with provenance/freshness.
+- [ ] Trace source-level click chain, operating overhead/tax brackets, and remaining modifiers before ROI policy.
+- Client callback/local persistence is not server-authority evidence. No live action/RPC; executor remains disabled.
+- Report: `analyses/040-project-catalogue-and-purchase-eligibility.md`.
