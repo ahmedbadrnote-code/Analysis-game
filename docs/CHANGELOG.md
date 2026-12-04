@@ -253,3 +253,15 @@
 - Documented the corrected sibling URL construction `new URL(name, mainUrl)` and response checks.
 - Detailed report: `analyses/014-live-extraction-audit-and-url-fix.md`. Re-fetch real chunks before analysis; analysis-only until explicit «خلصت».
 
+
+
+## Analysis 015 — Verified live lazy-chunk recovery
+- Date: 2026-12-04; extraction timestamp 08:19:03.563Z.
+- Read the new 1,854,834-character extraction from GitHub (blob SHA `2d6d6b2381fcccd640c0d3031a699f19edfdb9a7`).
+- Verified 23 manifest entries (main + 22 dependencies): all HTTP 200, JavaScript content type, valid=true, and unique SHA-256 hashes.
+- Confirmed the main bundle is an exact match for the stored Analysis 012 main source; no new main-engine revision is established.
+- Recovered and mapped the real lazy-loaded feature chunks. Highest growth-analysis priority: PlayerCompaniesPanel; next: DailyRewardsModal and VipStoreModal/Whale Pass; then auction relic ROI and stage/tax/financial/vault surfaces.
+- Recorded callback/UI findings separately from unverified handler and server behavior.
+- Rejected prior HTML fallback downloads from Analysis 014; the new extraction contains real JavaScript.
+- Detailed report: `analyses/015-verified-live-lazy-chunk-recovery.md`.
+- Continue analysis only until explicit «خلصت»; do not implement bot actions yet.
