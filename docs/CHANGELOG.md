@@ -192,3 +192,14 @@
 - Mapped upgrade categories and progressive visibility/affordability calculations; $f formula, purchase handler and effect application remain absent.
 - Recorded tax-modal cooldown display and onSelectPolicy callback result contract; policy definitions and persistence remain unresolved.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 42–47. Analysis-only until explicit «خلصت».
+
+
+### V10 UI GPS Map — Part 2: companies, daily rewards, clans, profile and auctions
+- Added the player-company panel's discovery/sorting, founder-share label, tabs, employee controls and enhancement-level display cap.
+- Recorded company exchange props and 900,000-EGP sector-cycle index without inferring the company cap or dividend formula.
+- Traced daily claim and wheel callback flow; documented that the jackpot near-miss adjustment is applied to the animation after local prize selection.
+- Added clan UI's weekly 48-hour war, solidarity vault, weekly chest and advertised seven-day treasury/tax-shield reward, with mechanics explicitly unresolved.
+- Mapped profile/luxury and target-player action callbacks, including the UI's 3% luxury sale-commission label.
+- Recorded auction bid-mode calculations (1.0×, 1.25×, 1.6×) and local affordability check; server bid lifecycle remains unknown.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 48–54.
+
