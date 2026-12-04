@@ -357,3 +357,10 @@
 - Classified free vaults and completed free slots as priority rewards; gem-paid skips and flash-shop purchases remain disabled by default.
 - Documented 14-tap rolling-window limit and prohibited fabricated trusted events/React private callback calls.
 - Detailed report: `analyses/025-free-vault-economics.md`.
+
+
+## Analysis 026 — Daily missions and achievements
+- Traced all five daily missions, net-worth-scaled rewards, 3-gem grand chest and 45-second x1.65 boost.
+- Confirmed inspect-only rival and company-development alternatives can avoid gifts/donations in principle; inspect-only counter still requires runtime verification.
+- Traced single/bulk achievement claims and added pure mission reward helpers with unit tests.
+- Detailed report: `analyses/026-daily-missions-and-achievements.md`.
