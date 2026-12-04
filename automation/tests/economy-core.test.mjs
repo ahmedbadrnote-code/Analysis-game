@@ -18,6 +18,7 @@ import {
   calculatePassiveSynergyMarginalValue,
   calculateHypeStabilizerMarginalValue,
   calculateTaxAccountantMarginalValue,
+  calculateFeeReducerMarginalValue,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -515,4 +516,36 @@ test("tax accountant respects combined discount cap, max level, affordability an
   assert.equal(maxed.reason, "max_level_reached");
   assert.equal(calculateTaxAccountantMarginalValue({ ...base, balance: 500 }).reason, "unaffordable_or_invalid_cost");
   assert.equal(calculateTaxAccountantMarginalValue({ ...base, grossPassivePerSec: null }).valid, false);
+});
+
+
+test("fee reducer values only measured trading fees after the separate luxury fee factor", () => {
+  const result = calculateFeeReducerMarginalValue({
+    cost: 260_000,
+    spendableBalance: 1_000_000,
+    currentLevel: 1,
+    crisisRadarVip: false,
+    expectedBaseTradingFeesPerHour: 10_000,
+    luxuryMarketFeeFactor: 0.8
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.currentFeeMultiplier, 0.9);
+  assert.equal(result.nextFeeMultiplier, 0.8);
+  assert.ok(Math.abs(result.marginalFeeSavingsPerHour - 800) < 1e-9);
+  assert.ok(Math.abs(result.paybackHours - 325) < 1e-9);
+});
+
+test("fee reducer respects crisis-radar VIP floor, max level, affordability and zero volume", () => {
+  const base = { cost: 1000, spendableBalance: 5000, currentLevel: 4,
+    crisisRadarVip: true, expectedBaseTradingFeesPerHour: 1000 };
+  const floor = calculateFeeReducerMarginalValue(base);
+  assert.equal(floor.canUpgrade, true);
+  assert.equal(floor.currentFeeMultiplier, 0.4);
+  assert.equal(floor.nextFeeMultiplier, 0.3);
+  const maxed = calculateFeeReducerMarginalValue({ ...base, currentLevel: 5 });
+  assert.equal(maxed.canUpgrade, false);
+  const noVolume = calculateFeeReducerMarginalValue({ ...base, currentLevel: 0, expectedBaseTradingFeesPerHour: 0 });
+  assert.equal(noVolume.canUpgrade, false);
+  assert.equal(noVolume.reason, "fee_floor_or_no_trading_volume");
+  assert.equal(calculateFeeReducerMarginalValue({ ...base, spendableBalance: 10 }).reason, "unaffordable_or_invalid_cost");
 });
