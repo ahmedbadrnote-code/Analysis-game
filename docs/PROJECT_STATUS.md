@@ -103,3 +103,16 @@ Additional V6 evidence: 21 achievement entries, 17 rank thresholds, five sector 
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 Block 2 confirms loan principal/fee/net-proceeds handling, full repayment and five-minute cooldown, gem rescue state changes, sender gift shield, incoming gift/steal reconciliation, wheel prize effects, royal-luxury purchase/upgrade flow, local chest/mission guards, whale-pass/referral rewards and compensation application. All are client-side evidence; server-authoritative settlement remains unverified.
+
+
+### Analysis 008 — V7 Block 3 received
+- [x] Inspect top-level component/call-site excerpt.
+- [x] Validate lexical-scope reuse for Cc, Ua, Lr, kn, Sc and Rc.
+- [x] Trace social handlers into the community/social hook.
+- [x] Record loan cost metric and active-loan UI behavior.
+- [x] Flag fractional payoff threshold mismatch between UI and handler.
+- [ ] Trace actual interest accrual into amountOwed.
+- [ ] Trace overdue/default/liquidation and authoritative backend transaction paths.
+- [ ] Continue analysis only until explicit **«خلصت»**.
+
+Block 3 adds integration evidence but does not provide new loan/steal/gift handler bodies. The Block 2 handler analysis remains valid within its own game-hook scope; Block 3 demonstrates why symbol names must always be checked with their enclosing scope.
