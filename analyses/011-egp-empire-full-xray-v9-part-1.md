@@ -562,3 +562,98 @@ Still unresolved:
 - Achievement and daily grand-chest eligibility, rewards, claim handlers and authoritative duplicate protection.
 
 Evidence discipline: extraction headings such as “cap”, “dividend cap”, “clan wars mechanics” and “auction buffs” do not prove the corresponding implementation is present. This addendum records only the code actually included in the supplied blocks. Continue analysis only; do not begin automation design or implementation until the user explicitly says «خلصت».
+
+
+## V10 UI GPS Map — Part 1: navigation, vault tray, market/company routing and exposed handlers
+
+### 35. Bottom navigation and feature-gated destinations
+
+The supplied bottom-navigation JSX shows these conditional destinations and state transitions:
+- The main click tab is rendered unconditionally in the visible fragment. Selecting it calls the tab setter with `click`; the menu-open sound is played only when switching from a different tab.
+- The upgrades tab is rendered when `B.projects` is enabled. Selecting it sets the main tab to `upgrades` and the upgrades subview to `projects`. A pulsing amber dot is shown when `ga("projects")` is true and the upgrades tab is not currently selected.
+- The markets tab is rendered when `B.market` is enabled. Selecting it sets the main tab to `market` and the market subview to `market`. Its label color can turn red when `ia` is true; a pulsing indicator is shown for `ia`, `ga("market")`, or `ga("bankLoans")`.
+- The companies tab is rendered when `gr` is true. Selecting it sets the main tab to `companies`; when `B.companies` is false and `hr` is true, it first selects the `players` subview. It also calls `bn("companies")`. Its indicator can reflect `ga("companies")` or `ga("playerCompanies")`.
+- The wealth/community destination is rendered when `B.wealth` is enabled. It selects main tab `community` and calls `bn("wealth")`.
+
+These are navigation and feature-gating facts from JSX. The definitions of `B`, `gr`, `hr`, `ga`, `ia`, and `bn` are not included in this block; actual unlock criteria and notification semantics cannot be inferred from the labels alone. The fragment is truncated after the community button begins, so it is not a complete bottom-navigation inventory.
+
+### 36. Markets sub-tabs: FX and bank/loans
+
+The market panel displays a two-button sub-navigation when `B.bankLoans` is enabled:
+- `fx` is labeled “الذهب والعملات” (gold and currencies).
+- `bank` is labeled “البنك والقروض”.
+
+Selecting either updates the market subview and calls `bn` with the corresponding feature key. The FX panel receives assets, balance, net worth, required gold grams, fee-discount factor, insider-radar level, selected asset, and callbacks for asset selection, buying/selling percentages and FX-to-gold conversion.
+
+The bank panel receives balance, net worth, gems, current time, active loan, bank-freeze state/timestamp and active tax/black-swan notices. It is wired to handlers for taking and repaying a bank loan, rescuing a loan, opening the gems store, paying a tax notice and evading a tax notice.
+
+If bank loans are not enabled, the FX panel is rendered directly without the two-button selector. This establishes component routing and its input/callback contract only; market pricing, trade execution, loan terms, tax-notice formulas and enforcement require the corresponding component/handler bodies.
+
+### 37. Companies sub-tabs: player companies and global exchange
+
+The companies panel shows a two-button selector only when `hr` is true:
+- `players`: “شركات اللاعبين” (player companies), with an optional notification dot.
+- `global`: “البورصة العالمية” (global stock exchange).
+
+The player-company view is rendered only when `s === "players"` and `hr` is true. It requires a signed-in user; otherwise the supplied fragment does not show the alternate content. The lazy-loaded component receives user ID, balance, gems, current time, company lists, personal companies, holdings, company enhancements, `maxOwnedCompanies`, Tycoon VIP state, dividend/sec, portfolio value, risky cooldowns and loading/busy/feedback state. It is wired to refresh, found-company, hire, division-upgrade and risky-expansion callbacks; the fragment ends before the complete callback list.
+
+The global exchange button changes the subview to `global` and calls `bn("companies")`. The actual global-exchange component body is outside the supplied window.
+
+This confirms that the parent UI distinguishes player-founded companies from the global stock exchange and passes a calculated company limit/dividend value into the player-company component. It does not reveal the numeric company cap or dividend formula; these remain unresolved as recorded in earlier V9 sections.
+
+### 38. Vault tray visibility and action wiring
+
+The main-screen fragment derives vault-boost remaining time from `vaultBoostUntilMs - now`, rounded up to seconds, but only while `isVaultBoostActive` is true.
+
+The vault tray component `$r` is rendered when at least one of these is true:
+- marquee feature `B.marquee` is enabled;
+- `pendingVaults.length > 0`;
+- `vaultSlots.length > 0`.
+
+It receives the micro-goal object, remaining Power Fantasy time, vault-boost remaining time and multiplier, pending vaults, vault slots, gem balance, and four callbacks:
+- `onOpenNextPendingVault: Yi`
+- `onStartVaultSlot: startVaultSlotCountdown`
+- `onSkipVaultSlotWithGems: Zi`
+- `onClaimReadyVaultSlot: Xi`
+
+This establishes the tray's visibility condition and the actions exposed to its child component. It does not show how pending vaults are earned/spawned, the slot countdown duration, gem skip price, ready-state criteria, claim reward or whether callback handlers call a server RPC. The separate 3B extraction repeats the same parent JSX expression and contributes no additional implementation evidence.
+
+### 39. Top-header shortcuts visible in the same main-screen fragment
+
+The header includes conditional shortcuts:
+- A profile/property-market button when `ya` is true, opening `overview`; it displays the profile image or initials and an unread-count badge.
+- A gem-balance/store button when `va` is true, opening the gems store.
+- A VIP-store button when `_a` is true, opening the VIP store.
+
+These are conditional UI entry points. The excerpt does not include the definitions of the visibility flags, store contents, purchase handlers or profile/property-market implementation.
+
+### 40. V10 Part 1 coverage boundary
+
+Despite the extraction title mentioning Flash Shop, upgrades and tax policy, the supplied source windows do not include:
+- the Flash Shop component/catalogue or purchase handler;
+- the projects/upgrades component implementation or upgrade prices/effects;
+- the financial-policy selector, policy definitions, policy mutation handler or cooldown enforcement;
+- the actual vault tray component implementation and the four callback bodies;
+- the full bottom-navigation list or the complete player-company component props/callback list.
+
+The markets fragment does expose tax-notice pay/evade callbacks inside the bank component, but it does not expose the tax-policy system. Do not treat the presence of these props or extraction headings as proof of the missing mechanics.
+
+### 41. Confirmed vs unresolved — V10 UI GPS Map Part 1
+
+Confirmed from the supplied excerpts:
+- Feature-gated bottom navigation routes to click, projects/upgrades, market, player companies/global exchange and community/wealth.
+- Market routing separates FX from bank/loans when the bank-loan feature is enabled; otherwise FX is shown directly.
+- Player-company routing passes max-owned-company and dividend/sec values into its child component, but not their formulas.
+- The vault tray appears for marquee access or when pending vaults/slots exist and receives open/start/skip/claim callbacks plus gem and boost state.
+- The main header has conditional profile/property-market, gems and VIP shortcuts.
+- The bank panel is wired to loan, loan-rescue and tax-notice actions.
+
+Unresolved:
+- Feature unlock conditions and notification-dot logic for the navigation.
+- Flash Shop catalogue, pricing, purchase flow and buff activation.
+- Project upgrade catalogue, prices and effects.
+- Tax policy definitions, selection and cooldown enforcement.
+- Vault generation, slot duration, gem skip cost, reward resolution and backend authority.
+- The full companies/wealth/community subviews and their actual data/action logic.
+
+Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
