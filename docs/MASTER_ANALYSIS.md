@@ -367,3 +367,14 @@ Detailed report: [Analysis 023](../analyses/023-financial-policy-and-tax-model.m
 - Ten net-worth brackets define idle cash allowance, idle rate/minute and operating overhead. Investment ratio produces tax shield thresholds at 18/35/55/75% and active investor bonus at 30/50/70%.
 - Gold adds an idle-cash exemption equal to 45% of its value. Effective tax multiplier is floored at 0.28 and includes policy, VIP and extra discount factors.
 - Added a pure, unit-tested tax calculator to `automation/economy-core.mjs`; policy decisions must compare total marginal net income, not use Dragon-bot's 75% invested-ratio shortcut.
+
+
+## Analysis 024 — market simulation and dividends
+
+Detailed report: [Analysis 024](../analyses/024-markets-and-dividend-economics.md).
+
+- Main game loop runs every 250 ms; market prices update every sixth loop (~1.5 sec) using phase drift, volatility noise and random surge/crash events.
+- Global stocks pay fixed per-share passive dividends every second. At base prices, gross fee-adjusted payback ranges roughly 5.7–18.4 hours, before overhead/tax/market movement.
+- One stock ticker is capped at 25% of net worth; each buy call is capped at 25% of cash. Buy/sell fees are applied, and only realized positive profit adds to totalEarned.
+- Added pure helpers for fee-adjusted dividend payback and round-trip fee break-even, with unit tests.
+- Dividend holdings are a priority candidate; short-term speculation and BTC/APEX are disabled by default until risk-adjusted results are demonstrated.
