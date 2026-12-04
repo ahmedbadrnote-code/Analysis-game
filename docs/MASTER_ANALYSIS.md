@@ -693,3 +693,5 @@ Detailed report: [Analysis 060](../analyses/060-social-economy-robbery-gifts-pla
 
 
 - - GitHub Actions run [#194](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47345567139) passed all 94/94 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+- Robbery DDA helper verified: 0 losses = 0%, 1 = 5%, 2 = 16%, 3 = 26%, 4+ = 32% extra success chance.
