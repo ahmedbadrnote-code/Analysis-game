@@ -698,3 +698,12 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept the helper advisory; observer trust and server-confirmed purchase remain unresolved.
 - Report: `analyses/050-tax-accountant-marginal-value.md`.
 - CI verification: run [#134](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336886071) passed; 60/60 tests and all syntax, bundle and artifact checks succeeded.
+
+## Analysis 051 — fee-reducer marginal value
+- [x] Added source-formula model for one fee-reducer level.
+- [x] Applies the crisis-radar VIP fee reduction and separate luxury market-fee factor in the correct order.
+- [x] Requires explicit expected trading fees/hour, cost, spendable balance and current level.
+- [x] Handles the 30% fee floor, zero trading volume, max level and affordability.
+- [x] Added regression tests; no trades or purchases are performed.
+- Report: `analyses/051-fee-reducer-marginal-value.md`.
+- CI verification: run [#138](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47337276066) passed; 62/62 tests and all syntax, bundle and artifact checks succeeded.
