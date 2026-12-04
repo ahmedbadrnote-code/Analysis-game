@@ -635,3 +635,10 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Report: `analyses/043-passive-project-marginal-roi.md`.
 
 - CI verification: run [#105](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47327209855) passed; 50/50 tests, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+## Analysis 044 — active-session click upgrade value
+- [x] Added `calculateClickUpgradeMarginalValue` using the measured manual click rate and incremental auto-clicker gain.
+- [x] Kept manual hype and auto-clicker multiplier chains separate; models floor and bank-freeze behavior.
+- [x] Requires explicit session horizon and activity rate; no guessed default.
+- [ ] Connect only to timestamped rolling click-rate observations and normalize against passive ROI on a common horizon.
+- Report: `analyses/044-active-click-upgrade-value.md`.
