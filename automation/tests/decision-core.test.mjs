@@ -15,7 +15,7 @@ const safeAction = {
 test("scheduler blocks all mutations until persistence is verified", () => {
   const result = selectNextAction([safeAction], { online: true, pageVisible: true, persistenceReady: false });
   assert.equal(result.action, null);
-  assert.deepEqual(result.blocked, ["persistence_unverified"]);
+  assert.deepEqual(result.blocked, ["persistence_unverified", "game_state_unverified", "account_identity_unverified"]);
 });
 
 test("scheduler serializes and blocks when busy, hidden, offline or modal is active", () => {
