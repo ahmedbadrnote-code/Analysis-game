@@ -31,6 +31,8 @@ const DECISION_REVENUE_BONUS = Object.freeze({
 const MAX_NET_PROFIT_PER_SEC = 25_000_000;
 
 function finiteNonNegative(value) {
+  if (value === null || value === undefined || typeof value === "boolean" ||
+      (typeof value === "string" && value.trim() === "")) return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
