@@ -533,3 +533,13 @@ Detailed report: [Analysis 044](../analyses/044-active-click-upgrade-value.md).
 Detailed report: [Analysis 045](../analyses/045-special-upgrade-effects.md).
 
 Special upgrade audit found source/display differences: critical chance is 4.5 percentage points per level (27% at level 5), critical multiplier adds `floor(level*0.75)` to a random 5–10 multiplier (first level has no effect), and hype stabilizer extends fever duration by 2 seconds per level in the traced click handler. Fee reducer reaches 50% alone or 70% with crisis-radar VIP plus a separate market-fee factor. Added expected critical-click marginal value helper. Native click-handler rate limits must be respected; use accepted click rate only.
+
+
+## Analysis 046 — passive-synergy special-upgrade value
+
+Detailed report: [Analysis 046](../analyses/046-passive-synergy-special-upgrade-value.md).
+
+- The special passive-synergy upgrade adds 5% per level to project income only; stock and external company dividends are excluded.
+- Added a pure marginal-value helper that prices only the next 5% project-income increment and reuses the strict passive-project tax/overhead model.
+- Missing inputs and invalid levels fail closed; level 5 is non-upgradeable.
+- The helper is advisory only. Live observer provenance, identity, cloud persistence and server purchase confirmation remain unresolved.
