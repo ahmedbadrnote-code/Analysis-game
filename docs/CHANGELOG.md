@@ -517,3 +517,9 @@
 - Report: `analyses/044-active-click-upgrade-value.md`.
 
 - CI run #109 (`47327441202`) passed 52/52 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Analysis 045 — special upgrade audit
+- Verified source formulas for auto-clicker, synergy, tax accountant, fee reducer, hype stabilizer and critical upgrades.
+- Documented critical-chance and multiplier catalogue mismatches; added expected-value helper and tests.
+- Documented native click rate limits; no bypass or live action.
+- Report: `analyses/045-special-upgrade-effects.md`.
