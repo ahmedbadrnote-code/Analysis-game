@@ -2,6 +2,7 @@ import { installObserver } from "./observer.mjs";
 import { installCrisisAdapter } from "../crisis-adapter.mjs";
 import { selectNextAction } from "../decision-core.mjs";
 import * as economy from "../economy-core.mjs";
+import * as company from "../company-core.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -14,6 +15,7 @@ const api = {
   ...observer,
   crisis,
   economy,
+  company,
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
