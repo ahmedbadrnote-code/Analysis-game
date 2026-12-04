@@ -949,3 +949,9 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 
 
 - Drain-charge regression verification: CI [#47371387663](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371387663) passed 124/124 tests, source syntax, browser bundle, bundled syntax and artifact upload. Artifact [#15858967816](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371387663/artifacts/15858967816).
+
+
+## Acquisition ranking sample-scope contract
+- `rankCompanyAcquisitions` now reports `rankingScope: caller_supplied_candidate_sample_only` and `marketCompletenessAssumed: false`.
+- The caller must provide the visible 45-company slice; the ranker never claims its result is globally best. The observer's cached rows remain partial and unverified, so they are not yet a valid live input.
+- Added regression coverage for sample-scope metadata. No acquisition execution was enabled.
