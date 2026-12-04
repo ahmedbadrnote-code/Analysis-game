@@ -224,7 +224,9 @@ export function installObserver() {
       : "غير متاح";
     el.querySelector("[data-status]").textContent = state.running ? "المراقبة تعمل — قراءة فقط" : "متوقف";
     el.querySelector("[data-metrics]").innerHTML =
-      "<div>حالة المتصفح: <b>" + (snapshot.runtimeSignals.pageVisible === null ? "الظهور غير معروف" : snapshot.runtimeSignals.pageVisible ? "ظاهر" : "في الخلفية") + "</b> — الشبكة: <b>" + (snapshot.runtimeSignals.online === null ? "غير معروفة" : snapshot.runtimeSignals.online ? "متصل حسب المتصفح" : "غير متصل") + "</b> — تحميل الصفحة: <b>" + (snapshot.runtimeSignals.documentReady === null ? "غير معروف" : snapshot.runtimeSignals.documentReady ? "جاهز" : "جارٍ التحميل") + "</b></div>" +\n      "<div>الهوية/الحفظ السحابي/حداثة حالة اللعبة/النوافذ المنبثقة/الانشغال: <b>غير متحقق منها</b></div>" +\n      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
+      "<div>حالة المتصفح: <b>" + (snapshot.runtimeSignals.pageVisible === null ? "الظهور غير معروف" : snapshot.runtimeSignals.pageVisible ? "ظاهر" : "في الخلفية") + "</b> — الشبكة: <b>" + (snapshot.runtimeSignals.online === null ? "غير معروفة" : snapshot.runtimeSignals.online ? "متصل حسب المتصفح" : "غير متصل") + "</b> — تحميل الصفحة: <b>" + (snapshot.runtimeSignals.documentReady === null ? "غير معروف" : snapshot.runtimeSignals.documentReady ? "جاهز" : "جارٍ التحميل") + "</b></div>" +
+      "<div>الهوية/الحفظ السحابي/حداثة حالة اللعبة/النوافذ المنبثقة/الانشغال: <b>غير متحقق منها</b></div>" +
+      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
       "<div>علامة مالك محلية: <b>" + (snapshot.localOwnerMarkerPresent === null ? "غير قابلة للقراءة" : snapshot.localOwnerMarkerPresent ? "موجودة (ليست إثبات هوية)" : "غير موجودة") + "</b></div>" +
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
       "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
@@ -245,12 +247,14 @@ export function installObserver() {
     list.textContent = snapshot.companies.length
       ? snapshot.companies.map(c => c.ticker + " — " + c.name + " | موظفون: " + (c.employees ?? "؟") +
           " | صحة: " + (c.health ?? "؟") + "% | إيراد/ث: " + money(c.revenuePerSec) +
-          (c.isBankrupt ? " | مفلسة" : "")).join("\n")
+          (c.isBankrupt ? " | مفلسة" : "")).join("
+")
       : "لا توجد شركات في الكاش المحلي.";
   }
 
   function collect() {
-    const runtimeSignals = collectBrowserRuntimeSignals(window, document, Date.now());\n    const snapshot = normalizeSnapshot(readSave(), readCompanyCache(), runtimeSignals);
+    const runtimeSignals = collectBrowserRuntimeSignals(window, document, Date.now());
+    const snapshot = normalizeSnapshot(readSave(), readCompanyCache(), runtimeSignals);
     state.lastSnapshot = snapshot;
     render(snapshot);
     return snapshot;
