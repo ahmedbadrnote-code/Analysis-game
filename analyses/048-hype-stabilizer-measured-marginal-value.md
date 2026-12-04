@@ -19,7 +19,7 @@ Added `calculateHypeStabilizerMarginalValue` to `automation/economy-core.mjs`.
 - Requires observed fever activations/hour, accepted manual clicks/second during fever, base click value, fever multiplier and purchase cost.
 - Allows decay-related additional fever seconds only as an explicitly measured input from comparable sessions. It defaults conservatively to zero; it does not invent an uptime estimate from the decay formula alone.
 - Returns gross active-click value/hour and gross payback hours. It excludes passive income, taxes and idle periods.
-- Bank freeze yields zero click value; level 4 is non-upgradeable; malformed or missing required measurements fail closed.
+- Bank freeze yields zero click value; level 4 is non-upgradeable; malformed or missing required measurements fail closed, including a fever multiplier below 1. The base click value is explicitly the pre-fever value.
 
 Two tests cover measured +2-second valuation, missing measurements, bank freeze and max level.
 
