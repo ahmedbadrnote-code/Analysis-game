@@ -65,3 +65,8 @@ Latest verified build: GitHub Actions run `47320471009` passed all 37 tests, sou
 ## Missing-save robustness — Analysis 037
 
 Observer normalization now preserves missing optional save fields as unknown: absent assets mark valuation incomplete; missing daily reward data does not crash streak reading; missing vault arrays and Whale Pass expiry are not rendered as zero/expired. CI run `47320827754` passed all 37 tests and the source/bundle checks. A live browser fixture with incomplete save data remains unverified.
+
+
+## Passive income model — Analysis 038
+
+The source-aligned `calculateEffectivePassiveIncome` helper is available in `economy-core.mjs`. It keeps project-synergy base income, passive multipliers, separate auto-click income, operating overhead, idle-cash tax and loan drag visible as distinct components. It rejects missing base income and invalid factors. This helper is currently a tested calculation primitive only; do not use it to authorize live purchases until observer inputs and their freshness/provenance are verified. See [Analysis 038](../analyses/038-passive-income-engine-audit.md).
