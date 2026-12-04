@@ -10,8 +10,8 @@ This repository is the durable source of truth for reverse-engineering and docum
 - Prepare a reliable technical specification for a later browser-console automation using Eruda.
 
 ## Operating rules
-1. Do analysis and documentation only until the owner explicitly says **"خلصت"**.
-2. Never begin automation implementation before that signal.
+1. Continue analysis, design and implementation after the owner's explicit authorization.
+2. Keep every action gated by verified preconditions, persistence and post-action reconciliation.
 3. Distinguish confirmed facts from hypotheses and unknowns.
 4. For every upload, identify its version/order, file fingerprint or identifying details when available, and comparison baseline.
 5. Do not treat minified/bundled code names as meaningful without tracing their actual behavior.
@@ -28,4 +28,4 @@ This repository is the durable source of truth for reverse-engineering and docum
 - `analyses/` — detailed report for each supplied file/version.
 
 ## Current status
-Analyses 001–015 are documented. Analysis 015 verifies the corrected live extraction: all 22 lazy-loaded dependencies are valid JavaScript with unique hashes. The main bundle is unchanged from Analysis 012; the newly recovered company, daily rewards, VIP store, auction, stages/tax, financial summary and vault chunks are now queued for deeper behavior tracing. See `analyses/015-verified-live-lazy-chunk-recovery.md`. Analysis only; wait for the owner's explicit **"خلصت"** before bot design or implementation.
+Analyses 001–017 are documented. Analysis 015 verified the main bundle plus all 22 real lazy-loaded dependencies. The owner has authorized autonomous continuation. Work is isolated on `automation-v1`; `automation/dragon-engine.js` v0.1.0-dev is an observer-only bootstrap while the verified economic model and action adapters are being completed. See `docs/PROJECT_STATUS.md` and `automation/README.md`.
