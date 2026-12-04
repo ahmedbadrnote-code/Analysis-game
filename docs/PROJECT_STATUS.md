@@ -911,3 +911,9 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - CI [#47371004157](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371004157) passed 123/123 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - Artifact [#15860010751](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371004157/artifacts/15860010751).
 - No company was created and no balance was debited. The helper remains advisory.
+
+
+## Crisis drain-charge threshold source check — 2026-12-04
+- Rechecked the live game bundle: each accepted generator tap adds `Math.max(6.2, 7.2 - difficulty * 0.1)`, so the guaranteed minimum gain is 6.2 percentage points.
+- Kept the adapter's 95% pre-tap close threshold as a conservative margin above the mathematical 93.8% minimum; the outer crisis verifier still rejects an explicit failure toast.
+- Added a pure helper and regression tests for the threshold. No live crisis was triggered.
