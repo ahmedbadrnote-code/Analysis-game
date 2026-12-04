@@ -443,3 +443,14 @@ Detailed report: [Analysis 035](../analyses/035-daily-reward-and-wheel-settlemen
 - Lucky-wheel settlement in the traced callback is local state mutation plus the persistence callback; no explicit server settlement is visible in that callback.
 - Missing/malformed daily reward keys now produce unknown eligibility in the observer, not a false available state.
 - Daily claim and wheel remain observe-only; streak rescue spends 3 gems and is not a free automation candidate.
+
+
+## Analysis 036 — local save, cloud persistence and gem settlement
+
+Detailed report: [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md).
+
+- Local game state is serialized into `egp_empire_save_v1`; backup and per-user local keys also exist. An 8-second visible-page change detector and page lifecycle callbacks write locally.
+- Cloud hydration uses the authenticated Supabase session and `load_my_cloud_save`, with a `user_saves` fallback. The local `egp_empire_save_owner_uid_v1` marker is only a hint for replacement behavior, not trusted identity evidence.
+- The awaited `save_player_progress` path checks RPC errors and explicit `ok:false`; the separate page-hide keepalive request is fire-and-forget and ignores its response.
+- Daily streak gems are synchronized through the authenticated `claim_free_game_gems` RPC; local gem balance is replaced only when the response supplies a finite server gem balance.
+- Backend SQL/RPC bodies, RLS, atomicity, duplicate protection and durability guarantees remain unknown. The automation stays read-only until a fresh server-backed state and authenticated identity can be established.
