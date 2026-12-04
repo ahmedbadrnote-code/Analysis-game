@@ -158,3 +158,110 @@ Still unresolved:
 
 ## Evidence discipline
 This is a targeted extraction, not a full source audit of the 1363.0 KB bundle or the 21 chunks. Values are recorded only where visible in the supplied excerpts. A chunk filename, UI label, catalogue description or callback name is not treated as proof of backend enforcement or complete feature behavior.
+
+## Part 2 — complete stock catalogue, stock pricing and DDA/vault state
+
+### 9. Asset-table recheck and correction
+- Sections 4A and 4B repeat the same six generic assets from Part 1: GOLD24, USD, EUR, SAR, APEX and BTC/BYTC. They do not provide a second asset set or a new set of initial prices.
+- The repeated initializer confirms the base price literal for BTC is `435e4`, which evaluates to **4,350,000**. Part 1's table accidentally rendered this as 43,500; the correct value is 4,350,000. The bounds remain 1,900,000 (`19e5`) to 12,500,000 (`125e5`).
+- The repeated card-tier excerpt also reconfirms tiers 7–9, including Imperial Black at 15 trillion threshold, 22% cashback and 18,000g requirement; this is not a newly added tier in Part 2.
+- `Nt()` still only establishes a 36-point randomized initialization history ending exactly at base price. It does not reveal live update cadence.
+
+### 10. Full visible global-stock catalogue
+The V9 `It` array contains 14 stock definitions. Values below are the literal catalogue values converted to ordinary numbers; dividend is per share per second.
+
+| ID | Company / ticker | Base price | Min–max | Volatility | Fee | Risk | Dividend/sec | Unlock earned |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| `apple` | Applex / APLX | 14,000 | 5,200–31,000 | 0.056 | 2.4% | moderate | 0.7 | 90,000 |
+| `microsoft` | Macrosoft / MCRS | 40,000 | 15,000–90,000 | 0.058 | 2.5% | moderate | 1.9 | 190,000 |
+| `google` | Googol / GOGL | 135,000 | 46,000–315,000 | 0.068 | 2.6% | high | 5.5 | 450,000 |
+| `amazon` | Amazoon / AMZNX | 450,000 | 140,000–1,100,000 | 0.074 | 2.8% | high | 17 | 1,200,000 |
+| `meta` | Meto / METO | 1,750,000 | 500,000–4,200,000 | 0.088 | 3.0% | high | 58 | 3,500,000 |
+| `tesla` | Teslo / TSLO | 6,800,000 | 1,650,000–18,000,000 | 0.108 | 3.2% | extreme | 200 | 13,000,000 |
+| `nvidia` | Nvidio / NVDO | 30,000,000 | 7,800,000–80,000,000 | 0.102 | 3.2% | extreme | 760 | 50,000,000 |
+| `tsmc` | TSMX / TSMX | 125,000,000 | 38,000,000–315,000,000 | 0.082 | 2.8% | high | 2,900 | 190,000,000 |
+| `aramco` | Aramko / ARMK | 480,000,000 | 180,000,000–1,050,000,000 | 0.058 | 2.2% | moderate | 11,000 | 650,000,000 |
+| `lvmh` | LVMX / LVX | 1,850,000,000 | 620,000,000–4,200,000,000 | 0.072 | 2.8% | high | 36,000 | 2,300,000,000 |
+| `openai` | OpenIA / OIA | 6,200,000,000 | 1,650,000,000–15,500,000,000 | 0.114 | 3.6% | extreme | 115,000 | 8,000,000,000 |
+| `spacex` | SpacoX / SPXO | 16,500,000,000 | 4,200,000,000–41,000,000,000 | 0.11 | 3.5% | extreme | 280,000 | 22,000,000,000 |
+| `berkshire` | Berkshyre Global / BRKX | 36,000,000,000 | 13,500,000,000–80,000,000,000 | 0.064 | 2.6% | moderate | 590,000 | 48,000,000,000 |
+| `blackrock` | BlackRokk / BLRK | 78,000,000,000 | 26,000,000,000–175,000,000,000 | 0.078 | 3.0% | high | 1,180,000 | 105,000,000,000 |
+
+Notes:
+- The earlier V2 excerpt had the first five rows and part of Tesla; Part 2 completes the visible catalogue through BlackRokk.
+- `Lt()` creates live stock-state objects from this catalogue, setting current/base/previous price to base price, changePct to zero, ownedShares and avgBuyPrice to zero, and carrying volatility, bounds, fee, risk and dividend fields forward.
+- Initial phase cycles through accumulation, boom, dip and correction by row index. Initial phaseTicksLeft is `12 + (index % 10) * 2`. Initial history is generated with `Nt(basePrice, volatility * 0.75)`. Headline starts as «تداولات نشطة في الجلسة العالمية».
+- The excerpt does not include stock buy/sell handlers, fee application, dividend settlement, unlock enforcement or call sites for the price updater.
+
+### 11. Wealth-dependent market-risk interpolation
+`Jf(e)` selects a wealth bracket from `xt` by scanning from the highest threshold down, then uses three arrays already captured in earlier analysis:
+- lossChance: `[0.16, 0.21, 0.28, 0.35, 0.43, 0.50, 0.56, 0.61, 0.65, 0.68]`
+- volScale: `[1, 1.04, 1.10, 1.16, 1.22, 1.28, 1.35, 1.42, 1.48, 1.54]`
+- bearBias: `[0, 0.0018, 0.0042, 0.0075, 0.011, 0.0145, 0.018, 0.021, 0.024, 0.027]`
+- Within the current wealth bracket, it computes normalized progress toward the next `xt` threshold and interpolates each value by `progress * 0.7`, not the full progress.
+- The `xt` threshold table is not included in this block, so exact wealth breakpoints remain unresolved. The helper's caller and whether it feeds only the stock updater or other systems are not shown.
+
+### 12. Global-stock price update helper
+`Xf(e,t,n)` provides a concrete one-step price update using current price, event type and risk parameters:
+- Start from current `e.price` if finite and positive; otherwise use `e.basePrice`.
+- Compute price/base ratio. `luxury_boom` applies +4.4%; `luxury_crash` applies -4.8%. Otherwise: ratio above 1.42 applies -2.8%; above 1.16 applies -1.0% minus half `bearBias`; below 0.72 applies +2.8%; below 0.86 applies +0.8%; otherwise applies negative 0.35 × `bearBias`.
+- Add random shock `(Math.random() - 0.5) * 2 * volatility * volScale` to the return factor.
+- Clamp to the asset's minPrice/maxPrice, round to an integer, and fall back to basePrice if the result is invalid/nonpositive.
+- Set `prevPrice` to the prior price and calculate `changePct` to one decimal place.
+
+Interpretation limits:
+- This helper has no explicit phase/tick state transition in the supplied body; it uses price-relative bands, a risk multiplier and random shock. This differs from the earlier generic-asset phase engine `PE`.
+- The section labels it as the global-stocks engine and its fields align with `It`/`Lt`, but the actual call site was not supplied. Treat the association as strongly suggested by the extraction context, not independently proven by a caller.
+- The event argument recognizes luxury_boom/luxury_crash, but no event scheduler, event probability, duration or stock-wide event application is shown here.
+
+### 13. DDA pity curves and behavior-state normalization
+The excerpt exposes two integer-to-number helper curves:
+- `Pn(e)`: after flooring and clamping input to nonnegative, returns 0 at 0, 0.05 at 1, 0.16 at 2, 0.26 at 3, and 0.32 at 4 or more.
+- `Fn(e)`: returns 0 below 2, 0.06 at 2, 0.12 at 3, 0.18 at 4, and 0.26 at 5 or more.
+- Their call sites and semantic meaning are absent. They may be DDA adjustment curves, but this excerpt does not establish whether values are probabilities, multipliers, reward boosts or something else. Do not label them as exact vault odds.
+
+DDA state defaults and normalization:
+- Default `dda`: `vipDealLosses`, `stealLosses`, `crisisLosses`, `quizLosses`, `vaultDryStreak`, `totalVaultsOpened` all start at zero.
+- Normalization caps the four loss counters at 20, `vaultDryStreak` at 30, and `totalVaultsOpened` at 100,000; invalid/negative values become zero.
+- `In(state,type,won)` updates only vipDeal/steal/crisis/quiz counters in the visible switch: if `won` is true the selected counter resets to zero; otherwise it increments but is capped at 10. The visible increment cap of 10 is lower than the normalization cap of 20; this difference is recorded, not assumed to be intentional.
+- No visible update branch for `vaultDryStreak` or `totalVaultsOpened` appears in `In`; their mutation likely occurs elsewhere, but that code was not supplied.
+
+### 14. Vault-state schema and integration
+The `zn()` default vault state includes pendingVaults, vaultSlots, vaultClickProgress, vaultsEarnedCount, vaultBoostUntilMs, vaultBoostMultiplier, flashShopClaimed, selectedTitleId, selectedEmblemId, unlockedSpecialTitles, unlockedSpecialEmblems, DDA, clanDailyBonusClaimedDayKey and starterVaultGranted.
+
+`Bn()` normalization shows:
+- Pending vault list capped at 6; each accepted entry requires a nonempty string ID (max 64), validates baseRarity against common/rare/epic/legendary (fallback common), accepts optional guaranteedRarity from the same set, defaults sourceLabel to «خزنة حظ» and normalizes createdAtMs.
+- Vault slots capped at 3; each requires an ID, accepts tier silver/gold/royal (fallback silver), normalizes slotIndex to 0–2, createdAtMs and unlockAtMs.
+- vaultClickProgress is clamped 0–1,000; vaultsEarnedCount 0–1,000,000.
+- vaultBoostUntilMs is bounded to no later than now + 30 minutes; vaultBoostMultiplier is clamped from 1 to 2.5.
+- flashShopClaimed retains valid YYYY-MM-DD keys for the seven newest days, unique string IDs per day (max 10).
+- selected title/emblem IDs are normalized strings; unlocked special titles/emblems are unique and capped at 20.
+- DDA is normalized through `Nn`; clan daily bonus key is limited to 16 characters; starterVaultGranted is sticky via logical OR with the default state.
+- `Vn(a,b)` begins a merge of two normalized vault states, visibly unioning flashShopClaimed IDs by day. The supplied excerpt cuts off before the complete merge policy.
+
+Integration excerpt passes `behaviorState.dda.vaultDryStreak` into the vault-opening modal and passes `resolveVaultReward` as its resolution callback. This confirms the dry-streak value is wired to the modal, but does not show spawn conditions, vault earning thresholds, rarity selection, reward generation or persistence.
+
+### 15. Flash-event and daily-wheel follow-up
+- The six flash templates repeat the previously recorded V6 God Mode set: gold/BYTC boom (32s, click 1.15, passive 1.15); stock crash sale (30s, click 1.0, passive 1.2); click happy hour (26s, click 2.0, passive 1.15); luxury boom (34s, click 1.15, passive 1.15); luxury crash (32s, click 1.05, passive 1.05); income surge (28s, click 1.15, passive 1.6). No new scheduler or overlap logic is provided.
+- Six wheel entries are visible in this excerpt: 1.5g gold (weight 16), 45-minute shield (14), fever x2.1 (12), 3g gold (9), hype +75% and cash (7), and cash jackpot +14% (4). These are six visible entries only; because the start of the array is clipped, do not assume they are the entire wheel or calculate definitive wheel probabilities from their partial weight sum.
+- This provides more detail than the earlier partial wheel excerpt, but does not show the spin-selection algorithm, complete prize list, actual cash formula, or prize-credit handler.
+
+## 16. Part 2 conclusions and remaining targets
+Newly confirmed in Part 2:
+- Full 14-row global-stock catalogue and the stock-state initializer.
+- Wealth-dependent interpolation of lossChance/volScale/bearBias, using 70% of within-bracket progress.
+- Stock-style one-step price movement with price-relative correction bands, event shocks, volatility, clamps and integer rounding.
+- Two DDA numeric curves, four loss counters and their visible reset/increment behavior.
+- Vault-state defaults, normalization limits, three-slot/pending-vault caps and the dry-streak integration into the vault modal.
+- Six visible daily-wheel entries and reconfirmed flash-event templates.
+
+Still unresolved:
+- Exact `xt` wealth thresholds and callers of `Jf`/`Xf`.
+- Stock trading, dividends, fees, unlock checks and event scheduler/application.
+- Meaning and call sites of `Pn`/`Fn`; vault dry-streak increment/reset rules and totalVaultsOpened updates.
+- Vault spawn/earning conditions, slot unlock times, rarity probabilities, guaranteed-rarity rules, reward catalogue and authoritative reward persistence.
+- Full vault-state merge helper `Vn` and any server/cloud merge semantics beyond the visible fragment.
+- Full daily-wheel array, spin selection, prize amounts and credit path.
+
+## Evidence discipline — Part 2
+This remains a targeted extraction. Repeated code is marked as confirmation rather than a new feature. Function labels and extraction headings are not treated as proof of call-site ownership. No client-side calculation is described as server-authoritative without the corresponding RPC/database implementation.
