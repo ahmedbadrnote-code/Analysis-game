@@ -42,3 +42,12 @@ Detailed report: [Analysis 006](../analyses/006-egp-empire-blueprint-v6.md).
 - V6 adds no independently verifiable loan terms, transfer amounts, interest rules, repayment/default behavior, rescue gem cost, shield mutation, or backend validation.
 - Analysis 005 remains the source for the three static loan catalogue values and the previously captured steal/gift client-side rules. Actual authoritative transaction semantics remain unresolved.
 - Treat V6 as a navigation/hook inventory, not a deeper implementation scan.
+
+
+## V6 source-block addendum — achievements, ranks and company macro cycle
+
+- Follow-up source excerpts add a 21-entry achievement catalogue, 17 wealth ranks, five company-sector founding/economy definitions, and a deterministic sector macro phase helper that changes every 15 minutes.
+- Sector revenue multipliers: boom 1.28, growth 1.10, tight 0.88, recession 0.76. Phase selection is deterministic from the global 15-minute bucket and sector index in `Od`; not shown as random.
+- Referral, daily chest, policy cooldown and official-compensation local handlers are partially visible; follow-up gem sync calls exist, but the sync implementation/server authority is not included.
+- Loan catalogue, executive bonuses and contract definitions repeat prior findings. No loan/steal/gift transaction handler body is newly exposed; server-authoritative money movement remains unresolved.
+- Wire-cutting puzzle rules are visible but their enclosing crisis mapping/outcome is incomplete.
