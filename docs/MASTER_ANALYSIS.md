@@ -102,3 +102,16 @@ Detailed report: [Analysis 008 — V7 Actual Function Definitions](../analyses/0
 - Loan summary metrics compute loanDragPerSec = amountOwed × interestRatePerMin / 60 when an active loan is not interestFrozen; Sc adds this to idle-cash and operating-income tax per second. This is a displayed/derived metric, not proof of debt accrual.
 - Active-loan UI displays amountOwed and dueAt countdown, turns red at 30 seconds remaining, offers rescue while interest is not frozen, and calls full repayment when balance appears sufficient. UI compares balance >= amountOwed while the Block 2 handler requires balance >= ceil(amountOwed), a possible fractional-boundary mismatch.
 - Actual interest accrual into amountOwed, default/liquidation, and authoritative backend settlement remain unresolved. Continue analysis only until explicit «خلصت».
+
+
+## Analysis 009 — V7 hostile takeover, acquisition and player exchange
+Detailed report: [Analysis 009](../analyses/009-egp-empire-blueprint-v7-hostile-takeover-acquisition-exchange.md).
+
+- Company rows include persistent hostile-holder ID/name/share fields, with a legacy-schema fallback when those columns are missing.
+- Share purchases can set hostile-holder metadata after the buyer's accumulated holding reaches s0; selling below that threshold clears the hostile fields. The exact s0 body is not present in this extraction; Analysis 004 previously captured a 51%-of-40%-tranche threshold (~20.4% of total shares).
+- While hostile control is active, founder payout component is reduced to 70% (30% reduction). Qualifying hostile holder also gets an extra nt × 0.35 × CT term; CT and final settlement are unresolved.
+- Founder recovery price is max(150k, round(hostileShares × sharePrice × 1.15)); successful recovery adds 10 health points (cap 100), clears hostile metadata and updates maintenance time.
+- Full acquisition costs approximately 1.2× market cap, bounded 2.5m–800b EGP; client uses acquire_player_company RPC and falls back to direct row update only for missing-function errors. The advertised 24-hour protection is not visible in the fallback.
+- Public-share buyback snippet changes supply and price but contains no explicit hostile-immunity check; do not claim immunity.
+- Player Exchange tab and listing count are confirmed; complete exchange trading handlers are not included.
+- s0, CT, Gs, kT, tk, server/RLS enforcement, 24-hour protection and full exchange settlement remain open. Continue analysis only until explicit «خلصت».
