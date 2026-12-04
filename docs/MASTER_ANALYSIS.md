@@ -658,3 +658,13 @@ Detailed report: [Analysis 057](../analyses/057-company-strategic-decision-value
 - Applies source cost, Tycoon VIP discount, health effect, reserve and cooldown/active-decision guards.
 - Results remain `best_effort_hold`; no decision launch or RPC is enabled.
 - - GitHub Actions run [#172](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341747271) passed all 84/84 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 058 — corporate contract expected value
+
+Detailed report: [Analysis 058](../analyses/058-company-contract-expected-value.md).
+
+- Added expected-value calculations for local supply, regional project and sovereign mega tender.
+- Includes exact capital/payout/treasury/duration/risk formulas, executive and legal modifiers, macro effects, failure refund and separate treasury/equity estimates.
+- The start state is local-only and claim settlement uses client-side randomness plus best-effort persistence. Contract automation is explicitly disabled.
+- - GitHub Actions run [#176](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342223654) passed all 87/87 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
