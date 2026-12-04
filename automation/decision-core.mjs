@@ -10,6 +10,8 @@ export function selectNextAction(candidates, context = {}) {
   if (context.pageVisible === false) blocked.push("page_hidden");
   if (context.online === false) blocked.push("offline");
   if (context.persistenceReady !== true) blocked.push("persistence_unverified");
+  if (context.stateVerified !== true) blocked.push("game_state_unverified");
+  if (context.identityVerified !== true) blocked.push("account_identity_unverified");
   if (context.activeModal) blocked.push("modal_active");
   if (blocked.length) return { action: null, blocked };
 
