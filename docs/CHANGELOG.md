@@ -402,3 +402,10 @@
 - Added DOM-only crisis adapter prototype for all nine challenge modes; it uses visible state and standard UI events, and fails closed on unknown mode or unverified timing geometry. Not yet wired into observer pending live-modal verification.
 - Added decision-core scheduler that requires verified persistence, visible/online page, no active modal, explicit risk budget, reserve and auth/server gates before returning an action candidate.
 - Added scheduler unit tests and syntax checks. Latest run `47305513680`: 26/26 tests passed.
+
+
+## Modular browser bundle
+- Refactored observer into `automation/src/observer.mjs` and added `automation/src/main.mjs` entrypoint.
+- Runtime API now exposes observer controls, tested economy helpers, candidate-only planning and an optional disabled crisis adapter.
+- GitHub Actions bundles a single-file browser script with esbuild, syntax-checks it, and uploads `egp-empire-automation` artifact.
+- Latest build `47305977033`: all source/bundle checks passed, 26 unit tests passed, artifact upload succeeded.
