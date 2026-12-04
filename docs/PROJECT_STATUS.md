@@ -468,3 +468,13 @@ Analysis 017 shows that contract outcome is randomized client-side in the inspec
 
 ### User exclusions remain active
 No loan lifecycle/rescue, steal, gifts, or incoming player-to-player financial interactions. Risky expansion, bailouts, share issuance/buybacks and market trading are not in the default unattended growth policy.
+
+
+## Analysis 029 — crisis adapter verification hardening
+- [x] Audit crisis adapter success conditions.
+- [x] Correct false-positive success when the modal disappears without an explicit success marker.
+- [x] Add a pure success-marker helper and regression test.
+- [ ] Confirm CI run 47308683747 completes successfully.
+- [ ] Add DOM integration tests and verify actual crisis modal behavior before enabling unattended crisis handling.
+
+The crisis adapter now fails closed when the modal disappears without an explicit recognized success message. This may produce an unverified result for a valid modal closure, but it prevents the bot from claiming success without evidence. No live crisis was triggered.
