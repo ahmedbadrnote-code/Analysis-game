@@ -200,7 +200,12 @@ export function splitCompanyMarketCache(cache, now = Date.now()) {
     coverage: "partial_non_owned_capped_at_80",
     ownerUidPresent: true,
     ownedCompanies,
-    marketCandidates,
+    marketCandidates: marketCandidates.map(row => ({
+      ...row,
+      sourceFieldsVerified: false,
+      cashflowVerified: false,
+      sourceFieldStatus: "normalized_local_cache_not_raw_db"
+    })),
     fetchedAt,
     ageMs,
     fresh: isCompanyCacheFresh(fetchedAt, current ?? NaN)
