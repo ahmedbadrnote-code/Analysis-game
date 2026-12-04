@@ -716,3 +716,15 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Preserved fail-closed scheduler behavior; no executor or game mutation was enabled.
 - Report: `analyses/052-browser-runtime-evidence-boundaries.md`.
 - [x] CI run [#145](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47338998245) passed source syntax, unit-test step, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 053 — company operating economics and hiring marginal value
+- [x] Captured all five company sectors and their base revenue/payroll inputs.
+- [x] Implemented deterministic 15-minute sector macro phase calculation.
+- [x] Implemented source-aligned company gross revenue, payroll, health decay, enhancement and net-profit calculator.
+- [x] Implemented employee-hiring marginal model with the exact nonlinear cost formula, Tycoon VIP discount, affordability, reserve and employee cap.
+- [x] Corrected a key formula detail: hiring cost's nonlinear scale uses current employee count, not requested batch size.
+- [x] Marked payback as current-macro-phase-only; no long-term or server-confirmed earnings claim.
+- [x] Kept helper advisory; no hiring action, RPC or game mutation is enabled.
+- Report: `analyses/053-company-operating-and-hiring-marginal-value.md`.
+- GitHub Actions run [#158](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340256215) passed all 72/72 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
