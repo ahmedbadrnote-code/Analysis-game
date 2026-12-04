@@ -276,3 +276,14 @@ Detailed report: [Analysis 015 — Verified Live Lazy-Chunk Recovery](../analyse
 - Stage/tax, financial-summary and vault-opening chunks are now available for targeted inspection.
 - User exclusions remain: do not build bot flows for taking/repaying/rescuing loans, steal outcomes, gifts or incoming financial interactions.
 - Next priority: trace company callbacks and recurring-income effects, then daily rewards and Whale Pass, then auction relic return. Analysis only until explicit «خلصت».
+
+
+## Company automation integration — Analysis 016 (part 1)
+Detailed report: [Analysis 016 — Company Automation Handler Trace](../analyses/016-company-automation-handler-trace-part-1.md).
+
+- The live company panel requires the authenticated Google-linked user path; automation must detect this state and must not bypass authentication.
+- Mapped the lazy UI callbacks to the main-bundle company hook action functions, including hiring, division upgrades, maintenance, HQ/branches, executives, contracts, dividend policy, share operations and company lifecycle actions.
+- Confirmed company operations depend on backend reads/updates and RPCs. A local toast or optimistic balance change is not proof of a completed transaction; future automation must reconcile server-backed state before retrying.
+- Recorded initial economic leads: four sector-cycle revenue multipliers (1.28, 1.10, 0.88, 0.76), six-hour health decay intervals, maintenance-cost helper and valuation/profitability inputs.
+- Full action costs/effects and server settlement are still being traced. No company strategy or action has been approved for unattended execution yet.
+- Continue focused analysis; implementation remains gated on explicit «خلصت».
