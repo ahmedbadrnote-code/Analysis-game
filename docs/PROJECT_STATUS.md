@@ -430,3 +430,18 @@ The uploaded file is useful and its main bundle is valid. The 22 chunk sections 
 - [ ] Wait for the user's explicit **«خلصت»** before implementation, as previously agreed.
 
 The goal is to move directly toward a working automation. Analysis is now focused only on facts required to make its decisions reliable; unrelated UI/social features are not priorities. The first implementation target, after the explicit completion signal, is a monitor-only Android/Eruda prototype with visible Start/Pause/Stop, dry-run and logs.
+
+
+## Analysis 016 — Company automation integration trace (part 1)
+- [x] Trace the main-bundle rendering gate for the live player-company panel; confirm the Google-linked authenticated-user requirement.
+- [x] Map lazy-panel callbacks to the main-bundle company hook actions.
+- [x] Confirm company transactions include Supabase reads/updates/RPCs and local reserve/refund paths; local UI feedback alone is not transaction proof.
+- [x] Record initial company economics leads: sector-cycle revenue multipliers, health decay, maintenance-cost helper, and profitability/valuation inputs.
+- [x] Create `analyses/016-company-automation-handler-trace-part-1.md`.
+- [ ] Trace exact employee hiring and division-upgrade costs/effects, payroll and caps.
+- [ ] Trace maintenance, HQ, branches and executive costs/modifiers.
+- [ ] Trace dividend policies, strategic decisions and contract success/failure.
+- [ ] Build verified per-company net-profit and payback model before allowing company actions in unattended mode.
+- [ ] Keep implementation gated until explicit **«خلصت»**.
+
+Analysis 016 is an integration trace, not a completed company strategy. No company actions or RPCs were executed.
