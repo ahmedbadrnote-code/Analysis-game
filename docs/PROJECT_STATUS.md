@@ -116,3 +116,19 @@ Block 2 confirms loan principal/fee/net-proceeds handling, full repayment and fi
 - [ ] Continue analysis only until explicit **«خلصت»**.
 
 Block 3 adds integration evidence but does not provide new loan/steal/gift handler bodies. The Block 2 handler analysis remains valid within its own game-hook scope; Block 3 demonstrates why symbol names must always be checked with their enclosing scope.
+
+
+## Analysis 009 received — V7 hostile takeover, full acquisition & player exchange
+- [x] Analyze hostile-holder database columns, normalization and legacy-schema fallback.
+- [x] Trace hostile takeover metadata writes during share purchases.
+- [x] Trace hostile-holder metadata updates/clearing after share sales.
+- [x] Record founder payout reduction, hostile-holder bonus term and unresolved conversion constants.
+- [x] Record hostile recovery price, health restoration, metadata clearing and refund path.
+- [x] Analyze full acquisition price, eligibility checks, RPC transfer and missing-RPC fallback.
+- [x] Inspect public-share buyback snippet for explicit hostile immunity; none appears in the supplied block.
+- [x] Record Player Exchange tab/list count and partial company-formation UI.
+- [x] Create Analysis 009 report and update master analysis/changelog/status.
+- [ ] Locate s0, CT, Gs, kT, tk, full exchange trading handlers, acquisition RPC implementation and database RLS/policies.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+Analysis 009 adds real client-side company-control and acquisition paths. The hostile threshold's exact helper body, dividend settlement conversion, server-side authorization and advertised 24-hour acquisition protection remain unverified.
