@@ -95,3 +95,36 @@ Auction DB schema includes auction/day/relic/title/perk/duration/min/highest bid
 ## Automation and remaining gaps
 No automation implemented. Prove stable callable interfaces, server/local state behavior, save validation, and transaction semantics before Eruda implementation. Do not automate via text-only clicks or direct React state mutation.
 Detailed evidence: \`analyses/001-egp-empire-blueprint.md\`, \`analyses/002-egp-empire-blueprint-v2.md\`.
+
+
+## V3 additions — market, taxes, loans, endgame
+
+Detailed report: [Analysis 003](../analyses/003-egp-empire-blueprint-v3.md).
+
+### Asset engines and definitions
+V3 confirms the six V1 fallback prices and adds bounds, volatility, fees, initial phases and risk labels:
+- GOLD24: 4,250; 3,600–7,800; fee 1.2%; safe; volatility .011.
+- USD: 49.5; 45–66; 1.0%; safe; .009.
+- EUR: 53.8; 48–72; 1.3%; safe; .011.
+- SAR: 13.2; 12.1–17.5; .8%; safe; .0065.
+- APEX: 260; 115–880; 2%; moderate; .044.
+- BTC/BYTC: 4.35m; 1.9m–12.5m; 2.8%; extreme; .06.
+V3 exposes PE's phase transition, risk drift, mean reversion, volatility and clamping rules. A second engine IE has separate phase/event behavior but is truncated before its return; its asset call sites are unknown.
+
+### Tax formula
+L1 calculates invested ratio from portfolioValue/netWorth. Investment shield discounts tax multiplier by 8% at 18% invested, 18% at 35%, 28% at 55%, and 38% at 75%. Active investor bonus is 4/8/12% at 30/50/70%. Gold adds 45% of its EGP value to idle-cash allowance. VIP factor .85; extra discount capped at 45%; effective multiplier floor .28. Operating overhead is capped at 58%. The nl bracket table and actual values remain unknown.
+
+Policy multipliers: aggressive click/passive/tax = 1.15/1.12/1.32; tax_shelter = .85/.98/.80; neutral appears 1/1/1.
+
+### Company financials
+Executive rows: CFO cost 1.9, payroll discount 22%, valuation +8%, contract risk -4%, payout +15%; CTO cost 2.3, revenue +20%, valuation +10%, risk -10%, payout +5%; CMO cost 2.1, revenue +8%, valuation +16%, payout +10%, speed +20%.
+Gx calculates revenue using employees^.78, product +14%/level, marketing +11%/level, health, enhancements and macro; payroll includes efficiency reduction and executive discount. Net profit is floored at 12% gross and capped by unknown Fs. Market cap, P/E-like ratio, dividend yield and AAA/AA/A/B/C rating are calculated. Pn is a separate simpler estimate and should not be conflated with Gx.
+Helpers reveal division upgrade cost = foundingCost*.28*1.66^(level-1), executive cost = foundingCost*role multiplier, and optional .65 discount factors. Contract helper B2 remains truncated.
+
+### Bank and crises
+Bank UI exposes activeLoan, bank freeze, tax notice, black-swan warning and handlers takeBankLoan, repayBankLoan, rescueLoan, payTaxNotice, evadeTaxNotice. Loan terms and server validation remain unknown.
+Nine crisis types are enumerated: cyber_code_breach, liquidity_freeze, market_flash_crash, server_blackout, regulatory_audit, fake_invoice_hunt, vault_wire_defuse, quick_math_ledger, virus_firewall_purge. First five mechanics are partly/mostly visible; final four exact interactions remain unknown.
+
+### Click upgrades and snapshot
+V3 adds click_imperial_desk (base 340bn, multiplier 2.22, +26m click, unlock 130bn earned), auto-clicker (max 5, +.45 clicks/sec/level), critical clicks (max 5, +5 percentage points x3 chance/level), and hype stabilizer (max 4, -14% hype decay and +2s peak/level). Existing fee reducer and insider radar are confirmed.
+The V3 live snapshot is session-specific: balance 3.616bn, total earned 211.976bn, tax_shelter policy, gold/BTC holdings, project levels and two active companies/contracts. It is not a set of game defaults. Static sovereign tender risk 36% differs from live contract riskPct 5%; modifiers are plausible but not proven.
