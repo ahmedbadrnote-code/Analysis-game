@@ -222,3 +222,15 @@
 - Mapped Power Fantasy state into the vault tray, including the active ×1.5 display, separate vault-boost inputs and exposed 500-click target.
 - Cashback settlement, card acquisition, Power Fantasy activation/reward/stacking and full stage requirement logic remain unresolved.
 - Detailed report: `analyses/011-egp-empire-full-xray-v9-part-1.md`, sections 60–63. Analysis-only until explicit «خلصت».
+
+
+### Analysis 012 — Main entry bundle core-engine X-Ray
+- Inspected `index-BklVzDTD.js` (blob SHA `913a4df02291ae6ee2c61dd82076fbc4bb12ebad`), a large minified Vite/React entry bundle with substantial core game logic and 22 lazy-loaded feature chunks.
+- Recovered stages 1–35 and all four possible stage requirement checks.
+- Recovered all ten bank-card levels and corrected the metric: card tier thresholds use `totalEarned`, not net worth.
+- Confirmed cashback is applied as a shared earnings multiplier, not a visible purchase refund.
+- Resolved Power Fantasy: 3-minute start window, click ×1.5, passive ×1.35.
+- Recovered click formula, hype/fever, criticals, auto-clicker and passive income loop.
+- Found a rolling click-rate and regular-interval guard, which constrains naive automation.
+- Confirmed local saves and cloud RPC names; server-side rules and lazy-loaded feature logic remain to inspect.
+- Detailed report: `analyses/012-main-bundle-core-engine.md`. Analysis only until explicit «خلصت».
