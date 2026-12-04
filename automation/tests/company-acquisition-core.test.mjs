@@ -31,7 +31,7 @@ function candidate(companyId, founderCashflowPerSec, overrides = {}) {
     sharePrice: 100,
     totalShares: 10_000,
     founderCashflowPerSec,
-    capturedAtMs: now - 500,
+    capturedAtMs: now - 1_500,
     verified: true,
     cashflowVerified: true,
     ...overrides
