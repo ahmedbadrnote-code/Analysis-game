@@ -633,3 +633,5 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Fails closed on incomplete/invalid snapshots, unaffordability and bank freeze; reports payback only for positive marginal net gain.
 - [ ] Validate against captured live snapshots and expand to click/special upgrades with their own economics.
 - Report: `analyses/043-passive-project-marginal-roi.md`.
+
+- CI verification: run [#105](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47327209855) passed; 50/50 tests, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
