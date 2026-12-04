@@ -62,6 +62,9 @@ test("ranks the highest absolute acquisition cashflow before cheaper low-yield c
   ]);
   assert.equal(result.ranked[0].acquisitionCashflowPerHour, 360_000);
   assert.equal(result.ranked[0].executionEnabled, false);
+  assert.equal(result.rankingScope, "caller_supplied_candidate_sample_only");
+  assert.equal(result.marketCompletenessAssumed, false);
+  assert.equal(result.inputCandidateCount, 3);
 });
 
 test("rejects candidates whose cashflow evidence is missing or stale", () => {
