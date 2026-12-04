@@ -13,3 +13,10 @@ export function isCompanyCacheFresh(fetchedAt, now = Date.now(), maxAgeMs = 18 *
   const age = current - fetched;
   return age >= 0 && age <= maxAge;
 }
+
+export function toFiniteNumber(value) {
+  if (value === null || value === undefined || typeof value === "boolean") return null;
+  if (typeof value === "string" && value.trim() === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
