@@ -20,3 +20,69 @@ export function toFiniteNumber(value) {
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
+
+/**
+ * Sum market value only for records with explicitly valid quantity and price.
+ * Invalid records are excluded from the subtotal and counted as incomplete.
+ */
+export function sumOwnedMarketValue(collection) {
+  if (!collection || typeof collection !== "object" || Array.isArray(collection)) {
+    return { value: 0, complete: false, itemCount: 0, invalidCount: 0 };
+  }
+  let value = 0;
+  let itemCount = 0;
+  let invalidCount = 0;
+  for (const item of Object.values(collection)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      invalidCount++;
+      continue;
+    }
+    const owned = toFiniteNumber(item.owned);
+    const price = toFiniteNumber(item.price);
+    if (owned === null || price === null || owned < 0 || price < 0) {
+      invalidCount++;
+      continue;
+    }
+    value += owned * price;
+    itemCount++;
+  }
+  return {
+    value: Number.isFinite(value) ? value : 0,
+    complete: invalidCount === 0,
+    itemCount,
+    invalidCount
+  };
+}
+
+/** Value local player-company holdings only where both shares and a matching price are known. */
+export function sumCompanyHoldingValue(holdings, companies) {
+  if (!holdings || typeof holdings !== "object" || Array.isArray(holdings) ||
+      !companies || typeof companies !== "object" || Array.isArray(companies)) {
+    return { value: 0, complete: false, itemCount: 0, invalidCount: 0 };
+  }
+  const byId = new Map(companies.map(company => [String(company.companyId || ""), company]));
+  let value = 0;
+  let itemCount = 0;
+  let invalidCount = 0;
+  for (const [companyId, holding] of Object.entries(holdings)) {
+    if (!holding || typeof holding !== "object" || Array.isArray(holding)) {
+      invalidCount++;
+      continue;
+    }
+    const shares = toFiniteNumber(holding.shares);
+    const company = byId.get(String(companyId));
+    const price = toFiniteNumber(company?.sharePrice);
+    if (shares === null || price === null || shares < 0 || price < 0) {
+      invalidCount++;
+      continue;
+    }
+    value += shares * price;
+    itemCount++;
+  }
+  return {
+    value: Number.isFinite(value) ? value : 0,
+    complete: invalidCount === 0,
+    itemCount,
+    invalidCount
+  };
+}
