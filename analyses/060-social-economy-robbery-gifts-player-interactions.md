@@ -53,7 +53,7 @@ The model reports gift receipts, blocked-robbery compensation and successful-rob
 
 ## 4. Offline save versus online social actions
 
-The screenshot supplied by the user shows the game's explicit offline-local-save banner. This supports the existence of a local-save path while disconnected. It does not mean player-to-player interactions can execute offline: the source explicitly rejects offline robbery and cash gifts, and the inbox fetch returns early while offline.
+The screenshot supplied by the user shows the game's explicit offline-local-save banner. The source confirms the implementation: the save callback writes `egp_empire_save_v1`, the safe backup `egp_empire_save_backup_safe_v1`, and a per-user save key to localStorage; it also records the last-active timestamp. A visible-page interval checks state every 8 seconds and writes changed state, while the pagehide handler flushes a save. This is a real local persistence path, not merely a UI message. It does not mean player-to-player interactions can execute offline: the source explicitly rejects offline robbery and cash gifts, and the inbox fetch returns early while offline.
 
 The automation architecture therefore distinguishes:
 - Local game progress and local-save continuity: can remain available offline when the local observer confirms a valid local snapshot.
