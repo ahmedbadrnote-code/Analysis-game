@@ -139,3 +139,12 @@
 - Added two click upgrades, three special skills and three passive projects newly visible in the V9 catalogue; reconfirmed six generic market asset initializers and captured the first partial public-stock row.
 - Recorded vault/DDA as open extraction targets; no V9 vault implementation or DDA formula was present in this part.
 - Bundle is 1363.0 KB versus prior V8 1725.8 KB, but chronology and feature-removal conclusions remain unproven without build metadata.
+
+
+### V9 Full X-Ray — Part 2
+- Completed the visible 14-entry global-stock catalogue and documented the stock-state initializer.
+- Recorded wealth-dependent interpolation for lossChance/volScale/bearBias and the price-relative stock updater, including event shocks, random volatility, bounds and rounding.
+- Added DDA curves and loss-counter update behavior while leaving their semantics/call sites unresolved.
+- Documented vault-state defaults/normalization, pending-vault and slot limits, 30-minute boost cap, DDA normalization and dry-streak modal wiring.
+- Added six visible daily-wheel entries and reconfirmed the six flash templates; full wheel contents and selection logic remain unknown.
+- Corrected the Part 1 BTC base-price conversion: `435e4` is 4,350,000, not 43,500.
