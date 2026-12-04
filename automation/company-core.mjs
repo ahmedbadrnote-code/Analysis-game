@@ -890,23 +890,36 @@ export function rankCompanyFoundingSectors({
 
   const highestYield = ranked[0] || null;
   const spendable = Math.max(0, cash - cashReserve);
-  const recommended = requestedCount > 0
-    ? ranked.find(item => item.cost * requestedCount <= spendable) || null
+  // Never consume a scarce founding slot with a lower-ranked sector just
+  // because it is cheaper. Fund as many companies as possible in the
+  // highest-yield sector, and wait if even one unit is not affordable.
+  const affordableTopSectorCount = highestYield && highestYield.cost > 0
+    ? Math.min(requestedCount, Math.floor(spendable / highestYield.cost))
+    : 0;
+  const recommended = requestedCount > 0 && affordableTopSectorCount > 0
+    ? highestYield
     : null;
-  const plannedTotalCost = recommended ? recommended.cost * requestedCount : null;
-  const fullPlanAffordable = requestedCount === 0 || recommended !== null;
+  const recommendedCompanyCount = recommended ? affordableTopSectorCount : 0;
+  const plannedTotalCost = recommended ? recommended.cost * recommendedCompanyCount : null;
+  const fullPlanAffordable = requestedCount === 0 ||
+    affordableTopSectorCount >= requestedCount;
   return {
     ranked,
     availableSlots,
     plannedCompanyCount: requestedCount,
     highestYieldSectorId: highestYield?.sectorId ?? null,
     recommendedSectorId: recommended?.sectorId ?? null,
-    recommendedCompanyCount: recommended ? requestedCount : 0,
+    recommendedCompanyCount,
     recommendedUnitCost: recommended?.cost ?? null,
     plannedTotalCost,
     spendable,
     fullPlanAffordable,
+    waitingForTopSector: requestedCount > 0 && affordableTopSectorCount === 0,
+    nextRequiredBalance: highestYield && requestedCount > 0
+      ? cashReserve + highestYield.cost
+      : null,
     rankingBasis: "initial_founder_cashflow_per_sec_then_payback_then_cost",
+    selectionPolicy: "highest_yield_sector_only_wait_if_unaffordable",
     repeatSectorAllowed: true,
     uniqueNameAndTickerRequired: true,
     macroBasis: "current_macro_phase_only",
