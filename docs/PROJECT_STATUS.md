@@ -876,3 +876,11 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Latest GitHub Actions run [#47352302462](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462) passed 120/120 tests, syntax, bundle and artifact upload.
 - Artifact: [egp-empire-automation #15850678472](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462/artifacts/15850678472).
 - [ ] Trusted live adapter for current company-dividend aggregate and complete market pagination remain open gates.
+
+
+## Analysis 062 follow-up — absolute-yield ranking regression
+
+- [x] Corrected the comparator to rank by `acquisitionCashflowPerHour` first; payback is secondary.
+- [x] Added a regression case where the highest-yield company costs more and has a longer payback than a cheaper lower-yield target.
+- [x] GitHub Actions run [#47352553715](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352553715) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+- No acquisition executor or game mutation enabled.
