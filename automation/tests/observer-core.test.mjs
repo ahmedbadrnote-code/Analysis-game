@@ -94,3 +94,36 @@ test("daily reward eligibility distinguishes available, claimed and malformed st
     valid: false, dailyClaimAvailable: null, wheelAvailable: null
   });
 });
+
+test("browser runtime signals report only directly observable browser facts", async () => {
+  const { collectBrowserRuntimeSignals } = await import("../observer-core.mjs");
+  const result = collectBrowserRuntimeSignals(
+    { navigator: { onLine: true } },
+    { visibilityState: "visible", readyState: "complete" },
+    12345
+  );
+  assert.deepEqual(result, {
+    observedAt: 12345,
+    pageVisible: true,
+    online: true,
+    documentReady: true,
+    busy: null,
+    activeModal: null,
+    identityVerified: null,
+    persistenceReady: null,
+    stateVerified: null
+  });
+});
+
+test("browser runtime signals preserve unknown values instead of guessing safe state", async () => {
+  const { collectBrowserRuntimeSignals } = await import("../observer-core.mjs");
+  const result = collectBrowserRuntimeSignals({}, {}, 12345);
+  assert.equal(result.pageVisible, null);
+  assert.equal(result.online, null);
+  assert.equal(result.documentReady, null);
+  assert.equal(result.busy, null);
+  assert.equal(result.activeModal, null);
+  assert.equal(result.identityVerified, null);
+  assert.equal(result.persistenceReady, null);
+  assert.equal(result.stateVerified, null);
+});
