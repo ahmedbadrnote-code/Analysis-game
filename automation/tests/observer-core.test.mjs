@@ -14,3 +14,13 @@ test("daily mission cache rejects malformed or missing state", () => {
   assert.equal(isMissionStateForDay({ dayKey: "not-a-day" }, "2026-12-04"), false);
   assert.equal(isMissionStateForDay({ dayKey: "2026-12-04" }, "invalid"), false);
 });
+
+
+test("company cache is fresh only within the verified 18-minute refresh window", async () => {
+  const { isCompanyCacheFresh } = await import("../observer-core.mjs");
+  const now = 2_000_000;
+  assert.equal(isCompanyCacheFresh(now - 18 * 60 * 1000, now), true);
+  assert.equal(isCompanyCacheFresh(now - 18 * 60 * 1000 - 1, now), false);
+  assert.equal(isCompanyCacheFresh(now + 1, now), false);
+  assert.equal(isCompanyCacheFresh(0, now), false);
+});
