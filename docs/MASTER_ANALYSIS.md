@@ -699,3 +699,5 @@ Detailed report: [Analysis 060](../analyses/060-social-economy-robbery-gifts-pla
 - GitHub Actions run [#197](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47345777177) passed all 95/95 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
 
 - Local-save behavior verified in source: localStorage save, safe backup and per-user save keys; changed visible state is checked every 8 seconds, with a pagehide flush. Social actions remain separately online-only.
+
+- Cloud reconnect behavior verified: the sync hook listens for the browser `online` event, hydrates/checks cloud state, and calls `save_player_progress` with stale-overwrite protection. This confirms local-first saving followed by reconnection sync.
