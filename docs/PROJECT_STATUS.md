@@ -301,3 +301,21 @@ V10 Part 1 currently documents UI navigation and integration contracts, not the 
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 The new excerpts add UI and client-calculation evidence but do not establish server-side enforcement or complete financial mechanics.
+
+
+### Analysis 011 — V10 UI GPS Map Part 2: companies, daily/wheel, clans, profile/luxury and auctions
+- [x] Map player-company panel tabs, company discovery/sorting, founder-share label, employee hiring and enhancement-level UI.
+- [x] Record company exchange max-owned-company/dividend props and the local 900,000-EGP sector-cycle index without inventing their derivations.
+- [x] Trace daily claim and wheel callback sequence; distinguish selected prize ID from near-miss animation behavior.
+- [x] Record clan UI's 48-hour weekly war, solidarity vault, weekly chest and advertised treasury/tax-shield reward.
+- [x] Map profile/luxury and target-player action callback surfaces, including the 3% sale-commission label.
+- [x] Record auction minimum/mid/bold bid calculations at 1.0×/1.25×/1.6× and the local affordability check.
+- [x] Append sections 48–54 to Analysis 011 and update master analysis/changelog/status.
+- [ ] Obtain company creation/ownership enforcement, employee/enhancement prices, contract/tender settlement, company cap and dividend formulas.
+- [ ] Obtain complete daily/wheel catalogue, weights, selection and reward settlement; verify persistent streak rules.
+- [ ] Obtain clan-war scoring, eligibility, donations-to-score, solidarity/weekly chest handlers and tax-shield implementation.
+- [ ] Obtain luxury catalogue/prices/effects and complete purchase/sale/steal/gift/espionage transaction paths.
+- [ ] Obtain auction bid callback arguments, server validation, outbid refund, settlement and buff consumption.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+Part 2 is a UI/integration map, not proof of server-side enforcement or complete economic mechanics.
+
