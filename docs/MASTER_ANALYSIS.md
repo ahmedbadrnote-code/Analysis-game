@@ -527,3 +527,9 @@ Detailed report: [Analysis 043](../analyses/043-passive-project-marginal-roi.md)
 Detailed report: [Analysis 044](../analyses/044-active-click-upgrade-value.md).
 
 `calculateClickUpgradeMarginalValue` estimates one click-upgrade level using measured manual clicks/sec plus the incremental auto-clicker stream. It preserves the different manual/hype and auto-click multiplier chains and requires a session horizon. It is gross, activity-dependent and not yet normalized against passive after-tax ROI.
+
+## Analysis 045 — special-upgrade effects
+
+Detailed report: [Analysis 045](../analyses/045-special-upgrade-effects.md).
+
+Special upgrade audit found source/display differences: critical chance is 4.5 percentage points per level (27% at level 5), critical multiplier adds `floor(level*0.75)` to a random 5–10 multiplier (first level has no effect), and hype stabilizer extends fever duration by 2 seconds per level in the traced click handler. Fee reducer reaches 50% alone or 70% with crisis-radar VIP plus a separate market-fee factor. Added expected critical-click marginal value helper. Native click-handler rate limits must be respected; use accepted click rate only.
