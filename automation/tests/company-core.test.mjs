@@ -135,3 +135,104 @@ test("employee hiring blocks reserve violations, nonpositive gains and the 10,00
   assert.equal(reserveCase.affordable, false);
   assert.equal(reserveCase.eligible, false);
 });
+
+
+test("division upgrade marginal value uses current level cost and exact level effects", () => {
+  const result = calculateCompanyDivisionUpgradeMarginalValue({
+    company: { ...baseCompany, sectorId: "tech_ai", employees: 100, productLv: 2, healthScore: 80 },
+    enhancements: { hqLevel: 1 },
+    divisionKey: "productLv",
+    balance: 10_000_000,
+    reserve: 1_000_000,
+    nowMs: 1_000_000
+  });
+  assert.ok(result);
+  assert.equal(result.currentLevel, 2);
+  assert.equal(result.nextLevel, 3);
+  assert.equal(result.healthDelta, 2);
+  assert.equal(result.cost, Math.round(900_000 * 0.28 * 1.66));
+  assert.ok(result.marginalNetPerSec > 0);
+  assert.equal(result.paybackBasis, "current_macro_phase_only");
+});
+
+test("legal division upgrade uses its +6 health effect and VIP cost discount", () => {
+  const args = {
+    company: { ...baseCompany, sectorId: "food_retail", employees: 100, legalLv: 1, healthScore: 70 },
+    divisionKey: "legalLv",
+    balance: 10_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  const standard = calculateCompanyDivisionUpgradeMarginalValue(args);
+  const vip = calculateCompanyDivisionUpgradeMarginalValue({ ...args, hasTycoonVip: true });
+  assert.equal(standard.healthDelta, 6);
+  assert.equal(vip.cost, Math.round(standard.cost * 0.65));
+  assert.ok(standard.afterNetProfitPerSec > standard.beforeNetProfitPerSec);
+});
+
+test("division upgrade blocks unknown keys, max level, bankrupt companies and reserve shortfalls", () => {
+  const args = {
+    company: { ...baseCompany, sectorId: "food_retail", productLv: 50 },
+    divisionKey: "productLv",
+    balance: 10_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  };
+  assert.equal(calculateCompanyDivisionUpgradeMarginalValue(args), null);
+  assert.equal(calculateCompanyDivisionUpgradeMarginalValue({ ...args, divisionKey: "unknown" }), null);
+  assert.equal(calculateCompanyDivisionUpgradeMarginalValue({
+    ...args, company: { ...args.company, productLv: 1, isBankrupt: true }
+  }), null);
+  const reserveCase = calculateCompanyDivisionUpgradeMarginalValue({
+    ...args,
+    company: { ...args.company, productLv: 1 },
+    balance: 100,
+    reserve: 100
+  });
+  assert.equal(reserveCase.affordable, false);
+  assert.equal(reserveCase.eligible, false);
+});
+
+test("maintenance values restoring health to 100 using the source maintenance-cost formula", () => {
+  const args = {
+    company: {
+      ...baseCompany, sectorId: "food_retail", employees: 100,
+      healthScore: 60, revenuePerSec: 100_000, sharePrice: 10_000,
+      lastMaintainedAtMs: 1_000_000, updatedAtMs: 1_000_000
+    },
+    enhancements: { hqLevel: 1 },
+    balance: 2_000_000,
+    reserve: 100_000,
+    nowMs: 1_000_000
+  };
+  const result = calculateCompanyMaintenanceMarginalValue(args);
+  assert.ok(result);
+  assert.equal(result.cost, Math.max(25_000, Math.round((100_000 * 12 + 10_000 * 18) * 0.4)));
+  assert.equal(result.beforeEffectiveHealth, 60);
+  assert.equal(result.afterEffectiveHealth, 100);
+  assert.ok(result.marginalNetPerSec > 0);
+  assert.equal(result.eligible, true);
+});
+
+test("maintenance is not recommended for an already healthy company or without reserve-safe funds", () => {
+  const healthy = calculateCompanyMaintenanceMarginalValue({
+    company: {
+      ...baseCompany, healthScore: 100, revenuePerSec: 100_000, sharePrice: 10_000
+    },
+    balance: 1_000_000,
+    reserve: 0,
+    nowMs: 1_000_000
+  });
+  assert.equal(healthy.needsMaintenance, false);
+  assert.equal(healthy.eligible, false);
+  const shortfall = calculateCompanyMaintenanceMarginalValue({
+    company: {
+      ...baseCompany, healthScore: 60, revenuePerSec: 100_000, sharePrice: 10_000
+    },
+    balance: 100,
+    reserve: 100,
+    nowMs: 1_000_000
+  });
+  assert.equal(shortfall.affordable, false);
+  assert.equal(shortfall.eligible, false);
+});
