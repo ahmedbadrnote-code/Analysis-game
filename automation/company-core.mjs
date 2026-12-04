@@ -214,6 +214,8 @@ export function calculateCompanyHiringMarginalValue({
     eligible: affordable && marginalNetPerSec > 0,
     macroPhase: before.macro.phase,
     macroRevenueMultiplier: before.macro.revenueMult,
+    macroShiftInSec: before.macro.nextShiftInSec,
+    paybackBasis: "current_macro_phase_only",
     effectiveHealth: before.effectiveHealth
   };
 }
