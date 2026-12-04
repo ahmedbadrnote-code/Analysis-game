@@ -177,3 +177,12 @@ V8 is a distinct, smaller client bundle by filename/size, but chronology and fea
 - [x] Record contract failure refund (45% of invested capital) and success payout/treasury/share-bump outcomes.
 - [x] Trace steal-attempt shield/cooldown checks, DDA modifier, revenge bonus and 0.88 chance cap.
 - [ ] Locate helper definitions for recovery cost and DDA modifier; inspect server authorization and transaction enforcement.
+
+## V8.1 UI sub-chunks — VIP store, vault opening and referrals
+- [x] Analyze VIP store UI props/actions, Whale Pass controls, Royal Luxury/company services, broadcast and code/payment flows.
+- [x] Record referral UI reward values and milestone displays (+5, +10, +20 at 3, +100 at 10).
+- [x] Record vault seven-tap reveal, 80 ms debounce, rarity selector inputs and reward callback contract.
+- [ ] Inspect referral attribution/reward RPC and database constraints; verify anti-abuse and duplicate handling.
+- [ ] Locate vault rarity selector, dry-streak logic, reward catalogue and authoritative reward-credit path.
+- [ ] Verify VIP product catalogue/prices, Whale Pass purchase/daily reward calculations, and payment-order fulfillment.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
