@@ -137,3 +137,9 @@ The decision scheduler now requires explicit safe values for every runtime safet
 `calculateTaxAccountantMarginalValue` values the next +6 percentage-point discount against strict before/after tax profiles, including idle-cash tax, operating overhead, purchase-cost effects and the 45% combined cap. It is advisory only and requires trusted snapshot inputs. See [Analysis 050](../analyses/050-tax-accountant-marginal-value.md).
 
 - Verified in CI run #134: 60/60 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+### Fee-reducer special upgrade
+
+`calculateFeeReducerMarginalValue` compares the source-level current and next per-trade fee multipliers, applies the separate luxury fee factor, and values only explicitly expected trading fees. Zero volume or the 30% floor produces no marginal benefit. See [Analysis 051](../analyses/051-fee-reducer-marginal-value.md).
+
+- Verified in CI run #138: 62/62 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
