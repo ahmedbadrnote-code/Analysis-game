@@ -467,3 +467,8 @@
 - Confirmed project synergy affects project income only; company/stock dividends are added afterward.
 - Added `calculateEffectivePassiveIncome` with separate auto-click, operating-cost, idle-tax and loan-drag components.
 - Added unit coverage for multiplier order, missing inputs and bank freeze. Live decision integration remains gated.
+
+
+### Analysis 038 CI verification
+- GitHub Actions run 47321894769 passed all 40 tests and source/bundle checks; browser-ready artifact uploaded.
+- Live game integration remains untested and no live actions were run.
