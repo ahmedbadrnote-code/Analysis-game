@@ -287,3 +287,20 @@ Detailed report: [Analysis 016 — Company Automation Handler Trace](../analyses
 - Recorded initial economic leads: four sector-cycle revenue multipliers (1.28, 1.10, 0.88, 0.76), six-hour health decay intervals, maintenance-cost helper and valuation/profitability inputs.
 - Full action costs/effects and server settlement are still being traced. No company strategy or action has been approved for unattended execution yet.
 - Continue focused analysis; implementation remains gated on explicit «خلصت».
+
+
+## Analysis 017 — company economics and settlement audit
+
+Detailed report: [Analysis 017](../analyses/017-company-economics-and-settlement-audit.md).
+
+- Confirmed company profit model, health decay, maintenance cost, division/hiring cost formulas, HQ/branch/executive costs, strategic-decision capital and contract expected-value/risk calculation.
+- Company sector macro multipliers are 1.28 / 1.10 / 0.88 / 0.76 in 15-minute phases.
+- Critical: contract claim outcome uses client-side `Math.random()`; failure returns only 45% of invested capital and applies health/share changes locally, while DB persistence is best-effort in this client path. Do not automate contracts until authoritative server behavior is established.
+- Branch, executive, strategic-decision and dividend-policy persistence is best-effort in the inspected client path. Toasts/local state are not proof of remote persistence.
+- Maintenance, hiring and division upgrades have stronger error/refund handling, but every operation still requires fresh server-state reconciliation before retry.
+- Dragon-bot's hardcoded company estimates are superseded by the exact formulas captured in Analysis 017; do not copy its planner.
+- No live game actions or RPCs were executed.
+
+## Automation implementation baseline
+
+The owner has authorized autonomous continuation after completing file submission. Work proceeds on isolated branch `automation-v1`. Initial runtime `automation/dragon-engine.js` v0.1.0-dev is observer-only: local save/company-cache read, status panel, start/stop/refresh. It intentionally performs no game mutations. Full action automation remains gated per action by verified preconditions, server persistence and post-action reconciliation.
