@@ -11,7 +11,8 @@ import {
   calculateCompanyEnhancementMarginalValue,
   calculateCompanyStrategicDecisionValue,
   calculateCompanyContractExpectedValue,
-  calculateCompanyFoundingValue
+  calculateCompanyFoundingValue,
+  rankCompanyFoundingSectors
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -544,5 +545,74 @@ test("company founding rejects insufficient reserve-safe cash and incomplete sna
   assert.equal(calculateCompanyFoundingValue({
     sectorId: "food_retail", balance: 1_000_000, reserve: 0,
     ownedCompanyCount: null, nowMs: 1_000_000
+  }), null);
+});
+
+
+test("founding-sector ranker prefers the highest founder cashflow and repeats it across three slots", () => {
+  const result = rankCompanyFoundingSectors({
+    balance: 30_000_000,
+    reserve: 0,
+    ownedCompanyCount: 0,
+    nowMs: 1_000_000
+  });
+  assert.ok(result);
+  assert.equal(result.ranked.length, 5);
+  assert.equal(result.ranked[0].sectorId, "green_energy");
+  assert.equal(result.recommendedSectorId, "green_energy");
+  assert.equal(result.recommendedCompanyCount, 3);
+  assert.equal(result.plannedTotalCost, 30_000_000);
+  assert.equal(result.fullPlanAffordable, true);
+  assert.equal(result.repeatSectorAllowed, true);
+  assert.equal(result.uniqueNameAndTickerRequired, true);
+  assert.equal(result.automationEligible, false);
+});
+
+test("founding-sector plan respects VIP pricing, remaining slots and reserve-safe total cost", () => {
+  const vip = rankCompanyFoundingSectors({
+    hasTycoonVip: true,
+    balance: 20_000_000,
+    reserve: 500_000,
+    ownedCompanyCount: 3,
+    nowMs: 1_000_000
+  });
+  assert.equal(vip.availableSlots, 3);
+  assert.equal(vip.recommendedSectorId, "green_energy");
+  assert.equal(vip.recommendedCompanyCount, 3);
+  assert.equal(vip.recommendedUnitCost, 6_500_000);
+  assert.equal(vip.plannedTotalCost, 19_500_000);
+  assert.equal(vip.fullPlanAffordable, true);
+
+  const oneSlot = rankCompanyFoundingSectors({
+    hasTycoonVip: true,
+    balance: 7_000_000,
+    reserve: 500_000,
+    ownedCompanyCount: 5,
+    nowMs: 1_000_000
+  });
+  assert.equal(oneSlot.availableSlots, 1);
+  assert.equal(oneSlot.plannedCompanyCount, 1);
+  assert.equal(oneSlot.recommendedCompanyCount, 1);
+
+  const insufficient = rankCompanyFoundingSectors({
+    balance: 29_000_000,
+    reserve: 0,
+    ownedCompanyCount: 0,
+    nowMs: 1_000_000
+  });
+  assert.equal(insufficient.fullPlanAffordable, false);
+  assert.equal(insufficient.recommendedSectorId, null);
+  assert.equal(insufficient.recommendedCompanyCount, 0);
+});
+
+test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 1_000_000, ownedCompanyCount: null, nowMs: 1_000_000
+  }), null);
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 1_000_000, ownedCompanyCount: 0, plannedCompanyCount: 4, nowMs: 1_000_000
+  }), null);
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000
   }), null);
 });
