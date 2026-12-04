@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isMissionStateForDay } from "../observer-core.mjs";
 
-test("daily mission cache follows the game-provided Cairo day key", () => {
+test("daily mission cache follows the game's local calendar day", () => {
   const state = { dayKey: "2026-12-04", completed: {}, claimed: {} };
   assert.equal(isMissionStateForDay(state, "2026-12-04"), true);
   assert.equal(isMissionStateForDay(state, "2026-12-03"), false);
