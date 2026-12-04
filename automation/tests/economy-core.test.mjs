@@ -99,6 +99,9 @@ test("effective passive income rejects invalid multipliers and costs", () => {
   assert.equal(calculateEffectivePassiveIncome({
     basePassivePerSec: 100, operatingCostPerSec: -1
   }).valid, false);
+  assert.equal(calculateEffectivePassiveIncome({
+    basePassivePerSec: 100, activeInvestorBonusPct: null
+  }).valid, false);
 });
 
 test("auto-clicker gross contribution is 0.45 clicks/sec per level", () => {
