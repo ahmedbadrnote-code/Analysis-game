@@ -156,3 +156,10 @@
 - Confirmed the community/profile hook receives `antiCheatFlagged`, without inferring an enforcement consequence.
 - Recorded partial fever/combo JSX showing ×2.1 copy; operational click/fever behavior remains unprovided.
 - Taxes, stages, companies, clan wars and auctions were not covered by the actual excerpts received in this continuation. Backend anti-cheat, RPC SQL/RLS and helper definitions remain open.
+
+### V9 Full X-Ray — Part 2 continuation: anomaly screening, tax and companies
+- Added anomalous-player analytics evidence: flagged rows are excluded from the visible today-leaders list; admin UI identifies old records above 50T EGP and presents a confirmation cleanup action. Permanent deletion is not proven.
+- Documented the Ct idle-cash tax and operating-overhead equations, including investment shield thresholds, gold exemption bonus, VIP multiplier, extra-discount clamp and rate caps.
+- Recorded feature-unlock click/earned thresholds; full 20-stage definitions remain unavailable.
+- Traced founder company buyback and RPC-first sale paths, including the 2,000-share minimum and conditional direct-delete fallback.
+- Explicitly marked max-owned-company cap, dividend cap/formula, company sale valuation, clan wars, auctions, tax brackets/policies and backend authority as unresolved.
