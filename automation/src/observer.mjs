@@ -247,8 +247,7 @@ export function installObserver() {
     list.textContent = snapshot.companies.length
       ? snapshot.companies.map(c => c.ticker + " — " + c.name + " | موظفون: " + (c.employees ?? "؟") +
           " | صحة: " + (c.health ?? "؟") + "% | إيراد/ث: " + money(c.revenuePerSec) +
-          (c.isBankrupt ? " | مفلسة" : "")).join("
-")
+          (c.isBankrupt ? " | مفلسة" : "")).join("\n")
       : "لا توجد شركات في الكاش المحلي.";
   }
 
