@@ -590,3 +590,15 @@ Detailed report: [Analysis 051](../analyses/051-fee-reducer-marginal-value.md).
 - Added a marginal calculator based only on explicitly expected trading fees per hour. It handles the fee floor, zero volume, max level and affordability.
 - No market trades, purchases or RPCs are executed.
 - CI run [#138](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47337276066) passed 62/62 tests and all source/bundle/artifact checks.
+
+
+## Analysis 052 — browser runtime evidence boundaries
+
+Detailed report: [Analysis 052](../analyses/052-browser-runtime-evidence-boundaries.md).
+
+- The observer now records browser visibility, the browser's online hint and document readiness.
+- These are diagnostics only: online does not prove backend reachability, and document readiness does not prove cloud hydration or fresh game state.
+- Busy/modal, authenticated identity, cloud persistence and live game-state verification remain unknown.
+- Tests cover known and unknown browser signals. No private React internals, token extraction, RPCs, clicks, purchases or state mutation were added.
+- The scheduler remains fail-closed and no executor is enabled.
+- CI verification is pending for this change.
