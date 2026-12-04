@@ -11,6 +11,7 @@ import {
   paybackSeconds,
   rankInvestmentCandidates,
   calculateTaxProfile,
+  calculateVerifiedTaxProfile,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -298,3 +299,29 @@ test("effective click income applies minimum floor, excludes hype from auto-clic
   assert.equal(calculateEffectiveClickIncome({ baseClickPower: 1, basePassivePerSec: 1, autoClickerLevel: 0.5 }).valid, false);
 });
 
+
+
+test("verified tax profile rejects missing or malformed inputs instead of silently treating them as zero", () => {
+  const valid = { balance: 1_000_000, netWorth: 2_000_000, portfolioValue: 1_000_000, goldValueEgp: 100_000, grossPassivePerSec: 500, policyId: "balanced", hasTycoonVip: false, extraTaxDiscountPct: 0 };
+  assert.equal(calculateVerifiedTaxProfile(valid).valid, true);
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, balance: null }).reason, "missing_balance");
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, netWorth: -1 }).reason, "invalid_netWorth");
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, policyId: "unknown" }).reason, "invalid_policyId");
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, hasTycoonVip: 0 }).reason, "invalid_hasTycoonVip");
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).valid, true);
+  assert.equal(calculateVerifiedTaxProfile({ ...valid, extraTaxDiscountPct: 46 }).effectiveTaxMultiplier, 0.55);
+});
+
+test("verified upgrade catalogue contains all 24 source entries with category-specific required fields", async () => {
+  const { PROJECT_CATALOGUE } = await import("../project-catalogue.mjs");
+  assert.equal(PROJECT_CATALOGUE.length, 24);
+  assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "project").length, 10);
+  assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "click").length, 6);
+  assert.equal(PROJECT_CATALOGUE.filter(item => item.category === "special").length, 8);
+  for (const item of PROJECT_CATALOGUE) {
+    assert.ok(item.id && Number.isFinite(item.baseCost) && Number.isFinite(item.costMultiplier) && Number.isFinite(item.unlockAtEarned));
+    if (item.category === "project") assert.ok(Number.isFinite(item.incomePerSec));
+    if (item.category === "click") assert.ok(Number.isFinite(item.clickBonus));
+    if (item.maxLevel !== undefined) assert.ok(Number.isInteger(item.maxLevel) && item.maxLevel > 0);
+  }
+});
