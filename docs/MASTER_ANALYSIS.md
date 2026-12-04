@@ -497,3 +497,12 @@ Detailed report: [Analysis 040](../analyses/040-project-catalogue-and-purchase-e
 - `buyProject` checks first-purchase earned-total unlock (bypassed after prestige or when already owned), optional truthy `maxLevel`, and available balance.
 - The local callback mutates local state and invokes the app persistence callback; server-authoritative validation/acknowledgement is not proven.
 - Added a pure read-only eligibility helper. It is not an executor and does not authorize purchases.
+
+## Analysis 041 — effective click and auto-click income
+
+Detailed report: [Analysis 041](../analyses/041-effective-click-and-auto-click-income.md).
+
+- Base click power is 1 plus owned click-upgrade bonuses. Click value adds `basePassivePerSec * 0.0012`, then applies global, hype, luxury, flash, policy, starter and vault factors, with a floor of 1.
+- Auto-click income is level × 0.45 × max(1, base click power × global/luxury/flash/policy/starter/vault factors). It excludes hype and the passive additive term.
+- Bank freeze suppresses click and auto-click streams. A pure helper and tests were added; no live automation is enabled.
+
