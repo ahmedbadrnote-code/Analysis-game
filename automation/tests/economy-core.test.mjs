@@ -77,9 +77,9 @@ test("tax calculator matches shield, gold allowance and operating overhead", () 
   assert.equal(profile.goldExemptionBonus, 4_500_000);
   assert.equal(profile.idleCashAllowance, 454_500_000);
   assert.equal(profile.taxableIdleCash, 45_500_000);
-  assert.equal(profile.effectiveTaxMultiplier, 0.82);
-  assert.equal(profile.effectiveOverheadRate, 0.123);
-  assert.equal(profile.operatingCostPerSec, 12_300);
+  assert.ok(Math.abs(profile.effectiveTaxMultiplier - 0.82) < 1e-12);
+  assert.ok(Math.abs(profile.effectiveOverheadRate - 0.123) < 1e-12);
+  assert.ok(Math.abs(profile.operatingCostPerSec - 12_300) < 1e-8);
 });
 
 test("tax policy multiplier increases aggressive tax and discounts tax shelter", () => {
