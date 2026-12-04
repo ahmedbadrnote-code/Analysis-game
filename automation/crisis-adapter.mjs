@@ -209,7 +209,7 @@ async function solveMath(root) {
     const equationNode = [...root.querySelectorAll("div")].find(node =>
       visible(node) && String(node.className).includes("font-num") &&
       String(node.className).includes("text-2xl") &&
-      /[+\-×÷*/]/u.test(node.textContent || ""));
+      /[+\-×÷*\/]/u.test(node.textContent || ""));
     if (!equationNode) return false;
     const expression = (equationNode.textContent || "").split("=")[0].trim();
     const answer = solveArithmetic(expression);
