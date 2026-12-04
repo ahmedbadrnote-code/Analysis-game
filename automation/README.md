@@ -216,3 +216,12 @@ Offline local-save continuity does not make social transactions offline-capable:
 - Verified in CI run #194: 94/94 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
 
 - Final social model verification: CI run #197 passed 95/95 tests, syntax, browser bundle, bundled syntax and artifact upload. Robbery DDA tiers are now reproduced from source: 0/1/2/3/4+ losses = 0/5/16/26/32 percentage points.
+
+
+### Full-company acquisition ranking — Analysis 062
+
+The `companyAcquisition` API exposes:
+- `calculateFullAcquisitionPrice({ sharePrice, totalShares })` — source-aligned 120% market-cap quote with the EGP 2.5M floor and EGP 800B ceiling.
+- `rankCompanyAcquisitions(candidates, context)` — ranks verified targets by **absolute founder cashflow/hour**, then payback and price. It rejects stale/unverified targets, bankrupt companies, the current user's own company, insufficient reserve-safe cash, full company slots and missing online/identity/server/ownership evidence.
+
+The company slot cap is 3 normally / 6 with Tycoon VIP. This is a decision primitive only: the observer does not yet capture a complete market target list or verified founder cashflow for every target. It does not call `acquire_player_company`, click, debit cash or change ownership. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
