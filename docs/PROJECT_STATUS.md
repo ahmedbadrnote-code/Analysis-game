@@ -560,3 +560,13 @@ Policy: observer remains read-only. Do not authorize actions from local save/cac
 - [x] Added explicit local-save presence and local-owner-marker diagnostics to the observer.
 - [x] Observer explicitly reports authenticated identity and cloud persistence as unverified; the local owner marker is never treated as identity proof.
 - [x] GitHub Actions run 47320471009 passed: 37/37 tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
+
+
+## Analysis 037 — observer missing-save-field hardening
+- [x] Prevent missing/malformed asset collections from crashing snapshot normalization; report valuation as incomplete.
+- [x] Prevent missing daily reward data from crashing streak-day normalization.
+- [x] Preserve absent vault arrays and Whale Pass expiry as unknown instead of zero/expired.
+- [x] Update observer labels to display unavailable values explicitly.
+- [x] Verify GitHub Actions run 47320827754: source syntax, 37/37 unit tests, browser bundle, bundled syntax and artifact upload passed.
+
+No live browser fixture with deliberately incomplete save data has been run yet. This hardening remains source/CI verified, not live-runtime verified.
