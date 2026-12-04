@@ -137,3 +137,7 @@ A passive-project-only marginal after-tax ROI helper now exists. Next validate i
 ## Analysis 044 update — click upgrade model
 
 Click upgrades now have a separate active-session gross-value model requiring measured clicks/sec and a session horizon. Next: collect rolling click-rate samples, model special upgrades individually, and normalize all candidate values to a common horizon without assuming the player is continuously active.
+
+## Analysis 045 update — special upgrades
+
+Expected critical-click value can now be modeled. Remaining special upgrades require context-aware scoring: fever uptime, trading volume, and complete insider-radar event effects. Do not score them from their display labels alone. Respect native click throttling and count accepted interactions only.
