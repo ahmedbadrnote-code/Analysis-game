@@ -37,3 +37,11 @@
 - No new loan terms, interest/repayment/default/rescue behavior, transfer mutation, incoming reconciliation, or server authority is established.
 - Detailed report: analyses/006-egp-empire-blueprint-v6.md.
 - Next baseline: Analysis 006; analysis-only until explicit «خلصت».
+
+
+## Analysis 006 — V6 source-block addendum
+- Added achievement reward catalogue (21 entries), 17 wealth-rank thresholds, five company sectors and their founding/revenue/payroll parameters.
+- Added deterministic 15-minute sector macro cycle with phase multipliers +28%, +10%, -12%, and -24%.
+- Recorded partial local handlers for referral gem rewards, daily grand chest, financial-policy cooldown and official compensation; server sync internals remain unavailable.
+- Loan, executive and contract catalogues repeat earlier analyses; financial transaction handler bodies remain unprovided.
+- Wire-cutting puzzle rules are captured without assigning an unproven crisis type.
