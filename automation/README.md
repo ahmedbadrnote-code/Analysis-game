@@ -83,3 +83,5 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 ### Project purchase evaluation
 
 `evaluateProjectPurchase` mirrors the visible client-side catalogue, first-purchase unlock, prestige/owned-level bypass, optional max-level, cost and balance checks. It is a pure read-only helper for dry-run evaluation only. It does not call `buyProject`, mutate game state, or prove server/cloud acceptance. Keep purchase execution disabled until identity, state freshness, persistence and server truth are verified.
+
+- Verified in CI run #88: 44 tests passed; source syntax, browser bundle build, bundled syntax and artifact upload succeeded.
