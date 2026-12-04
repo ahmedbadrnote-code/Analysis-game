@@ -23,10 +23,7 @@ export function installObserver() {
     intervalMs: 2000
   };
 
-  const safeNumber = (value) => {
-    const n = Number(value);
-    return Number.isFinite(n) ? n : null;
-  };
+  const safeNumber = toFiniteNumber;
 
   function decodeSave(raw) {
     if (!raw) return null;
@@ -113,7 +110,7 @@ export function installObserver() {
       const company = companyRows.find(item => String(item.companyId) === String(companyId));
       return sum + Math.max(0, Number(holding?.shares) || 0) * Math.max(0, Number(company?.sharePrice) || 0);
     }, 0);
-    const balance = Math.max(0, Number(save.balance) || 0);
+    const balance = safeNumber(save.balance);
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : [];
@@ -137,7 +134,7 @@ export function installObserver() {
       globalStockValue,
       luxuryValue,
       playerCompanyValue,
-      estimatedNetWorth: balance + assetValue + globalStockValue + luxuryValue + playerCompanyValue,
+      estimatedNetWorth: balance === null ? null : Math.max(0, balance) + assetValue + globalStockValue + luxuryValue + playerCompanyValue,
       dailyMissionProgress: missionState ? {
         dayKey: missionState.dayKey,
         completedCount: Object.values(missionState.completed || {}).filter(Boolean).length,
