@@ -97,6 +97,36 @@ export function sumCompanyHoldingValue(holdings, companies) {
   };
 }
 
+/**
+ * Capture browser-level runtime facts only. These do not prove game-state,
+ * account identity, modal/busy state, or cloud persistence.
+ */
+export function collectBrowserRuntimeSignals(windowRef, documentRef, now = Date.now()) {
+  const visibility = documentRef?.visibilityState;
+  const readyState = documentRef?.readyState;
+  let online = null;
+  try {
+    online = typeof windowRef?.navigator?.onLine === "boolean"
+      ? windowRef.navigator.onLine
+      : null;
+  } catch {
+    online = null;
+  }
+  return {
+    observedAt: Number.isFinite(Number(now)) ? Number(now) : null,
+    pageVisible: visibility === "visible" ? true : visibility === "hidden" ? false : null,
+    online,
+    documentReady: readyState === "complete" || readyState === "interactive"
+      ? true
+      : readyState === "loading" ? false : null,
+    busy: null,
+    activeModal: null,
+    identityVerified: null,
+    persistenceReady: null,
+    stateVerified: null
+  };
+}
+
 /** Read daily claim eligibility only when the save contains valid game day keys. */
 export function getDailyRewardAvailability(dailyReward, expectedDayKey) {
   if (!dailyReward || typeof dailyReward !== "object" || Array.isArray(dailyReward) ||
