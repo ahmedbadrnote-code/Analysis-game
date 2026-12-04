@@ -470,3 +470,55 @@ export function evaluateProjectPurchase({
   }
   return { valid: true, canBuy: true, reason: "eligible", cost, level, nextLevel: level + 1 };
 }
+
+
+/**
+ * Mirrors the main bundle's effective click value and auto-click stream.
+ * Auto-click excludes the hype multiplier and is suppressed during bank freeze.
+ */
+export function calculateEffectiveClickIncome({
+  baseClickPower,
+  basePassivePerSec,
+  globalIncomeMultiplier = 1,
+  hypeMultiplier = 1,
+  luxuryClickFactor = 1,
+  flashEventClickMultiplier = 1,
+  policyClickMultiplier = 1,
+  starterClickMultiplier = 1,
+  vaultBoostMultiplier = 1,
+  autoClickerLevel = 0,
+  bankFrozen = false
+} = {}) {
+  const required = { baseClickPower, basePassivePerSec, autoClickerLevel };
+  for (const [name, value] of Object.entries(required)) {
+    if (value === null || value === undefined || (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "invalid_" + name };
+    }
+  }
+  if (!Number.isInteger(Number(autoClickerLevel))) {
+    return { valid: false, reason: "invalid_autoClickerLevel" };
+  }
+  const factors = { globalIncomeMultiplier, hypeMultiplier, luxuryClickFactor,
+    flashEventClickMultiplier, policyClickMultiplier, starterClickMultiplier, vaultBoostMultiplier };
+  for (const [name, value] of Object.entries(factors)) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "invalid_" + name };
+    }
+  }
+  const clickFactors = Number(globalIncomeMultiplier) * Number(luxuryClickFactor) *
+    Number(flashEventClickMultiplier) * Number(policyClickMultiplier) *
+    Number(starterClickMultiplier) * Number(vaultBoostMultiplier);
+  const clickValue = bankFrozen ? 0 : Math.max(1,
+    (Number(baseClickPower) + Number(basePassivePerSec) * 0.0012) *
+    clickFactors * Number(hypeMultiplier));
+  const autoClickerFactor = Math.max(1, Number(baseClickPower) * clickFactors);
+  const autoClickerGrossPerSec = bankFrozen ? 0 :
+    Number(autoClickerLevel) * 0.45 * autoClickerFactor;
+  if (!Number.isFinite(clickValue) || !Number.isFinite(autoClickerGrossPerSec)) {
+    return { valid: false, reason: "click_income_overflow" };
+  }
+  return { valid: true, clickValue, autoClickerGrossPerSec,
+    clickFactors, autoClickerFactor, bankFrozen: !!bankFrozen };
+}
+
