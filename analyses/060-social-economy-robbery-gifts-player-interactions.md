@@ -17,7 +17,7 @@ The source success chance is composed from:
 - Target Royal Vault VIP: −16 points.
 - Target clan defense: subtract its stored defense fraction, capped at 14 points.
 - Revenge: +25 points and bypasses the ordinary shield/cooldown checks, but consumes a revenge ticket.
-- A further DDA adjustment is added from the player's robbery-loss behavior state; the exact `Pn` helper is not yet isolated in this extraction, so the model requires that adjustment as an explicit input rather than guessing it.
+- A further DDA adjustment is added from the player's robbery-loss behavior state. The exact `Pn` helper was subsequently located near source offset 342,916: 0 losses = 0 points; 1 = +5 points; 2 = +16 points; 3 = +26 points; 4 or more = +32 points.
 - Final chance is capped at 88%.
 
 Loot bounds:
@@ -63,7 +63,7 @@ The automation architecture therefore distinguishes:
 ## 5. Implementation
 
 Added `automation/social-core.mjs`:
-- `estimateStealOutcome`: source-aligned success chance, loot bounds, expected loot, failure fine, expected net cash, cooldown/shield/revenge gates.
+- `estimateStealOutcome`: source-aligned success chance including exact DDA tiers, loot bounds, expected loot, failure fine, expected net cash, cooldown/shield/revenge gates.
 - `evaluateCashGift`: affordability, 1,000 EGP minimum, 20-minute shield and explicit negative cash delta.
 - `summarizeIncomingSocialCash`: deduplicated incoming gifts, blocked-robbery compensation and successful-robbery losses.
 
@@ -71,7 +71,7 @@ All outputs remain advisory with `automationEligible: false`. No robbery, gift o
 
 ## 6. Exclusions and next steps
 
-Loans remain completely excluded. Robbery, gifts and player-to-player financial interactions are now in scope. The next step is to trace the complete DDA helper and the authoritative transaction constraints, then integrate social candidates into the common investment ranking engine. Gift sending should only be considered as a defensive action when the shield's measured avoided-loss value exceeds the cash outflow; it must not be ranked as income.
+Loans remain completely excluded. Robbery, gifts and player-to-player financial interactions are now in scope. The DDA helper is now traced and reproduced. Next, validate transaction-level cooldown/uniqueness behavior and integrate social candidates into the common investment ranking engine. Gift sending should only be considered as a defensive action when the shield's measured avoided-loss value exceeds the cash outflow; it must not be ranked as income.
 
 ## 7. Verification
 
