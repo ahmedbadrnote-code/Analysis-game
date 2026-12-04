@@ -324,3 +324,15 @@ Detailed report: [Analysis 019](../analyses/019-daily-streak-and-wheel-audit.md)
 - Lucky wheel has eight weighted prizes (weights total 100); the UI selects randomly client-side and the main callback applies the selected reward locally.
 - Daily streak gem rewards call a gem synchronization helper; the inspected wheel callback has no separate server reward RPC. Both require cloud-save/server reconciliation before being treated as durable.
 - Free daily claim and wheel are priority automation candidates after normal UI interaction and persistence checks. Gem-based streak rescue remains disabled by default.
+
+
+## Analysis 020 — core income and project economics
+
+Detailed report: [Analysis 020](../analyses/020-core-income-and-project-economics.md).
+
+- Project cost is exactly `floor(baseCost × costMultiplier^currentLevel)`; purchase handler checks unlock, max level and cash, then mutates local game state.
+- Base click power is 1 plus owned click-project bonuses. Passive project income is multiplied by 1 + 5% per passive-synergy level, then company-share dividends are added.
+- Auto-clicker adds 0.45 automatic clicks/sec per level, scaled by effective click value and applicable modifiers.
+- Net passive income subtracts operating costs and can be zeroed by bank freeze. Card cashback and gold-reserve requirements change click ROI.
+- The new decision engine must calculate marginal net income and time-weight temporary boosts; raw catalogue income is not sufficient.
+- Project purchase durability depends on cloud-save/server-truth reconciliation, still under trace.
