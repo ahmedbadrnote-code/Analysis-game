@@ -213,3 +213,12 @@
 - Flagged missing stages 1–15, truncated stage helper/temporary-decision list, and absent full luxury array.
 - Flagged JavaScript Number precision risk for stage thresholds above 2^53−1.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 55–59.
+
+
+### V12 — Card ranks, cashback and Power Fantasy X-Ray
+- Added the 17-rank net-worth ladder and its threshold lookup/progress calculation.
+- Recorded visible bank-card tiers 0–7, their cashback percentages and required gold; marked tier 8 as truncated and did not extrapolate its cashback.
+- Recovered the visible stage resolver's wealth-plus-extra-requirements gating, including profitable-trade/luxury checks and the beginning of a company requirement.
+- Mapped Power Fantasy state into the vault tray, including the active ×1.5 display, separate vault-boost inputs and exposed 500-click target.
+- Cashback settlement, card acquisition, Power Fantasy activation/reward/stacking and full stage requirement logic remain unresolved.
+- Detailed report: `analyses/011-egp-empire-full-xray-v9-part-1.md`, sections 60–63. Analysis-only until explicit «خلصت».
