@@ -395,7 +395,7 @@ Detailed report: [Analysis 025](../analyses/025-free-vault-economics.md).
 
 Detailed report: [Analysis 026](../analyses/026-daily-missions-and-achievements.md).
 
-- Five daily missions pay 0.75× / 0.90× / 1.05× / 1.10× / 1.25× a base `E=max(700,min(800m,round(netWorth×1.8%)))`.
+- Five daily missions (device-local calendar day; distinct from Cairo-day daily streak/wheel) pay 0.75× / 0.90× / 1.05× / 1.10× / 1.25× a base `E=max(700,min(800m,round(netWorth×1.8%)))`.
 - Daily grand chest pays max(2,500, round(E×2.4)), 3 gems and x1.65 for 45 seconds.
 - Inspect-only rival action may satisfy the rival mission; gifts are excluded. Company development is preferred over clan donation for community action, but only when ROI-positive.
 - Claim all eligible achievements in bulk; rewards are free and duplicate guarded.
