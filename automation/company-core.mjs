@@ -16,10 +16,16 @@ const MACRO_PHASES = Object.freeze([
 ]);
 
 const HQ_REVENUE_BONUS = Object.freeze({ 1: 0, 2: 18, 3: 42, 4: 78, 5: 125 });
-const BRANCH_REVENUE_BONUS = Object.freeze({
-  new_cairo: 11, alexandria: 14, new_alamein: 18,
-  new_capital: 24, dubai: 32, riyadh: 42
+const BRANCH_CATALOGUE = Object.freeze({
+  new_cairo: { revenueBonusPct: 11, costMultiplier: 1.4 },
+  alexandria: { revenueBonusPct: 14, costMultiplier: 2.8 },
+  new_alamein: { revenueBonusPct: 18, costMultiplier: 5.8 },
+  new_capital: { revenueBonusPct: 24, costMultiplier: 12 },
+  dubai: { revenueBonusPct: 32, costMultiplier: 28 },
+  riyadh: { revenueBonusPct: 42, costMultiplier: 60 }
 });
+const EXECUTIVE_COST_MULTIPLIER = Object.freeze({ cfo: 1.9, cto: 2.3, cmo: 2.1 });
+const HQ_COST_MULTIPLIER = Object.freeze({ 2: 2, 3: 6.2, 4: 18, 5: 52 });
 const EXECUTIVE_EFFECTS = Object.freeze({
   cfo: { revenueBonusPct: 0, payrollDiscountPct: 22 },
   cto: { revenueBonusPct: 20, payrollDiscountPct: 0 },
@@ -71,7 +77,7 @@ function calculateEnhancementEffects(enhancements, nowMs) {
   if (hqLevel < 1 || hqLevel > 5) return null;
   const hqBonus = HQ_REVENUE_BONUS[hqLevel];
   const branchBonus = Array.isArray(enhancements.branches)
-    ? enhancements.branches.reduce((sum, id) => sum + (BRANCH_REVENUE_BONUS[id] || 0), 0)
+    ? enhancements.branches.reduce((sum, id) => sum + (BRANCH_CATALOGUE[id]?.revenueBonusPct || 0), 0)
     : 0;
   const executives = Array.isArray(enhancements.executives) ? enhancements.executives : [];
   let executiveRevenueBonus = 0;
@@ -399,5 +405,92 @@ export function calculateCompanyFounderDividendPolicy({
       ...item,
       deltaVsCurrentPerSec: item.totalFounderCashflowPerSec - current.totalFounderCashflowPerSec
     }))
+  };
+}
+
+
+/**
+ * Compares HQ, branch and executive investments using current-phase operating
+ * profit. These actions remain held from unattended execution because their
+ * inspected persistence paths are best-effort.
+ */
+export function calculateCompanyEnhancementMarginalValue({
+  company,
+  enhancements = {},
+  enhancementType,
+  enhancementId,
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  nowMs = Date.now()
+} = {}) {
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  if (!company || company.isBankrupt === true || typeof hasTycoonVip !== "boolean" ||
+      cash === null || cashReserve === null) return null;
+  const sector = COMPANY_SECTORS.find(item => item.id === company.sectorId);
+  const healthScore = finiteNonNegative(company.healthScore);
+  if (!sector || healthScore === null || healthScore > 100) return null;
+  const nextEnhancements = {
+    ...enhancements,
+    branches: Array.isArray(enhancements.branches) ? [...enhancements.branches] : [],
+    executives: Array.isArray(enhancements.executives) ? [...enhancements.executives] : []
+  };
+  let costMultiplier = null;
+  let healthDelta = 0;
+  let nextLevel = null;
+  if (enhancementType === "hq") {
+    const currentLevel = Number.isInteger(enhancements.hqLevel) ? enhancements.hqLevel : 1;
+    nextLevel = currentLevel + 1;
+    costMultiplier = HQ_COST_MULTIPLIER[nextLevel];
+    if (!costMultiplier) return null;
+    nextEnhancements.hqLevel = nextLevel;
+    healthDelta = 8;
+  } else if (enhancementType === "branch") {
+    const branch = BRANCH_CATALOGUE[enhancementId];
+    if (!branch || nextEnhancements.branches.includes(enhancementId)) return null;
+    costMultiplier = branch.costMultiplier;
+    nextEnhancements.branches.push(enhancementId);
+    healthDelta = 5;
+  } else if (enhancementType === "executive") {
+    costMultiplier = EXECUTIVE_COST_MULTIPLIER[enhancementId];
+    if (!costMultiplier || nextEnhancements.executives.includes(enhancementId) ||
+        nextEnhancements.executives.length >= 3) return null;
+    nextEnhancements.executives.push(enhancementId);
+    healthDelta = 5;
+  } else {
+    return null;
+  }
+  const before = calculateCompanyOperatingSnapshot({ company, enhancements, nowMs });
+  const after = calculateCompanyOperatingSnapshot({
+    company: { ...company, healthScore: Math.min(100, healthScore + healthDelta) },
+    enhancements: nextEnhancements,
+    nowMs
+  });
+  if (!before || !after) return null;
+  const vipFactor = hasTycoonVip ? 0.65 : 1;
+  const cost = Math.round(sector.foundingCost * costMultiplier * vipFactor);
+  const marginalNetPerSec = after.netProfitPerSec - before.netProfitPerSec;
+  const spendable = Math.max(0, cash - cashReserve);
+  const affordable = cost <= spendable;
+  return {
+    enhancementType,
+    enhancementId: enhancementId || null,
+    nextLevel,
+    cost,
+    beforeNetProfitPerSec: before.netProfitPerSec,
+    afterNetProfitPerSec: after.netProfitPerSec,
+    marginalNetPerSec,
+    paybackSeconds: marginalNetPerSec > 0 ? cost / marginalNetPerSec : null,
+    affordable,
+    spendable,
+    eligible: affordable && marginalNetPerSec > 0,
+    automationEligible: false,
+    persistenceClass: "best_effort_hold",
+    healthDelta,
+    macroPhase: before.macro.phase,
+    macroRevenueMultiplier: before.macro.revenueMult,
+    macroShiftInSec: before.macro.nextShiftInSec,
+    paybackBasis: "current_macro_phase_only"
   };
 }
