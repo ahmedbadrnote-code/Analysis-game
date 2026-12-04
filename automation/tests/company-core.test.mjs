@@ -107,6 +107,8 @@ test("employee hiring marginal value includes nonlinear cost, VIP discount and n
   assert.ok(vip);
   assert.ok(standard.cost > vip.cost);
   assert.equal(standard.eligible, standard.affordable && standard.marginalNetPerSec > 0);
+  assert.equal(standard.paybackBasis, "current_macro_phase_only");
+  assert.ok(standard.macroShiftInSec > 0);
   const currentEmployees = Math.max(1, args.company.employees);
   const scale = 1 + currentEmployees * 0.18 + Math.min(currentEmployees, 2500) ** 1.38 * 0.045;
   const baseCost = 24_500 * args.requestedCount * 1.55 * scale;
