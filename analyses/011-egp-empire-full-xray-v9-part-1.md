@@ -332,3 +332,124 @@ Still unresolved:
 
 ## Evidence discipline — Part 2 continuation
 Do not equate the `antiCheatFlagged` prop with a proven ban system, `br` with server validation, or the fingerprint string with cryptographic integrity. The visible RPC call is evidence of a client-to-server save path; its security properties require the server function and database policies.
+
+## Part 2 continuation — anomaly screening, tax shield, stages and player-company handlers
+
+### 22. Anomalous-player screening and admin analytics
+
+The admin analytics aggregation exposes an anomalousPlayersCount metric alongside player activity and economy aggregates. The visible Nm() return object constructs todayLeaders from players satisfying !isAnomalous and either positive daily earnings or active-today status. This confirms that flagged anomalous records are excluded from this particular today-leaders list.
+
+The admin modal describes old anomalous records with net worth above 50 trillion EGP and says they have already been excluded automatically from economy calculations. A two-step button changes to a confirmation label and then invokes an opaque action/refresh path. The actual deletion implementation is not present.
+
+- The >50T threshold is directly stated by the admin UI, but the exact predicate that sets isAnomalous is absent.
+- Exclusion from the visible today-leaders list is confirmed. Broader exclusion from every economy aggregate is asserted by the UI but cannot be independently verified from the clipped function body.
+- The UI calls the action clean anomalous records, but no database DELETE/RPC body is shown. Permanent deletion is not established.
+
+The same analytics model includes counts and derived health metrics for players, companies, clans, messages, referrals, VIP orders, anomalous players and economy aggregates. This is an admin reporting surface, not proof that all backend data is authoritative or complete.
+
+### 23. Tax shield and idle-cash / operating-cost formula (Ct)
+
+The supplied Ct function takes balance, netWorth, portfolioValue, goldValueEgp, grossPassivePerSec, policyId, hasTycoonVip and extraTaxDiscountPct. It provides a concrete client-side tax calculation.
+
+#### 23.1 Investment ratio and investment shield
+- Select the current wealth bracket from xt using netWorth; the next bracket is the following entry when present.
+- p = max(1, netWorth), m = max(0, portfolioValue), and h = clamp(round(m / p * 100), 0, 100).
+- Investment-shield discount g: ratio >=75% gives 38%; >=55% gives 28%; >=35% gives 18%; >=18% gives 8%; below 18% gives 0%.
+- A separate activeInvestorBonusPct is 12% at >=70%, 8% at >=50%, 4% at >=30%, otherwise 0%. This is returned separately; the visible idle-tax calculation does not multiply it into the tax rate. UI copy describes an additional return benefit, but its actual income application is not shown.
+
+#### 23.2 Gold-backed cash allowance
+- Gold exemption bonus = round(max(0, goldValueEgp) * 0.45).
+- Idle-cash allowance = current wealth bracket idleCashAllowance + gold exemption bonus.
+- Taxable idle cash = max(0, balance - idleCashAllowance).
+
+The visible formula credits 45% of the EGP value of owned gold toward the idle-cash exemption. It does not mean 45% of the gold itself is taxed.
+
+#### 23.3 Effective idle-cash tax multiplier
+- x = 1 - investmentShieldDiscountPct / 100.
+- Tycoon VIP factor S = 0.85 when active, otherwise 1.
+- Extra discount factor C = 1 - clamp(extraTaxDiscountPct, 0, 45) / 100.
+- Combined multiplier w = max(0.28, x * policy.taxMult * S * C).
+- Effective idle-cash rate per minute = bracket idleCashRatePerMin * w.
+- Idle-cash tax per second = taxableIdleCash * effectiveIdleRatePerMin / 60.
+
+The combined multiplier has a hard lower bound of 0.28. The extra discount input is clamped to a maximum of 45%; this is a cap on this input, not proof that every player receives a total effective discount of exactly 45%.
+
+#### 23.4 Operating overhead and total drain
+- Effective operating-overhead rate = min(0.58, bracket.operatingOverheadRate * w).
+- Operating cost per second = max(0, grossPassivePerSec) * effectiveOverheadRate.
+- Total drain per second = idle-cash tax per second + operating cost per second.
+
+The function returns the current/next bracket, policy ID, allowance and gold bonus, taxable cash, effective rates, costs, investment ratio and discount values, policy click/passive/tax multipliers, and a contextual smart-tip string.
+
+Important boundaries: actual xt wealth-bracket values, St policy definitions and server-side tax enforcement are absent. Returned policy click/passive multipliers and active-investor bonus do not prove how those bonuses are applied elsewhere. The stage-modal preview displays rounded idle tax per minute and operating cost, and shows a policy cooldown countdown, but adds no further calculation logic.
+
+### 24. Stage and feature-unlock thresholds
+
+The visible Et constants define these unlock targets:
+
+| Feature key | Unlock condition shown |
+|---|---:|
+| BANK_CARD | 20 clicks; fallback earned 25 |
+| HYPE | 45 clicks; fallback earned 60 |
+| PROJECTS | 150 earned |
+| MARQUEE | 2,500 earned |
+| MARKET | 15,000 earned |
+| QUIZ | 40,000 earned |
+| BANK_LOANS | 85,000 earned |
+| COMPANIES | 220,000 earned |
+| WEALTH | 500,000 earned |
+| COMMUNITY | 500,000 earned |
+| CALLS | 750,000 earned |
+| PLAYER_COMPANIES | 1,200,000 earned |
+| VIP_DEALS | 1,600,000 earned |
+| CLANS | 2,200,000 earned |
+| CRISES | 3,500,000 earned |
+
+The first two feature records visibly use click targets and earned-value fallbacks; later records shown use earned thresholds. The stage modal header references a 20-stage array (d.length), but this excerpt does not include all 20 stage definitions or their thresholds. These constants are feature-unlock gates and must not be mistaken for the complete wealth-stage table.
+
+### 25. Player-company evidence: limits, dividends, buyback and sale
+
+#### 25.1 What the excerpt actually exposes
+The player-company hook returns values named maxOwnedCompanies, playerCompaniesDividendPerSec and playerCompaniesPortfolioValue, alongside company lists, cooldowns and handlers. Their definitions are outside the supplied window. The admin analytics excerpt separately counts rows in player_companies; this is a database row count, not a per-player ownership cap.
+
+Despite the extraction labels mentioning caps and dividend cap, no numeric maximum-owned-company value, dividend-per-second ceiling or complete dividend calculation is visible in this message.
+
+#### 25.2 Founder buyback handler
+The visible buyback path:
+- Requires a signed-in founder matching the company founderId, no busy operation and a company that is not bankrupt.
+- Calls O_(company, ...) to obtain buyback eligibility, share count, cost and next price. If not eligible, it reports that the offered shares are insufficient or the company has reached the minimum 2,000 total shares.
+- Requires enough balance, online connectivity and passage through an additional Z() guard.
+- Debits the cost locally, then updates the company row through I_(companyId, {total_shares, available_shares, share_price, updated_at}, ..., 8s).
+- New total shares are floored at 2,000; available shares are floored at zero. On success it increments local shareBuybacksCount, updates local company state and reports the next share price and price-lift percentage.
+- On failure it attempts to refund the debit and reports that the amount was restored.
+
+The excerpt does not include O_ or the database helper implementation, so exact buyback pricing/eligibility and atomicity are unresolved. The 2,000-share floor is directly visible.
+
+#### 25.3 Founder sale handler
+The visible sale path:
+- Requires the authenticated user to match founderId, and checks online/maintenance guards.
+- First calls Supabase RPC sell_player_company with p_company_id.
+- If the RPC returns an explicit object, ok === true is treated as success; a returned message may be surfaced on failure.
+- If the RPC is unavailable in the recognized way, the client falls back to deleting from player_companies with both company id and founder_id filters, requesting the deleted ID back.
+
+This is evidence of an RPC-first sale flow and a conditional direct-delete fallback. The RPC body, database permissions/RLS, sale valuation/payout and fallback error semantics are absent. Do not infer sale price or server authorization from the client call alone.
+
+### 26. Part 2 continuation — confirmed vs unresolved
+
+Confirmed in this continuation:
+- Admin analytics surfaces an anomalous-player count; the today-leaders derivation excludes records marked isAnomalous.
+- The admin UI labels old anomalous records above 50T EGP and offers a confirmation-based cleanup action; actual deletion is unverified.
+- Ct calculates investment-ratio discounts, a gold-backed idle-cash allowance, a VIP factor, a capped extra-discount input, idle-cash tax, operating overhead and total drain.
+- Feature-unlock constants are visible from the first bank-card/hype gates through crises at 3.5m earned; the stage modal refers to 20 stages, but the full stage array is absent.
+- Player-company founder buyback and RPC-first sale client paths are visible, including the 2,000-share floor and conditional direct-delete fallback.
+
+Still unresolved:
+- Exact anomalous-flag predicate, full aggregation exclusions, cleanup action implementation and whether it deletes records or only removes leaderboard/profile entries.
+- Complete xt wealth-bracket table, St policy definitions, tax-rate values, cooldown mutation handler and server-side tax authority.
+- All 20 stage records and the full wealth-stage progression table.
+- Numeric maxOwnedCompanies, its calculation, dividend formula/cap, company-portfolio valuation and buyback helper O_.
+- sell_player_company SQL/RPC, RLS/permissions, sale valuation and settlement; direct-delete fallback guarantees.
+- Clan-war and auction mechanics: no corresponding implementation code was included in these excerpts.
+
+## Evidence discipline — anomaly/tax/stage/company continuation
+The section labels player companies caps, dividend cap, clan wars and auctions are extraction headings, not evidence that the corresponding formulas or handlers were actually present. The analysis records only the code shown. Client-side arithmetic and RPC invocation do not establish server-authoritative enforcement without the SQL/functions and database policies.
