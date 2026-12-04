@@ -206,3 +206,6 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 New `automation/social-core.mjs` helpers model robbery expected value, cash gifts and incoming player-interaction settlement. Robbery success chance and loot/fine formulas are based on the extracted game source; the DDA loss adjustment remains an explicit input until its helper is isolated. Gift sending is an outflow with a 20-minute shield, not direct income. Incoming gifts and blocked-robbery compensation are positive cash receipts; successful robberies against the player are losses. See [Analysis 060](../analyses/060-social-economy-robbery-gifts-player-interactions.md).
 
 Offline local-save continuity does not make social transactions offline-capable: the game requires internet for robbery, sending gifts and inbox reads. All new calculations are advisory and `automationEligible: false`. Loans remain excluded.
+
+
+- Verified in CI run #194: 94/94 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
