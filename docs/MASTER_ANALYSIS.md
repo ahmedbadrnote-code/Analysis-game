@@ -336,3 +336,14 @@ Detailed report: [Analysis 020](../analyses/020-core-income-and-project-economic
 - Net passive income subtracts operating costs and can be zeroed by bank freeze. Card cashback and gold-reserve requirements change click ROI.
 - The new decision engine must calculate marginal net income and time-weight temporary boosts; raw catalogue income is not sufficient.
 - Project purchase durability depends on cloud-save/server-truth reconciliation, still under trace.
+
+
+## Analysis 021 — cloud save and reconciliation
+
+Detailed report: [Analysis 021](../analyses/021-cloud-save-and-reconciliation-audit.md).
+
+- Authenticated cloud persistence uses `save_player_progress` RPC; regular save awaits response and handles server `ok:false`, while page-hide keepalive is fire-and-forget and cannot confirm persistence.
+- Startup hydration compares cloud/local candidates, tracks owner UID, and blocks stale overwrite when local total-earned is materially behind cloud state.
+- The bot must pause spending while cloud status is offline/syncing/error/unknown and reconcile ambiguous outcomes before retrying.
+- Never write localStorage or call the save RPC directly; rely on the game's own save path and verify with returned success or fresh hydration.
+- SQL/RLS implementation remains uninspected; no RPC was executed.
