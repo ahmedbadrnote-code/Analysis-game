@@ -831,6 +831,7 @@ export function calculateCompanyFoundingValue({
     affordable,
     spendable,
     eligible: slotAvailable && affordable && founderCashflowPerSec > 0,
+    automationEligible: false,
     persistenceClass: "awaited_server_insert_with_refund"
   };
 }
