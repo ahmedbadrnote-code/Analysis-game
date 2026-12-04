@@ -94,3 +94,11 @@ Detailed report: [Analysis 008 — V7 Actual Function Definitions](../analyses/0
 - These are client-side state handlers. They do not prove authoritative backend settlement or validation for loans, gifts, steals, gems, rewards or compensation.
 - This addendum supersedes the earlier report's blanket conclusion that V7 supplied no game-handler bodies; that conclusion applied only to the first React-runtime block.
 - Artifact identity remains unproven: no new size/hash/build ID accompanied Block 2. Continue analysis only until explicit «خلصت».
+
+
+## Analysis 008 — V7 Block 3 integration findings
+- Block 3 is a top-level React component/call-site excerpt, not the six handler definitions. It demonstrates minified-name reuse across lexical scopes: Cc is an auction-buff callback, Ua an iE hook result, Lr a companies boolean, kn a financial-metrics useMemo, Sc total tax/loan drain, and Rc a profile-opening callback. This does not undo the separate Block 2 game-hook handler identification.
+- The social/community hook BE receives t.applyStealOutcome, t.applyGiftSent and t.applyIncomingInteractions through named props, connecting the Block 2 state handlers to the social layer.
+- Loan summary metrics compute loanDragPerSec = amountOwed × interestRatePerMin / 60 when an active loan is not interestFrozen; Sc adds this to idle-cash and operating-income tax per second. This is a displayed/derived metric, not proof of debt accrual.
+- Active-loan UI displays amountOwed and dueAt countdown, turns red at 30 seconds remaining, offers rescue while interest is not frozen, and calls full repayment when balance appears sufficient. UI compares balance >= amountOwed while the Block 2 handler requires balance >= ceil(amountOwed), a possible fractional-boundary mismatch.
+- Actual interest accrual into amountOwed, default/liquidation, and authoritative backend settlement remain unresolved. Continue analysis only until explicit «خلصت».
