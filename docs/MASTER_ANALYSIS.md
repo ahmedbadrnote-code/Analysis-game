@@ -506,3 +506,12 @@ Detailed report: [Analysis 041](../analyses/041-effective-click-and-auto-click-i
 - Auto-click income is level × 0.45 × max(1, base click power × global/luxury/flash/policy/starter/vault factors). It excludes hype and the passive additive term.
 - Bank freeze suppresses click and auto-click streams. A pure helper and tests were added; no live automation is enabled.
 
+
+## Analysis 042 — complete upgrade catalogue and tax model
+
+Detailed report: [Analysis 042](../analyses/042-upgrade-catalogue-and-tax-model.md).
+
+- Captured all 25 `Ft` upgrades (6 click, 8 special, 11 passive projects) in `automation/project-catalogue.mjs`.
+- Verified all 10 tax brackets and the full `Ct` formula: portfolio-ratio shields, active-investor bonus, gold allowance, policy and Tycoon VIP factors, tax discount cap/floor, idle-cash tax and operating overhead.
+- Added strict `calculateVerifiedTaxProfile` so missing or malformed observer data remains unknown rather than silently becoming zero/default.
+- No executor or live action; next work is category-specific marginal ROI, with active-click rate and session horizon required for click upgrades.
