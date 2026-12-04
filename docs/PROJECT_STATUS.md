@@ -520,3 +520,14 @@ This change fixes data-quality ambiguity only. It does not authorize actions or 
 - [x] Confirm final GitHub Actions run 47318891919 passed all 32 unit tests, source syntax checks, browser bundle build, bundle syntax and artifact upload.
 
 The scheduler still only selects a candidate and never executes it. The current observer does not establish server-authoritative state or a verified authenticated identity, so its output cannot satisfy these new gates. This is intentional: no local-cache-only action can be promoted to unattended execution.
+
+
+## Analysis 034 — transparent portfolio valuation coverage
+- [x] Add pure helpers for owned-asset market value and player-company holding value.
+- [x] Count only records with explicit finite, non-negative quantity and price; exclude invalid records from the subtotal and report incomplete coverage.
+- [x] Treat absent portfolio collections as unknown, not as valid empty collections.
+- [x] Detect arithmetic overflow and mark the corresponding valuation component incomplete.
+- [x] Display missing valuation components in the observer panel; keep the total explicitly identified as a lower-bound estimate.
+- [x] Verify GitHub Actions run 47319437155: all 36 unit tests passed; source syntax, browser bundle, bundled syntax and artifact upload passed.
+
+This is still local-save valuation, not server-authoritative net worth. The observer remains read-only, and company holdings remain incomplete unless matching company prices are available in the cache.
