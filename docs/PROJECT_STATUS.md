@@ -247,3 +247,21 @@ This continuation confirms a client-side anti-cheat eligibility gate and server-
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 The extraction headings overstate some supplied windows: player-company cap/dividend cap values, clan wars and auctions were not actually present. All conclusions remain limited to visible client code; backend enforcement is unverified.
+
+### Analysis 011 — V9 Full X-Ray Part 2 continuation: anomaly cap, company trading, clans, auctions and royal luxury
+- [x] Inspect admin anomalous-player count, visible `isAnomalous` leader exclusion, >50T EGP warning and confirmation interaction.
+- [x] Trace the company share-buy handler's quote/reservation/refund sequence and `trade_player_company_shares` RPC-first path.
+- [x] Record the RPC response fields used to synchronize available shares, price, treasury and hostile-trigger state.
+- [x] Analyze clan-war row discovery, three-minute fetch throttle, periodic/visibility refresh and local two-day fallback matchup.
+- [x] Extract the visible starter/middle/elite relic catalogue entries and their minimum bids, durations and perk fields.
+- [x] Record royal-luxury level merge normalization (1–5) and active-auction-buff field/expiry caps.
+- [x] Record achievement/daily-grand-chest claim API exposure while leaving unseen handlers unresolved.
+- [x] Append sections 27–34 to Analysis 011 and update master analysis/changelog.
+- [ ] Obtain the exact anomalous predicate and cleanup action implementation.
+- [ ] Obtain share quote/threshold helpers and `trade_player_company_shares` SQL/RLS/transaction logic.
+- [ ] Obtain clan-war scoring, battle and reward handlers.
+- [ ] Obtain complete auction catalogue, bidding/settlement flow and buff-consumption call sites.
+- [ ] Obtain royal-luxury purchase/upgrade cost and effect formulas, plus achievement/grand-chest handlers.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+This continuation adds client-side integration evidence but does not establish backend enforcement or complete game mechanics. The project remains analysis-only.
