@@ -463,8 +463,8 @@ test("hype stabilizer values its verified +2s fever duration using observed acti
   assert.equal(result.nextLevel, 2);
   assert.equal(result.additionalFeverSecondsPerHour, 12);
   assert.ok(Math.abs(result.incrementalClickValue - 110) < 1e-9);
-  assert.equal(result.marginalGrossPerHour, 2640);
-  assert.equal(result.paybackHours, 75000 / 2640);
+  assert.ok(Math.abs(result.marginalGrossPerHour - 2640) < 1e-9);
+  assert.ok(Math.abs(result.paybackHours - (75000 / 2640)) < 1e-9);
 });
 
 test("hype stabilizer fails closed without measurements and freezes during bank freeze", () => {
