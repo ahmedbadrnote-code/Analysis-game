@@ -647,3 +647,14 @@ Detailed report: [Analysis 056](../analyses/056-company-enhancement-investment-v
 - HQ/branch/executive actions remain `best_effort_hold`: their inspected database writes are detached/best-effort, so no unattended action is allowed.
 - Share-price valuation bonuses are not counted as recurring cash income.
 - - GitHub Actions run [#168](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341395655) passed all 82/82 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 057 — time-weighted company strategic decisions
+
+Detailed report: [Analysis 057](../analyses/057-company-strategic-decision-value.md).
+
+- Added source-aligned R&D, viral marketing and regional expansion decision models.
+- Integrates marginal profit across the exact active window and splits at 15-minute macro boundaries.
+- Applies source cost, Tycoon VIP discount, health effect, reserve and cooldown/active-decision guards.
+- Results remain `best_effort_hold`; no decision launch or RPC is enabled.
+- - GitHub Actions run [#172](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341747271) passed all 84/84 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
