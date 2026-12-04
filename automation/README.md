@@ -225,3 +225,8 @@ The `companyAcquisition` API exposes:
 - `rankCompanyAcquisitions(candidates, context)` — ranks verified targets by **absolute founder cashflow/hour**, then payback and price. It rejects stale/unverified targets, bankrupt companies, the current user's own company, insufficient reserve-safe cash, full company slots and missing online/identity/server/ownership evidence.
 
 The company slot cap is 3 normally / 6 with Tycoon VIP. This is a decision primitive only: the observer does not yet capture a complete market target list or verified founder cashflow for every target. It does not call `acquire_player_company`, click, debit cash or change ownership. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
+
+
+### Market-cache provenance hardening
+
+The observer now separates owned companies from cached non-owned company rows and labels the source `egp_empire_player_companies_v3` as partial coverage (the game keeps at most 80 non-owned rows in this cache). The local `ownerUid` is only a cache label, not proof of authenticated identity. This partial list is useful for candidate discovery, but it is not proof that the globally highest-yield company has been found. See Analysis 062.
