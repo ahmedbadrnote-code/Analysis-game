@@ -172,3 +172,13 @@
 - Recorded royal-luxury level normalization (1–5), active auction-buff caps (passive 60%, tax 35%, fee 40%, defense 25%) and eight-day expiry horizon.
 - Recorded achievement/daily-grand-chest claim API names only; handler bodies and reward tables are absent.
 - Detailed report: `analyses/011-egp-empire-full-xray-v9-part-1.md`, sections 27–34. Analysis-only until explicit «خلصت».
+
+
+### V10 UI GPS Map — Part 1: navigation, vault tray, markets and upgrades
+- Mapped bottom navigation and feature-gated routes for click, projects/upgrades, markets, companies and community/wealth.
+- Documented FX vs bank/loans sub-tab routing and the child component's exposed data/action props.
+- Documented player-company vs global-exchange routing and the values passed to the player-company component, without inferring missing cap/dividend formulas.
+- Recorded vault-tray visibility conditions and pending-vault/slot, boost, gem and open/start/skip/claim callback wiring.
+- Recorded conditional profile/property-market, gems and VIP header shortcuts.
+- Marked Flash Shop, upgrade catalogue/effects, tax-policy definitions/cooldown and vault callback/reward logic as absent from the supplied windows.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 35–41. Analysis-only until explicit «خلصت».
