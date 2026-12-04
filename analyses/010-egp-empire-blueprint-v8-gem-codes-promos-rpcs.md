@@ -350,3 +350,47 @@ A separate wrapper invokes `Sd(amount,'whale_daily')` and, when the returned obj
 - Confirmed: referral welcome and milestone reward calculations in the client callbacks, plus server-returned gem-balance synchronization when a numeric balance is returned.
 - Not confirmed: SQL implementation, server-authoritative referral counts, anti-fraud checks, duplicate protection, atomicity, gem debit/refund behavior, and rollback behavior when RPC calls fail.
 - No new bundle hash/build ID was provided; this follow-up must not be described as a newer deployed release.
+ 
+## 14. Additional callback details — hostile-control recovery, contract settlement and steal attempt
+
+### 14.1 Hostile takeover recovery callback
+
+A founder-only callback attempts to recover a company from a hostile holder:
+
+- Resolves the current company record from the latest company cache when available.
+- Requires a signed-in user, no company action already in progress, matching `founderId`, and a non-empty `hostileHolderId`.
+- Computes the recovery cost through helper `m_(company)`; the helper's formula is not included in this excerpt.
+- Checks local cash and deducts the cost before making the remote update.
+- Sets health to `min(100,currentHealth+10)`, clears hostile holder ID/name and hostile shares, and updates maintenance/update timestamps through `I_(companyId,...)`.
+- On success, updates the local company cache and reports that hostile profit extraction has stopped.
+- On failure, refunds the recovery cost locally, reports the failure, and releases the busy guard.
+
+This is stronger evidence of the recovery action's client workflow than the earlier UI label alone. It still does not prove the remote database transaction, server-side founder authorization or whether all fields are protected by RLS.
+
+### 14.2 Contract completion settlement callback
+
+A contract settlement fragment exposes distinct failure and success outcomes after the contract timer/action resolves:
+
+- It clears the active contract, increments completed-contract count and records the last-contract timestamp in company enhancement state.
+- It updates company health, treasury, share price and update timestamp.
+- On failure, it refunds `round(investedCapital × 0.45)` to the player, plays an error result and reports that only 45% of invested capital was recovered.
+- On success, it credits `expectedPayout` to the player, credits `treasuryReward` to company treasury and reports the configured `shareBumpPct` increase.
+
+The excerpt does not show the full probability/failure decision, the original investment debit, or the remote persistence transaction in this same window. The 45% refund is a failure-settlement rule visible in this callback, not a general loan or company liquidation rule.
+
+### 14.3 Competitive steal attempt — live chance modifier and execution sequence
+
+The profile-modal steal path adds a dynamic modifier to the previously documented base chance:
+
+- Rejects unauthenticated users, self-targeting and revenge attempts without a revenge ticket.
+- For ordinary steals, checks target-specific steal cooldown and shield expiry; revenge mode bypasses those two early checks in this visible branch.
+- Requires internet and a non-busy server state, then fetches/refreshes the target profile and rechecks the target shield for ordinary steals.
+- Computes a DDA modifier using `Pn(gameState.behaviorState.dda.stealLosses ?? 0)`; adds it to the base `Te(target)` chance, or to `Te(target)+0.25` in revenge mode, then caps the resulting chance at 0.88.
+- Uses `Math.random() < chance` to choose success. On success, chooses a random amount between the previously defined `minLoot` and `maxLoot`; on failure, uses the previously defined `failFine`.
+- Inserts a `player_interactions` row with type `steal`, attacker/target IDs and names, amount, success flag, note and public visibility.
+
+The exact DDA helper `Pn` and its scaling/meaning are not shown here. The excerpt proves a client-side chance adjustment based on prior DDA steal-loss state, but not whether the server independently recalculates or validates the outcome. The remainder of the insertion/error handling is truncated in the supplied window.
+
+### 14.4 Repeated material in this batch
+
+The stage 26–35 excerpts, crisis code-entry UI, public company creation preconditions, official compensation table, and public promo-code branch overlap material already recorded in this report or earlier analyses. They are retained as corroboration, not counted as new rules unless the source supplied a new implementation detail above.
