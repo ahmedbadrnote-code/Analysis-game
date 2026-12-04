@@ -728,3 +728,14 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept helper advisory; no hiring action, RPC or game mutation is enabled.
 - Report: `analyses/053-company-operating-and-hiring-marginal-value.md`.
 - GitHub Actions run [#158](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340256215) passed all 72/72 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 054 — company division upgrades and maintenance marginal value
+- [x] Traced exact division upgrade cost using the current division level and Tycoon VIP factor.
+- [x] Confirmed +2 health for product/marketing/efficiency and +6 for legal upgrades; level cap 50.
+- [x] Added before/after division marginal-value calculator with affordability and reserve checks.
+- [x] Traced maintenance cost, restore-to-100 effect and shared update/refund path.
+- [x] Added maintenance marginal-value calculator and already-healthy guard.
+- [x] Kept both calculators advisory and current-macro-phase-only; no action or RPC is enabled.
+- Report: `analyses/054-company-division-and-maintenance-marginal-value.md`.
+- GitHub Actions run [#162](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340715649) passed all 77/77 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
