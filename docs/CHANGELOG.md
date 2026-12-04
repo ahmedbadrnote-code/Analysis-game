@@ -15,3 +15,16 @@
 
 ## Cross-version caution
 - V4's larger reported size is a meaningful artifact difference, but without a hash, version identifier, or full raw bundle it is not sufficient to prove a new deployed build.
+
+
+## Analysis 005 — EGP Empire Blueprint V5 (Steal, Gifts, Loans, Royal & Stages 26–35)
+- Date: 2026-12-04.
+- Reported size: 1,725.8 KB, same as V4; no hash/build ID proves a separate deployment.
+- Added steal chance formula, loot bounds/failure fine, steal gates and interaction side effects; unresolved $m, CE, Hx and server enforcement.
+- Added economic espionage fee/scout timing (+6 percentage points for 10 minutes) and gift validation (1,000 EGP minimum, 10-minute repeat block, 20-minute shield success message); authoritative transfer remains unverified.
+- Captured three static loan products and terms: starter 5%/min, expansion 8%/min, sovereign 12%/min; actual loan lifecycle and rescue implementation still missing.
+- Completed wealth stages 26–35 and ordered gate algorithm; stage 35 threshold 1e93, 75 profitable trades and 15 luxury items.
+- Added card tier 9 Imperial Black (15T, 22% cashback, 18,000g).
+- Captured gi=1e300, save-owner key and FNV-like/Base64 helpers; not cryptographic proof.
+- Detailed report: analyses/005-egp-empire-blueprint-v5.md.
+- Next baseline: Analysis 005; analysis-only until explicit «خلصت».
