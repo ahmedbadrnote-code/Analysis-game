@@ -816,3 +816,15 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - The decision scheduler has an explicit `localOnlyMode` that rejects online/authenticated/server-confirmed actions and requires visible page, verified local game state, valid local-save structure, no modal/busy state, and candidate-level safety checks.
 - GitHub Actions run [47349634809](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47349634809) passed 97/97 unit tests, source syntax checks, browser bundle build, bundled syntax check and artifact upload.
 - Current implementation remains monitor/planning only. No live game action executor is enabled, and `main` has not been changed or merged.
+
+
+## Analysis 061 — common growth-candidate ranking
+- [x] Added strict normalization to expected net EGP/hour with explicit confidence and source verification.
+- [x] Added reserve affordability, payback horizon, cooldown and risk gates.
+- [x] Prevented local-only mode from accepting online/social actions.
+- [x] Required explicit online, identity and settlement evidence for online-dependent candidates.
+- [x] Prevented social per-attempt EV from being treated as recurring hourly income without measured event frequency.
+- [x] Exported the ranking API through the browser bundle entry point.
+- [ ] Run CI and inspect test/build logs before marking this stage verified.
+- Report: `analyses/061-common-growth-candidate-ranking.md`.
+- No executor, game mutation, RPC, purchase or social transaction was added.
