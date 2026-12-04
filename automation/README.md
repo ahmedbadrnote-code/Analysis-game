@@ -57,3 +57,6 @@ Latest verified build: GitHub Actions run `47319691278` passed all 37 unit tests
 The observer reads only the local save and local caches. It cannot verify the current authenticated Supabase identity, cloud hydration status or server durability. The game's local owner UID marker is not an identity credential. The normal awaited cloud-save RPC has a response/error path; the page-hide keepalive request is fire-and-forget and must not be counted as a confirmed save. Daily streak gem credit uses a separate authenticated server RPC.
 
 Accordingly, the current observer cannot satisfy the decision scheduler's identity or persistence trust gates. It remains read-only; no claim, purchase, trade or RPC execution is enabled. See [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md).
+
+
+Latest verified build: GitHub Actions run `47320471009` passed all 37 tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. The observer explicitly labels local-save presence separately from unverified identity/cloud persistence.
