@@ -250,3 +250,14 @@ Detailed report: [Analysis 013 — Main Bundle Lazy-Chunk Inventory](../analyses
 - Exact filenames and initial filename-based classifications are in Analysis 013. These classifications are leads, not verified behavior.
 - Important: this is a repository-artifact inventory, not confirmation of the current live deployment. The active script URL and current dependency hashes still need browser-side verification.
 - No game actions, local-storage writes, RPCs or automation were executed. Continue analysis only until explicit «خلصت».
+
+
+## Live extraction audit — Analysis 014
+Detailed report: [Analysis 014 — Live Extraction Audit and URL Fix](../analyses/014-live-extraction-audit-and-url-fix.md).
+
+- The uploaded extraction's main bundle is an exact 1,395,736-character match for the already stored `index-BklVzDTD.js`; it is not a new main-bundle version.
+- The 22 supposed chunk bodies are invalid: each is the same 6,880-byte HTML page with the same SHA-256, returned by the site's SPA fallback.
+- Root cause: the extraction script prepended `assets/` to a main URL already inside `/assets/`, generating `/assets/assets/<chunk>`.
+- Correct URL construction: `new URL(name, mainUrl)`.
+- Earlier core-engine findings remain valid; only this failed chunk-download attempt is rejected. Actual chunk implementations remain uninspected.
+
