@@ -164,3 +164,10 @@ The read-only `company` API exposes `calculateCompanyMacroPhase`, `calculateComp
 The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMarginalValue` and `calculateCompanyMaintenanceMarginalValue`. Division cost follows the current-level exponent and VIP factor; legal adds 6 health while other divisions add 2. Maintenance cost follows the source formula and restores health to 100. Both compare before/after current-phase operating profit, preserve the cash reserve, and remain advisory only. See [Analysis 054](../analyses/054-company-division-and-maintenance-marginal-value.md).
 
 - Verified in CI run #162: 77/77 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company dividend policy cashflow — Analysis 055
+
+`company.calculateCompanyFounderDividendPolicy` compares the three source policies (growth 42%/16%, balanced 56%/24%, generous 70%/32%) using explicit net profit and founder share inputs. It calculates founder direct payout plus the separately capped share-dividend component. This is cashflow-only: retained treasury, future valuation and long-term reinvestment are not modeled. The policy mutation remains disabled because the visible persistence path is best-effort. See [Analysis 055](../analyses/055-company-dividend-policy-cashflow.md).
+
+- Verified in CI run #165: 80/80 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
