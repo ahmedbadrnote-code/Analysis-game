@@ -54,3 +54,23 @@
 
 ## Next action
 Wait for the next source file. Continue analysis and update the repository after each submission. Do not begin automation until the user explicitly says **"خلصت"**.
+
+
+## Analysis 003 received — V3
+- [x] Receive V3 targeted endgame/arbitrage extraction.
+- [x] Compare V3 against Analysis 002; distinguish static code from live snapshot.
+- [x] Record market engines, tax shield, company financials, bank callbacks, crisis catalogue and click upgrades.
+- [x] Create analyses/003-egp-empire-blueprint-v3.md.
+- [x] Update master analysis, changelog and project status.
+- [ ] Receive next source file and compare against Analysis 003.
+- [ ] Continue analysis only; wait for explicit **"خلصت"** before any automation design or implementation.
+
+### File 003
+- Report: analyses/003-egp-empire-blueprint-v3.md
+- Same reported asset size (1,699.3 KB); not proven to be a newer build.
+- V3 is a targeted extraction plus runtime snapshot, not the complete bundle.
+- New confirmed areas: PE/partial IE market engines, L1 tax formula, Gx/Pn company finance, executive table, bank callback surface, nine crisis types, click upgrade catalogue.
+- Remaining critical unknowns: nl tax brackets, Fs cap, loan terms, IE call sites, final four crisis mechanics, contract resolution, main click/auto-click behavior and server authority.
+
+### Important V3 evidence note
+- Live account data is not a static game constant. In particular, live tender riskPct=5 must not replace static baseRiskPct=36; the modifier path is not yet proven.
