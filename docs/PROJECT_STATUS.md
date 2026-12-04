@@ -825,6 +825,8 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Required explicit online, identity and settlement evidence for online-dependent candidates.
 - [x] Prevented social per-attempt EV from being treated as recurring hourly income without measured event frequency.
 - [x] Exported the ranking API through the browser bundle entry point.
-- [ ] Run CI and inspect test/build logs before marking this stage verified.
+- [x] GitHub Actions run [#47350264518](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47350264518) passed 105/105 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - Report: `analyses/061-common-growth-candidate-ranking.md`.
 - No executor, game mutation, RPC, purchase or social transaction was added.
+
+- Follow-up hardening: local-only candidates must explicitly declare `requiresInternet: false`, `requiresAuth: false`, and `requiresServerConfirm: false`; omitted dependency declarations fail closed.
