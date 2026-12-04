@@ -30,3 +30,23 @@ Preserve chronology; add entries rather than erasing prior findings.
 
 ## Cross-version caution
 - Both supplied blueprints report the same 1,699.3 KB size and same source asset. Do not call V2 a newer compiled build without hash/version evidence. Its main value is broader extraction and live-state coverage.
+
+
+## Analysis 003 — EGP Empire Blueprint V3 (Endgame & Arbitrage Scan)
+- Date: 2026-12-04
+- Reported size remains 1,699.3 KB; no hash/build identifier proves a newer compiled release.
+- Evidence: targeted minified excerpts plus live personal economy snapshot; not full raw bundle.
+- Market: PE phase/risk/drift/volatility/mean-reversion/clamp logic; partial separate IE event-driven engine; complete visible fallback bounds/fees/volatility/initial phases for six generic assets. V1 fallback prices confirmed.
+- Tax: L1 idle-cash and operating overhead formula; investment shield thresholds 18/35/55/75% with discounts 8/18/28/38%; investor bonuses 4/8/12%; gold allowance bonus 45%; VIP .85; extra discount cap45%; multiplier floor .28; overhead cap58%.
+- Policies: aggressive 1.15/1.12/1.32 click/passive/tax; tax_shelter .85/.98/.80.
+- Companies: full CFO/CTO/CMO benefit rows; Gx company revenue/payroll/profit floor/cap, market cap, P/E, dividend yield and rating formula; helper cost formulas and partial contract calculation.
+- Bank: confirmed bank tab callback surface for take/repay/rescue loan and tax notices; terms/handler logic unknown.
+- Crises: nine types identified; detailed partial mechanics for cyber code breach, liquidity freeze, market flash crash, server blackout and fake invoice hunt.
+- Click upgrades: click_imperial_desk, smart auto-clicker, critical clicks and hype stabilizer; fee reducer/radar reconfirmed.
+- Snapshot values (balance, holdings, company state, contract risk 5%) are runtime-only. Static tender risk remains 36% in V2; exact effective-risk reduction not proven.
+- Additional state normalization bounds for auction buffs and royal luxury levels.
+- Detailed report: analyses/003-egp-empire-blueprint-v3.md
+- Next baseline: Analysis 003; preserve earlier reports.
+
+## Cross-version caution
+- V1, V2 and V3 all report the same 1,699.3 KB asset. No bundle hash or build ID was supplied. Treat V2/V3 as broader extractions and live-state captures unless version evidence proves otherwise.
