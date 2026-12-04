@@ -378,3 +378,14 @@ Detailed report: [Analysis 024](../analyses/024-markets-and-dividend-economics.m
 - One stock ticker is capped at 25% of net worth; each buy call is capped at 25% of cash. Buy/sell fees are applied, and only realized positive profit adds to totalEarned.
 - Added pure helpers for fee-adjusted dividend payback and round-trip fee break-even, with unit tests.
 - Dividend holdings are a priority candidate; short-term speculation and BTC/APEX are disabled by default until risk-adjusted results are demonstrated.
+
+
+## Analysis 025 — free vault economics
+
+Detailed report: [Analysis 025](../analyses/025-free-vault-economics.md).
+
+- Eligible clicks generate a free vault every 500 progress clicks; a starter rare vault is granted once. Pending queue max is six; three timed slots can hold additional vaults.
+- Vault reward base value uses click value, passive income and net worth. Common/rare/epic/legendary multipliers range from 0.9–1.25× to 6.5–8×; higher tiers also grant gems, gold and temporary income boosts.
+- Free pending vaults and completed free slots are priority rewards. Gem-paid instant skips and flash-shop offers are disabled by default.
+- The minigame uses random rarity upgrades and a dry-streak helper; exact dry-streak mapping remains unresolved. Open through normal UI, never call resolver with a chosen rarity.
+- Main click handler rejects taps after 14 events in its rolling one-second window; automation must use conservative genuine UI interactions, not fabricated trusted events.
