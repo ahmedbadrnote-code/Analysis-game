@@ -540,8 +540,8 @@ test("fee reducer respects crisis-radar VIP floor, max level, affordability and 
     crisisRadarVip: true, expectedBaseTradingFeesPerHour: 1000 };
   const floor = calculateFeeReducerMarginalValue(base);
   assert.equal(floor.canUpgrade, true);
-  assert.equal(floor.currentFeeMultiplier, 0.4);
-  assert.equal(floor.nextFeeMultiplier, 0.3);
+  assert.ok(Math.abs(floor.currentFeeMultiplier - 0.4) < 1e-9);
+  assert.ok(Math.abs(floor.nextFeeMultiplier - 0.3) < 1e-9);
   const maxed = calculateFeeReducerMarginalValue({ ...base, currentLevel: 5 });
   assert.equal(maxed.canUpgrade, false);
   const noVolume = calculateFeeReducerMarginalValue({ ...base, currentLevel: 0, expectedBaseTradingFeesPerHour: 0 });
