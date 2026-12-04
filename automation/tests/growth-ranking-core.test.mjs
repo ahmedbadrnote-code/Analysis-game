@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeGrowthCandidate, rankGrowthCandidates } from "../growth-ranking-core.mjs";
+
+const local = {
+  id: "project_a", category: "passive_project", localOnly: true,
+  verified: true, preconditionsMet: true, risk: "low",
+  cost: 100, expectedNetValuePerHour: 50, confidence: 0.9
+};
+
+test("ranks candidates by confidence-adjusted net EGP per hour", () => {
+  const result = rankGrowthCandidates([
+    { ...local, id: "slower", expectedNetValuePerHour: 40 },
+    { ...local, id: "faster", expectedNetValuePerHour: 60, confidence: 0.8 }
+  ], { localOnlyMode: true, balance: 1000, reserve: 100, maxRisk: "low", horizonHours: 24, nowMs: 1000 });
+  assert.equal(result.best.id, "faster");
+  assert.equal(result.count, 2);
+  assert.equal(result.executionEnabled, false);
+});
+
+test("rejects missing confidence, unverified and excluded candidates", () => {
+  assert.equal(normalizeGrowthCandidate({ ...local, confidence: undefined }, { balance: 1000 }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, verified: false, confidence: 1 }, { balance: 1000 }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, excluded: true }, { balance: 1000 }), null);
+});
+
+test("local-only mode rejects social and server-dependent actions", () => {
+  assert.equal(normalizeGrowthCandidate({
+    ...local, localOnly: false, requiresInternet: true
+  }, { localOnlyMode: true, balance: 1000, nowMs: 1000 }), null);
+  assert.equal(normalizeGrowthCandidate({
+    ...local, requiresServerConfirm: true
+  }, { localOnlyMode: true, balance: 1000, nowMs: 1000 }), null);
+});
+
+test("online mode requires the relevant network, identity and settlement evidence", () => {
+  const online = { ...local, localOnly: false, requiresInternet: true, requiresAuth: true, requiresServerConfirm: true };
+  assert.equal(normalizeGrowthCandidate(online, { balance: 1000, online: true, nowMs: 1000 }), null);
+  assert.ok(normalizeGrowthCandidate(online, {
+    balance: 1000, online: true, identityVerified: true,
+    serverConfirmationAvailable: true, nowMs: 1000
+  }));
+});
+
+test("enforces reserve, payback horizon, cooldown and risk ceiling", () => {
+  assert.equal(normalizeGrowthCandidate({ ...local, cost: 950 }, {
+    localOnlyMode: true, balance: 1000, reserve: 100, nowMs: 1000
+  }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, cost: 2000 }, {
+    localOnlyMode: true, balance: 5000, horizonHours: 24, nowMs: 1000
+  }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, cooldownUntilMs: 1001 }, {
+    localOnlyMode: true, balance: 1000, nowMs: 1000
+  }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, risk: "high" }, {
+    localOnlyMode: true, balance: 1000, maxRisk: "low", nowMs: 1000
+  }), null);
+});
+
+test("rejects malformed and non-positive normalized values", () => {
+  assert.equal(normalizeGrowthCandidate({ ...local, expectedNetValuePerHour: "unknown" }, {
+    localOnlyMode: true, balance: 1000, nowMs: 1000
+  }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, confidence: 1.1 }, {
+    localOnlyMode: true, balance: 1000, nowMs: 1000
+  }), null);
+  assert.equal(normalizeGrowthCandidate({ ...local, expectedNetValuePerHour: 0 }, {
+    localOnlyMode: true, balance: 1000, nowMs: 1000
+  }), null);
+});
+
+test("social opportunity rate is never inferred by the ranker", () => {
+  const perEventOnly = { ...local, category: "social_robbery", expectedNetValuePerEvent: 500 };
+  assert.equal(normalizeGrowthCandidate(perEventOnly, {
+    localOnlyMode: false, online: true, identityVerified: true,
+    serverConfirmationAvailable: true, balance: 1000, nowMs: 1000
+  }), null);
+});
