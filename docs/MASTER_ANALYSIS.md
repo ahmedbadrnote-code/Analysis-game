@@ -464,3 +464,14 @@ Detailed report: [Analysis 037](../analyses/037-observer-missing-save-fields-har
 - Missing daily reward data no longer crashes streak-day reading.
 - Missing vault arrays and Whale Pass expiry remain unknown instead of being displayed as zero/expired.
 - CI run `47320827754` passed source syntax, 37 unit tests, browser bundle build, bundled syntax and artifact upload. A live incomplete-save fixture is still pending.
+
+
+## Analysis 038 — passive income engine
+
+Detailed report: [Analysis 038](../analyses/038-passive-income-engine-audit.md).
+
+- Project income is multiplied by passive synergy; stock dividends and external player-company dividends are added afterward and are not multiplied by project synergy.
+- Base passive income then receives global, Whale Pass, luxury/auction, financial-policy, active-investor, stage and vault factors. Bank freeze suppresses passive and auto-click income.
+- Auto-clicker income is added separately and follows a distinct click multiplier chain.
+- Operating overhead is calculated from the pre-policy passive base; idle-cash tax and loan interest are separate drains.
+- Added pure `calculateEffectivePassiveIncome` and unit tests. It is not yet connected to live decision authorization because the observer does not yet provide every multiplier with verified freshness/provenance.
