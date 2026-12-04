@@ -956,3 +956,108 @@ Still missing or incomplete:
 - Contract success/failure and treasury/share-price settlement implementation.
 
 Continue analysis only. Do not design or implement automation until the user explicitly says «خلصت».
+
+
+## V12 — Card ranks, cashback tiers and Power Fantasy X-Ray
+
+### 60. Net-worth card-rank catalogue (Yt) and rank-progress helper (Xt)
+
+The supplied V12 excerpt exposes 17 net-worth ranks. The thresholds below are literal JavaScript values converted to ordinary decimal notation:
+
+| Rank ID | Display title | Minimum net worth (EGP) |
+|---|---|---:|
+| r1 | مستثمر مبتدئ | 0 |
+| r2 | تاجر سوق طموح | 50,000 |
+| r3 | رجل أعمال صاعد | 500,000 |
+| r4 | مليونير عصامي | 5,000,000 |
+| r5 | حوت البورصة المصرية | 50,000,000 |
+| r6 | قطب الشركات الكبرى | 500,000,000 |
+| r7 | ملياردير استراتيجي | 5,000,000,000 |
+| r8 | إمبراطور الجنيه | 50,000,000,000 |
+| r9 | زعيم الأسواق العالمية | 500,000,000,000 |
+| r10 | سلطان التريليونات | 2,500,000,000,000 |
+| r11 | أسطورة الثروة الخالدة | 15,000,000,000,000 |
+| r12 | إمبراطور الكوادريليون | 1,000,000,000,000,000 |
+| r13 | ملك الكوينتيليونات | 1,000,000,000,000,000,000 |
+| r14 | سيد الأوكتيليون | 1e27 |
+| r15 | قيصر الديسيليون | 1e33 |
+| r16 | كاسر حاجز الفيجينتيليون | 1e63 |
+| r17 | سيد التريجينتيليون الخالد | 1e93 |
+
+Each row also carries a badge emoji and a Tailwind color-class string. Those are presentation metadata, not rank requirements.
+
+The visible `Xt(netWorth)` helper scans the array from highest rank downward and chooses the last rank whose minimum is not above the supplied net worth. It returns:
+- `current`: selected rank;
+- `next`: next rank, or null at the top;
+- `progressPct`: clamped linear progress between current and next thresholds, or 100 at the top.
+
+This is a net-worth rank ladder, separate from the `Ot` stage progression and separate from the `Mt` bank-card tier catalogue. The same short helper name `Xt` should always be interpreted within its enclosing scope; do not conflate it with similarly named state/functions elsewhere in the bundle.
+
+### 61. Bank-card tier catalogue (Mt): visible levels and cashback rates
+
+The supplied `Mt` array visibly begins at level 0 and continues through a partial level 8 row:
+
+| Level | Arabic name | English label | Net-worth threshold (EGP) | Cashback rate | Required gold |
+|---:|---|---|---:|---:|---:|
+| 0 | كلاسيك ميزة | Classic Meeza | 0 | 0% | 1 g |
+| 1 | البرونزية | Bronze Plus | 85,000 | 1% | 3 g |
+| 2 | الذهبية | Gold | 750,000 | 2.5% | 10 g |
+| 3 | البلاتينية | Platinum | 18,000,000 | 4.5% | 30 g |
+| 4 | تيتانيوم | Titanium | 450,000,000 | 7% | 120 g |
+| 5 | وورلد إيليت | World Elite | 10,000,000,000 | 10% | 400 g |
+| 6 | رويال ماسية | Royal Diamond | 110,000,000,000 | 13% | 1,200 g |
+| 7 | السيادية الزمردية | Sovereign Emerald | 750,000,000,000 | 16% | 3,200 g |
+| 8 | النيل الإمبراطورية | Nile Imperial | 3,200,000,000,000 | Not visible | Not visible |
+
+The level 8 excerpt is cut off immediately after its threshold and cashback field begins. Its cashback value, gold requirement, styling fields and any later levels cannot be recovered from this window. Do not extrapolate a rate from the preceding tier increments.
+
+Each complete visible tier also defines gradient, border, accent-text, sheen-opacity and dark-shell presentation properties. The catalogue establishes configured cashback rates and gold requirements; this excerpt does not show the gameplay purchase transaction, eligibility enforcement, cashback accrual base, exclusions, payout timing, cap or server-side credit path. Therefore the rates must not yet be described as a verified effective return on every transaction.
+
+### 62. Stage progression helper recovered in V12 (kt, At and jt)
+
+The V12 extraction includes more of the stage helper than the earlier V11 excerpt:
+
+- `kt(stage, stats)` returns `{met:true, unmetLabels:[]}` when the stage has no `extraRequirements` or the stats argument is absent.
+- The visible checks compare `profitableTradesCount` against `minProfitableTrades`, and `luxuryOwnedCount` against `minLuxuryOwned`. Missing counters default to zero in the displayed unmet labels.
+- The supplied function is truncated immediately after the beginning of the `minCompaniesOwned` condition. The remainder of the requirements list and the complete return path are not present here.
+
+The visible `At(wealth, stats)` resolver walks the `Ot` stage array in ascending order. It stops when wealth is below a stage threshold or when `kt(stage, stats).met` is false; the last stage passed becomes `current`, and the next array row becomes `next`. It returns a clamped progress percentage toward the next threshold and `nextUnmetRequirements` from the next stage's helper result. `jt(wealth, stats)` returns the current stage's `themeIndex`.
+
+This confirms that stage progression is gated by both wealth and additional requirements, not by wealth alone. Because the helper body and source array are incomplete in the supplied window, the full list of requirement types and behavior at edge cases remain unresolved. This also gives a concrete implementation detail for the V11 rows 16–35 without filling in the missing stages 1–15.
+
+### 63. Card-rank UI and Power Fantasy / vault-tray integration
+
+The V12 UI excerpts show two distinct rank-display contexts:
+
+- A bank-card header renders a next-stage/next-rank progress label and bar. When a separate stage object is available, the display uses its name/threshold; otherwise it falls back to the next net-worth rank from the rank helper. The card header also displays a theme name and a card-number-like static text string. This is UI composition only and does not establish card issuance, account identity or payment-network behavior.
+- A separate “celebrities” profile/ranking panel renders the current and next entries from the net-worth rank helper, the current wealth display, a progress percentage/bar, and a copy-to-share action. It also shows list filters for all/next/passed entries. This is a presentation of rank state, not a second rank formula.
+
+The Power Fantasy evidence is limited to state and UI integration:
+- The game API exposes a `powerFantasy` state object and the vault tray receives `powerFantasyRemainingSec`.
+- The parent passes remaining time only when `powerFantasy.active` is true; otherwise it passes zero.
+- The vault-tray component displays the label “انطلاقة صاروخية ×1.5” while the remaining-time value is positive.
+- The same tray receives vault-boost remaining time and multiplier separately. These are distinct UI inputs and should not be merged into one multiplier without the underlying calculation.
+- The API object also exposes `vaultClicksTarget: 500`, plus vault reward/start/claim/skip callbacks. This establishes a visible target value and action surface, not the complete Power Fantasy activation condition or its reward.
+- The card-crack SVG fragment varies its crack paths/markings based on a numeric level and a separate boolean. This is visual-state logic; it does not establish a gameplay damage or reward formula.
+
+No Power Fantasy activation handler, duration formula, click accumulation logic, reward calculation, stacking order with vault boost, or persistence/server authority is included in this excerpt. Likewise, the cashback catalogue is not connected here to a visible transaction settlement handler.
+
+### V12 confirmed findings and unresolved items
+
+Confirmed:
+- A 17-rank net-worth ladder from zero through 1e93 EGP, with a descending threshold lookup and linear progress display.
+- A separate bank-card catalogue with complete visible levels 0–7 and a partial level 8; cashback rises from 0% to 16% across the complete visible tiers.
+- Card tiers require both net-worth thresholds and stated gold quantities in the visible catalogue.
+- Stage progression checks wealth and extra requirements; profitable-trade and luxury-owned checks are visible, and a company-ownership check begins in the truncated helper.
+- The vault tray receives Power Fantasy remaining time, displays a ×1.5 label while active, and receives vault boost as a separate input.
+- The game API exposes a 500-click vault target and the relevant vault action callbacks.
+
+Unresolved:
+- Cashback calculation base, eligible transaction types, caps, accrual/credit timing, tier acquisition/upgrade transaction and backend enforcement.
+- The complete level 8 bank-card row and any levels after it.
+- Complete stage requirements helper, including the full company condition and any later checks; stages 1–15 remain absent from the V11/V12 excerpts.
+- Power Fantasy activation/expiry logic, exact click target relationship, duration, reward, stacking and persistence.
+- Whether the ×1.5 Power Fantasy display affects clicks, passive income, vault rewards or another subsystem.
+- Full vault reward resolution and authoritative server-side handling.
+
+Continue source analysis only. Do not begin automation design or implementation until the user explicitly says «خلصت».
