@@ -192,3 +192,10 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 `company.calculateCompanyContractExpectedValue` models the three verified corporate contracts, including eligibility, VIP capital factor, executive/legal/health/macro risk, success payout, 45% failure refund, treasury reward and founder-equity mark-to-market effect. Cash, treasury and equity results are reported separately. Contract start is local-only and claim settlement is client-random/best-effort, so the result is explicitly `automationEligible: false`. See [Analysis 058](../analyses/058-company-contract-expected-value.md).
 
 - Verified in CI run #176: 87/87 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company founding value — Analysis 059
+
+`company.calculateCompanyFoundingValue` compares all five founding sectors using source costs, Tycoon VIP discount, 3/6 ownership caps, initial treasury, 5-person staffing, initial persisted revenue, share price and founder cashflow. It distinguishes base persisted revenue from current-macro operating profit. The actual founder callback awaits the server insert and refunds on failure, but this calculator remains advisory until trusted runtime identity, balance, ownership and freshness gates exist. See [Analysis 059](../analyses/059-company-founding-value.md).
+
+- Verified in CI run #183: 90/90 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
