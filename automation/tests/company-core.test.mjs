@@ -6,7 +6,8 @@ import {
   calculateCompanyOperatingSnapshot,
   calculateCompanyHiringMarginalValue,
   calculateCompanyDivisionUpgradeMarginalValue,
-  calculateCompanyMaintenanceMarginalValue
+  calculateCompanyMaintenanceMarginalValue,
+  calculateCompanyFounderDividendPolicy
 } from "../company-core.mjs";
 
 const baseCompany = {
@@ -237,4 +238,44 @@ test("maintenance is not recommended for an already healthy company or without r
   });
   assert.equal(shortfall.affordable, false);
   assert.equal(shortfall.eligible, false);
+});
+
+
+test("company founder dividend policies compare direct payout and capped share dividend cashflow", () => {
+  const result = calculateCompanyFounderDividendPolicy({
+    companyProfitPerSec: 1_000,
+    founderShares: 6_000,
+    totalShares: 10_000,
+    currentPolicy: "balanced"
+  });
+  assert.ok(result);
+  assert.equal(result.founderShareRatio, 0.4);
+  const growth = result.scenarios.find(item => item.policy === "growth");
+  const balanced = result.scenarios.find(item => item.policy === "balanced");
+  const generous = result.scenarios.find(item => item.policy === "generous");
+  assert.equal(growth.directFounderPayoutPerSec, 420);
+  assert.equal(growth.founderShareDividendPerSec, 64);
+  assert.equal(balanced.totalFounderCashflowPerSec, 656);
+  assert.equal(generous.totalFounderCashflowPerSec, 828);
+  assert.equal(generous.deltaVsCurrentPerSec, 172);
+});
+
+test("hostile control reduces direct founder payout but not the share-dividend calculation", () => {
+  const normal = calculateCompanyFounderDividendPolicy({
+    companyProfitPerSec: 1_000, founderShares: 2_000, totalShares: 10_000
+  });
+  const hostile = calculateCompanyFounderDividendPolicy({
+    companyProfitPerSec: 1_000, founderShares: 2_000, totalShares: 10_000,
+    hostileControl: true
+  });
+  const normalBalanced = normal.scenarios.find(item => item.policy === "balanced");
+  const hostileBalanced = hostile.scenarios.find(item => item.policy === "balanced");
+  assert.equal(hostileBalanced.directFounderPayoutPerSec, normalBalanced.directFounderPayoutPerSec * 0.7);
+  assert.equal(hostileBalanced.founderShareDividendPerSec, normalBalanced.founderShareDividendPerSec);
+});
+
+test("company dividend policy rejects incomplete ownership and profit inputs", () => {
+  assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: null, founderShares: 1, totalShares: 100 }), null);
+  assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: 1, founderShares: 101, totalShares: 100 }), null);
+  assert.equal(calculateCompanyFounderDividendPolicy({ companyProfitPerSec: 1, founderShares: 1, totalShares: 100, currentPolicy: "invalid" }), null);
 });
