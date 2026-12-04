@@ -68,3 +68,13 @@
 - No new loan, repayment, rescue, steal, gift or incoming-interaction implementation was verified.
 - Detailed report: analyses/008-egp-empire-blueprint-v7-actual-functions.md.
 - Next baseline: Analysis 008; analysis-only until explicit «خلصت».
+
+
+## Analysis 008 — V7 Block 2 addendum
+- Received a second source window for the same V7 extraction; no new bundle size/hash/build ID was supplied.
+- Corrected the first-block-only false-positive finding: the React runtime block remains a false positive, but Block 2 contains the actual game-hook callback assignments for applyStealOutcome, applyGiftSent, applyIncomingInteractions, takeBankLoan, repayBankLoan and rescueActiveLoanWithGems.
+- Loan creation: principal is net-worth-based and tier-bounded; origination fee is withheld from cash proceeds while amountOwed starts at full principal. Repayment is full-only and starts a five-minute reborrow cooldown.
+- Gem rescue spends Na.LOAN_RESCUE, freezes interest via interestFrozen and extends dueAt by four minutes; actual gem cost and interest/default implementation remain unresolved.
+- Sender gift application grants a 20-minute shield. Incoming gift/steal reconciliation, including 5%-of-running-cash steal loss cap and 75% Royal Vault reduction, is now visible client-side; server authority remains unproven.
+- Added wheel prize effects, royal-luxury buy/upgrade flow (level cap 5), chest/mission local dedupe, whale-pass/referral rewards and official-compensation local application.
+- Detailed addendum: analyses/008-egp-empire-blueprint-v7-actual-functions.md. Continue analysis only until explicit «خلصت».
