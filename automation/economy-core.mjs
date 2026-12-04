@@ -629,3 +629,60 @@ export function calculateProjectMarginalNetIncome({
     paybackSeconds: marginalNetPerSec > 0 ? Number(cost) / marginalNetPerSec : Infinity,
     bankFrozen: false };
 }
+
+
+/** Estimates gross active-session value of one click-upgrade level; idle-cash tax is not forecast. */
+export function calculateClickUpgradeMarginalValue({
+  baseClickPower,
+  basePassivePerSec,
+  clickBonus,
+  manualClicksPerSec,
+  autoClickerLevel = 0,
+  globalIncomeMultiplier = 1,
+  hypeMultiplier = 1,
+  luxuryClickFactor = 1,
+  flashEventClickMultiplier = 1,
+  policyClickMultiplier = 1,
+  starterClickMultiplier = 1,
+  vaultBoostMultiplier = 1,
+  sessionSeconds,
+  bankFrozen = false
+} = {}) {
+  const required = { baseClickPower, basePassivePerSec, clickBonus, manualClicksPerSec, autoClickerLevel, sessionSeconds };
+  for (const [key, value] of Object.entries(required)) {
+    if (value === null || value === undefined || (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  if (Number(clickBonus) <= 0 || !Number.isInteger(Number(autoClickerLevel))) {
+    return { valid: false, reason: "invalid_upgrade_or_auto_clicker_level" };
+  }
+  const factors = { globalIncomeMultiplier, hypeMultiplier, luxuryClickFactor,
+    flashEventClickMultiplier, policyClickMultiplier, starterClickMultiplier, vaultBoostMultiplier };
+  for (const [key, value] of Object.entries(factors)) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "invalid_" + key };
+    }
+  }
+  const clickFactors = Number(globalIncomeMultiplier) * Number(luxuryClickFactor) *
+    Number(flashEventClickMultiplier) * Number(policyClickMultiplier) *
+    Number(starterClickMultiplier) * Number(vaultBoostMultiplier);
+  const currentClick = bankFrozen ? 0 : Math.max(1,
+    (Number(baseClickPower) + Number(basePassivePerSec) * 0.0012) * clickFactors * Number(hypeMultiplier));
+  const nextClick = bankFrozen ? 0 : Math.max(1,
+    (Number(baseClickPower) + Number(clickBonus) + Number(basePassivePerSec) * 0.0012) * clickFactors * Number(hypeMultiplier));
+  const currentAutoFactor = Math.max(1, Number(baseClickPower) * clickFactors);
+  const nextAutoFactor = Math.max(1, (Number(baseClickPower) + Number(clickBonus)) * clickFactors);
+  const marginalClickValue = nextClick - currentClick;
+  const marginalAutoClickPerSec = bankFrozen ? 0 : Number(autoClickerLevel) * 0.45 * (nextAutoFactor - currentAutoFactor);
+  const manualGrossPerSec = bankFrozen ? 0 : marginalClickValue * Number(manualClicksPerSec);
+  const marginalGrossPerSec = manualGrossPerSec + marginalAutoClickPerSec;
+  const sessionValue = marginalGrossPerSec * Number(sessionSeconds);
+  if (![marginalClickValue, marginalAutoClickPerSec, marginalGrossPerSec, sessionValue].every(Number.isFinite)) {
+    return { valid: false, reason: "click_upgrade_value_overflow" };
+  }
+  return { valid: true, marginalClickValue, marginalAutoClickPerSec, manualGrossPerSec,
+    marginalGrossPerSec, sessionSeconds: Number(sessionSeconds), sessionValue,
+    bankFrozen: !!bankFrozen, note: "gross active-session estimate; idle-cash tax and future boost expiry are not forecast" };
+}
