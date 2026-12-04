@@ -77,3 +77,20 @@ test("overflowing market values are excluded and mark coverage incomplete", asyn
     [{ companyId: "alpha", sharePrice: 2 }]
   ), { value: 0, complete: false, itemCount: 0, invalidCount: 1 });
 });
+
+test("daily reward eligibility distinguishes available, claimed and malformed state", async () => {
+  const { getDailyRewardAvailability } = await import("../observer-core.mjs");
+  const today = "2026-12-04";
+  assert.deepEqual(getDailyRewardAvailability({
+    lastClaimDayKey: "", lastWheelSpinDayKey: ""
+  }, today), { valid: true, dailyClaimAvailable: true, wheelAvailable: true });
+  assert.deepEqual(getDailyRewardAvailability({
+    lastClaimDayKey: today, lastWheelSpinDayKey: "2026-12-03"
+  }, today), { valid: true, dailyClaimAvailable: false, wheelAvailable: true });
+  assert.deepEqual(getDailyRewardAvailability({
+    lastClaimDayKey: null, lastWheelSpinDayKey: ""
+  }, today), { valid: false, dailyClaimAvailable: null, wheelAvailable: null });
+  assert.deepEqual(getDailyRewardAvailability(undefined, today), {
+    valid: false, dailyClaimAvailable: null, wheelAvailable: null
+  });
+});
