@@ -581,3 +581,12 @@ Detailed report: [Analysis 050](../analyses/050-tax-accountant-marginal-value.md
 - Added a strict before/after tax-profile helper that measures the combined idle-cash-tax and operating-overhead reduction, while accounting for purchase cost reducing balance/net worth.
 - Max level, cap, affordability and incomplete inputs fail closed. This is advisory only; no purchase or RPC is enabled.
 - CI run [#134](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336886071) passed 60/60 tests and all source/bundle/artifact checks.
+
+## Analysis 051 — fee-reducer marginal value
+
+Detailed report: [Analysis 051](../analyses/051-fee-reducer-marginal-value.md).
+
+- Fee multiplier is `max(0.3, 1 - level × 0.1 - (crisisRadarVip ? 0.2 : 0))`; the luxury market-fee factor remains a separate layer.
+- Added a marginal calculator based only on explicitly expected trading fees per hour. It handles the fee floor, zero volume, max level and affordability.
+- No market trades, purchases or RPCs are executed.
+- CI run [#138](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47337276066) passed 62/62 tests and all source/bundle/artifact checks.
