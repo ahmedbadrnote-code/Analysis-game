@@ -161,3 +161,14 @@ Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-ful
 - Traced founder buyback and RPC-first company-sale client paths; the visible buyback preserves at least 2,000 shares and attempts a local refund on failure.
 - No numeric max-owned-company cap, dividend cap/formula, company sale valuation, clan-war implementation or auction implementation was present in these excerpts. Backend tax/company enforcement and cleanup semantics remain unresolved.
 - Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
+
+## V9 Full X-Ray — Part 2 continuation: anomaly screening, company trading, clan wars, auctions and royal luxury
+Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), sections 27–34.
+
+- Admin UI describes old anomalous records above 50T EGP, excludes `isAnomalous` records from visible today-leaders, and requires confirmation before calling an unseen cleanup action. The actual predicate and deletion semantics remain unknown.
+- Player-company share purchase uses a local quote/reservation/refund sequence and calls `trade_player_company_shares` with company, side, share count, trader name and next-holder share count. Server-returned available shares, share price, treasury and hostile-trigger state are applied; a recognized missing-RPC fallback updates the row directly. RPC SQL/RLS, helper thresholds, atomicity and race protection remain unverified.
+- Clan-war integration reads the current clan's weekly war record and supports a local two-day synthetic matchup when the remote schema/query is unavailable. Scoring, battle actions, winner settlement and rewards are not shown.
+- Ten auction relic entries are visible across starter/middle/elite tiers, with minimum bids, durations and advertised passive/tax/fee perks. Bidding, settlement, uniqueness and actual perk application are not included.
+- Royal-luxury levels merge/normalize to integer 1–5. Active auction-buff fields are clamped (passive 0–60%, tax 0–35%, market fee 0–40%, defense 0–25%) and expiry is capped at eight days from normalization time. Purchase/upgrade prices and buff-consumption formulas remain unknown.
+- Achievement and daily-grand-chest claim functions are exposed in the returned game API, but handler bodies and reward tables are absent.
+- Detailed addendum: `analyses/011-egp-empire-full-xray-v9-part-1.md`. Continue analysis only until explicit «خلصت».
