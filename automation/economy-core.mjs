@@ -775,3 +775,68 @@ export function calculatePassiveSynergyMarginalValue({
     currentProjectIncomePerSec: Number(currentProjectIncomePerSec),
     nextLevel: level + 1 };
 }
+
+
+/**
+ * Estimates the gross active-click value of one hype-stabilizer level.
+ * Decay-related extra fever time must be measured from comparable sessions;
+ * this helper never invents a decay/uptime estimate or treats idle time as clicks.
+ */
+export function calculateHypeStabilizerMarginalValue({
+  cost,
+  currentLevel,
+  feverActivationsPerHour,
+  acceptedClicksPerSecDuringFever,
+  baseClickValue,
+  feverClickMultiplier,
+  measuredExtraFeverSecondsPerActivationFromDecay = 0,
+  bankFrozen = false
+} = {}) {
+  const required = {
+    cost, currentLevel, feverActivationsPerHour,
+    acceptedClicksPerSecDuringFever, baseClickValue, feverClickMultiplier,
+    measuredExtraFeverSecondsPerActivationFromDecay
+  };
+  for (const [key, value] of Object.entries(required)) {
+    if (value === null || value === undefined ||
+        (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  const level = Number(currentLevel);
+  if (!Number.isInteger(level) || level > 4 || typeof bankFrozen !== "boolean") {
+    return { valid: false, reason: "invalid_hype_stabilizer_state" };
+  }
+  if (level >= 4) {
+    return { valid: true, canUpgrade: false, reason: "max_level_reached",
+      additionalFeverSecondsPerHour: 0, marginalGrossPerHour: 0, paybackHours: Infinity };
+  }
+  const extraSecondsPerActivation = 2 +
+    Number(measuredExtraFeverSecondsPerActivationFromDecay);
+  const additionalFeverSecondsPerHour =
+    Number(feverActivationsPerHour) * extraSecondsPerActivation;
+  const incrementalClickValue = Number(baseClickValue) *
+    (Number(feverClickMultiplier) - 1);
+  const marginalGrossPerHour = bankFrozen ? 0 :
+    additionalFeverSecondsPerHour *
+    Number(acceptedClicksPerSecDuringFever) * incrementalClickValue;
+  if (![additionalFeverSecondsPerHour, incrementalClickValue, marginalGrossPerHour].every(Number.isFinite)) {
+    return { valid: false, reason: "hype_stabilizer_value_overflow" };
+  }
+  return {
+    valid: true,
+    canUpgrade: true,
+    upgradeType: "special_hype_stabilizer",
+    currentLevel: level,
+    nextLevel: level + 1,
+    cost: Number(cost),
+    additionalFeverSecondsPerActivation: extraSecondsPerActivation,
+    additionalFeverSecondsPerHour,
+    incrementalClickValue,
+    marginalGrossPerHour,
+    paybackHours: marginalGrossPerHour > 0 ? Number(cost) / marginalGrossPerHour : Infinity,
+    bankFrozen: !!bankFrozen,
+    note: "gross active-click estimate only; decay benefit requires measured comparable-session input; excludes passive income and taxes"
+  };
+}
