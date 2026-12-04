@@ -182,3 +182,13 @@
 - Recorded conditional profile/property-market, gems and VIP header shortcuts.
 - Marked Flash Shop, upgrade catalogue/effects, tax-policy definitions/cooldown and vault callback/reward logic as absent from the supplied windows.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 35–41. Analysis-only until explicit «خلصت».
+
+
+### V10 UI GPS Map — Part 1 continuation: markets, stock concentration, upgrades and tax policy
+- Recorded API exposure for daily Flash offer purchase and clan-solidarity vault claim, without inferring unseen handler behavior.
+- Added FX sell-to-EGP and bulk USD/EUR/SAR-to-gold UI controls; the conversion gate's local variable remains undefined.
+- Captured client maintenance-status polling/cache behavior and its 15-minute freshness / 15-second admin forced-refresh intervals; backend enforcement remains unknown.
+- Documented the global-stock UI's stated 25% single-stock concentration ceiling, buy-button disable state and displayed per-second dividend estimates.
+- Mapped upgrade categories and progressive visibility/affordability calculations; $f formula, purchase handler and effect application remain absent.
+- Recorded tax-modal cooldown display and onSelectPolicy callback result contract; policy definitions and persistence remain unresolved.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 42–47. Analysis-only until explicit «خلصت».
