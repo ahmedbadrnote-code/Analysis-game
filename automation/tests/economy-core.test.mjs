@@ -9,7 +9,10 @@ import {
   rankInvestmentCandidates,
   calculateTaxProfile,
   stockDividendPaybackSeconds,
-  roundTripBreakEvenRise
+  roundTripBreakEvenRise,
+  dailyMissionBase,
+  dailyMissionReward,
+  dailyGrandChestReward
 } from "../economy-core.mjs";
 
 test("project cost matches the game's floor(baseCost * multiplier^level) rule", () => {
@@ -104,4 +107,15 @@ test("stock dividend payback includes the initial purchase fee", () => {
 test("round-trip fee friction computes the required price rise", () => {
   assert.ok(Math.abs(roundTripBreakEvenRise(0.024) - (1 / (0.976 ** 2) - 1)) < 1e-12);
   assert.equal(roundTripBreakEvenRise(1), Infinity);
+});
+
+test("daily mission and grand chest rewards scale with net worth and cap", () => {
+  assert.equal(dailyMissionBase(0), 700);
+  assert.equal(dailyMissionReward(1_000_000_000, "click_sprint"), 13_500_000);
+  assert.equal(dailyMissionReward(1_000_000_000, "community_action"), 22_500_000);
+  assert.equal(dailyMissionReward(1_000_000_000, "unknown"), 0);
+  assert.deepEqual(dailyGrandChestReward(1_000_000_000), {
+    cash: 43_200_000, gems: 3, boostMultiplier: 1.65, boostDurationSec: 45
+  });
+  assert.equal(dailyMissionBase(1e15), 800_000_000);
 });
