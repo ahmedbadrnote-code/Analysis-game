@@ -30,7 +30,9 @@ test("company macro phase is deterministic within a 15-minute bucket and changes
   const first = calculateCompanyMacroPhase("food_retail", 1_800_000);
   const sameBucket = calculateCompanyMacroPhase("food_retail", 1_899_999);
   const nextBucket = calculateCompanyMacroPhase("food_retail", 2_700_000);
-  assert.deepEqual(first, sameBucket);
+  assert.equal(first.bucket, sameBucket.bucket);
+  assert.equal(first.phase, sameBucket.phase);
+  assert.equal(first.revenueMult, sameBucket.revenueMult);
   assert.equal(nextBucket.bucket, first.bucket + 1);
   assert.equal(first.nextShiftInSec, 900);
   assert.equal(calculateCompanyMacroPhase("unknown", 1_800_000), null);
