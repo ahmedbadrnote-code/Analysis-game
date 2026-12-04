@@ -46,7 +46,7 @@ Deliverable: reviewed technical specification and test plan.
 
 ### Phase C — Implementation (authorized; active on `automation-v1`)
 1. Work on the existing separate branch `automation-v1`; do not change or merge `main` without explicit approval.
-2. Keep the runtime monitor-only until state identity, persistence and server settlement are verified.
+2. Keep all execution disabled by default. Permit a separately gated local-first planning mode for actions proven to use the game's valid local save; this mode may work offline and does not require cloud-save acknowledgement. Online/social actions remain blocked until authenticated identity, server settlement and post-action reconciliation are verified.
 3. Add one verified action family at a time behind feature flags, starting with safe/free candidates only after verification.
 4. Maintain visible Start, Pause, Stop, status, heartbeat and logs.
 5. Keep dry-run as the default for every new action family.
@@ -81,7 +81,7 @@ This is a research priority, not yet an execution policy. No action should be au
 - Initial target is the user's Android browser with Eruda Console.
 - A page-console automation generally requires the game tab to remain open and active enough for JavaScript timers and UI events to run. Android may throttle or suspend background tabs; continuous play with the screen locked or the browser closed cannot be promised.
 - The first prototype should expose clear Start/Pause/Stop controls and a visible heartbeat so the user can see whether it is running.
-- Reconnection, stale state and server errors must stop action execution until state is refreshed and verified.
+- Reconnection, stale state and server errors must stop online action execution until state and interaction IDs are reconciled. Local-only actions may continue from a structurally valid local save under the separate local-first gate; cloud acknowledgement is not a prerequisite for that mode.
 
 ## Evidence and acceptance rules
 
@@ -100,6 +100,7 @@ This is a research priority, not yet an execution policy. No action should be au
 - Company UI callback wiring is visible in the main bundle; company business logic is the first focused tracing target.
 - Implementation is active on branch `automation-v1`; the observer, pure economy helpers, guarded decision scheduler, crisis prototype and unit tests are present.
 - The observer is read-only; there is no general action executor and no live game action has been run.
+- The scheduler now has an explicit `localOnlyMode`: it accepts only verified local-only candidates when the local save is structurally valid, the page is visible, the game state is verified and no modal/busy state exists. It does not admit social/online actions. This is planning logic only; no executor is enabled.
 - Current verified CI: run `47319691278`, 37 tests passed with browser bundle build and artifact upload.
 - Daily streak and wheel callbacks are mapped but remain observe-only because server/persistence settlement is not fully verified.
 
