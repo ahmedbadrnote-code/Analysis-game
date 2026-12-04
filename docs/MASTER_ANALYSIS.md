@@ -357,3 +357,13 @@ Detailed report: [Analysis 022](../analyses/022-whale-pass-economics.md).
 - Daily cash = round(max(250k, min(5b, max(netPassivePerSec × 450, netWorth × 3%)))). Thirty daily claims yield at least 7.5m EGP cash and 20 gems, before the 25% income uplift.
 - If already active, daily claim is a priority free action. Purchase/renewal is not automatic until gem opportunity-cost analysis proves positive net value.
 - Gem spend has a server-backed spend helper; ambiguous purchase outcomes require reconciliation against gem balance and pass expiry before retry.
+
+
+## Analysis 023 — financial policy and tax model
+
+Detailed report: [Analysis 023](../analyses/023-financial-policy-and-tax-model.md).
+
+- Balanced = 1.00/1.00/1.00; aggressive = 1.15 click / 1.12 passive / 1.32 tax; tax shelter = 0.85 click / 0.98 passive / 0.80 tax.
+- Ten net-worth brackets define idle cash allowance, idle rate/minute and operating overhead. Investment ratio produces tax shield thresholds at 18/35/55/75% and active investor bonus at 30/50/70%.
+- Gold adds an idle-cash exemption equal to 45% of its value. Effective tax multiplier is floored at 0.28 and includes policy, VIP and extra discount factors.
+- Added a pure, unit-tested tax calculator to `automation/economy-core.mjs`; policy decisions must compare total marginal net income, not use Dragon-bot's 75% invested-ratio shortcut.
