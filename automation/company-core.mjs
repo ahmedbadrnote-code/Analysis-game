@@ -886,18 +886,21 @@ export function rankCompanyFoundingSectors({
     a.sectorId.localeCompare(b.sectorId)
   );
 
-  const top = ranked[0] || null;
-  const plannedTotalCost = top ? top.cost * requestedCount : null;
+  const highestYield = ranked[0] || null;
   const spendable = Math.max(0, cash - cashReserve);
-  const fullPlanAffordable = requestedCount === 0 ||
-    (top !== null && plannedTotalCost <= spendable);
+  const recommended = requestedCount > 0
+    ? ranked.find(item => item.cost * requestedCount <= spendable) || null
+    : null;
+  const plannedTotalCost = recommended ? recommended.cost * requestedCount : null;
+  const fullPlanAffordable = requestedCount === 0 || recommended !== null;
   return {
     ranked,
     availableSlots,
     plannedCompanyCount: requestedCount,
-    recommendedSectorId: requestedCount > 0 && fullPlanAffordable ? top?.sectorId ?? null : null,
-    recommendedCompanyCount: requestedCount > 0 && fullPlanAffordable ? requestedCount : 0,
-    recommendedUnitCost: top?.cost ?? null,
+    highestYieldSectorId: highestYield?.sectorId ?? null,
+    recommendedSectorId: recommended?.sectorId ?? null,
+    recommendedCompanyCount: recommended ? requestedCount : 0,
+    recommendedUnitCost: recommended?.cost ?? null,
     plannedTotalCost,
     spendable,
     fullPlanAffordable,
