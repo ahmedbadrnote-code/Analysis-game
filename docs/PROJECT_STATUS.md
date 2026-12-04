@@ -202,3 +202,18 @@ V8 is a distinct, smaller client bundle by filename/size, but chronology and fea
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 Part 1 is a targeted excerpt set, not a complete audit of the main bundle or its 21 chunks. The project remains in analysis-only mode.
+
+### Analysis 011 — V9 Full X-Ray Part 2 received
+- [x] Reconcile repeated generic asset/card-tier excerpts and correct the BTC base-price conversion in Part 1 (`435e4` = 4,350,000).
+- [x] Record the complete visible 14-stock catalogue and stock-state initializer.
+- [x] Analyze wealth-bracket risk interpolation and the price-relative stock updater.
+- [x] Record DDA helper curves, state defaults, normalization caps and loss-counter update behavior without guessing their meaning.
+- [x] Record vault-state schema/normalization and the dry-streak integration into the vault modal.
+- [x] Record six visible daily-wheel entries and reconfirm flash templates.
+- [x] Append Part 2 to Analysis 011 and update master analysis/changelog.
+- [ ] Obtain `xt` wealth thresholds and call sites for `Jf`/`Xf`/`Pn`/`Fn`.
+- [ ] Inspect stock trade/dividend handlers and the complete wheel selection/reward logic.
+- [ ] Locate vault spawn conditions, dry-streak mutation, rarity/reward selection and persistence.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+Part 2 is still a targeted excerpt set, not a complete audit. Repeated tables are treated as confirmation, and no DDA curve is labeled a probability without its call site.
