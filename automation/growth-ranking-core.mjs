@@ -29,8 +29,8 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
   if (now === null || cooldown === null || cooldown > now) return null;
 
   if (context.localOnlyMode === true) {
-    if (candidate.localOnly !== true || candidate.requiresInternet === true ||
-        candidate.requiresAuth === true || candidate.requiresServerConfirm === true) return null;
+    if (candidate.localOnly !== true || candidate.requiresInternet !== false ||
+        candidate.requiresAuth !== false || candidate.requiresServerConfirm !== false) return null;
   } else {
     if (candidate.requiresInternet === true && context.online !== true) return null;
     if (candidate.requiresAuth === true && context.identityVerified !== true) return null;
