@@ -371,3 +371,9 @@
 - Verified server RPC bid path, local debit/refund behavior, overbid refund and timeout reconciliation.
 - Added a conservative relic valuation helper and unit tests; automatic bidding remains gated pending live economic model and bounded verification.
 - Detailed report: `analyses/027-daily-auction-and-relic-roi.md`.
+
+
+## Expanded growth analysis and test milestone
+- Added Analysis 024–027 covering stock dividends/market volatility, free vaults, daily missions/achievements and relic auctions.
+- Added pure calculators for fee-adjusted dividend payback, round-trip trading friction, mission rewards, grand chest rewards and auction relic net value.
+- GitHub Actions run `47303437953` passed browser bootstrap syntax validation and all 14 unit tests (0 failures).
