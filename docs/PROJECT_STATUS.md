@@ -74,3 +74,20 @@ Additional V6 evidence: 21 achievement entries, 17 rank thresholds, five sector 
 - Newly visible: diamond fever ×2.1 UI, combo display, lossy quantization/fingerprint inputs, nine crisis IDs, six flash templates, Black Swan warning, partial weighted wheel entries and profile-modal wiring.
 - Critical unknowns remain: fever activation/stacking, flash scheduling and market mutations, crisis handlers for truncated puzzles, secure/server anti-cheat enforcement, complete wheel odds, royal-luxury formulas and authoritative social/financial transactions.
 - Analysis only; no automation implementation before explicit **«خلصت»**.
+
+
+## Analysis 008 received — V7 Actual Function Definitions
+- [x] Receive V7 targeted extraction for six loan/steal/gift handlers.
+- [x] Inspect candidate positions and the supplied source block.
+- [x] Identify the displayed source block as React event/runtime code, not the requested game handlers.
+- [x] Record identifier-collision false positives and the fact that second/third candidate windows were not supplied.
+- [x] Create analyses/008-egp-empire-blueprint-v7-actual-functions.md.
+- [ ] Obtain separate, complete source windows for every candidate position and validate game-handler scopes/call sites.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+### File 008
+- Report: analyses/008-egp-empire-blueprint-v7-actual-functions.md
+- Reported size 1,725.8 KB; same as Analysis 005/006, with no hash/build ID to establish a distinct deployed build.
+- The displayed block contains React synthetic-event constructors/runtime helpers. The names Cc, Ua, Lr, kn, Sc and Rc are false-positive matches in this excerpt.
+- The other two candidate regions per function were not provided as source excerpts. Their contents remain unknown.
+- No new transaction implementation, loan lifecycle or authoritative server behavior has been verified. Analysis 005 remains the current source for static loan terms and previously captured client-side steal/gift rules.
