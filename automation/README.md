@@ -230,3 +230,6 @@ The company slot cap is 3 normally / 6 with Tycoon VIP. This is a decision primi
 ### Market-cache provenance hardening
 
 The observer now separates owned companies from cached non-owned company rows and labels the source `egp_empire_player_companies_v3` as partial coverage (the game keeps at most 80 non-owned rows in this cache). The local `ownerUid` is only a cache label, not proof of authenticated identity. This partial list is useful for candidate discovery, but it is not proof that the globally highest-yield company has been found. See Analysis 062.
+
+
+Latest verified build after acquisition ranking and market-cache provenance: [GitHub Actions run 47351581225](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351581225) passed 116/116 tests, source syntax, browser bundle, bundled syntax and artifact upload.
