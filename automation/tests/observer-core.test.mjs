@@ -59,3 +59,21 @@ test("company holding valuation requires a valid share count and matching compan
   assert.deepEqual(result, { value: 36, complete: false, itemCount: 1, invalidCount: 2 });
   assert.equal(sumCompanyHoldingValue({}, []).complete, true);
 });
+
+test("missing portfolio collections are unknown, not empty zero-value collections", async () => {
+  const { sumOwnedMarketValue, sumCompanyHoldingValue } = await import("../observer-core.mjs");
+  assert.equal(sumOwnedMarketValue(undefined).complete, false);
+  assert.equal(sumOwnedMarketValue(null).complete, false);
+  assert.equal(sumCompanyHoldingValue(undefined, []).complete, false);
+});
+
+test("overflowing market values are excluded and mark coverage incomplete", async () => {
+  const { sumOwnedMarketValue, sumCompanyHoldingValue } = await import("../observer-core.mjs");
+  assert.deepEqual(sumOwnedMarketValue({
+    huge: { owned: Number.MAX_VALUE, price: 2 }
+  }), { value: 0, complete: false, itemCount: 0, invalidCount: 1 });
+  assert.deepEqual(sumCompanyHoldingValue(
+    { alpha: { shares: Number.MAX_VALUE } },
+    [{ companyId: "alpha", sharePrice: 2 }]
+  ), { value: 0, complete: false, itemCount: 0, invalidCount: 1 });
+});
