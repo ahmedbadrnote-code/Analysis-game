@@ -679,3 +679,14 @@ Detailed report: [Analysis 059](../analyses/059-company-founding-value.md).
 - The founder callback uses an awaited database insert with refund on failure, a stronger persistence path than best-effort company enhancement actions.
 - The model remains advisory and does not create a company or mutate game state.
 - - GitHub Actions run [#183](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47342914301) passed all 90/90 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 060 — social economy: robbery, gifts and player interactions
+
+Detailed report: [Analysis 060](../analyses/060-social-economy-robbery-gifts-player-interactions.md).
+
+- Robbery model covers source success modifiers, loot bounds, failure fine, revenge ticket cost, target shield and per-target cooldown.
+- Gift sending is a cash outflow that grants a 20-minute shield; it is not a profit action. Incoming gifts are credited as actual one-time receipts.
+- Incoming social settlement distinguishes gifts, compensation from blocked robberies and losses from successful robberies. Processed interaction IDs are deduplicated in a 60-ID rolling window.
+- Offline local-save support is distinct from social APIs: robbery, cash gifts and inbox synchronization explicitly require internet.
+- Loan mechanics remain out of scope. Social calculations are advisory and do not execute player interactions.
