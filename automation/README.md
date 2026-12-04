@@ -237,3 +237,6 @@ Latest verified build after acquisition ranking and market-cache provenance: [Gi
 
 
 Latest acquisition cashflow model verification: [GitHub Actions run 47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests and all syntax, browser-bundle and artifact checks.
+
+
+The observer also exposes local `playerCompanyHoldings` and `companyEnhancements` under `companyAcquisitionLocalInputs`. Cached market rows are forcibly marked unverified because the game's cache normalizer supplies fallback values for missing database fields. Latest CI: [47352302462](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462), 120/120 tests passed; artifact [15850678472](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352302462/artifacts/15850678472).
