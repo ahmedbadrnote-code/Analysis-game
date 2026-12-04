@@ -830,3 +830,17 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - No executor, game mutation, RPC, purchase or social transaction was added.
 
 - Follow-up hardening: local-only candidates must explicitly declare `requiresInternet: false`, `requiresAuth: false`, and `requiresServerConfirm: false`; omitted dependency declarations fail closed.
+
+
+## Analysis 062 — full-company acquisition ranking
+
+- [x] Rechecked the source-confirmed full acquisition price and eligibility flow from Analysis 009.
+- [x] Incorporated the scarce ownership slots (3 normally / 6 with Tycoon VIP) from Analysis 059.
+- [x] Added `automation/company-acquisition-core.mjs` with source-aligned acquisition pricing and fail-closed candidate ranking.
+- [x] Ranking prioritizes verified absolute founder cashflow/hour; payback and price are secondary.
+- [x] Added tests for price floor/cap, yield ordering, freshness, bankrupt/owned targets, reserve, slot limit and missing online/identity/server/ownership evidence.
+- [x] Exposed `companyAcquisition` in the browser API and added it to CI syntax checks.
+- [ ] Await CI verification.
+- [ ] Capture a complete fresh market listing and source-verified founder cashflow per target before live recommendations or execution.
+- No company acquisition, RPC, click, debit or ownership mutation was performed.
+- Report: `analyses/062-company-acquisition-ranking.md`.
