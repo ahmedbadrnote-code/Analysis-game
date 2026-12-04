@@ -478,3 +478,14 @@ No loan lifecycle/rescue, steal, gifts, or incoming player-to-player financial i
 - [ ] Add DOM integration tests and verify actual crisis modal behavior before enabling unattended crisis handling.
 
 The crisis adapter now fails closed when the modal disappears without an explicit recognized success message. This may produce an unverified result for a valid modal closure, but it prevents the bot from claiming success without evidence. No live crisis was triggered.
+
+
+## Analysis 030 — daily mission observer date-key correctness
+- [x] Inspect the actual main-bundle implementation of `egp_empire_daily_missions_v2` and its day-key generator.
+- [x] Confirm the game uses the browser's local `Date` year/month/day, not a fixed Africa/Cairo timezone.
+- [x] Extract the date-state comparison into pure helper `automation/observer-core.mjs`.
+- [x] Update the observer to compare mission cache and daily reward markers against the same local calendar day used by the game.
+- [x] Add unit tests for matching, previous-day and malformed mission state.
+- [x] Verify CI run 47318088180 succeeded (29 unit tests, syntax checks, bundle build, bundle syntax and artifact upload).
+
+An intermediate test run failed because the date-format regex was over-escaped. The failure was diagnosed from the workflow logs, corrected, and the final commit passed. A proposed Cairo-specific mission reset was rejected after source inspection showed the game itself uses local browser date; the automation now mirrors the game's actual rule.
