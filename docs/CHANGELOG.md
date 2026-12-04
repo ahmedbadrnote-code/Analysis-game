@@ -58,3 +58,13 @@
 - Loan/steal/gift handler bodies, royal-luxury catalogue/formulas, full wheel odds and server authority remain unresolved.
 - Detailed report: analyses/007-egp-empire-blueprint-v6-god-mode.md.
 - Next baseline: Analysis 007; analysis-only until explicit «خلصت».
+
+
+## Analysis 008 — EGP Empire Blueprint V7 (Actual Function Definitions)
+- Extraction timestamp: 2026-12-02 20:41:31.619Z; reported size 1,725.8 KB, matching Analysis 006 and Analysis 005.
+- Six target symbols each have three candidate positions, but only one source block was provided.
+- The displayed source is React event/runtime infrastructure; matching minified identifiers are false positives in this excerpt, not verified game handlers.
+- Candidate regions around 1.10–1.14 MB and 1.67–1.71 MB were not separately shown, so actual game definitions may still exist there.
+- No new loan, repayment, rescue, steal, gift or incoming-interaction implementation was verified.
+- Detailed report: analyses/008-egp-empire-blueprint-v7-actual-functions.md.
+- Next baseline: Analysis 008; analysis-only until explicit «خلصت».
