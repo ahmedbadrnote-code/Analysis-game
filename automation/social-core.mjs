@@ -53,7 +53,7 @@ export function estimateStealOutcome({
   const chance = Math.min(0.88, (revenge ? baseChance + 0.25 : baseChance) + dda);
   const maxVisibleLootBase = Math.max(10_000, targetCash || Math.round(targetWorth * 0.22));
   const ownWorthCap = Math.max(50_000, ownWorth * 0.18);
-  const ownLootCap = Math.min(5_000_000_000 * 0.05, Math.max(1_000, ownWorth * 0.15));
+  const ownLootCap = Math.max(500_000_000, ownWorth * 0.15);
   const lootCeiling = Math.min(ownLootCap, Math.floor(Math.min(maxVisibleLootBase * 0.15, ownWorthCap)));
   const minLoot = Math.min(Math.max(2_000, Math.floor(lootCeiling * 0.35)), lootCeiling);
   const maxLoot = Math.max(2_000, lootCeiling);
