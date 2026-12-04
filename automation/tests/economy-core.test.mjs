@@ -5,6 +5,7 @@ import {
   computeBaseClickPower,
   computeBasePassiveIncome,
   computeAutoClickerGrossPerSecond,
+  calculateEffectivePassiveIncome,
   paybackSeconds,
   rankInvestmentCandidates,
   calculateTaxProfile,
@@ -45,6 +46,59 @@ test("base passive includes synergy and company dividends", () => {
     companyDividends: 7,
     passiveSynergyLevel: 2
   }), 32);
+});
+
+
+test("effective passive income follows verified game multiplier order and keeps auto-click separate", () => {
+  const result = calculateEffectivePassiveIncome({
+    basePassivePerSec: 100,
+    globalIncomeMultiplier: 1.5,
+    whalePassPassiveMultiplier: 1.2,
+    luxuryPassiveFactor: 1.1,
+    policyPassiveMultiplier: 0.98,
+    activeInvestorBonusPct: 8,
+    stagePassiveMultiplier: 1.05,
+    vaultBoostMultiplier: 2,
+    autoClickerGrossPerSec: 25,
+    operatingCostPerSec: 30,
+    idleCashTaxPerSec: 4,
+    loanDragPerSec: 3
+  });
+  const expectedBase = 100 * 1.5 * 1.2 * 1.1;
+  const expectedBoosted = expectedBase * 0.98 * 1.08 * 1.05 * 2;
+  assert.equal(result.valid, true);
+  assert.ok(Math.abs(result.prePolicyPassivePerSec - expectedBase) < 1e-9);
+  assert.ok(Math.abs(result.boostedPassivePerSec - expectedBoosted) < 1e-9);
+  assert.ok(Math.abs(result.grossPassivePerSec - (expectedBoosted + 25)) < 1e-9);
+  assert.ok(Math.abs(result.effectivePassivePerSec - (expectedBoosted + 25 - 30)) < 1e-9);
+  assert.ok(Math.abs(result.estimatedCashNetPerSec - (expectedBoosted + 25 - 30 - 4 - 3)) < 1e-9);
+});
+
+test("effective passive income blocks missing inputs and models bank freeze as zero income", () => {
+  assert.deepEqual(calculateEffectivePassiveIncome({ basePassivePerSec: null }), {
+    valid: false, reason: "base_passive_missing_or_invalid"
+  });
+  const frozen = calculateEffectivePassiveIncome({
+    basePassivePerSec: 1000,
+    autoClickerGrossPerSec: 50,
+    operatingCostPerSec: 20,
+    idleCashTaxPerSec: 10,
+    loanDragPerSec: 5,
+    bankFrozen: true
+  });
+  assert.equal(frozen.valid, true);
+  assert.equal(frozen.grossPassivePerSec, 0);
+  assert.equal(frozen.effectivePassivePerSec, 0);
+  assert.equal(frozen.estimatedCashNetPerSec, 0);
+});
+
+test("effective passive income rejects invalid multipliers and costs", () => {
+  assert.equal(calculateEffectivePassiveIncome({
+    basePassivePerSec: 100, globalIncomeMultiplier: null
+  }).valid, false);
+  assert.equal(calculateEffectivePassiveIncome({
+    basePassivePerSec: 100, operatingCostPerSec: -1
+  }).valid, false);
 });
 
 test("auto-clicker gross contribution is 0.45 clicks/sec per level", () => {
