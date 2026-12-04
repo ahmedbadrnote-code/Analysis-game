@@ -422,3 +422,51 @@ export function calculateAuctionRelicValue({
     netValue: totalBenefit - bid
   };
 }
+
+
+/**
+ * Mirrors the visible client-side buyProject eligibility checks.
+ * This is a read-only decision helper; it never performs a purchase.
+ */
+export function evaluateProjectPurchase({
+  id,
+  balance,
+  totalEarned,
+  prestigeCount,
+  projectsOwned,
+  catalogue = []
+} = {}) {
+  if (typeof id !== "string" || !id || !projectsOwned ||
+      typeof projectsOwned !== "object" || Array.isArray(projectsOwned) ||
+      !Array.isArray(catalogue)) {
+    return { valid: false, canBuy: false, reason: "invalid_purchase_context", cost: null };
+  }
+  const item = catalogue.find(entry => entry?.id === id);
+  if (!item || !Number.isFinite(item.baseCost) || item.baseCost < 0 ||
+      !Number.isFinite(item.costMultiplier) || item.costMultiplier < 0 ||
+      !Number.isFinite(item.unlockAtEarned) ||
+      !Number.isFinite(balance) || balance < 0 ||
+      !Number.isFinite(totalEarned) || totalEarned < 0 ||
+      !Number.isInteger(prestigeCount) || prestigeCount < 0) {
+    return { valid: false, canBuy: false, reason: "missing_or_invalid_purchase_inputs", cost: null };
+  }
+  const rawLevel = projectsOwned[id] ?? 0;
+  if (!Number.isInteger(rawLevel) || rawLevel < 0) {
+    return { valid: false, canBuy: false, reason: "invalid_owned_level", cost: null };
+  }
+  const level = rawLevel;
+  if (prestigeCount === 0 && level === 0 && totalEarned < item.unlockAtEarned) {
+    return { valid: true, canBuy: false, reason: "locked_by_total_earned", cost: null, level };
+  }
+  if (item.maxLevel && level >= item.maxLevel) {
+    return { valid: true, canBuy: false, reason: "max_level_reached", cost: null, level };
+  }
+  const cost = projectCost(item.baseCost, item.costMultiplier, level);
+  if (!Number.isFinite(cost) || cost < 0) {
+    return { valid: true, canBuy: false, reason: "invalid_or_overflowing_cost", cost, level };
+  }
+  if (balance < cost) {
+    return { valid: true, canBuy: false, reason: "insufficient_balance", cost, level };
+  }
+  return { valid: true, canBuy: true, reason: "eligible", cost, level, nextLevel: level + 1 };
+}
