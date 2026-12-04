@@ -203,3 +203,13 @@
 - Recorded auction bid-mode calculations (1.0×, 1.25×, 1.6×) and local affordability check; server bid lifecycle remains unknown.
 - Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 48–54.
 
+
+
+### V11 Dragon Final tables — sectors, company expansion and stages
+- Documented five company sectors and their base founding/economic values.
+- Captured deterministic four-phase sector rotation using a 15-minute timestamp bucket; corrected prior 900,000-EGP interpretation.
+- Added executive modifiers, contract/tender requirements and multipliers, HQ levels and branch bonuses.
+- Recorded visible stage gates 16–35, including profitable-trade/luxury counts and stage-25 clan donation requirement.
+- Flagged missing stages 1–15, truncated stage helper/temporary-decision list, and absent full luxury array.
+- Flagged JavaScript Number precision risk for stage thresholds above 2^53−1.
+- Detailed report: analyses/011-egp-empire-full-xray-v9-part-1.md, sections 55–59.
