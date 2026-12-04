@@ -199,3 +199,10 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 `company.calculateCompanyFoundingValue` compares all five founding sectors using source costs, Tycoon VIP discount, 3/6 ownership caps, initial treasury, 5-person staffing, initial persisted revenue, share price and founder cashflow. It distinguishes base persisted revenue from current-macro operating profit. The actual founder callback awaits the server insert and refunds on failure, but this calculator remains advisory until trusted runtime identity, balance, ownership and freshness gates exist. See [Analysis 059](../analyses/059-company-founding-value.md).
 
 - Verified in CI run #183: 90/90 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Social economy — Analysis 060
+
+New `automation/social-core.mjs` helpers model robbery expected value, cash gifts and incoming player-interaction settlement. Robbery success chance and loot/fine formulas are based on the extracted game source; the DDA loss adjustment remains an explicit input until its helper is isolated. Gift sending is an outflow with a 20-minute shield, not direct income. Incoming gifts and blocked-robbery compensation are positive cash receipts; successful robberies against the player are losses. See [Analysis 060](../analyses/060-social-economy-robbery-gifts-player-interactions.md).
+
+Offline local-save continuity does not make social transactions offline-capable: the game requires internet for robbery, sending gifts and inbox reads. All new calculations are advisory and `automationEligible: false`. Loans remain excluded.
