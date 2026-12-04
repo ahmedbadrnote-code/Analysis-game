@@ -265,3 +265,12 @@
 - Rejected prior HTML fallback downloads from Analysis 014; the new extraction contains real JavaScript.
 - Detailed report: `analyses/015-verified-live-lazy-chunk-recovery.md`.
 - Continue analysis only until explicit «خلصت»; do not implement bot actions yet.
+
+
+## Analysis 016 — Company automation integration trace (part 1)
+- Mapped the PlayerCompaniesPanel callback surface to the main-bundle company hook actions.
+- Confirmed live company management is gated on the authenticated Google-linked user.
+- Confirmed company operations use backend reads/updates and RPCs with local reserve/refund handling; future automation must reconcile server state and never blindly retry financial actions after timeouts.
+- Recorded initial model leads: sector-cycle revenue multipliers, six-hour health decay intervals, maintenance-cost helper and valuation/profitability inputs.
+- Detailed report: `analyses/016-company-automation-handler-trace-part-1.md`.
+- Next: recover exact action costs/effects, payroll, maintenance, HQ/branch/executive modifiers, dividends and contract settlement. Analysis only until explicit «خلصت».
