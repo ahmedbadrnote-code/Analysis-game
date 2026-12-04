@@ -24,7 +24,7 @@ The game applies the following to the base passive amount:
 3. Luxury/auction passive factor.
 4. Financial-policy passive multiplier.
 5. Active-investor bonus: `1 + activeInvestorBonusPct / 100`.
-6. Progression/stage passive multiplier.
+6. starter boost passive multiplier.
 7. Active vault boost multiplier.
 
 Bank freeze forces passive and auto-click income to zero.
