@@ -28,4 +28,4 @@ This repository is the durable source of truth for reverse-engineering and docum
 - `analyses/` — detailed report for each supplied file/version.
 
 ## Current status
-Main bundle analyses 001–014 are documented. The uploaded live extraction's main bundle matches the stored source; its 22 dependency downloads were HTML fallback pages caused by an incorrect duplicated asset path. See Analysis 014 before re-running chunk extraction.
+Analyses 001–015 are documented. Analysis 015 verifies the corrected live extraction: all 22 lazy-loaded dependencies are valid JavaScript with unique hashes. The main bundle is unchanged from Analysis 012; the newly recovered company, daily rewards, VIP store, auction, stages/tax, financial summary and vault chunks are now queued for deeper behavior tracing. See `analyses/015-verified-live-lazy-chunk-recovery.md`. Analysis only; wait for the owner's explicit **"خلصت"** before bot design or implementation.
