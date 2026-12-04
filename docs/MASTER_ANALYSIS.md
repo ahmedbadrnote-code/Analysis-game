@@ -561,3 +561,5 @@ Detailed report: [Analysis 048](../analyses/048-hype-stabilizer-measured-margina
 - The periodic hype decay multiplier is `max(0.42, 1 - level × 0.14)`; at catalogue max level 4 it is 0.44.
 - Added a gross active-click marginal calculator using observed fever frequency and accepted click rate. The exact +2 seconds is valued; decay-related uptime is counted only when explicitly measured from comparable sessions.
 - No live click, fever activation, purchase or game mutation is performed.
+
+- CI verification: run [#125](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336199212) passed all 57 tests and the source/bundle/artifact checks.
