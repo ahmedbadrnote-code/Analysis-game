@@ -551,3 +551,81 @@ export function calculateVerifiedTaxProfile(input = {}) {
   }
   return { valid: true, ...profile };
 }
+
+
+/**
+ * Estimates the incremental after-tax passive cash flow from buying one passive-project level.
+ * Requires a complete pre-purchase snapshot. The game excludes projects from its displayed net-worth
+ * portfolio sum, so the purchase cost reduces balance and modeled net worth by the same amount.
+ */
+export function calculateProjectMarginalNetIncome({
+  cost,
+  projectIncomePerSec,
+  currentBasePassivePerSec,
+  passiveSynergyLevel,
+  balance,
+  netWorth,
+  portfolioValue,
+  goldValueEgp,
+  globalIncomeMultiplier,
+  whalePassPassiveMultiplier,
+  luxuryPassiveFactor,
+  policyPassiveMultiplier,
+  activeInvestorBonusPct,
+  starterPassiveMultiplier,
+  vaultBoostMultiplier,
+  policyId,
+  hasTycoonVip,
+  extraTaxDiscountPct,
+  bankFrozen = false
+} = {}) {
+  const numeric = { cost, projectIncomePerSec, currentBasePassivePerSec, passiveSynergyLevel,
+    balance, netWorth, portfolioValue, goldValueEgp, globalIncomeMultiplier,
+    whalePassPassiveMultiplier, luxuryPassiveFactor, policyPassiveMultiplier,
+    activeInvestorBonusPct, starterPassiveMultiplier, vaultBoostMultiplier, extraTaxDiscountPct };
+  for (const [key, value] of Object.entries(numeric)) {
+    if (value === null || value === undefined || (typeof value === "string" && value.trim() === "") ||
+        !Number.isFinite(Number(value)) || Number(value) < 0) {
+      return { valid: false, reason: "missing_or_invalid_" + key };
+    }
+  }
+  if (typeof bankFrozen !== "boolean" || typeof hasTycoonVip !== "boolean") {
+    return { valid: false, reason: "invalid_boolean_state" };
+  }
+  if (!["balanced", "aggressive", "tax_shelter"].includes(policyId)) {
+    return { valid: false, reason: "invalid_policyId" };
+  }
+  if (Number(cost) <= 0 || Number(cost) > Number(balance) || Number(cost) > Number(netWorth)) {
+    return { valid: false, reason: "unaffordable_or_invalid_cost" };
+  }
+  const synergyMultiplier = 1 + Number(passiveSynergyLevel) * 0.05;
+  const addedBasePassive = Number(projectIncomePerSec) * synergyMultiplier;
+  const preTaxFactor = Number(globalIncomeMultiplier) * Number(whalePassPassiveMultiplier) * Number(luxuryPassiveFactor);
+  const finalFactor = preTaxFactor * Number(policyPassiveMultiplier) *
+    (1 + Number(activeInvestorBonusPct) / 100) * Number(starterPassiveMultiplier) * Number(vaultBoostMultiplier);
+  const beforeTaxGross = Number(currentBasePassivePerSec) * preTaxFactor;
+  const afterTaxGross = (Number(currentBasePassivePerSec) + addedBasePassive) * preTaxFactor;
+  const commonTax = { portfolioValue: Number(portfolioValue), goldValueEgp: Number(goldValueEgp),
+    policyId, hasTycoonVip, extraTaxDiscountPct: Number(extraTaxDiscountPct) };
+  const beforeTax = calculateVerifiedTaxProfile({ ...commonTax, balance: Number(balance),
+    netWorth: Number(netWorth), grossPassivePerSec: beforeTaxGross });
+  const afterTax = calculateVerifiedTaxProfile({ ...commonTax, balance: Number(balance) - Number(cost),
+    netWorth: Number(netWorth) - Number(cost), grossPassivePerSec: afterTaxGross });
+  if (!beforeTax.valid || !afterTax.valid) {
+    return { valid: false, reason: "tax_profile_unavailable", beforeTax, afterTax };
+  }
+  if (bankFrozen) {
+    return { valid: true, cost: Number(cost), addedBasePassive, beforeTax, afterTax,
+      netBeforePerSec: 0, netAfterPerSec: 0, marginalNetPerSec: 0, paybackSeconds: Infinity,
+      bankFrozen: true };
+  }
+  const netBeforePerSec = Number(currentBasePassivePerSec) * finalFactor -
+    beforeTax.operatingCostPerSec - beforeTax.idleCashTaxPerSec;
+  const netAfterPerSec = (Number(currentBasePassivePerSec) + addedBasePassive) * finalFactor -
+    afterTax.operatingCostPerSec - afterTax.idleCashTaxPerSec;
+  const marginalNetPerSec = netAfterPerSec - netBeforePerSec;
+  return { valid: Number.isFinite(marginalNetPerSec), cost: Number(cost), addedBasePassive,
+    beforeTax, afterTax, netBeforePerSec, netAfterPerSec, marginalNetPerSec,
+    paybackSeconds: marginalNetPerSec > 0 ? Number(cost) / marginalNetPerSec : Infinity,
+    bankFrozen: false };
+}
