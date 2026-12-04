@@ -178,3 +178,10 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 `company.calculateCompanyEnhancementMarginalValue` compares the next HQ level, an unowned branch, or an unfilled executive role using verified costs, revenue/payroll effects and health gains. It applies the Tycoon VIP cost factor and reserve checks. Results are explicitly marked `automationEligible: false` because the inspected persistence paths are best-effort; payback is current-macro-phase-only. See [Analysis 056](../analyses/056-company-enhancement-investment-value.md).
 
 - Verified in CI run #168: 82/82 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company strategic decisions — Analysis 057
+
+`company.calculateCompanyStrategicDecisionValue` models the three source decisions over their exact 120–240 second windows, including revenue/health effects, source cost, VIP discount, cooldown and cash reserve. It splits the projection at 15-minute macro boundaries and returns incremental cashflow after cost. Results are explicitly held from automation because the source persistence path is best-effort. See [Analysis 057](../analyses/057-company-strategic-decision-value.md).
+
+- Verified in CI run #172: 84/84 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
