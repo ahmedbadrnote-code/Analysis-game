@@ -36,3 +36,14 @@ Tests cover all VIP factors, clan cap, temporary cap, penalty, invalid cashback,
 ## 4. Limits
 
 These helpers are not yet wired to live observer inputs. The observer still needs trustworthy current VIP entitlement, clan bonus, card cashback, active temporary boosts, penalty expiry, start timestamp and current time. The calculation helpers must remain advisory until those fields are captured with provenance and freshness. No game actions or RPCs were executed.
+
+
+## Verification addendum
+
+GitHub Actions run [47322237504](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47322237504) completed successfully:
+- 42 tests passed, 0 failed.
+- Source syntax checks passed.
+- Browser bundle build and bundled syntax check passed.
+- Browser-ready artifact upload passed.
+
+No live browser/game integration was performed.
