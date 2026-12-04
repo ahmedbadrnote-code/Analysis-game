@@ -122,6 +122,10 @@ async function solveTimingZone(root) {
     visible(node) && (node.textContent || "").includes("تثبيت السوق الآن"));
   if (!green || !indicator || !button) return false;
 
+  const initialIndicatorX = indicator.getBoundingClientRect().left;
+  await sleep(120);
+  const movedIndicatorX = indicator.getBoundingClientRect().left;
+  if (Math.abs(movedIndicatorX - initialIndicatorX) < 1) return false;
   const deadline = Date.now() + 10_000;
   let lastHits = -1;
   while (Date.now() < deadline && root.isConnected) {
