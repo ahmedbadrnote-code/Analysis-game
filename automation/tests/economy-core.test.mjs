@@ -17,6 +17,7 @@ import {
   calculateCriticalClickMarginalValue,
   calculatePassiveSynergyMarginalValue,
   calculateHypeStabilizerMarginalValue,
+  calculateTaxAccountantMarginalValue,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -479,4 +480,39 @@ test("hype stabilizer fails closed without measurements and freezes during bank 
   const maxed = calculateHypeStabilizerMarginalValue({ ...base, currentLevel: 4 });
   assert.equal(maxed.canUpgrade, false);
   assert.equal(maxed.reason, "max_level_reached");
+});
+
+
+test("tax accountant values the next +6 percentage-point discount using before/after tax profiles", () => {
+  const result = calculateTaxAccountantMarginalValue({
+    cost: 140_000,
+    currentLevel: 0,
+    balance: 2_000_000,
+    netWorth: 3_000_000,
+    portfolioValue: 1_000_000,
+    goldValueEgp: 0,
+    grossPassivePerSec: 100_000,
+    policyId: "balanced",
+    hasTycoonVip: false,
+    currentExtraTaxDiscountPct: 0
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.canUpgrade, true);
+  assert.equal(result.nextDiscount, 6);
+  assert.ok(result.marginalDrainReductionPerSec > 0);
+  assert.ok(result.paybackSeconds > 0);
+});
+
+test("tax accountant respects combined discount cap, max level, affordability and missing inputs", () => {
+  const base = { cost: 1000, currentLevel: 1, balance: 10_000, netWorth: 20_000,
+    portfolioValue: 5_000, goldValueEgp: 0, grossPassivePerSec: 100,
+    policyId: "balanced", hasTycoonVip: false, currentExtraTaxDiscountPct: 42 };
+  const capped = calculateTaxAccountantMarginalValue(base);
+  assert.equal(capped.valid, true);
+  assert.equal(capped.nextDiscount, 45);
+  const maxed = calculateTaxAccountantMarginalValue({ ...base, currentLevel: 5 });
+  assert.equal(maxed.canUpgrade, false);
+  assert.equal(maxed.reason, "max_level_reached");
+  assert.equal(calculateTaxAccountantMarginalValue({ ...base, balance: 500 }).reason, "unaffordable_or_invalid_cost");
+  assert.equal(calculateTaxAccountantMarginalValue({ ...base, grossPassivePerSec: null }).valid, false);
 });
