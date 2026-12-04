@@ -171,3 +171,10 @@ The read-only `company` API also exposes `calculateCompanyDivisionUpgradeMargina
 `company.calculateCompanyFounderDividendPolicy` compares the three source policies (growth 42%/16%, balanced 56%/24%, generous 70%/32%) using explicit net profit and founder share inputs. It calculates founder direct payout plus the separately capped share-dividend component. This is cashflow-only: retained treasury, future valuation and long-term reinvestment are not modeled. The policy mutation remains disabled because the visible persistence path is best-effort. See [Analysis 055](../analyses/055-company-dividend-policy-cashflow.md).
 
 - Verified in CI run #165: 80/80 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+
+
+### Company HQ, branch and executive investments — Analysis 056
+
+`company.calculateCompanyEnhancementMarginalValue` compares the next HQ level, an unowned branch, or an unfilled executive role using verified costs, revenue/payroll effects and health gains. It applies the Tycoon VIP cost factor and reserve checks. Results are explicitly marked `automationEligible: false` because the inspected persistence paths are best-effort; payback is current-macro-phase-only. See [Analysis 056](../analyses/056-company-enhancement-investment-value.md).
+
+- Verified in CI run #168: 82/82 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
