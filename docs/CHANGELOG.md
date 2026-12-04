@@ -78,3 +78,11 @@
 - Sender gift application grants a 20-minute shield. Incoming gift/steal reconciliation, including 5%-of-running-cash steal loss cap and 75% Royal Vault reduction, is now visible client-side; server authority remains unproven.
 - Added wheel prize effects, royal-luxury buy/upgrade flow (level cap 5), chest/mission local dedupe, whale-pass/referral rewards and official-compensation local application.
 - Detailed addendum: analyses/008-egp-empire-blueprint-v7-actual-functions.md. Continue analysis only until explicit «خلصت».
+
+
+## Analysis 008 — V7 Block 3
+- Added top-level integration/call-site evidence and confirmed short minified identifiers are reused across lexical scopes; Block 3's Cc/Ua/Lr/kn/Sc/Rc are not the same meanings as the Block 2 hook handlers.
+- Confirmed social/community hook wiring for the three steal/gift/incoming-interaction state callbacks.
+- Recorded loanDragPerSec = amountOwed × interestRatePerMin / 60 when interest is not frozen, plus active-loan countdown/rescue/repayment UI.
+- Flagged possible UI-vs-handler rounding mismatch: UI checks balance >= amountOwed; repayment handler requires balance >= ceil(amountOwed).
+- Interest accrual, default/liquidation and server-authoritative transaction paths remain open. Detailed addendum is in analyses/008-egp-empire-blueprint-v7-actual-functions.md.
