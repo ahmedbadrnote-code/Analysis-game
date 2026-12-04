@@ -144,3 +144,65 @@ export function getDailyRewardAvailability(dailyReward, expectedDayKey) {
     wheelAvailable: dailyReward.lastWheelSpinDayKey !== expectedDayKey
   };
 }
+
+
+/**
+ * Describes the game-owned local player-company cache without claiming it is a
+ * complete market feed. The game stores owned companies plus at most 80 other
+ * companies in this cache; ownerUid is a local cache label, not authenticated
+ * identity evidence.
+ */
+export function splitCompanyMarketCache(cache, now = Date.now()) {
+  if (!cache || typeof cache !== "object" || Array.isArray(cache) ||
+      !Array.isArray(cache.list)) {
+    return {
+      valid: false,
+      source: "egp_empire_player_companies_v3",
+      coverage: "unknown",
+      ownerUidPresent: false,
+      ownedCompanies: [],
+      marketCandidates: [],
+      fetchedAt: null,
+      ageMs: null,
+      fresh: false
+    };
+  }
+  const fetchedAt = toFiniteNumber(cache.fetchedAt);
+  const current = toFiniteNumber(now);
+  const ownerUid = typeof cache.ownerUid === "string" ? cache.ownerUid.trim() : "";
+  const ownerUidPresent = ownerUid.length > 0;
+  if (!ownerUidPresent) {
+    return {
+      valid: fetchedAt !== null && fetchedAt > 0,
+      source: "egp_empire_player_companies_v3",
+      coverage: "unknown",
+      ownerUidPresent: false,
+      ownedCompanies: [],
+      marketCandidates: [],
+      fetchedAt,
+      ageMs: fetchedAt !== null && current !== null ? current - fetchedAt : null,
+      fresh: false
+    };
+  }
+  const rows = cache.list.filter(row => row && typeof row === "object" &&
+    !Array.isArray(row) && typeof row.companyId === "string" && row.companyId.length > 0);
+  const unique = new Map(rows.map(row => [row.companyId, row]));
+  const companies = Array.from(unique.values());
+  const ownedCompanies = companies.filter(row => row.founderId === ownerUid);
+  const marketCandidates = companies.filter(row =>
+    typeof row.founderId === "string" && row.founderId.length > 0 &&
+    row.founderId !== ownerUid
+  );
+  const ageMs = fetchedAt !== null && current !== null ? current - fetchedAt : null;
+  return {
+    valid: fetchedAt !== null && fetchedAt > 0,
+    source: "egp_empire_player_companies_v3",
+    coverage: "partial_non_owned_capped_at_80",
+    ownerUidPresent: true,
+    ownedCompanies,
+    marketCandidates,
+    fetchedAt,
+    ageMs,
+    fresh: isCompanyCacheFresh(fetchedAt, current ?? NaN)
+  };
+}
