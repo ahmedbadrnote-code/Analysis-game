@@ -29,3 +29,16 @@ Detailed report: [Analysis 005](../analyses/005-egp-empire-blueprint-v5.md).
 - Card tier 9 Imperial Black: 15T threshold, 22% cashback, 18,000g required.
 - Explicit client-side numeric cap gi=1e300; owner key and FNV-like hash/Base64 helpers surfaced. These do not establish cryptographic security or universal server/database numeric support.
 - Royal luxury catalogue/multiplier formulas remain absent. Previous V4 unresolved xi/Gd/Fs definitions remain unresolved.
+
+
+
+## V6 additions — loan, steal, gift and transfer hook inventory
+
+Detailed report: [Analysis 006](../analyses/006-egp-empire-blueprint-v6.md).
+
+- V6 reports 1,725.8 KB, matching V4/V5; no hash/build ID proves a distinct deployed build.
+- The hook-return excerpt explicitly exposes `takeBankLoan`, `repayBankLoan`, `rescueActiveLoanWithGems`, `applyStealOutcome`, `applyGiftSent`, and `applyIncomingInteractions`.
+- The supplied source does not contain the function bodies. Loan ID occurrence positions are reported, but the corresponding loan object literals are not supplied.
+- V6 adds no independently verifiable loan terms, transfer amounts, interest rules, repayment/default behavior, rescue gem cost, shield mutation, or backend validation.
+- Analysis 005 remains the source for the three static loan catalogue values and the previously captured steal/gift client-side rules. Actual authoritative transaction semantics remain unresolved.
+- Treat V6 as a navigation/hook inventory, not a deeper implementation scan.
