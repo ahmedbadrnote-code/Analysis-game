@@ -7,7 +7,8 @@ import {
   findAuditAnswer,
   solveArithmetic,
   matchNumericChoice,
-  selectVirusLabels
+  selectVirusLabels,
+  isDrainChargeCompletionSafe
 } from "../crisis-core.mjs";
 
 test("sequence parser returns only numbered safe steps in order", () => {
@@ -79,4 +80,13 @@ test("crisis outcome accepts a closed modal only after solver completion", async
   assert.equal(verifyCrisisOutcome({solverSuccess:false,stillOpen:false,explicitSuccess:false,explicitFailure:false}), false);
   assert.equal(verifyCrisisOutcome({solverSuccess:true,stillOpen:true,explicitSuccess:false,explicitFailure:false}), false);
   assert.equal(verifyCrisisOutcome({solverSuccess:true,stillOpen:false,explicitSuccess:false,explicitFailure:true}), false);
+});
+
+
+test("drain-charge close threshold is grounded in the game's minimum 6.2-point tap gain", () => {
+  assert.equal(isDrainChargeCompletionSafe(95), true);
+  assert.equal(isDrainChargeCompletionSafe(100), true);
+  assert.equal(isDrainChargeCompletionSafe(94.9), false);
+  assert.equal(isDrainChargeCompletionSafe(0), false);
+  assert.equal(isDrainChargeCompletionSafe(Number.NaN), false);
 });
