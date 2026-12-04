@@ -625,3 +625,14 @@ Detailed report: [Analysis 054](../analyses/054-company-division-and-maintenance
 - Maintenance restores health to 100 and costs `max(25,000, round((revenuePerSec×12 + sharePrice×18)×max(5,100-effectiveHealth)/100))`. Added a reserve-aware maintenance ROI helper.
 - Both models are advisory, current-macro-phase-only, and do not execute company actions or RPCs.
 - - GitHub Actions run [#162](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47340715649) passed all 77/77 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 055 — company dividend policy cashflow
+
+Detailed report: [Analysis 055](../analyses/055-company-dividend-policy-cashflow.md).
+
+- Growth policy: 42% founder payout / 16% public dividend; balanced: 56% / 24%; generous: 70% / 32%.
+- Founder cashflow combines direct founder payout and a separate share-dividend component; the founder share ratio is capped at 40%.
+- Added a read-only policy comparator. It does not model retained treasury, valuation growth or total long-term wealth, so it cannot decide the best growth policy.
+- Policy mutation remains disabled because the visible callback's database write is detached and best-effort.
+- - GitHub Actions run [#165](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47341054226) passed all 80/80 unit tests, source syntax, browser bundle, bundled syntax and artifact upload.
