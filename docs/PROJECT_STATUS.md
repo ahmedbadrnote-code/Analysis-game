@@ -681,3 +681,11 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - Report: `analyses/048-hype-stabilizer-measured-marginal-value.md`.
 
 - CI verification: run [#128](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336319864) passed; 57/57 tests, source syntax, browser bundle, bundled syntax and artifact upload all succeeded.
+
+## Analysis 049 — fail-closed scheduler safety signals
+- [x] Hardened scheduler to require explicit safe values for busy, visibility, online state, persistence, game-state trust, identity and modal state.
+- [x] Missing/unknown runtime safety signals now block candidate selection.
+- [x] Updated tests and added an empty-context regression test.
+- [x] Confirmed the current observer cannot satisfy identity/cloud-persistence/live-state trust gates; planner remains blocked absent trusted runtime context.
+- Report: `analyses/049-fail-closed-scheduler-safety-signals.md`.
+- CI verification: run [#131](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47336539028) passed; 58/58 tests and all syntax, bundle and artifact checks succeeded.
