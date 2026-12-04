@@ -6,7 +6,8 @@ import {
   computeBasePassiveIncome,
   computeAutoClickerGrossPerSecond,
   paybackSeconds,
-  rankInvestmentCandidates
+  rankInvestmentCandidates,
+  calculateTaxProfile
 } from "../economy-core.mjs";
 
 test("project cost matches the game's floor(baseCost * multiplier^level) rule", () => {
@@ -58,4 +59,36 @@ test("investment ranking respects reserve, horizon and net return", () => {
     { id: "negative", cost: 20, marginalNetPerSec: -1 }
   ], { balance: 300, reserve: 100, horizonSeconds: 60 });
   assert.deepEqual(ranked.map(item => item.id), ["fast"]);
+});
+
+test("tax calculator matches shield, gold allowance and operating overhead", () => {
+  const profile = calculateTaxProfile({
+    balance: 500_000_000,
+    netWorth: 1_000_000_000,
+    portfolioValue: 400_000_000,
+    goldValueEgp: 10_000_000,
+    grossPassivePerSec: 100_000,
+    policyId: "balanced"
+  });
+  assert.equal(profile.bracket.index, 4);
+  assert.equal(profile.investedRatioPct, 40);
+  assert.equal(profile.investmentShieldDiscountPct, 18);
+  assert.equal(profile.activeInvestorBonusPct, 4);
+  assert.equal(profile.goldExemptionBonus, 4_500_000);
+  assert.equal(profile.idleCashAllowance, 454_500_000);
+  assert.equal(profile.taxableIdleCash, 45_500_000);
+  assert.equal(profile.effectiveTaxMultiplier, 0.82);
+  assert.equal(profile.effectiveOverheadRate, 0.123);
+  assert.equal(profile.operatingCostPerSec, 12_300);
+});
+
+test("tax policy multiplier increases aggressive tax and discounts tax shelter", () => {
+  const input = { balance: 1_000_000_000, netWorth: 1_000_000_000, portfolioValue: 0, grossPassivePerSec: 1000 };
+  const balanced = calculateTaxProfile({ ...input, policyId: "balanced" });
+  const aggressive = calculateTaxProfile({ ...input, policyId: "aggressive" });
+  const shelter = calculateTaxProfile({ ...input, policyId: "tax_shelter" });
+  assert.equal(aggressive.effectiveTaxMultiplier, 1.32);
+  assert.equal(shelter.effectiveTaxMultiplier, 0.8);
+  assert.ok(aggressive.totalDrainPerSec > balanced.totalDrainPerSec);
+  assert.ok(shelter.totalDrainPerSec < balanced.totalDrainPerSec);
 });
