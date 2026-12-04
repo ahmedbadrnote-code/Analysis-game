@@ -57,3 +57,11 @@ test("numeric choice matcher finds exact arithmetic answer", () => {
 test("virus selector clicks only visibly labeled virus nodes", () => {
   assert.deepEqual(selectVirusLabels(["فيروس!", "خزينة", "مُطهَّر", "فيروس!"]), ["فيروس!", "فيروس!"]);
 });
+
+
+test("crisis success requires an explicit success marker, not merely a closed modal", async () => {
+  const { hasExplicitCrisisSuccess } = await import("../crisis-core.mjs");
+  assert.equal(hasExplicitCrisisSuccess("تم إحباط الهجوم بنجاح"), true);
+  assert.equal(hasExplicitCrisisSuccess(""), false);
+  assert.equal(hasExplicitCrisisSuccess("تم إغلاق النافذة"), false);
+});
