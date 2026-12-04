@@ -454,7 +454,7 @@ The owner has explicitly completed file submission and authorized autonomous con
 - [x] Create Analysis 017: company economics and action-settlement audit.
 - [x] Add `automation/dragon-engine.js` observer-first runtime scaffold.
 - [x] Add `automation/README.md` Android/Eruda setup instructions.
-- [ ] Complete company catalogue and enhancement persistence tracing.
+- [x] Audit Dragon-bot as a non-authoritative reference (Analysis 018).\n- [ ] Complete company catalogue and enhancement persistence tracing.
 - [ ] Analyze remaining growth systems in recovered lazy chunks.
 - [ ] Implement verified economic decision engine and guarded action adapters.
 - [ ] Run syntax, static and dry-run tests; then bounded live tests only where safe.
