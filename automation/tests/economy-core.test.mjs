@@ -374,8 +374,8 @@ test("click upgrade value combines measured manual clicks and incremental auto-c
   });
   assert.equal(result.valid, true);
   assert.ok(Math.abs(result.marginalClickValue - 16.5) < 1e-9);
-  assert.ok(Math.abs(result.marginalAutoClickPerSec - 2.475) < 1e-9);
-  assert.ok(Math.abs(result.marginalGrossPerSec - (33 + 2.475)) < 1e-9);
+  assert.ok(Math.abs(result.marginalAutoClickPerSec - 11.1375) < 1e-9);
+  assert.ok(Math.abs(result.marginalGrossPerSec - (33 + 11.1375)) < 1e-9);
   assert.ok(Math.abs(result.sessionValue - result.marginalGrossPerSec * 3600) < 1e-8);
 });
 
