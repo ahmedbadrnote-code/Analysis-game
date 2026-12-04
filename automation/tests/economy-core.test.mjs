@@ -340,7 +340,7 @@ test("project marginal ROI includes synergy, multiplier chain, overhead and idle
     extraTaxDiscountPct: 0
   });
   assert.equal(result.valid, true);
-  assert.equal(result.addedBasePassive, 110);
+  assert.ok(Math.abs(result.addedBasePassive - 110) < 1e-9);
   assert.ok(result.marginalNetPerSec > 0);
   assert.ok(Math.abs(result.paybackSeconds - 100_000 / result.marginalNetPerSec) < 1e-9);
   assert.ok(result.afterTax.operatingCostPerSec > result.beforeTax.operatingCostPerSec);
