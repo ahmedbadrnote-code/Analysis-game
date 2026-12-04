@@ -151,3 +151,13 @@ Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-ful
 - Fever JSX displays combo/fever UI and ×2.1 copy, but no click handler or economic multiplier application is included.
 - Critical unknowns: definitions of `Xd`, `pr`, `br`, `Z`, `Ke`; RPC SQL/RLS and backend enforcement; full fever logic. Taxes, stages, company, clan-war and auction implementation bodies were not included in this message despite the section title.
 - Do not describe the fingerprint as cryptographic or the client gate as proof of secure anti-cheat. Continue analysis only until explicit «خلصت».
+
+## V9 Full X-Ray — Part 2 continuation: anomaly screening, tax shield, stages and player companies
+Detailed report: [Analysis 011 — V9 Full X-Ray](../analyses/011-egp-empire-full-xray-v9-part-1.md), sections 22–26.
+
+- Recorded admin anomalous-player count and exclusion of isAnomalous rows from the visible today-leaders list; UI labels old records above 50T EGP and offers a confirmation cleanup action, but actual deletion is not shown.
+- Documented Ct tax formula: investment-ratio shield tiers (8/18/28/38%), gold-backed idle-cash allowance at 45% of gold value, Tycoon VIP factor 0.85, extra-discount input capped at 45%, combined multiplier floor 0.28, and operating-overhead cap 0.58.
+- Added visible feature-unlock earned/click thresholds from bank card and hype through clans and crises. The stage modal references 20 stages, but the complete stage array is still missing.
+- Traced founder buyback and RPC-first company-sale client paths; the visible buyback preserves at least 2,000 shares and attempts a local refund on failure.
+- No numeric max-owned-company cap, dividend cap/formula, company sale valuation, clan-war implementation or auction implementation was present in these excerpts. Backend tax/company enforcement and cleanup semantics remain unresolved.
+- Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
