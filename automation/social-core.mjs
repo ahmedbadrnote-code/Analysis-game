@@ -3,7 +3,7 @@
  * These are advisory calculations only; they never perform player interactions.
  */
 
-const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
+const finite = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null;
 const nonNegative = value => {
   const n = finite(value);
   return n !== null && n >= 0 ? n : null;
