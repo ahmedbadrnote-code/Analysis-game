@@ -856,3 +856,14 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] GitHub Actions run [#47351581225](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351581225) passed 116/116 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Complete market pagination and validate raw company fields before computing per-target founder cashflow.
 - The cache owner UID remains a local label, not authenticated identity evidence. No acquisition or game mutation was performed.
+
+
+## Analysis 062 follow-up — marginal acquisition cashflow model
+
+- [x] Traced the current non-owner/owner dividend formula, balanced founder payout, shareholder dividend, hostile-holder bonus and global dividend cap.
+- [x] Added `calculateAcquisitionCashflowDelta` to estimate the marginal cashflow change from acquiring a target, including the buyer's current shareholding and hostile-holder status.
+- [x] Requires explicit upstream raw-field verification and the current aggregate company-dividend rate; normalized cache rows cannot satisfy the verification flag.
+- [x] Added four acquisition cashflow tests for founder payout, shareholder/hostile adjustment, global cap and missing source fields.
+- [x] Latest GitHub Actions run [#47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+- [ ] Build a raw-field-complete market adapter and supply the live aggregate company-dividend baseline before ranking targets from the observer.
+- No company was acquired; all acquisition logic remains advisory/read-only.
