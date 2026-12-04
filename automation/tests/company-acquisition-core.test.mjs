@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateFullAcquisitionPrice,
+  calculateAcquisitionCashflowDelta,
   rankCompanyAcquisitions
 } from "../company-acquisition-core.mjs";
 
@@ -141,4 +142,95 @@ test("requires a valid reserve and ownership cap", () => {
     ...context, maxOwnedCompanies: 0
   });
   assert.equal(invalidCap.eligible, false);
+});
+
+
+const acquisitionCompany = {
+  sourceFieldsVerified: true,
+  companyId: "target-1",
+  founderId: "founder-1",
+  sectorId: "tech_ai",
+  employees: 100,
+  productLv: 2,
+  marketingLv: 1,
+  efficiencyLv: 2,
+  legalLv: 1,
+  healthScore: 90,
+  lastMaintainedAtMs: now,
+  updatedAtMs: now,
+  revenuePerSec: 100_000,
+  dividendRate: 0.25,
+  sharePrice: 1_000,
+  totalShares: 10_000,
+  isBankrupt: false,
+  hostileHolderId: null,
+  hostileShares: 0
+};
+
+test("estimates post-acquisition founder payout from source operating profit and default balanced policy", async () => {
+  const { calculateCompanyOperatingSnapshot } = await import("../company-core.mjs");
+  const operating = calculateCompanyOperatingSnapshot({
+    company: acquisitionCompany,
+    enhancements: { hqLevel: 1, branches: [], executives: [], activeDecision: null },
+    nowMs: now
+  });
+  const result = calculateAcquisitionCashflowDelta({
+    company: acquisitionCompany,
+    currentUserId: "buyer-1",
+    playerHoldingShares: 0,
+    currentPlayerCompanyDividendPerSec: 0,
+    nowMs: now
+  });
+  assert.ok(result);
+  assert.equal(result.founderPayoutPerSec, operating.netProfitPerSec * 0.56);
+  assert.equal(result.acquisitionCashflowPerSec, Math.floor(operating.netProfitPerSec * 0.56));
+  assert.equal(result.cashflowBasis, "incremental_after_company_dividend_cap");
+});
+
+test("acquisition delta accounts for existing shares and removes the buyer's hostile-holder bonus", () => {
+  const result = calculateAcquisitionCashflowDelta({
+    company: {
+      ...acquisitionCompany,
+      hostileHolderId: "buyer-1",
+      hostileShares: 3_000
+    },
+    currentUserId: "buyer-1",
+    playerHoldingShares: 3_000,
+    currentPlayerCompanyDividendPerSec: 10_000,
+    nowMs: now
+  });
+  assert.ok(result);
+  assert.ok(result.beforeShareDividendPerSec > 0);
+  assert.ok(result.afterShareDividendPerSec > 0);
+  assert.ok(result.hostileBonusLostPerSec > 0);
+  assert.equal(
+    result.acquisitionCashflowPerSec,
+    Math.min(60_000_000, Math.max(0, Math.floor(10_000 + result.uncappedDeltaPerSec))) - 10_000
+  );
+});
+
+test("global company dividend cap can make an otherwise profitable acquisition add no cashflow", () => {
+  const result = calculateAcquisitionCashflowDelta({
+    company: acquisitionCompany,
+    currentUserId: "buyer-1",
+    currentPlayerCompanyDividendPerSec: 60_000_000,
+    nowMs: now
+  });
+  assert.ok(result);
+  assert.equal(result.acquisitionCashflowPerSec, 0);
+});
+
+test("acquisition cashflow model refuses normalized or incomplete source fields", () => {
+  assert.equal(calculateAcquisitionCashflowDelta({
+    company: { ...acquisitionCompany, sourceFieldsVerified: false },
+    currentUserId: "buyer-1",
+    currentPlayerCompanyDividendPerSec: 0,
+    nowMs: now
+  }), null);
+  assert.equal(calculateAcquisitionCashflowDelta({
+    company: { ...acquisitionCompany, dividendRate: null },
+    currentUserId: "buyer-1",
+    currentPlayerCompanyDividendPerSec: 0,
+    nowMs: now
+  }), null);
 });
