@@ -415,3 +415,8 @@
 - Added explicit crisis success verification. Modal disappearance alone no longer counts as success.
 - Added regression coverage for explicit success markers versus generic/empty text.
 - CI run 47308683747 is pending verification.
+
+
+## 2026-12-04 — Analysis 030
+- Corrected observer daily mission state validation to match the game's actual local-calendar day key.
+- Added pure validation helper and regression tests. CI run 47318088180 passed all 29 unit tests and browser bundle checks.
