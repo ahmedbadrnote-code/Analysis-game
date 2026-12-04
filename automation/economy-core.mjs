@@ -188,3 +188,31 @@ export function roundTripBreakEvenRise(feeRate, feeMultiplier = 1) {
   if (!Number.isFinite(effectiveFee) || effectiveFee < 0 || effectiveFee >= 1) return Infinity;
   return 1 / ((1 - effectiveFee) ** 2) - 1;
 }
+
+const DAILY_MISSION_FACTORS = {
+  click_sprint: 0.75,
+  buy_upgrade: 0.90,
+  market_trade: 1.05,
+  rival_action: 1.10,
+  community_action: 1.25
+};
+
+export function dailyMissionBase(netWorth) {
+  const worth = Math.max(0, Number(netWorth) || 0);
+  return Math.max(700, Math.min(800_000_000, Math.round(worth * 0.018)));
+}
+
+export function dailyMissionReward(netWorth, missionId) {
+  const factor = DAILY_MISSION_FACTORS[missionId];
+  if (!Number.isFinite(factor)) return 0;
+  return Math.round(dailyMissionBase(netWorth) * factor);
+}
+
+export function dailyGrandChestReward(netWorth) {
+  return {
+    cash: Math.max(2500, Math.round(dailyMissionBase(netWorth) * 2.4)),
+    gems: 3,
+    boostMultiplier: 1.65,
+    boostDurationSec: 45
+  };
+}
