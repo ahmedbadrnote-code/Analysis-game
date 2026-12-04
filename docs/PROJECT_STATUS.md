@@ -22,7 +22,7 @@
 - [x] Compare against Analysis 004; separate newly visible formulas from server-side unknowns.
 - [x] Record steal chance/loot/fine, espionage fee/scout, gift validation, loan catalogue, stages 26–35, tier 9 and gi/integrity helpers.
 - [x] Create analyses/005-egp-empire-blueprint-v5.md.
-- [ ] Verify report and central documentation updates.
+- [x] Verify report and central documentation updates.
 - [ ] Receive next source file and compare against Analysis 005.
 - [ ] Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
 
