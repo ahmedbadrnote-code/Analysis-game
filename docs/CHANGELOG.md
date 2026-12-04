@@ -290,3 +290,10 @@
 - Added `automation/dragon-engine.js` v0.1.0-dev: read-only save/cache observer with panel, start/stop and refresh.
 - Added `automation/README.md` with Android/Eruda installation steps and safety gates.
 - This milestone does not execute game actions; action adapters are deferred until their exact persistence and verification behavior is proven.
+
+
+## Analysis 018 — Dragon-bot reference audit
+- Audited the existing `Dragon-bot` script as a reference only, not a code baseline.
+- Documented fragile React Fiber/private-prop access, fabricated pointer-event fields, broad localStorage cache scanning, fixed company estimates and tightly coupled scheduler/executor design.
+- Retained useful concepts (controls, logs, cooldowns, serialization, priorities and ROI) for clean reimplementation.
+- Detailed report: `analyses/018-dragon-bot-reference-audit.md`.
