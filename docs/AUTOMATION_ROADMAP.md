@@ -22,7 +22,7 @@ These can be mentioned when mapping dependencies, but must not be implemented as
 
 ## Work phases and gates
 
-### Phase A — Focused reverse engineering (in progress)
+### Phase A — Focused reverse engineering (in progress; source extraction complete)
 1. Trace the main income engine, click/passive income and progression multipliers.
 2. Trace company actions from UI callback to handler, state update and server persistence.
 3. Trace daily claim, wheel, streak and Whale Pass reward selection/settlement.
@@ -33,7 +33,7 @@ These can be mentioned when mapping dependencies, but must not be implemented as
 
 Deliverable: a complete action catalogue with prerequisites, costs, expected benefit, risk, cooldown, verification signal and confidence level.
 
-### Phase B — Automation specification (after analysis is declared complete)
+### Phase B — Automation specification (in progress alongside implementation)
 1. Define the decision policy: maximize sustainable growth, preserve liquidity, avoid negative-return actions.
 2. Define action priorities, stop conditions, budgets and per-action limits.
 3. Define state observation and result verification.
@@ -42,13 +42,13 @@ Deliverable: a complete action catalogue with prerequisites, costs, expected ben
 
 Deliverable: reviewed technical specification and test plan.
 
-### Phase C — Implementation (only after the owner explicitly says «خلصت»)
-1. Create a separate Git branch; do not change or merge main without explicit approval.
-2. Build a small monitor-only prototype first.
-3. Add one verified action family at a time behind feature flags.
-4. Add a visible control panel with Start, Pause, Stop, status, current action and logs.
-5. Add a dry-run mode that calculates and explains actions without executing them.
-6. Add persistence for bot settings only; never store passwords, session tokens or secrets.
+### Phase C — Implementation (authorized; active on `automation-v1`)
+1. Work on the existing separate branch `automation-v1`; do not change or merge `main` without explicit approval.
+2. Keep the runtime monitor-only until state identity, persistence and server settlement are verified.
+3. Add one verified action family at a time behind feature flags, starting with safe/free candidates only after verification.
+4. Maintain visible Start, Pause, Stop, status, heartbeat and logs.
+5. Keep dry-run as the default for every new action family.
+6. Persist bot settings only; never store passwords, session tokens or secrets.
 7. Test each feature against known game states and confirm the server-side result before enabling unattended repetition.
 
 ## Intended architecture
@@ -96,4 +96,7 @@ This is a research priority, not yet an execution policy. No action should be au
 - Analysis 015 verified the main bundle plus all 22 real lazy-loaded JavaScript chunks.
 - The main bundle is unchanged from the Analysis 012 baseline.
 - Company UI callback wiring is visible in the main bundle; company business logic is the first focused tracing target.
-- No automation code has been implemented or run.
+- Implementation is active on branch `automation-v1`; the observer, pure economy helpers, guarded decision scheduler, crisis prototype and unit tests are present.
+- The observer is read-only; there is no general action executor and no live game action has been run.
+- Current verified CI: run `47319691278`, 37 tests passed with browser bundle build and artifact upload.
+- Daily streak and wheel callbacks are mapped but remain observe-only because server/persistence settlement is not fully verified.
