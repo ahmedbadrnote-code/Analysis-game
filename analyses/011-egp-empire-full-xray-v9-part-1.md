@@ -265,3 +265,70 @@ Still unresolved:
 
 ## Evidence discipline — Part 2
 This remains a targeted extraction. Repeated code is marked as confirmation rather than a new feature. Function labels and extraction headings are not treated as proof of call-site ownership. No client-side calculation is described as server-authoritative without the corresponding RPC/database implementation.
+
+## Part 2 continuation — anti-cheat, leaderboard synchronization and fever UI
+
+### 17. Composite player-state fingerprint (`Zd`)
+The visible `Zd(e,t)` helper serializes a compact string from multiple player-state signals. The supplied expression includes:
+- Quantized `netWorth` and `totalEarned` from the supplied metrics object, plus quantized local `balance`.
+- Gems and `pr(e)` (the helper's meaning is not defined in this excerpt).
+- Total player-company shares, floored per holding.
+- Company-enhancement footprint: each company's HQ level (defaulting to 1), branch count and whether an active decision exists.
+- Click count grouped into 100-click units (`floor(totalClicks / 100)`).
+- Prestige count and bankruptcy count.
+- Number of claimed compensation IDs, total claimed clan-chest entries, total claimed daily-mission entries, and number of royal-luxury IDs.
+
+The result is a concatenated underscore-delimited fingerprint string. This supports change detection across several economy/progression fields. It is not shown to be a cryptographic hash or a server-verifiable anti-tamper signature. The quantizer `Xd` and `pr` definitions are absent, so their precision and semantic meaning remain unknown.
+
+### 18. Leaderboard save path and client-side anti-cheat gates
+
+#### 18.1 Save preparation and stale-cloud protection
+The supplied save excerpt shows a cloud pre-check before overwriting progress. If the pre-check fails, the save is skipped to protect the account. It also blocks a stale local overwrite when:
+- this is not the exceptional/forced path,
+- the local bankruptcy count has not increased relative to the remembered value, and
+- local `totalEarned` is below 95% of the cloud `totalEarned`.
+
+This is a 5% tolerance guard against overwriting apparently newer/richer cloud progress with a stale local save. The exact cloud-fetch helper and all surrounding conditions are not fully included.
+
+#### 18.2 Fingerprint-based change detection and RPC
+Before sending progress, the code builds the `Zd` fingerprint. If it matches the last stored fingerprint, the ordinary save path can return early without a new write. It then evaluates `br(...)` with net worth, total earned, daily earned, prestige count, total clicks and `tamperedFlag: antiCheatFlagged`.
+
+When `br(...).allowed` is true, a leaderboard-sync decision is made from visible changes such as name change, first sync, wealth/daily-earned deltas, and the sync cooldown. The client packages progress through `Ke(...)` and calls Supabase RPC `save_player_progress` with a 10-second timeout. A server response with `ok === false` is treated as rejection; returned gem balance and Whale Pass expiry can still be forwarded to the server-truth sync callback. Successful responses can also return server-side gem/Whale Pass values.
+
+This proves the client invokes a server RPC and handles an explicit rejection shape. It does not reveal the SQL/RPC implementation, server validation rules, or whether every saved field is independently recomputed/validated on the server.
+
+#### 18.3 Explicit score-sync path
+A separate `syncMyScore`-style callback:
+- Rejects absent or anonymous users, offline state, disallowed UI/force conditions and an additional guard `Z()`.
+- Re-evaluates `br(...)` using the same key score fields and `antiCheatFlagged`.
+- Requires `allowed` before proceeding.
+- Applies visible delta/name/cooldown checks unless forced, then calls the same `save_player_progress` RPC with leaderboard synchronization enabled.
+- Handles `ok === false` as a rejection and forwards server-returned gems/Whale Pass expiry when present.
+
+The helper body for `br`, the extra guard `Z`, RPC SQL, database constraints and server-side anti-cheat enforcement are not supplied. Therefore the evidence supports a **client-side eligibility gate plus server-RPC submission**, not a conclusion that anti-cheat is secure or fully enforced by the backend.
+
+### 19. Community/profile integration
+The profile/community hook receives `antiCheatFlagged` as an input alongside player identity, game state, net worth, luxury portfolio, card tier, clan information and social callbacks. The supplied fragment does not show what the community layer does with that flag. Do not infer automatic bans, leaderboard exclusion, public warnings or interaction restrictions from prop wiring alone.
+
+### 20. Fever/combo UI excerpt (partial)
+The supplied JSX fragment displays a combo count when its visible threshold is met and presents fever/diamond-explosion copy describing a ×2.1 multiplier and a duration in seconds. It also displays a current multiplier and a percentage-style progress bar, with different visual states for combo/hype/fever.
+
+This is presentation evidence only. The excerpt begins inside a JSX subtree and does not include the main click handler, combo increment/reset logic, fever activation conditions, timer state mutation or the calculation applying ×2.1 to income. It therefore does not independently establish the multiplier's actual economic scope or stacking order.
+
+### 21. Part 2 continuation — confirmed vs unresolved
+Confirmed from these additional excerpts:
+- The composite `Zd` change-detection string covers wealth, gems, prestige, bankruptcy, shares, company enhancements, clicks and selected claim/entitlement counts.
+- A stale-cloud overwrite guard compares local and cloud `totalEarned` using a 95% threshold, subject to bankruptcy-count and forced-path conditions.
+- Leaderboard progress passes through client-side `br(...).allowed` gates and is submitted through `save_player_progress`; explicit server rejection is handled.
+- The community/profile hook receives the anti-cheat flag.
+- The fever/combo interface visibly advertises ×2.1, but the supplied JSX does not include its operational handler.
+
+Still unresolved:
+- Definitions of `Xd`, `pr`, `br`, `Z`, `Ke`, and the exact payload fields sent by `save_player_progress`.
+- Server-side SQL/RPC implementation, authentication/authorization, field validation, anti-cheat detection and consequences.
+- Whether the fingerprint is compared server-side or used only for local save-change detection.
+- The complete click/fever/combo handler and the actual multiplier application.
+- Taxes, wealth stages, company mechanics, clan wars and auction mechanics: despite appearing in the Part 2 title, no corresponding implementation bodies are present in the excerpts received in this message. Prior analyses remain the only evidence for those areas until their specific source blocks arrive.
+
+## Evidence discipline — Part 2 continuation
+Do not equate the `antiCheatFlagged` prop with a proven ban system, `br` with server validation, or the fingerprint string with cryptographic integrity. The visible RPC call is evidence of a client-to-server save path; its security properties require the server function and database policies.
