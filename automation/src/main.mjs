@@ -5,6 +5,7 @@ import * as economy from "../economy-core.mjs";
 import * as company from "../company-core.mjs";
 import * as social from "../social-core.mjs";
 import * as growthRanking from "../growth-ranking-core.mjs";
+import * as companyAcquisition from "../company-acquisition-core.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -20,6 +21,7 @@ const api = {
   company,
   social,
   growthRanking,
+  companyAcquisition,
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
@@ -38,6 +40,7 @@ const api = {
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
+      acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks verified full-company targets by absolute founder cashflow/hour; never executes acquisitions",
       safety: "No general action executor is enabled in this build."
     };
   },
