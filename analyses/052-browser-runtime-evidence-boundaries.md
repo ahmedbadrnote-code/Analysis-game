@@ -38,4 +38,4 @@ The scheduler remains fail-closed. The three browser facts may later populate th
 
 ## Verification status
 
-Pending GitHub Actions run for this commit. Do not treat this report as CI-verified until the workflow completes successfully and its test count/logs are inspected.
+GitHub Actions run [#145](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47338998245) completed successfully. Source syntax, unit-test step, browser bundle, bundled syntax and artifact upload all completed successfully. The run summary inspected here does not expose the exact test count, so no count is asserted.
