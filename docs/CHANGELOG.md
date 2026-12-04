@@ -28,3 +28,12 @@
 - Captured gi=1e300, save-owner key and FNV-like/Base64 helpers; not cryptographic proof.
 - Detailed report: analyses/005-egp-empire-blueprint-v5.md.
 - Next baseline: Analysis 005; analysis-only until explicit «خلصت».
+
+
+## Analysis 006 — EGP Empire Blueprint V6 (Loans, Steal, Gifts & Money Transfers)
+- Extraction timestamp: 2026-12-02 20:40:07 UTC; reported size 1,725.8 KB, same as V4/V5.
+- Explicitly confirmed hook-return names: takeBankLoan, repayBankLoan, rescueActiveLoanWithGems, applyStealOutcome, applyGiftSent, applyIncomingInteractions.
+- Search positions for loan IDs are reported, but the corresponding object literals and function bodies are not included.
+- No new loan terms, interest/repayment/default/rescue behavior, transfer mutation, incoming reconciliation, or server authority is established.
+- Detailed report: analyses/006-egp-empire-blueprint-v6.md.
+- Next baseline: Analysis 006; analysis-only until explicit «خلصت».
