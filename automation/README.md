@@ -8,6 +8,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 - Estimates net worth from cash, assets, global shares, luxuries and cached player-company holdings.
 - Monitors clicks, daily mission progress, daily reward/wheel eligibility, free vaults, Whale Pass, achievements and company cache freshness.
 - Includes tested economy helpers, a guarded action-selection core and a DOM-based crisis solver prototype.
+- Includes source-aligned, advisory social-economy calculators for robbery expected value, received gifts, incoming blocked-robbery compensation and successful-robbery losses; sending gifts is modeled as an expense, never income.
 - The observer is read-only. No general purchase/trading/company action executor is enabled.
 - Crisis solver is included but disabled by default; live timing geometry/event behavior still needs verification before enabling it.
 - Does not call RPCs directly, write localStorage, or use React Fiber/private props.
@@ -27,6 +28,7 @@ The current bundle exposes:
 - `window.__EGP_AUTOMATION_V1__.collect()`
 - `window.__EGP_AUTOMATION_V1__.plan(candidates, context)` — returns a candidate only; it does not execute it.
 - `window.__EGP_AUTOMATION_V1__.economy` — pure, tested calculators.
+- `window.__EGP_AUTOMATION_V1__.social` — pure, advisory calculators (`estimateStealOutcome`, `evaluateCashGift`, `summarizeIncomingSocialCash`); no social transaction is executed.
 - `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete.
 
 ## Runtime limitation
