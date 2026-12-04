@@ -150,3 +150,13 @@ Potential edge case recorded: purchase handler's hostile-holder condition does n
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 V8 is a distinct, smaller client bundle by filename/size, but chronology and feature-removal claims remain unproven without build hashes or deployment metadata.
+
+
+## V8 follow-up — admin codes, official grants and sector cycle
+- [x] Record VIP and compensation code creation inserts.
+- [x] Trace partial VIP order approval/rejection and supporter-wall update paths.
+- [x] Record public gift-code normalization, authenticated redemption call and returned server-gem synchronization.
+- [x] Record official compensation campaign table and automatic client-side eligibility trigger.
+- [x] Record achievement threshold constants and deterministic 15-minute sector revenue phases.
+- [ ] Verify server authorization/RLS, public promo RPC, official compensation authority and atomic delivery behavior.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
