@@ -440,3 +440,10 @@
 
 ## 2026-12-04 — Analysis 035
 - Traced daily streak and lucky-wheel callbacks. Both mutate local state through the game's persistence callback; daily streak may separately sync gems through an incompletely traced helper. Observer now reports unknown eligibility for missing/malformed reward state. Both remain observe-only pending persistence/server verification. CI run 47319691278 passed 37 tests.
+
+
+## 2026-12-04 — Analysis 036
+- Traced local save keys/writer, authenticated cloud hydration, awaited cloud save and fire-and-forget page-hide keepalive.
+- Traced free-gem RPC wrapper and daily streak server-balance reconciliation.
+- Documented that local save/owner marker and keepalive dispatch are not proof of cloud persistence or identity.
+- Added [Analysis 036](../analyses/036-local-save-cloud-persistence-and-gem-settlement.md). Observer remains read-only; no RPC/live action was executed.
