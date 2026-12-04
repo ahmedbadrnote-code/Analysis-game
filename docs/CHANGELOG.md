@@ -472,3 +472,9 @@
 ### Analysis 038 CI verification
 - GitHub Actions run 47321894769 passed all 40 tests and source/bundle checks; browser-ready artifact uploaded.
 - Live game integration remains untested and no live actions were run.
+
+
+## 2026-12-04 — Analysis 039
+- Added exact global income multiplier helper with cashback, VIP, clan cap, temporary boost cap and penalty.
+- Added the exact three-minute starter boost helper and corrected passive helper terminology.
+- CI run 47322237504 passed 42/42 tests, source syntax, browser bundle, bundled syntax and artifact upload.
