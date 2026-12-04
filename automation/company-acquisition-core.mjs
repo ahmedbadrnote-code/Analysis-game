@@ -190,7 +190,7 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
     .map(([name]) => name);
 
   if (!Array.isArray(candidates)) {
-    return { eligible: false, reason: "candidate_list_missing", ranked: [], rejected: [] };
+    return { eligible: false, reason: "candidate_list_missing", rankingScope: "caller_supplied_candidate_sample_only", marketCompletenessAssumed: false, inputCandidateCount: 0, ranked: [], rejected: [] };
   }
   if (blocked.length || ownedCount >= maxOwned) {
     return {
@@ -199,6 +199,9 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
         ? "company_slot_limit_reached"
         : "acquisition_context_unverified",
       blocked,
+      rankingScope: "caller_supplied_candidate_sample_only",
+      marketCompletenessAssumed: false,
+      inputCandidateCount: candidates.length,
       slotsRemaining: ownedCount !== null && maxOwned !== null
         ? Math.max(0, maxOwned - ownedCount) : null,
       ranked: [],
@@ -293,6 +296,9 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
     reason: ranked.length ? "ranked" : "no_verified_affordable_acquisition",
     slotsRemaining: Math.max(0, maxOwned - ownedCount),
     spendable,
+    rankingScope: "caller_supplied_candidate_sample_only",
+    marketCompletenessAssumed: false,
+    inputCandidateCount: candidates.length,
     ranked,
     rejected
   };
