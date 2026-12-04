@@ -56,7 +56,7 @@ The helper is read-only, fails closed, preserves the company slot cap and ranks 
 
 ## 7. Verification
 
-GitHub Actions run [#47351139948](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351139948) passed 114/114 unit tests, source syntax, browser bundle, bundled syntax and artifact upload. No acquisition was attempted and no game state was changed.
+Initial acquisition ranking CI [#47351139948](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351139948) passed 114/114 tests. After adding market-cache provenance capture and tests, latest CI [#47351581225](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351581225) passed 116/116 tests, source syntax, browser bundle, bundled syntax and artifact upload. No acquisition was attempted and no game state was changed.
 
 
 ## 8. Actual market-cache coverage discovered in the full extraction
