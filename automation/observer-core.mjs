@@ -62,7 +62,7 @@ export function sumOwnedMarketValue(collection) {
 /** Value local player-company holdings only where both shares and a matching price are known. */
 export function sumCompanyHoldingValue(holdings, companies) {
   if (!holdings || typeof holdings !== "object" || Array.isArray(holdings) ||
-      !companies || typeof companies !== "object" || Array.isArray(companies)) {
+      !Array.isArray(companies)) {
     return { value: 0, complete: false, itemCount: 0, invalidCount: 0 };
   }
   const byId = new Map(companies.map(company => [String(company.companyId || ""), company]));
