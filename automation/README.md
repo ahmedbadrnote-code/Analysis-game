@@ -73,3 +73,8 @@ The source-aligned `calculateEffectivePassiveIncome` helper is available in `eco
 
 
 Latest passive-income model verification: GitHub Actions run `47321894769` passed 40/40 tests, source syntax checks, browser bundle build, bundled syntax and artifact upload. This does not establish live multiplier capture or authorize live purchases.
+
+
+## Global multiplier and starter boost — Analysis 039
+
+`calculateGlobalIncomeMultiplier` models card cashback, VIP factors, clan income cap, temporary boost cap and penalty. `calculateStarterBoost` models the strict first-180-second click/passive boost. These are pure calculation helpers, not connected to live action authorization. CI run `47322237504` passed 42/42 tests and all source/bundle checks. See [Analysis 039](../analyses/039-global-income-and-starter-boost-audit.md).
