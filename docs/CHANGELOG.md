@@ -392,3 +392,7 @@
 - Expanded observer with estimated net worth, assets/global shares/luxury/player-company holdings, total clicks, mission progress, daily reward/wheel state, pending/ready vaults, Whale Pass and achievement counts.
 - Daily reward availability uses Africa/Cairo day key; mission progress uses the game's local-device day key.
 - Observer syntax check passed in run `47304610175`.
+
+
+## Daily mission date-key correction
+- Corrected Analysis 026: daily missions use the device's local calendar date; daily streak/wheel use the Cairo game-day key. The observer intentionally reads these with separate date functions.
