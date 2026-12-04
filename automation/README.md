@@ -222,6 +222,7 @@ Offline local-save continuity does not make social transactions offline-capable:
 
 The `companyAcquisition` API exposes:
 - `calculateFullAcquisitionPrice({ sharePrice, totalShares })` — source-aligned 120% market-cap quote with the EGP 2.5M floor and EGP 800B ceiling.
+- `calculateAcquisitionCashflowDelta(input)` — estimates marginal buyer cashflow after takeover, including founder payout, share-dividend changes, hostile-bonus removal and the global dividend cap; requires verified raw fields.
 - `rankCompanyAcquisitions(candidates, context)` — ranks verified targets by **absolute founder cashflow/hour**, then payback and price. It rejects stale/unverified targets, bankrupt companies, the current user's own company, insufficient reserve-safe cash, full company slots and missing online/identity/server/ownership evidence.
 
 The company slot cap is 3 normally / 6 with Tycoon VIP. This is a decision primitive only: the observer does not yet capture a complete market target list or verified founder cashflow for every target. It does not call `acquire_player_company`, click, debit cash or change ownership. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
@@ -233,3 +234,6 @@ The observer now separates owned companies from cached non-owned company rows an
 
 
 Latest verified build after acquisition ranking and market-cache provenance: [GitHub Actions run 47351581225](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351581225) passed 116/116 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+Latest acquisition cashflow model verification: [GitHub Actions run 47352128738](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47352128738) passed 120/120 tests and all syntax, browser-bundle and artifact checks.
