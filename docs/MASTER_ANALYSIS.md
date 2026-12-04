@@ -543,3 +543,12 @@ Detailed report: [Analysis 046](../analyses/046-passive-synergy-special-upgrade-
 - Added a pure marginal-value helper that prices only the next 5% project-income increment and reuses the strict passive-project tax/overhead model.
 - Missing inputs and invalid levels fail closed; level 5 is non-upgradeable.
 - The helper is advisory only. Live observer provenance, identity, cloud persistence and server purchase confirmation remain unresolved.
+
+## Analysis 047 — insider-radar reward and crisis timing
+
+Detailed report: [Analysis 047](../analyses/047-insider-radar-reward-and-crisis-time-audit.md).
+
+- Each insider-radar level multiplies the pre-cap quiz reward basis by 1.15; reward remains bounded by a 2,500 EGP floor and 35m cap.
+- Each level adds 3 seconds to crisis deadlines. VIP crisis radar separately adds 5 seconds.
+- Quiz penalty percentage and quiz duration do not use insider-radar level.
+- The reward benefit is probabilistic/cap-sensitive; the time benefit is defensive and is not treated as direct cash income. No purchase or live event was performed.
