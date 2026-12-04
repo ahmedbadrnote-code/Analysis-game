@@ -127,3 +127,37 @@ test("browser runtime signals preserve unknown values instead of guessing safe s
   assert.equal(result.persistenceReady, null);
   assert.equal(result.stateVerified, null);
 });
+
+
+test("company market cache separates owned and non-owned rows but labels coverage partial", async () => {
+  const { splitCompanyMarketCache } = await import("../observer-core.mjs");
+  const result = splitCompanyMarketCache({
+    fetchedAt: 10_000,
+    ownerUid: "owner-1",
+    list: [
+      { companyId: "mine", founderId: "owner-1" },
+      { companyId: "market-1", founderId: "owner-2" },
+      { companyId: "market-1", founderId: "owner-2" },
+      { companyId: "no-founder", founderId: "" }
+    ]
+  }, 11_000);
+  assert.equal(result.valid, true);
+  assert.equal(result.coverage, "partial_non_owned_capped_at_80");
+  assert.equal(result.ownedCompanies.length, 1);
+  assert.equal(result.marketCandidates.length, 1);
+  assert.equal(result.marketCandidates[0].companyId, "market-1");
+  assert.equal(result.fresh, true);
+});
+
+test("company market cache does not infer ownership or complete coverage without owner marker", async () => {
+  const { splitCompanyMarketCache } = await import("../observer-core.mjs");
+  const result = splitCompanyMarketCache({
+    fetchedAt: 10_000,
+    list: [{ companyId: "x", founderId: "owner-1" }]
+  }, 11_000);
+  assert.equal(result.coverage, "unknown");
+  assert.equal(result.ownerUidPresent, false);
+  assert.equal(result.marketCandidates.length, 0);
+  assert.equal(result.fresh, false);
+  assert.equal(splitCompanyMarketCache(null, 11_000).valid, false);
+});
