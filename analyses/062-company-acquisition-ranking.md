@@ -57,3 +57,18 @@ The helper is read-only, fails closed, preserves the company slot cap and ranks 
 ## 7. Verification
 
 GitHub Actions run [#47351139948](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47351139948) passed 114/114 unit tests, source syntax, browser bundle, bundled syntax and artifact upload. No acquisition was attempted and no game state was changed.
+
+
+## 8. Actual market-cache coverage discovered in the full extraction
+
+A follow-up trace of `EGP_EMPIRE_VERIFIED_EXTRACTION.txt` (around offset 1,210,243 and the `usePlayerCompanies` hook around 1,222,xxx) clarifies the local cache:
+
+- Key: `egp_empire_player_companies_v3`.
+- Cache writer `$g` places all rows owned by the current cache owner first, then keeps at most 80 non-owned rows.
+- The refresh path combines the user's owned-company query with a public-market query ordered by `featured_until_ms` and `updated_at`, limited to 45 rows, plus any specifically held companies fetched by ID.
+- A separate text search path is limited to 35 matches.
+- The cache's `ownerUid` is a local cache label and is not authenticated identity evidence.
+
+This means the observer can safely expose the cached non-owned rows as **partial market candidates**, but cannot claim it has scanned every company in the exchange or found the global best company. The observer now separates owned rows from non-owned rows and labels the cache `partial_non_owned_capped_at_80`; it does not silently treat the cache as a complete market feed. Candidate rows are still normalized by the game with fallback values for some missing database fields, so the current observer does not mark their operating inputs or founder cashflow as verified.
+
+The acquisition ranker continues to require a verified complete market snapshot and verified per-target founder cashflow. Until a complete pagination/search strategy and raw-field completeness checks exist, it must not claim a globally optimal target or trigger an acquisition.
