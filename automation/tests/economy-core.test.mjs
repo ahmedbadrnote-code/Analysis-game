@@ -15,6 +15,7 @@ import {
   calculateProjectMarginalNetIncome,
   calculateClickUpgradeMarginalValue,
   calculateCriticalClickMarginalValue,
+  calculatePassiveSynergyMarginalValue,
   stockDividendPaybackSeconds,
   roundTripBreakEvenRise,
   dailyMissionBase,
@@ -400,6 +401,48 @@ test("critical-click chance and multiplier upgrades use source-level expected va
   const multiplierSecond = calculateCriticalClickMarginalValue({ upgradeType: "crit_multiplier", baseClickValue: 100, manualClicksPerSec: 2, critClicksLevel: 2, critMultiplierLevel: 1 });
   assert.ok(Math.abs(multiplierSecond.marginalPerClick - 13.5) < 1e-9);
   const maxed = calculateCriticalClickMarginalValue({ upgradeType: "crit_clicks", baseClickValue: 1, manualClicksPerSec: 1, critClicksLevel: 5, critMultiplierLevel: 0 });
+  assert.equal(maxed.canUpgrade, false);
+  assert.equal(maxed.reason, "max_level_reached");
+});
+
+
+test("passive synergy values only the 5% increment to project income", () => {
+  const result = calculatePassiveSynergyMarginalValue({
+    cost: 1_000_000,
+    currentProjectIncomePerSec: 1_000,
+    currentBasePassivePerSec: 1_100,
+    passiveSynergyLevel: 2,
+    balance: 5_000_000,
+    netWorth: 6_000_000,
+    portfolioValue: 1_000_000,
+    goldValueEgp: 0,
+    globalIncomeMultiplier: 1,
+    whalePassPassiveMultiplier: 1,
+    luxuryPassiveFactor: 1,
+    policyPassiveMultiplier: 1,
+    activeInvestorBonusPct: 0,
+    starterPassiveMultiplier: 1,
+    vaultBoostMultiplier: 1,
+    policyId: "balanced",
+    hasTycoonVip: false,
+    extraTaxDiscountPct: 0
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.canUpgrade, true);
+  assert.equal(result.upgradeType, "special_passive_synergy");
+  assert.equal(result.addedBasePassive, 50);
+  assert.equal(result.nextLevel, 3);
+  assert.ok(result.marginalNetPerSec > 0);
+});
+
+test("passive synergy rejects incomplete inputs and blocks max level", () => {
+  assert.equal(calculatePassiveSynergyMarginalValue({}).valid, false);
+  const maxed = calculatePassiveSynergyMarginalValue({
+    currentProjectIncomePerSec: 100,
+    currentBasePassivePerSec: 100,
+    passiveSynergyLevel: 5
+  });
+  assert.equal(maxed.valid, true);
   assert.equal(maxed.canUpgrade, false);
   assert.equal(maxed.reason, "max_level_reached");
 });
