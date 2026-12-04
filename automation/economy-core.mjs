@@ -522,3 +522,32 @@ export function calculateEffectiveClickIncome({
     clickFactors, autoClickerFactor, bankFrozen: !!bankFrozen };
 }
 
+
+
+/** Strict wrapper around the source-aligned tax calculator. Missing state is unknown, never zero. */
+export function calculateVerifiedTaxProfile(input = {}) {
+  const required = ["balance", "netWorth", "portfolioValue", "goldValueEgp", "grossPassivePerSec", "policyId", "hasTycoonVip", "extraTaxDiscountPct"];
+  for (const key of required) {
+    if (!(key in input) || input[key] === null || input[key] === undefined ||
+        (typeof input[key] === "string" && input[key].trim() === "")) {
+      return { valid: false, reason: "missing_" + key };
+    }
+  }
+  for (const key of ["balance", "netWorth", "portfolioValue", "goldValueEgp", "grossPassivePerSec", "extraTaxDiscountPct"]) {
+    if (!Number.isFinite(Number(input[key])) || Number(input[key]) < 0) {
+      return { valid: false, reason: "invalid_" + key };
+    }
+  }
+  if (!["balanced", "aggressive", "tax_shelter"].includes(input.policyId)) {
+    return { valid: false, reason: "invalid_policyId" };
+  }
+  if (typeof input.hasTycoonVip !== "boolean") {
+    return { valid: false, reason: "invalid_hasTycoonVip" };
+  }
+  const profile = calculateTaxProfile(input);
+  const numericFields = ["effectiveTaxMultiplier", "effectiveIdleRatePerMin", "idleCashTaxPerSec", "effectiveOverheadRate", "operatingCostPerSec", "totalDrainPerSec"];
+  if (numericFields.some(key => !Number.isFinite(profile[key]))) {
+    return { valid: false, reason: "tax_profile_overflow" };
+  }
+  return { valid: true, ...profile };
+}
