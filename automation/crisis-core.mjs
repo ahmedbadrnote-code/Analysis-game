@@ -36,7 +36,7 @@ export function parseSequenceOrder(labels = []) {
 export function parseWireCutOrder(rule) {
   const text = String(rule || "");
   const safeInstruction = text.split(/،\s*(?:ولا|وتجنّب)|\s*[—-]\s*(?:ولا|واترك)/u)[0];
-  const matches = [...safeInstruction.matchAll(/السلك\s+(الأزرق|الأخضر|الأحمر|الأصفر)/gu)];
+  const matches = [...safeInstruction.matchAll(/(?:السلك\s+)?(الأزرق|الأخضر|الأحمر|الأصفر)/gu)];
   const colors = matches.map(match => COLOR_WORDS.find(([word]) => word === match[1])?.[1]).filter(Boolean);
   return [...new Set(colors)];
 }
