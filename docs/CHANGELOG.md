@@ -338,3 +338,11 @@
 - Added `calculateTaxProfile` to the pure economy core and unit tests for tax/overhead/policy effects.
 - Documented why aggressive policy must be selected by net incremental profit, not a fixed invested-ratio threshold.
 - Detailed report: `analyses/023-financial-policy-and-tax-model.md`.
+
+
+## Analysis 024 — Markets and dividends
+- Traced 250 ms economy loop and ~1.5 sec market price updates with stochastic phase/volatility/surge/crash behavior.
+- Captured global stock dividend catalogue, unlocks, per-ticker 25% net-worth cap, 25% per-call cash cap and transaction fee handling.
+- Added dividend payback and round-trip fee friction helpers with unit tests.
+- Classified recurring dividend holdings as a priority candidate; short-term speculation and high-risk assets remain disabled by default.
+- Detailed report: `analyses/024-markets-and-dividend-economics.md`.
