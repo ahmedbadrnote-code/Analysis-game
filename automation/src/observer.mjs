@@ -227,9 +227,8 @@ export function installObserver() {
     el.querySelector("[data-metrics]").innerHTML =
       "<div>حالة المتصفح: <b>" + (snapshot.runtimeSignals.pageVisible === null ? "الظهور غير معروف" : snapshot.runtimeSignals.pageVisible ? "ظاهر" : "في الخلفية") + "</b> — الشبكة: <b>" + (snapshot.runtimeSignals.online === null ? "غير معروفة" : snapshot.runtimeSignals.online ? "متصل حسب المتصفح" : "غير متصل") + "</b> — تحميل الصفحة: <b>" + (snapshot.runtimeSignals.documentReady === null ? "غير معروف" : snapshot.runtimeSignals.documentReady ? "جاهز" : "جارٍ التحميل") + "</b></div>" +
       "<div>الهوية/الحفظ السحابي/حداثة حالة اللعبة/النوافذ المنبثقة/الانشغال: <b>غير متحقق منها</b></div>" +
-      " +
       "<div>سلامة بنية الحفظ المحلي: <b>" + (snapshot.localSaveVerified ? "صالحة مبدئياً" : "غير مؤكدة") + "</b> — هذا لا يثبت مزامنة السحابة أو هوية الحساب</div>" +
-      ""<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
+      "<div>الحفظ المحلي: <b>موجود</b> — هوية الحساب/المزامنة السحابية: <b>غير متحقق منهما</b></div>" +
       "<div>علامة مالك محلية: <b>" + (snapshot.localOwnerMarkerPresent === null ? "غير قابلة للقراءة" : snapshot.localOwnerMarkerPresent ? "موجودة (ليست إثبات هوية)" : "غير موجودة") + "</b></div>" +
       "<div>الرصيد: <b>" + money(snapshot.balance) + " ج.م</b></div>" +
       "<div>الحد الأدنى للثروة المرصودة (تقديري): <b>" + money(snapshot.estimatedNetWorth) + " ج.م</b></div>" +
