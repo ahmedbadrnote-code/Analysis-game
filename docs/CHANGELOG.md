@@ -331,3 +331,10 @@
 - Confirmed 2 gems are earned every third daily claim; 30 claims produce at least 7.5m EGP cash plus 20 gems, before income uplift.
 - Classified active-pass daily claims as priority free reward; purchase/renewal requires gem opportunity-cost analysis.
 - Detailed report: `analyses/022-whale-pass-economics.md`.
+
+
+## Analysis 023 — Financial policy and tax model
+- Captured exact policy multipliers, ten tax brackets, portfolio investment-shield thresholds, active-investor bonuses and 45% gold idle-cash exemption.
+- Added `calculateTaxProfile` to the pure economy core and unit tests for tax/overhead/policy effects.
+- Documented why aggressive policy must be selected by net incremental profit, not a fixed invested-ratio threshold.
+- Detailed report: `analyses/023-financial-policy-and-tax-model.md`.
