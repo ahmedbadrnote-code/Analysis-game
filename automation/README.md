@@ -149,4 +149,4 @@ The decision scheduler now requires explicit safe values for every runtime safet
 
 The observer now reports page visibility, the browser's `navigator.onLine` hint and document readiness. These are diagnostic browser facts only; they do not prove backend reachability, completed cloud hydration or fresh game state. Busy/modal state, authenticated identity, cloud persistence and live game-state verification remain explicitly unknown. The scheduler remains fail-closed and no executor is enabled. See [Analysis 052](../analyses/052-browser-runtime-evidence-boundaries.md).
 
-- CI verification for this change is pending; do not use the new artifact until the run succeeds.
+- Verified in CI run #145: source syntax, unit-test step, browser bundle, bundled syntax and artifact upload succeeded.
