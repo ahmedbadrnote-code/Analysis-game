@@ -174,4 +174,8 @@ The acquisition ranker was hardened with a regression test where the highest inc
 - Regression tests cover completed/partial solver progress, open-modal uncertainty, and explicit failure.
 - CI [#47361954946](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47361954946) passed 120/120 tests, source syntax, esbuild bundle, bundled syntax and artifact upload.
 - This change does not enable the crisis adapter automatically; it remains opt-in through `enableCrisisSolver()`.
-\n\n## Company founding strategy — bounded repeat-sector plan\n\nThe user confirmed by live gameplay that the game permits three companies from the same sector when each has a unique name and ticker. `company.rankCompanyFoundingSectors(context)` now ranks all five source-defined sectors by initial founder cashflow per second, then payback and cost, at one shared timestamp. It proposes repeating the highest-yield sector that is affordable for all planned remaining slots; if the highest-yield sector is too expensive, it falls back to the next-ranked sector that fits the full reserve-safe budget. The result remains advisory: names/tickers must be unique, macro results are current-phase-only, and no company is created.\n
+
+
+## Company founding strategy — bounded repeat-sector plan
+
+The user confirmed by live gameplay that the game permits three companies from the same sector when each has a unique name and ticker. `company.rankCompanyFoundingSectors(context)` now ranks all five source-defined sectors by initial founder cashflow per second, then payback and cost, at one shared timestamp. It proposes repeating the highest-yield sector that is affordable for all planned remaining slots; if the highest-yield sector is too expensive, it falls back to the next-ranked sector that fits the full reserve-safe budget. The result remains advisory: names/tickers must be unique, macro results are current-phase-only, and no company is created.
