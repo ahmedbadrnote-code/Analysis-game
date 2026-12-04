@@ -927,14 +927,14 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - [x] Kept strict raw-field, freshness, ownership, identity and founder-cashflow verification gates; a 45-row limit does not make normalized fallback values trustworthy.
 - [x] Added `company.rankCompanyFoundingSectors(context)` to compare all five founding sectors by initial founder cashflow, with payback and cost as tie-breakers.
 - [x] Added a repeat-sector plan for up to three remaining slots, after the user confirmed in live gameplay that three same-sector companies with unique names/tickers are permitted.
-- [x] The full planned cost must fit balance after reserve; otherwise no repeat-sector plan is recommended.
+- [x] The ranker never falls back to a lower-yield sector; it recommends only the top sector, partially if one or two units are affordable, and waits if even one unit is not affordable.
 - [x] Added regression tests and exposed the helper through the existing `company` API.
 - No Analysis 063 created. No company was founded or acquired; all logic remains advisory.
 
 
 ## Repeat-sector founding ranker — verification
 - Added `company.rankCompanyFoundingSectors(context)` to compare all five founding sectors at the same timestamp by initial founder cashflow/second, with payback and cost tie-breakers.
-- Recommends repeating the highest-yield sector that fits the full reserve-safe cost for all remaining planned slots (up to three); if it does not fit, selects the next-ranked sector that does. Returns no plan if none can fund the full requested count.
+- Recommends only the highest-yield sector. It may recommend one or two units if that is all the reserve-safe budget can fund; if it cannot fund even one, it returns a wait state and the reserve-inclusive balance needed for one top-sector company. It never falls back to a lower-yield sector.
 - Validates founder share count, VIP status, ownership cap, requested company count, balance and reserve. The current macro phase is explicitly the basis; no long-term guaranteed yield is claimed.
 - User confirmed through gameplay that three same-sector companies are allowed when each has a unique name and ticker.
 - CI [#47371004157](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47371004157) passed 123/123 tests, source syntax, browser bundle, bundled syntax and artifact upload.
