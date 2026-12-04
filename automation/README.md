@@ -90,3 +90,5 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 
 `calculateEffectiveClickIncome` models effective click value and the separate auto-clicker stream. The latter excludes hype and the passive additive contribution; both are zero during bank freeze. It is calculation-only and not an input authorization for purchases.
 
+
+- Verified in CI run #92: 46 tests passed; syntax checks, browser bundle build and artifact upload succeeded.
