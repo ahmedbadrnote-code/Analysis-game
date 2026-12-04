@@ -400,3 +400,14 @@ Detailed report: [Analysis 026](../analyses/026-daily-missions-and-achievements.
 - Inspect-only rival action may satisfy the rival mission; gifts are excluded. Company development is preferred over clan donation for community action, but only when ROI-positive.
 - Claim all eligible achievements in bulk; rewards are free and duplicate guarded.
 - Added unit-tested mission/grand-chest reward calculators.
+
+
+## Analysis 027 — daily auction and relic ROI
+
+Detailed report: [Analysis 027](../analyses/027-daily-auction-and-relic-roi.md).
+
+- Daily auction runs 21:00–22:00 Cairo; starter/middle/elite eligibility is based on net worth (<5m, 5m–500m, 500m+).
+- Ten relics offer +18–45% passive, 8–22% tax discount, 8–30% market-fee discount for 3–7 days; min bids range 25k–120m.
+- Bidding uses server RPC `place_empire_auction_bid`; local cash is deducted then refunded on failure/overbid. Timeout is reconciled against server highest bidder and bid amount.
+- Added a pure auction valuation helper that compares passive net gain, tax savings and expected fee savings over duration against the bid.
+- No fixed-time blind bids; auction execution remains gated until live model integration and bounded test.
