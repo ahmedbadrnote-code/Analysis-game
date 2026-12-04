@@ -601,4 +601,4 @@ Detailed report: [Analysis 052](../analyses/052-browser-runtime-evidence-boundar
 - Busy/modal, authenticated identity, cloud persistence and live game-state verification remain unknown.
 - Tests cover known and unknown browser signals. No private React internals, token extraction, RPCs, clicks, purchases or state mutation were added.
 - The scheduler remains fail-closed and no executor is enabled.
-- CI verification is pending for this change.
+- CI run [#145](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47338998245) passed source syntax, unit-test step, browser bundle, bundled syntax and artifact upload.
