@@ -66,3 +66,16 @@ Detailed report: [Analysis 007 — V6 God Mode](../analyses/007-egp-empire-bluep
 - Partial weighted wheel prizes, achievement/daily-wheel hook names, profile-modal luxury/social wiring and a 10% auction-buff defense field are captured.
 - Loan/steal/gift transaction bodies, royal-luxury catalogue/formulas, complete wheel odds and backend authority remain unresolved.
 - Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
+
+
+## Analysis 008 — V7 actual-function extraction validation
+
+Detailed report: [Analysis 008 — V7 Actual Function Definitions](../analyses/008-egp-empire-blueprint-v7-actual-functions.md).
+
+- V7 reports 1,725.8 KB, matching Analysis 006 and Analysis 005; no hash/build ID proves a distinct deployed build.
+- Six target names have three reported candidate positions each, but only one source block is supplied.
+- The displayed block is React synthetic-event/runtime infrastructure. Its short identifiers (`Cc`, `Ua`, `Lr`, `kn`, `Sc`, `Rc`) are React internals in this excerpt, not verified game handlers.
+- The second and third candidate regions are not shown; do not conclude that no game-handler bodies exist elsewhere in the bundle.
+- V7 adds no verified loan lifecycle, money-transfer, steal reconciliation, gift credit, rescue cost or server-authority details. Analysis 005 remains the source for static loan terms and previously captured client-side social rules.
+- Next extraction must show separate context windows and complete bodies for all candidate positions, then validate enclosing scopes and call sites.
+- Continue analysis only; wait for explicit «خلصت» before automation design or implementation.
