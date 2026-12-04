@@ -107,3 +107,6 @@ This is a research priority, not yet an execution policy. No action should be au
 The verified source formula is now documented and a pure calculation helper is implemented. Project synergy multiplies project income only; stock and player-company dividends are added after synergy. Global/Whale Pass/luxury/policy/investor/stage/vault factors then apply to the passive base, while auto-click income is additive with its own click chain. Operating overhead, idle-cash tax and loan drag are kept separate.
 
 Next: audit progression and global multiplier helpers, then make the observer capture every required input with explicit validity/freshness before connecting the calculation to decisions. No purchase or other game action is enabled by this work.
+
+
+Analysis 038 calculation helper is CI-verified (run `47321894769`, 40/40 tests plus syntax/bundle/artifact checks). Live integration and observer capture of every required multiplier remain open gates; the helper must remain advisory until those gates pass.
