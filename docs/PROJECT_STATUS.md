@@ -619,3 +619,10 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 
 
 - CI verification: run [#92](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47325387642) passed; 46/46 tests and all syntax, bundle and artifact steps succeeded.
+
+## Analysis 042 — complete upgrade catalogue and tax model
+- [x] Added exact source snapshot of all 25 upgrades: 6 click, 8 special, 11 passive projects.
+- [x] Documented all 10 tax brackets, portfolio shield thresholds, active-investor bonus, gold allowance, policy/VIP factors, tax-accountant discount, idle-cash tax and operating overhead.
+- [x] Added strict `calculateVerifiedTaxProfile` gate and catalogue/tax regression tests.
+- [ ] Build category-specific marginal ROI models and connect them only to complete, fresh observer inputs.
+- Report: `analyses/042-upgrade-catalogue-and-tax-model.md`.
