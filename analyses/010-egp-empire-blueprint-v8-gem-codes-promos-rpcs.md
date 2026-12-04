@@ -309,3 +309,44 @@ Other supplied blocks repeat earlier material (executive definitions, stage thre
 - Trace `applyOfficialCompensation` and determine whether the client-side email-hash match is revalidated by a trusted server.
 - Determine whether VIP order approval, gem delivery and supporter-wall updates are atomic or can partially succeed.
 - Locate the full achievement catalogue/callers and sector list/call sites.
+
+
+## 13. Follow-up extraction — referral gem grants and exact gem RPC wrappers
+
+This follow-up adds source-level detail for three gem-related RPC wrappers and two referral reward callbacks. It appears to continue the same V8 code extraction: the supplied positions overlap the previously documented V8 bundle regions, and no new bundle header/hash was supplied in this message. It is therefore recorded as a V8 follow-up, not a new version or a chronology claim.
+
+### 13.1 Authenticated gem-service wrappers
+
+The client defines three async helpers:
+
+- `xd(amount, reason='purchase', action=null)` — floors and clamps the requested gem amount to a nonnegative integer; amounts at or below zero return `{ok:true}`. It refuses to proceed while offline or while the app's server-busy/quota guard `Z()` is active. It obtains the current Supabase session, requires a user ID and rejects anonymous sessions, then calls RPC `spend_gems` with:
+  - `p_amount`: normalized integer amount
+  - `p_reason`: string reason, default `purchase`, truncated to 80 characters
+  - `p_action`: supplied action value
+  The call has a 10-second wrapper timeout. RPC errors are logged through the app's error helper and return null; successful responses are returned as an object when available. This proves the client request shape and preconditions, not the server-side debit, authorization, idempotency or refund behavior.
+
+- `Sd(amount, source='in_game_reward')` — floors/clamps amount similarly; nonpositive values return `{ok:true,added:0}`. It also requires online/non-busy state and a non-anonymous authenticated session. It calls `claim_free_game_gems` with `p_amount` and `p_source` (source truncated to 48 characters), using a 10-second timeout. Errors return null; success returns the RPC object when present. The name and client call suggest a free-reward grant endpoint, but the SQL function must be inspected to establish allowed sources, limits and anti-abuse enforcement.
+
+- `Cd(code)` — strips all non-ASCII alphanumeric characters, uppercases, truncates to 48 characters and rejects fewer than four characters as `not_found`. It requires online/non-busy state and a non-anonymous authenticated session, then calls `redeem_public_promo_code({p_code})` with a 10-second timeout. It distinguishes a missing RPC deployment (`42883`, `PGRST202`, or matching function-name message) as `rpc_missing`; other RPC/network failures map to `network_error`. Successful object data is returned. The separate UI path first converts Arabic-Indic and Persian digits to ASCII and strips whitespace, hyphen variants, underscores and tatweel before calling this helper. The helper itself performs a second, stricter ASCII alphanumeric normalization.
+
+These wrappers establish exact client-side argument normalization, session requirements and RPC names. They do not reveal SQL bodies, grants, RLS, transactionality or authoritative balance mutation.
+
+### 13.2 Referral rewards and local/server synchronization
+
+Two callbacks add referral rewards:
+
+- `li()` grants the referral welcome reward once according to the local game-state flag `referralWelcomeClaimed`: +5 gems, sets the flag, updates local state and plays the reward animation. It then calls `Sd(5,'referral_welcome')`; if a response contains numeric `gems`, the client synchronizes the server gem balance through `Fr({gems})`.
+- `ui(referralCount)` compares the supplied count with `referralClaimedCount`. For each newly recognized referral it grants 10 gems. It adds milestone bonuses once when the count reaches 3 (+20 gems) and 10 (+100 gems), tracked in `referralMilestonesClaimed`. It updates local gems/count/milestone state first, then calls `Sd(totalReward,'referral_milestone')`; a numeric returned `gems` value is synchronized from the server. If there is no newly earned base or milestone reward, it returns 0 without an RPC call.
+
+The callback therefore exposes the client reward schedule: +5 welcome; +10 per newly counted referral; +20 at 3 referrals; +100 at 10 referrals. The actual referral qualification/count source and server-side validation are not shown. Because local state is updated before the asynchronous RPC response, this excerpt alone does not prove that a failed or rejected RPC rolls back the optimistic local reward; nor does it prove that a local save can permanently mint gems.
+
+### 13.3 Whale daily reward call site
+
+A separate wrapper invokes `Sd(amount,'whale_daily')` and, when the returned object has a numeric `gems` field, synchronizes the local/server-truth gem value through `Fr({gems})`. This confirms the source label used by that call site. The supplied fragment does not establish the amount, eligibility cadence or server-side daily limit.
+
+### 13.4 Evidence boundaries
+
+- Confirmed: client calls to `spend_gems`, `claim_free_game_gems` and `redeem_public_promo_code`, with the argument shapes and client preconditions described above.
+- Confirmed: referral welcome and milestone reward calculations in the client callbacks, plus server-returned gem-balance synchronization when a numeric balance is returned.
+- Not confirmed: SQL implementation, server-authoritative referral counts, anti-fraud checks, duplicate protection, atomicity, gem debit/refund behavior, and rollback behavior when RPC calls fail.
+- No new bundle hash/build ID was provided; this follow-up must not be described as a newer deployed release.
