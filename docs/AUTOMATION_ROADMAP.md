@@ -120,3 +120,8 @@ The global income multiplier and initial three-minute starter boost are now sour
 ## Analysis 040 update — project purchase gates
 
 The source-level project purchase cost and eligibility rules are now documented and mirrored by a pure helper. This improves dry-run candidate evaluation only. Do not enable purchases: observer provenance/freshness, authenticated identity, cloud persistence acknowledgement and server-side validation remain unverified. Next: catalogue completeness, click-income chain, tax/overhead source formulas, then marginal ROI scoring.
+
+## Analysis 041 update — click-income model
+
+The click-value and auto-click streams are now source-aligned in a pure helper. Auto-click excludes hype and the passive-income additive term, an important distinction for ROI. The helper is not wired to live observer data and cannot authorize upgrades.
+
