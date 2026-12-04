@@ -156,3 +156,8 @@ A strict common ranking layer now accepts only verified candidates normalized to
 The full-acquisition decision policy now prioritizes the target with the highest verified absolute founder cashflow per hour, not the highest market capitalization or cheapest price. Payback and acquisition price are secondary checks. The source price formula is 120% of market capitalization, bounded from EGP 2.5M to EGP 800B; the company cap is 3 normally / 6 with Tycoon VIP. If all slots are occupied, acquisition ranking stops; no sell-and-replace behavior is assumed.
 
 The read-only `companyAcquisition` module is implemented and tested. It requires a fresh verified market snapshot, authenticated buyer identity, online state, server-confirmation availability, verified ownership count/cap, reserve-safe balance and verified target founder cashflow. The current observer does not yet supply a complete market listing or verified per-target founder cashflow, so no live target is selected and no acquisition is executed. See [Analysis 062](../analyses/062-company-acquisition-ranking.md).
+
+
+### Market discovery follow-up
+
+The game cache `egp_empire_player_companies_v3` contains all owned rows plus at most 80 non-owned rows; the public query is itself limited to 45 rows and sorted by featured/updated metadata. The observer now exposes these non-owned rows with an explicit partial-coverage label. It is not a complete market catalogue, and normalized cache defaults mean raw field completeness is not yet proven. Do not label a cached leader as the market's best company or buy it automatically. Next work: establish safe complete market pagination, preserve raw-field validity, and calculate the post-acquisition founder cashflow from the exact game payout chain.
