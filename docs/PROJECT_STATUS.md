@@ -457,7 +457,7 @@ The owner has explicitly completed file submission and authorized autonomous con
 - [x] Audit Dragon-bot as a non-authoritative reference (Analysis 018).\n- [ ] Complete company catalogue and enhancement persistence tracing.
 - [x] Trace daily streak and lucky-wheel reward paths (Analysis 019).\n- [x] Trace core click/passive-income formulas, project catalogue and purchase cost (Analysis 020).\n- [x] Trace cloud save, hydration and reconciliation guards (Analysis 021).\n- [ ] Analyze remaining growth systems in recovered lazy chunks.
 - [ ] Implement verified economic decision engine and guarded action adapters.
-- [ ] Run syntax, static and dry-run tests; then bounded live tests only where safe.
+- [x] Add Node.js CI: browser bootstrap syntax check and 7 pure economy unit tests pass (run 47301649407).\n- [ ] Add integration/dry-run tests for the browser observer and adapters; then bounded live tests only where safe.
 - [ ] Prepare release instructions and user-facing operating guide.
 
 ### Current implementation state
