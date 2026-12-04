@@ -69,11 +69,6 @@ export function installObserver() {
     }
   }
 
-  function localDayKey() {
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-
   function cairoDayKey() {
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
@@ -86,7 +81,7 @@ export function installObserver() {
     try {
       const raw = localStorage.getItem("egp_empire_daily_missions_v2");
       const value = raw ? JSON.parse(raw) : null;
-      if (!value || value.dayKey !== localDayKey()) return null;
+      if (!isMissionStateForDay(value, cairoDayKey())) return null;
       return value;
     } catch {
       return null;
