@@ -265,3 +265,20 @@ The extraction headings overstate some supplied windows: player-company cap/divi
 - [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
 
 This continuation adds client-side integration evidence but does not establish backend enforcement or complete game mechanics. The project remains analysis-only.
+
+
+### Analysis 011 — V10 UI GPS Map Part 1: navigation, vault tray, markets and upgrades
+- [x] Map visible bottom-navigation destinations and feature-gated routes for click, projects/upgrades, market, companies and community/wealth.
+- [x] Record market sub-tabs (FX vs bank/loans) and child-component inputs/action callbacks.
+- [x] Record player-company/global-exchange routing and company data passed into the player-company component.
+- [x] Record vault-tray visibility condition and open/start/skip/claim callback wiring.
+- [x] Record visible top-header shortcuts for profile/property market, gems and VIP.
+- [x] Explicitly mark Flash Shop, upgrade mechanics, tax-policy definitions and vault reward/countdown mechanics as absent from the supplied excerpts.
+- [x] Append V10 Part 1 sections 35–41 to Analysis 011 and update master analysis/changelog.
+- [ ] Obtain Flash Shop catalogue and purchase/activation handlers.
+- [ ] Obtain project-upgrade component, prices and effect formulas.
+- [ ] Obtain financial-policy catalogue, selector and cooldown enforcement.
+- [ ] Obtain vault tray component and open/start/skip/claim handler bodies, including reward and server paths.
+- [ ] Continue analysis only; wait for explicit **«خلصت»** before automation design or implementation.
+
+V10 Part 1 currently documents UI navigation and integration contracts, not the underlying business logic.
