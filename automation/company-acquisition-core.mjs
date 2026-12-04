@@ -1,3 +1,5 @@
+import { calculateCompanyOperatingSnapshot, COMPANY_DIVIDEND_POLICIES } from "./company-core.mjs";
+
 /**
  * Source-aligned, read-only ranking for full player-company acquisitions.
  * Price formula is documented in Analysis 009. Cashflow must be supplied by a
@@ -9,6 +11,11 @@ const MIN_ACQUISITION_PRICE = 2_500_000;
 const MAX_ACQUISITION_PRICE = 800_000_000_000;
 const ACQUISITION_PREMIUM = 1.20;
 const DEFAULT_MAX_SNAPSHOT_AGE_MS = 18 * 60 * 1000;
+const MAX_COMPANY_DIVIDENDS_PER_SEC = 60_000_000;
+const DEFAULT_POST_ACQUISITION_ENHANCEMENTS = Object.freeze({
+  hqLevel: 1, branches: [], executives: [], activeDecision: null,
+  dividendPolicy: "balanced"
+});
 
 function finiteNonNegative(value) {
   if (value === null || value === undefined || typeof value === "boolean" ||
@@ -35,6 +42,112 @@ export function calculateFullAcquisitionPrice({ sharePrice, totalShares } = {}) 
   return Number.isFinite(acquisitionPrice)
     ? { marketCap, acquisitionPrice, premium: ACQUISITION_PREMIUM }
     : null;
+}
+
+/**
+ * Estimates the marginal company-dividend cashflow after full acquisition.
+ * Requires raw source fields to have been validated upstream. It mirrors the
+ * game's non-owner share-dividend base, owner founder payout, hostile-holder
+ * bonus removal and global company-dividend cap. No state is changed.
+ */
+export function calculateAcquisitionCashflowDelta({
+  company,
+  currentUserId,
+  playerHoldingShares = 0,
+  currentPlayerCompanyDividendPerSec,
+  nowMs,
+  postAcquisitionEnhancements
+} = {}) {
+  if (!company || typeof company !== "object" || Array.isArray(company) ||
+      company.sourceFieldsVerified !== true || !validId(company.companyId) ||
+      !validId(company.founderId) || !validId(currentUserId) ||
+      company.founderId === currentUserId || company.isBankrupt !== false) return null;
+
+  const requiredNumbers = [
+    company.employees, company.productLv, company.marketingLv,
+    company.efficiencyLv, company.healthScore, company.revenuePerSec,
+    company.dividendRate, company.sharePrice, company.totalShares,
+    company.updatedAtMs
+  ];
+  if (requiredNumbers.some(value => finiteNonNegative(value) === null) ||
+      Number(company.totalShares) < 100 || Number(company.dividendRate) > 1) return null;
+
+  const now = finiteNonNegative(nowMs);
+  const baseline = finiteNonNegative(currentPlayerCompanyDividendPerSec);
+  const heldShares = finiteNonNegative(playerHoldingShares);
+  if (now === null || baseline === null || heldShares === null ||
+      heldShares > Number(company.totalShares)) return null;
+
+  let enhancements = DEFAULT_POST_ACQUISITION_ENHANCEMENTS;
+  if (postAcquisitionEnhancements !== undefined) {
+    if (!postAcquisitionEnhancements || typeof postAcquisitionEnhancements !== "object" ||
+        postAcquisitionEnhancements.verified !== true) return null;
+    enhancements = postAcquisitionEnhancements.value;
+  }
+  const policy = enhancements?.dividendPolicy || "balanced";
+  const policyRates = COMPANY_DIVIDEND_POLICIES[policy];
+  if (!policyRates || !Array.isArray(enhancements.branches) ||
+      !Array.isArray(enhancements.executives)) return null;
+
+  const operating = calculateCompanyOperatingSnapshot({
+    company,
+    enhancements,
+    nowMs: now
+  });
+  if (!operating || operating.netProfitPerSec <= 0) return null;
+
+  const healthScore = Number(company.healthScore);
+  const healthRatio = healthScore > 0
+    ? Math.min(1, operating.effectiveHealth / healthScore)
+    : 1;
+  const nonOwnerProfitBase = Math.min(
+    25_000_000,
+    Math.round(Math.max(
+      operating.netProfitPerSec,
+      Number(company.revenuePerSec) * healthRatio * operating.macro.revenueMult
+    ))
+  );
+  const ownershipRatio = Math.min(0.4, heldShares / Math.max(100, Number(company.totalShares)));
+  const dividendRate = Number(company.dividendRate);
+  const beforeShareDividendPerSec = nonOwnerProfitBase * dividendRate * ownershipRatio;
+  const afterShareDividendPerSec = operating.netProfitPerSec * dividendRate * ownershipRatio;
+  const founderPayoutPerSec = operating.netProfitPerSec * policyRates.founderPayoutRate;
+
+  const hostileThreshold = Math.ceil(
+    Math.max(100, Math.floor(Math.max(100, Number(company.totalShares)) * 0.4)) * 0.51
+  );
+  const currentlyHostileHolder = company.hostileHolderId === currentUserId &&
+    Number(company.hostileShares || 0) >= hostileThreshold &&
+    heldShares >= hostileThreshold;
+  const hostileBonusLostPerSec = currentlyHostileHolder
+    ? nonOwnerProfitBase * 0.35 * 0.3
+    : 0;
+
+  const uncappedDeltaPerSec = founderPayoutPerSec +
+    afterShareDividendPerSec - beforeShareDividendPerSec - hostileBonusLostPerSec;
+  const afterAggregate = Math.min(
+    MAX_COMPANY_DIVIDENDS_PER_SEC,
+    Math.max(0, Math.floor(baseline + uncappedDeltaPerSec))
+  );
+  const incrementalCashflowPerSec = afterAggregate - baseline;
+
+  return {
+    companyId: company.companyId,
+    netOperatingProfitPerSec: operating.netProfitPerSec,
+    founderPayoutPerSec,
+    beforeShareDividendPerSec,
+    afterShareDividendPerSec,
+    hostileBonusLostPerSec,
+    uncappedDeltaPerSec,
+    currentAggregatePerSec: baseline,
+    afterAggregatePerSec: afterAggregate,
+    acquisitionCashflowPerSec: incrementalCashflowPerSec,
+    acquisitionCashflowPerHour: incrementalCashflowPerSec * 3600,
+    macroPhase: operating.macro.phase,
+    macroRevenueMultiplier: operating.macro.revenueMult,
+    cashflowBasis: "incremental_after_company_dividend_cap",
+    cashflowVerified: true
+  };
 }
 
 /**
@@ -130,7 +243,7 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
       reject("company_bankrupt_or_status_unknown");
       continue;
     }
-    const cashflow = finiteNonNegative(candidate.founderCashflowPerSec);
+    const cashflow = finiteNonNegative(candidate.acquisitionCashflowPerSec ?? candidate.founderCashflowPerSec);
     if (cashflow === null || cashflow <= 0) {
       reject("positive_founder_cashflow_not_verified");
       continue;
@@ -159,11 +272,11 @@ export function rankCompanyAcquisitions(candidates, context = {}) {
       sectorId: typeof candidate.sectorId === "string" ? candidate.sectorId : null,
       acquisitionPrice: quote.acquisitionPrice,
       marketCap: quote.marketCap,
-      founderCashflowPerSec: cashflow,
-      founderCashflowPerHour: cashflowPerHour,
+      acquisitionCashflowPerSec: cashflow,
+      acquisitionCashflowPerHour: cashflowPerHour,
       paybackHours,
       capturedAtMs: candidateAt,
-      rankingBasis: "absolute_founder_cashflow_per_hour_then_payback",
+      rankingBasis: "absolute_acquisition_cashflow_per_hour_then_payback",
       executionEnabled: false
     });
   }
