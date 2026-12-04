@@ -106,3 +106,5 @@ Latest passive-income model verification: GitHub Actions run `47321894769` passe
 ### Click upgrade active-session valuation
 
 `calculateClickUpgradeMarginalValue` estimates one click upgrade's gross value from observed manual clicks/sec plus incremental auto-clicker income over an explicit session duration. It does not estimate idle-cash tax or guarantee that the session remains active.
+
+- Verified in CI run #109: 52 tests passed; source syntax, browser bundle, bundled syntax and artifact upload succeeded.
