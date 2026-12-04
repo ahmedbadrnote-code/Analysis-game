@@ -835,3 +835,76 @@ export function calculateCompanyFoundingValue({
     persistenceClass: "awaited_server_insert_with_refund"
   };
 }
+
+
+/**
+ * Ranks all five founding sectors by the founder's initial cashflow at one
+ * shared timestamp. When multiple slots remain, the plan prefers repeating
+ * the highest-yield sector (the game permits duplicate sectors with unique
+ * names/tickers) and reports whether the full remaining-slot plan is
+ * reserve-safe. Advisory only; no company is created.
+ */
+export function rankCompanyFoundingSectors({
+  hasTycoonVip = false,
+  balance,
+  reserve = 0,
+  ownedCompanyCount,
+  founderShares = 6_000,
+  nowMs = Date.now(),
+  plannedCompanyCount
+} = {}) {
+  const cash = finiteNonNegative(balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const ownedCount = finiteNonNegative(ownedCompanyCount);
+  const now = Number(nowMs);
+  if (typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
+      ownedCount === null || !Number.isInteger(ownedCount) ||
+      !Number.isFinite(now) || now < 0) return null;
+  const maxOwnedCompanies = hasTycoonVip ? 6 : 3;
+  const availableSlots = Math.max(0, maxOwnedCompanies - ownedCount);
+  const requestedCount = plannedCompanyCount === undefined
+    ? Math.min(3, availableSlots)
+    : Number(plannedCompanyCount);
+  if (!Number.isInteger(requestedCount) || requestedCount < 0 ||
+      requestedCount > availableSlots || requestedCount > 3) return null;
+
+  const ranked = COMPANY_SECTORS.map(sector => {
+    const value = calculateCompanyFoundingValue({
+      sectorId: sector.id,
+      hasTycoonVip,
+      balance: cash,
+      reserve: cashReserve,
+      ownedCompanyCount: ownedCount,
+      founderShares,
+      nowMs: now
+    });
+    return value ? { ...value, sectorId: sector.id } : null;
+  }).filter(Boolean).sort((a, b) =>
+    b.founderCashflowPerSec - a.founderCashflowPerSec ||
+    (a.founderCashflowPaybackSeconds ?? Infinity) - (b.founderCashflowPaybackSeconds ?? Infinity) ||
+    a.cost - b.cost ||
+    a.sectorId.localeCompare(b.sectorId)
+  );
+
+  const top = ranked[0] || null;
+  const plannedTotalCost = top ? top.cost * requestedCount : null;
+  const spendable = Math.max(0, cash - cashReserve);
+  const fullPlanAffordable = requestedCount === 0 ||
+    (top !== null && plannedTotalCost <= spendable);
+  return {
+    ranked,
+    availableSlots,
+    plannedCompanyCount: requestedCount,
+    recommendedSectorId: requestedCount > 0 && fullPlanAffordable ? top?.sectorId ?? null : null,
+    recommendedCompanyCount: requestedCount > 0 && fullPlanAffordable ? requestedCount : 0,
+    recommendedUnitCost: top?.cost ?? null,
+    plannedTotalCost,
+    spendable,
+    fullPlanAffordable,
+    rankingBasis: "initial_founder_cashflow_per_sec_then_payback_then_cost",
+    repeatSectorAllowed: true,
+    uniqueNameAndTickerRequired: true,
+    macroBasis: "current_macro_phase_only",
+    automationEligible: false
+  };
+}
