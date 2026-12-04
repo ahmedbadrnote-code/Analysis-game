@@ -59,9 +59,24 @@ test("virus selector clicks only visibly labeled virus nodes", () => {
 });
 
 
-test("crisis success requires an explicit success marker, not merely a closed modal", async () => {
-  const { hasExplicitCrisisSuccess } = await import("../crisis-core.mjs");
+test("crisis outcome accepts a closed modal only after solver completion", async () => {
+  const {
+    hasExplicitCrisisSuccess,
+    hasExplicitCrisisFailure,
+    isCrisisSolverComplete,
+    verifyCrisisOutcome
+  } = await import("../crisis-core.mjs");
+
   assert.equal(hasExplicitCrisisSuccess("تم إحباط الهجوم بنجاح"), true);
   assert.equal(hasExplicitCrisisSuccess(""), false);
   assert.equal(hasExplicitCrisisSuccess("تم إغلاق النافذة"), false);
+  assert.equal(hasExplicitCrisisFailure("فشل حل أزمة طارئة"), true);
+  assert.equal(hasExplicitCrisisFailure(""), false);
+  assert.equal(isCrisisSolverComplete(3, 3), true);
+  assert.equal(isCrisisSolverComplete(2, 3), false);
+  assert.equal(isCrisisSolverComplete(0, 3), false);
+  assert.equal(verifyCrisisOutcome({solverSuccess:true,stillOpen:false,explicitSuccess:false,explicitFailure:false}), true);
+  assert.equal(verifyCrisisOutcome({solverSuccess:false,stillOpen:false,explicitSuccess:false,explicitFailure:false}), false);
+  assert.equal(verifyCrisisOutcome({solverSuccess:true,stillOpen:true,explicitSuccess:false,explicitFailure:false}), false);
+  assert.equal(verifyCrisisOutcome({solverSuccess:true,stillOpen:false,explicitSuccess:false,explicitFailure:true}), false);
 });

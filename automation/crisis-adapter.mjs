@@ -5,7 +5,10 @@ import {
   isKnownFakeInvoice,
   findAuditAnswer,
   solveArithmetic,
-  matchNumericChoice
+  matchNumericChoice,
+  isCrisisSolverComplete,
+  verifyCrisisOutcome,
+  hasExplicitCrisisFailure
 } from "./crisis-core.mjs";
 
 const CRISIS_TITLES = [
@@ -88,25 +91,26 @@ async function solveCodeEntry(root) {
     .filter(text => /^\d$/.test(text))
     .slice(0, 5);
   if (digits.length !== 5) return false;
-  for (const digit of digits) {
-    if (!clickButton(root, text => text === digit, "pointerdown")) return false;
+  for (let index = 0; index < digits.length; index++) {
+    if (!clickButton(root, text => text === digits[index], "pointerdown")) return false;
     await sleep(90);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(index + 1, digits.length);
   }
   await sleep(220);
-  return successVisible(root);
+  return isCrisisSolverComplete(digits.length, digits.length) && (!root.isConnected || successVisible(root));
 }
 
 async function solveSequence(root) {
   const buttons = [...root.querySelectorAll("button")].filter(visible);
   const steps = parseSequenceOrder(buttons.map(button => ({ label: (button.textContent || "").trim() })));
   if (steps.length !== 4) return false;
-  for (const step of steps) {
+  for (let index = 0; index < steps.length; index++) {
+    const step = steps[index];
     if (!clickButton(root, text => text.startsWith(step.label), "click")) return false;
     await sleep(140);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(index + 1, steps.length);
   }
-  return successVisible(root);
+  return isCrisisSolverComplete(steps.length, 4) && (!root.isConnected || successVisible(root));
 }
 
 async function solveTimingZone(root) {
@@ -128,7 +132,7 @@ async function solveTimingZone(root) {
   while (Date.now() < deadline && root.isConnected) {
     const hitText = (root.textContent || "").match(/تثبيتات ناجحة:\s*(\d+)\s*\//u);
     const hits = hitText ? Number(hitText[1]) : 0;
-    if (hits >= 3) return successVisible(root);
+    if (hits >= 3) return true;
     if (hits !== lastHits) lastHits = hits;
     const zoneRect = green.getBoundingClientRect();
     const indicatorRect = indicator.getBoundingClientRect();
@@ -136,12 +140,14 @@ async function solveTimingZone(root) {
     if (center >= zoneRect.left + 2 && center <= zoneRect.right - 2) {
       pointerDown(button);
       await sleep(180);
+      if (!root.isConnected) return hits >= 2;
       const nextText = (root.textContent || "").match(/تثبيتات ناجحة:\s*(\d+)\s*\//u);
       if (nextText && Number(nextText[1]) > hits) continue;
     }
     await new Promise(resolve => requestAnimationFrame(resolve));
   }
-  return successVisible(root);
+  const finalHits = (root.textContent || "").match(/تثبيتات ناجحة:\s*(\d+)\s*\//u);
+  return Boolean(finalHits && Number(finalHits[1]) >= 3) || successVisible(root);
 }
 
 async function solveDrainCharge(root) {
@@ -151,12 +157,15 @@ async function solveDrainCharge(root) {
   if (!button) return false;
   for (let i = 0; i < 20 && root.isConnected; i++) {
     const match = (root.textContent || "").match(/طاقة المولّد الاحتياطي[\s\S]{0,80}?(\d{1,3})%/u);
-    if (match && Number(match[1]) >= 100) break;
-    pointerDown(button);
+    const charge = match ? Number(match[1]) : null;
+    if (charge !== null && charge >= 100) return true;
+    if (!pointerDown(button)) return false;
     await sleep(85);
+    if (!root.isConnected) return charge !== null && charge >= 95;
   }
   await sleep(180);
-  return successVisible(root);
+  const finalCharge = (root.textContent || "").match(/طاقة المولّد الاحتياطي[\s\S]{0,80}?(\d{1,3})%/u);
+  return Boolean(finalCharge && Number(finalCharge[1]) >= 100) || successVisible(root);
 }
 
 async function solveAudit(root) {
@@ -172,22 +181,23 @@ async function solveAudit(root) {
     if (index === null || !buttons[index]) return false;
     buttons[index].click();
     await sleep(240);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(step + 1, 2);
   }
-  return successVisible(root);
+  return isCrisisSolverComplete(2, 2) && (!root.isConnected || successVisible(root));
 }
 
 async function solveFakeInvoices(root) {
   const targets = [...root.querySelectorAll("button")].filter(button =>
     visible(button) && isKnownFakeInvoice((button.textContent || "").trim()));
   if (targets.length !== 3) return false;
-  for (const button of targets) {
-    if (!root.isConnected) return true;
-    button.click();
+  for (let index = 0; index < targets.length; index++) {
+    if (!root.isConnected) return false;
+    targets[index].click();
     await sleep(140);
+    if (!root.isConnected) return isCrisisSolverComplete(index + 1, targets.length);
   }
   await sleep(180);
-  return successVisible(root);
+  return isCrisisSolverComplete(targets.length, 3) && (!root.isConnected || successVisible(root));
 }
 
 async function solveWireCut(root) {
@@ -196,13 +206,13 @@ async function solveWireCut(root) {
   if (!rule) return false;
   const order = parseWireCutOrder(rule.textContent);
   if (order.length < 2 || order.length > 3) return false;
-  for (const color of order) {
-    const word = COLOR_AR[color];
+  for (let index = 0; index < order.length; index++) {
+    const word = COLOR_AR[order[index]];
     if (!word || !clickButton(root, text => text.includes("السلك " + word), "click")) return false;
     await sleep(140);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(index + 1, order.length);
   }
-  return successVisible(root);
+  return isCrisisSolverComplete(order.length, order.length) && (!root.isConnected || successVisible(root));
 }
 
 async function solveMath(root) {
@@ -221,9 +231,9 @@ async function solveMath(root) {
     if (index === null || !buttons[index]) return false;
     buttons[index].click();
     await sleep(220);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(step + 1, 2);
   }
-  return successVisible(root);
+  return isCrisisSolverComplete(2, 2) && (!root.isConnected || successVisible(root));
 }
 
 async function solveVirusPurge(root) {
@@ -236,9 +246,9 @@ async function solveVirusPurge(root) {
       await sleep(110);
     }
     await sleep(250);
-    if (!root.isConnected) return true;
+    if (!root.isConnected) return isCrisisSolverComplete(wave + 1, 2);
   }
-  return successVisible(root);
+  return isCrisisSolverComplete(2, 2) && (!root.isConnected || successVisible(root));
 }
 
 function detectMode(root) {
@@ -274,14 +284,26 @@ export async function runCrisisOnce(documentRef = document) {
   };
   const solver = solvers[mode];
   if (!solver) return { detected: true, success: false, mode, reason: "unknown_mode" };
+  const baselineText = documentRef.body?.textContent || "";
   const success = await solver(root);
   const stillOpen = root.isConnected;
-  const verified = stillOpen && success && successVisible(root);
+  const currentText = documentRef.body?.textContent || "";
+  const explicitFailure = hasExplicitCrisisFailure(currentText) &&
+    !hasExplicitCrisisFailure(baselineText);
+  const explicitSuccess = successVisible(root);
+  const verified = verifyCrisisOutcome({
+    solverSuccess: success,
+    stillOpen,
+    explicitSuccess,
+    explicitFailure
+  });
   return {
     detected: true,
     success: verified,
     mode,
-    reason: verified ? "explicit_success_signal" : (!stillOpen ? "modal_closed_without_success_signal" : "solver_uncertain")
+    reason: verified
+      ? (stillOpen ? "explicit_success_signal" : "solver_completed_modal_closed")
+      : (explicitFailure ? "explicit_failure_signal" : (!success ? "solver_incomplete" : (!stillOpen ? "modal_closed_before_verified_completion" : "solver_uncertain")))
   };
 }
 

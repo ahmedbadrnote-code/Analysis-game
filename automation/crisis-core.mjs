@@ -116,3 +116,21 @@ export function hasExplicitCrisisSuccess(text) {
   return ["تم إحباط", "اجتياز التفتيش", "فك تجميد السيولة", "إعادة تشغيل السيرفرات", "تثبيت السوق بنجاح"]
     .some(marker => value.includes(marker));
 }
+
+
+/** A solver is complete only after every required action has been performed. */
+export function isCrisisSolverComplete(completedSteps, requiredSteps) {
+  return Number.isInteger(completedSteps) && Number.isInteger(requiredSteps) &&
+    requiredSteps > 0 && completedSteps >= requiredSteps;
+}
+
+/** A completed solver may outlive its modal; an open modal still needs explicit success. */
+export function verifyCrisisOutcome({ solverSuccess, stillOpen, explicitSuccess, explicitFailure }) {
+  if (!solverSuccess || explicitFailure) return false;
+  return stillOpen ? Boolean(explicitSuccess) : true;
+}
+
+/** The game emits this failure toast when a crisis resolution fails. */
+export function hasExplicitCrisisFailure(text) {
+  return String(text || "").includes("فشل حل أزمة طارئة");
+}
