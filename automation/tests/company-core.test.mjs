@@ -594,27 +594,30 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(oneSlot.plannedCompanyCount, 1);
   assert.equal(oneSlot.recommendedCompanyCount, 1);
 
-  const insufficient = rankCompanyFoundingSectors({
+  const partialTopSectorPlan = rankCompanyFoundingSectors({
     balance: 29_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
     nowMs: 1_000_000
   });
-  assert.equal(insufficient.highestYieldSectorId, "green_energy");
-  assert.equal(insufficient.fullPlanAffordable, true);
-  assert.equal(insufficient.recommendedSectorId, "real_estate");
-  assert.equal(insufficient.recommendedCompanyCount, 3);
-  assert.equal(insufficient.plannedTotalCost, 6_600_000);
+  assert.equal(partialTopSectorPlan.highestYieldSectorId, "green_energy");
+  assert.equal(partialTopSectorPlan.fullPlanAffordable, false);
+  assert.equal(partialTopSectorPlan.recommendedSectorId, "green_energy");
+  assert.equal(partialTopSectorPlan.recommendedCompanyCount, 2);
+  assert.equal(partialTopSectorPlan.plannedTotalCost, 20_000_000);
+  assert.equal(partialTopSectorPlan.waitingForTopSector, false);
 
-  const noAffordablePlan = rankCompanyFoundingSectors({
-    balance: 1_000_000,
+  const cannotAffordTopSector = rankCompanyFoundingSectors({
+    balance: 9_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
     nowMs: 1_000_000
   });
-  assert.equal(noAffordablePlan.fullPlanAffordable, false);
-  assert.equal(noAffordablePlan.recommendedSectorId, null);
-  assert.equal(noAffordablePlan.recommendedCompanyCount, 0);
+  assert.equal(cannotAffordTopSector.fullPlanAffordable, false);
+  assert.equal(cannotAffordTopSector.recommendedSectorId, null);
+  assert.equal(cannotAffordTopSector.recommendedCompanyCount, 0);
+  assert.equal(cannotAffordTopSector.waitingForTopSector, true);
+  assert.equal(cannotAffordTopSector.nextRequiredBalance, 10_000_000);
 });
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
