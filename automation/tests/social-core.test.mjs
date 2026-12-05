@@ -21,7 +21,7 @@ test("steal estimate matches current luxury, scout, clan and Royal Vault modifie
     nowMs: 1_000_000
   });
   assert.ok(result);
-  assert.equal(result.successChance, 0.17);
+  assert.ok(Math.abs(result.successChance - 0.17) < 1e-12);
   assert.equal(result.minLoot, 5_250);
   assert.equal(result.maxLoot, 15_000);
   assert.equal(result.ownLootCap, 120_000_000);
