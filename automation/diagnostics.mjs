@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift, extractSourceEconomicParameters } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -322,6 +322,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     }
     const origin = documentRef.location.origin;
     const targets = collectSourceTargets();
+    const auctionChunkPath = "/assets/EmpireAuctionPanel-CES066ZY.js";
+    if (origin === TRUSTED_GAME_SOURCE_BASELINE.origin &&
+        !targets.some(target => target.url.slice(origin.length) === auctionChunkPath)) {
+      targets.push({ url: origin + auctionChunkPath, kind: "script" });
+    }
     const entries = [];
     const sourceTexts = new Map();
     const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
@@ -397,6 +402,10 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const economicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
+    const auctionChunkEntry = scriptEntries.find(item => item.key === auctionChunkPath);
+    const auctionCatalogue = auctionChunkEntry && sourceTexts.has(auctionChunkPath)
+      ? extractSourceAuctionCatalogue(sourceTexts.get(auctionChunkPath), auctionChunkPath)
+      : { valid: false, sourcePath: auctionChunkPath, relics: [], missing: ["auction_chunk_unavailable"] };
     const sourceDrift = !baselineVerified ? {
       status: formulaInspection?.status || "resource_change_requires_reanalysis",
       compatibility: "needs_revalidation",
@@ -421,7 +430,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
-      sourceDrift, economicParameters,
+      sourceDrift, economicParameters, auctionCatalogue,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -436,6 +445,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       sourceDriftStatus: sourceDrift?.status || null,
       changedProbeCount: sourceDrift?.formulaInspection?.changedRegions?.length ?? null,
       economicParametersValid: economicParameters.valid, economicParameterMissingCount: economicParameters.missing?.length ?? null,
+      auctionCatalogueValid: auctionCatalogue.valid, auctionRelicCount: auctionCatalogue.relicCount ?? 0,
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       sourceDriftStatus: sourceDrift?.status || "not_needed_or_unavailable",
       changedProbeCount: sourceDrift?.changedRegions?.length ?? null
