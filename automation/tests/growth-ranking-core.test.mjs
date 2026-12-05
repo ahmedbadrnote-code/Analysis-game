@@ -33,6 +33,19 @@ test("local-only mode rejects social and server-dependent actions", () => {
   }, { localOnlyMode: true, balance: 1000, nowMs: 1000 }), null);
 });
 
+test("all growth candidates must explicitly declare internet, auth and server dependencies", () => {
+  for (const patch of [
+    { requiresInternet: undefined },
+    { requiresAuth: undefined },
+    { requiresServerConfirm: undefined }
+  ]) {
+    assert.equal(normalizeGrowthCandidate({ ...local, ...patch }, {
+      localOnlyMode: false, online: true, identityVerified: true,
+      serverConfirmationAvailable: true, balance: 1000, nowMs: 1000
+    }), null);
+  }
+});
+
 test("online mode requires the relevant network, identity and settlement evidence", () => {
   const online = { ...local, localOnly: false, requiresInternet: true, requiresAuth: true, requiresServerConfirm: true };
   assert.equal(normalizeGrowthCandidate(online, { balance: 1000, online: true, nowMs: 1000 }), null);
