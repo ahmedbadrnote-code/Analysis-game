@@ -1103,11 +1103,12 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Feed parsed values into global-income, passive-base, starter-boost, luxury and auto-clicker observer calculations.
 - [x] Permit these source-derived calculations only when the exact pinned source baseline is verified; a changed or unknown bundle remains blocked.
 - [x] Gate project-purchase, cashback-tier and financial-policy previews when their static source-derived tables are not trusted; add regression tests for both dynamic values and fail-closed behavior.
-- [ ] Extract financial-policy multipliers and tax-bracket/overhead formulas dynamically from the current source, then wire them into the observer.
+- [x] Extract financial-policy multipliers, all 10 tax brackets, investment-shield/investor thresholds, gold exemption, tax discount floor/cap, idle-cash divisor and operating-overhead cap; wire them into financial-policy snapshots and effective-income tax calculations.
+- [ ] Extract Meeza cashback tiers and the project catalogue dynamically, then replace the currently gated static preview tables.
 - [ ] Extend dynamic extraction to remaining source-driven catalogues and economic formulas; require tests against the checked-in source bundle before enabling any new adapter.
-- CI [#47460326415](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460326415) passed **157/157 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
-- Browser artifact: [egp-empire-automation #15906689473](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460326415/artifacts/15906689473).
+- CI [#47460770763](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460770763) passed **159/159 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- Browser artifact: [egp-empire-automation #15905484285](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460770763/artifacts/15905484285).
 - Runtime parser values are not trusted merely because they can be extracted: the exact source hash baseline must also match. Parser success on a changed bundle is diagnostic only and cannot re-enable calculations.
 - Live Android/game-session verification remains separate and is not counted as an implementation task.
 
-**Active dynamic-parameter implementation progress: 7/9 complete; 2 executable engineering steps remain.**
+**Active dynamic-parameter implementation progress: 8/10 complete; 2 executable engineering steps remain.**
