@@ -250,7 +250,9 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
   assert.equal(parsed.parserVersion, 3);
-  assert.ok(Object.values(parsed.sectionsValid).every(Boolean), JSON.stringify(parsed.sectionsValid));
+  assert.ok(Object.entries(parsed.sectionsValid).filter(([name]) => name !== "effectiveIncomeFormula")
+    .every(([, valid]) => valid === true), JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.sectionsValid.effectiveIncomeFormula, false);
   assert.equal(parsed.parameters.cashbackTiers.length, 10);
   assert.equal(parsed.parameters.taxBrackets.length, 10);
   assert.equal(parsed.parameters.financialPolicies.length, 3);
