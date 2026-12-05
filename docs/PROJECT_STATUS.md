@@ -1021,3 +1021,11 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Added regression tests for missing, malformed, unknown, duplicate and valid runtime states, plus complete-factor composition.
 - [x] GitHub Actions run [#47454777176](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47454777176) passed all 134 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Live capture on an actual loaded game session remains unverified; the React-fiber reader is guarded by strict structure checks and fails closed if the inspected internal shape changes.
+
+
+## Passive-income base reconstruction
+- [x] Reconstructed the game's pre-multiplier passive base from project income, passive synergy, owned stock dividends and externally supplied player-company dividends.
+- [x] Added strict validation so malformed owned levels, share counts or missing dividend inputs cannot silently become zero.
+- [x] Added an observer panel breakdown while keeping all global multipliers and post-base adjustments separate.
+- [x] Added regression tests for exact component composition and malformed/missing inputs.
+- [ ] Verify the observed base against a live loaded game session; no live session capture has been performed.
