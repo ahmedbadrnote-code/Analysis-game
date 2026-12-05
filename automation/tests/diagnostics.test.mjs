@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
 
 test("diagnostic redaction removes common credential values and JWTs", () => {
@@ -94,12 +95,13 @@ test("source fingerprint detects a changed bundle but does not accept it as comp
 });
 
 test("trusted extracted main bundle baseline verifies only exact known same-origin scripts", async () => {
+  const sourceBundle = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
   const expected = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
   const crypto = { subtle: { digest: async () => Uint8Array.from(expected.match(/../g).map(x => parseInt(x, 16))).buffer } };
   const fakeWindow = {
     navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
     crypto, setTimeout, clearTimeout,
-    fetch: async url => ({ ok: true, status: 200, url, text: async () => "known extracted bundle" }),
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => sourceBundle }),
     addEventListener() {}, removeEventListener() {}
   };
   const fakeDocument = {
@@ -114,6 +116,7 @@ test("trusted extracted main bundle baseline verifies only exact known same-orig
   assert.equal(snapshot.baselineVerified, true);
   assert.equal(snapshot.compatibility, "verified");
   assert.equal(snapshot.baselineVersion, "2026-12-04-main-and-22-lazy-chunks");
+  assert.equal(snapshot.economicParameters.valid, true);
   diagnostics.stopSession();
 });
 
