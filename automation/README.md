@@ -266,3 +266,7 @@ The observer now feeds the source-verified upgrade catalogue and explicit local-
 ### Starter-boost observer input
 
 The observer now derives the game's 180-second starter boost from `save.stats.startedAt` and the same timestamp used for the current snapshot. It reports the source-defined 1.5x click and 1.35x passive factors with remaining seconds, or marks the input unknown when the timestamp/save state is invalid. This is a read-only observation and does not trigger or extend the boost.
+
+### Timed game-effect observer
+
+The observer now reads the explicit local expiry timestamps for fever, penalty, bank freeze, quiz/VIP/call/wheel boosts, Whale Pass, vault boost and the active auction relic. Each effect is reported as active, expired or unknown with its source timestamp; malformed or missing fields remain unknown rather than being silently treated as inactive. Vault boost multiplier and auction relic passive/tax bonuses are included only when validated. This is read-only local observation, not server-authoritative proof or permission to trigger any action.
