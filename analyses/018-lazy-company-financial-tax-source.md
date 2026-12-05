@@ -102,3 +102,23 @@ The remaining observer gap is the company-row projection: it currently emits `he
 ## Evidence boundaries
 
 The 22 lazy chunks establish UI contracts and several exact client-side formulas. They do not reveal server-side RPC implementation, guarantee persistence/settlement, or replace a live calibration snapshot. The uploaded calibration remains incomplete; no gameplay action is authorized by this analysis.
+
+
+## 9. Implementation follow-up on automation-v1
+
+Implemented after this analysis:
+
+- `automation/company-core.mjs`: corrected `MAX_NET_PROFIT_PER_SEC` to 1,500,000.
+- `automation/observer-core.mjs`: added `normalizeCompanyRecord`, retaining absent/invalid numeric values as null.
+- `automation/src/observer.mjs`: company rows now pass through the normalizer and expose product/marketing/efficiency/legal levels, healthScore, maintenance timestamp, and other source-backed operating fields. The existing `companyEnhancements` map remains sourced from the local save and is already included in the snapshot.
+- Added regression tests for the 1.5m/sec cap and source-aligned company-row normalization.
+
+GitHub Actions run #474 (run ID 47482922345) completed successfully:
+- 200/200 unit tests passed.
+- Syntax checks passed.
+- Browser bundle built and passed syntax validation.
+- Artifact ID: 15916792773.
+
+Non-blocking existing build warnings remain in `automation/diagnostics.mjs` for duplicate object keys `sourceDriftStatus` and `changedProbeCount`; these warnings were not introduced by this change and are not treated as a test failure.
+
+Remaining validation: run the updated observer in the live game session and inspect a fresh snapshot for one owned company. This runtime check has not been performed; no gameplay execution is enabled.
