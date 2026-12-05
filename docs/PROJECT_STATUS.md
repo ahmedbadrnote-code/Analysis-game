@@ -1183,5 +1183,16 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [ ] Verify the new export against a real Android game session and compare the visible in-game passive-income value with the observer's saved/base/effective values; this owner-side runtime check is not counted as implementation work.
 - CI [#47478187690](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690) passed **194/194 tests**, source syntax, browser bundle, bundled syntax and artifact upload after hardening the visible-text export to emit numeric values only.
 - Earlier complete CI run: [#47478053210](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478053210), 194/194 tests.
-- Browser artifact from the final verified run: [egp-empire-automation #15914726476](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690/artifacts/15915543210).
+- Browser artifact from the final verified run: [egp-empire-automation #15914726476](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690/artifacts/15914726476).
 - The report is evidence collection only. It does not change observer state, enable an action adapter, or authorize gameplay execution.
+
+
+## Observer-backed company founding plan — 2026-12-05
+
+- [x] Added a read-only adapter that builds the existing repeat-sector company founding ranking from a fresh observer snapshot.
+- [x] Requires verified source compatibility (including semantic revalidation for dynamically verified source), structurally valid local save, verified owned-company count and a finite observed balance.
+- [x] Requires explicit Tycoon VIP status and an explicit reserve; neither is guessed from unrelated VIP effects or an assumed default.
+- [x] Exposes `planFounding({ hasTycoonVip, reserve, plannedCompanyCount? })` through the browser API. It refreshes the observer snapshot and returns a recommendation only; it cannot create companies.
+- [x] Regression tests cover valid plans, missing VIP/reserve, untrusted source, invalid save, unknown ownership and the three-company normal slot cap.
+- CI [#47478853525](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478853525) passed **198/198 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- This does not authorize a founding operation. User's established same-sector / three-company strategy remains the ranking policy; no replacement or fallback sector is suggested.
