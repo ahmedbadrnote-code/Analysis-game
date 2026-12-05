@@ -353,4 +353,4 @@ Static source hook positions remain crisis index 6 and Flash index 9. The latest
 
 ### Strict local planning inputs — Analysis 071
 
-The local-only scheduler now requires explicit finite balance/reserve values, valid planning thresholds, explicit nonnegative candidate cost and expected net value, and explicit false declarations for internet/auth/server dependencies. Missing or malformed inputs are rejected rather than coerced to zero. This is advisory planning only; it does not enable execution. See [Analysis 071](../analyses/071-strict-local-planning-input-validation.md).
+Both local-only and online scheduler paths now require explicit finite balance/reserve values, valid planning thresholds, explicit nonnegative candidate cost and expected net value, and explicit boolean declarations for internet/auth/server dependencies. The common growth ranker applies the same dependency-declaration rule. Missing or malformed inputs are rejected rather than coerced to zero. This is advisory planning only; it does not enable execution. See [Analysis 071](../analyses/071-strict-local-planning-input-validation.md).
