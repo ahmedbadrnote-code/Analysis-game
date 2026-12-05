@@ -725,3 +725,10 @@ All source-dependent gameplay actions remain disabled pending lazy-chunk recover
 ## Analysis 018 — Lazy company and financial source
 
 The 2026-12-05 05:05 lazy export contains 22/22 files with no download failures. It confirms the player-company row schema, companyEnhancements map normalization, operating-profit formula and 1.5m/sec net-profit cap. The existing company helper currently uses a 25m/sec cap, and the observer omits several company fields plus the enhancements map. These are tracked as concrete implementation tasks; no gameplay execution is enabled. See analyses/018-lazy-company-financial-tax-source.md.
+
+
+## Analysis 046 — Complete lazy-source capture and company schema (2026-12-05)
+
+The new lazy export reports 22 expected / 22 downloaded / 0 failed and contains 22 unique resource sections. The chunks import the current `index-DJJ2hNZz.js` bundle. The company panel identifies four enhancement keys: `productLv`, `marketingLv`, `efficiencyLv`, and `legalLv`. Enhancement state is read from `companyEnhancements[companyId]`, separately from management state containing HQ level, branches, executives, decisions, contracts and dividend policy.
+
+The financial summary and stages/tax modals consume normalized financial/tax fields; they do not define the calculations that produce them. Exact enhancement formulas, costs, caps and mutation handlers still require tracing in the new main bundle and persistence layer. The lazy capture resolves the missing-chunk gap for these 22 listed resources, not necessarily every resource in the app. No adapter is re-enabled and gameplay execution remains disabled. See `analyses/046-complete-lazy-source-and-company-schema.md`.
