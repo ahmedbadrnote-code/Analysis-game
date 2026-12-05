@@ -384,8 +384,9 @@ test("base passive income snapshot follows project synergy, stock dividends and 
 
 test("React runtime reader extracts one exact external income state and rejects ambiguity or malformed values", async () => {
   const { readReactExternalIncomeState } = await import("../observer-core.mjs");
-  const makeFiber = (state, flash = null) => {
+  const makeFiber = (state, flash = null, crisis = null) => {
     const values = Array(14).fill(null);
+    values[6] = crisis;
     values[9] = flash;
     values[13] = state;
     let first = null, previous = null;
@@ -415,6 +416,23 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(activeFlash.valid, true);
   assert.equal(activeFlash.activeFlashEvent.active, true);
   assert.equal(activeFlash.activeFlashEvent.passiveMultiplier, 1.6);
+  const crisis = {
+    id: "crisis_test", type: "cyber_code_breach", actionMode: "code_entry",
+    startedAt: 10000, expiresAt: 20000, lossPercent: 0.12,
+    targetCode: "12345", enteredCode: "12"
+  };
+  const crisisRead = readReactExternalIncomeState({
+    __reactContainer$crisis: makeFiber(state, null, crisis)
+  }, 12345, { compatibility: "verified", hookIndexCompatible: true });
+  assert.equal(crisisRead.activeCrisis.valid, true);
+  assert.equal(crisisRead.activeCrisis.active, true);
+  assert.equal(crisisRead.activeCrisis.crisis.targetCode, "12345");
+  assert.equal(crisisRead.activeCrisis.crisis.actionMode, "code_entry");
+  const malformedCrisis = readReactExternalIncomeState({
+    __reactContainer$badcrisis: makeFiber(state, null, { ...crisis, actionMode: "unknown" })
+  }, 12345, { compatibility: "verified", hookIndexCompatible: true });
+  assert.equal(malformedCrisis.activeCrisis.valid, false);
+  assert.equal(malformedCrisis.activeCrisis.reason, "active_crisis_identity_or_mode_invalid");
   assert.equal(readReactExternalIncomeState({}, 12345).valid, false);
   const malformed = { __reactContainer$test: makeFiber({ ...state, clanIncomePct: "12" }) };
   assert.equal(readReactExternalIncomeState(malformed, 12345).valid, false);
