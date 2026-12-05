@@ -12,6 +12,7 @@ import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEcon
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
+import { CURRENT_GAME_SOURCE_BASELINE } from "./current-game-source-baseline.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -357,7 +358,12 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const viteDependencyPaths = new Set();
     const entries = [];
     const sourceTexts = new Map();
-    const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
+    const allInlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
+    const inlineScripts = allInlineScripts.filter(script => {
+      const type = String(script.type || "").trim().toLowerCase();
+      return !["application/ld+json", "application/json", "importmap"].includes(type);
+    });
+    const ignoredInlineDataScriptCount = allInlineScripts.length - inlineScripts.length;
     for (let index = 0; index < inlineScripts.length; index++) {
       const sourceText = inlineScripts[index].textContent;
       sourceTexts.set("inline-" + index, sourceText);
@@ -434,22 +440,31 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       if (item.status === "included") lastSourceResourceHashes.set(item.kind + "|" + item.key, item.sha256);
     }
     const scriptEntries = entries.filter(item => item.kind === "script");
+    const isCurrentBuild = scriptEntries.some(item => item.key === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath);
+    const activeBaseline = isCurrentBuild ? CURRENT_GAME_SOURCE_BASELINE : TRUSTED_GAME_SOURCE_BASELINE;
     const resourceRevalidation = buildSourceRevalidationReport({
-      baselineResources: TRUSTED_GAME_SOURCE_BASELINE.resources,
+      baselineResources: activeBaseline.resources,
       observedResources: scriptEntries,
       adapters: SOURCE_ADAPTER_MAP
     });
-    const mainEntry = scriptEntries.find(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath);
-    const unknownScripts = scriptEntries.filter(item => !TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
+    const mainEntry = scriptEntries.find(item => item.key === activeBaseline.mainBundlePath);
+    const unknownScripts = scriptEntries.filter(item => !activeBaseline.resources[item.key]);
     const mismatchedScripts = scriptEntries.filter(item =>
-      TRUSTED_GAME_SOURCE_BASELINE.resources[item.key] && item.sha256 !== TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
-    const baselineOriginMatches = origin === TRUSTED_GAME_SOURCE_BASELINE.origin;
+      activeBaseline.resources[item.key] && item.sha256 !== activeBaseline.resources[item.key]);
+    const baselineOriginMatches = origin === activeBaseline.origin;
     const mainBundleMatches = Boolean(mainEntry && mainEntry.status === "included" &&
-      mainEntry.sha256 === TRUSTED_GAME_SOURCE_BASELINE.resources[TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath]);
+      mainEntry.sha256 === activeBaseline.resources[activeBaseline.mainBundlePath]);
+    const missingBaselineResources = isCurrentBuild
+      ? Object.keys(activeBaseline.resources).filter(path =>
+          !scriptEntries.some(item => item.key === path && item.status === "included" &&
+            item.sha256 === activeBaseline.resources[path]))
+      : [];
+    const allCurrentResourcesObserved = !isCurrentBuild || missingBaselineResources.length === 0;
     const baselineVerified = baselineOriginMatches && mainBundleMatches &&
       unknownScripts.length === 0 && mismatchedScripts.length === 0 &&
+      allCurrentResourcesObserved &&
       !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged;
-    const mainCandidates = scriptEntries.filter(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath ||
+    const mainCandidates = scriptEntries.filter(item => item.key === activeBaseline.mainBundlePath ||
       /^\/assets\/index-[^/]+\.js$/.test(item.key));
     const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
     const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
@@ -459,9 +474,17 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
-    const economicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
+    const parsedEconomicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
+    const currentParameterSectionsValid = parsedEconomicParameters.partialValid === true &&
+      parsedEconomicParameters.sectionsValid &&
+      Object.values(parsedEconomicParameters.sectionsValid).length > 0 &&
+      Object.values(parsedEconomicParameters.sectionsValid).every(Boolean);
+    const economicParameters = baselineVerified && isCurrentBuild && currentParameterSectionsValid
+      ? { ...parsedEconomicParameters, valid: true, trustedByManifest: true,
+          sourceTrust: "exact_current_game_source_manifest" }
+      : parsedEconomicParameters;
     const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
@@ -501,16 +524,19 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       available: Boolean(fingerprint),
       status: baselineVerified ? status : dynamicRevalidationValid ? "dynamic_parameters_verified" : status,
       compatibility: effectiveCompatibility,
-      baselineVerified, hookIndexCompatible: baselineVerified,
-      semanticRevalidation, baselineVersion: "2026-12-04-main-and-22-lazy-chunks",
-      baselineEvidence: TRUSTED_GAME_SOURCE_BASELINE.evidence,
+      baselineVerified, hookIndexCompatible: baselineVerified && !isCurrentBuild,
+      semanticRevalidation, baselineVersion: activeBaseline.version || "2026-12-04-main-and-22-lazy-chunks",
+      baselineEvidence: activeBaseline.evidence,
       mainBundleMatches, baselineOriginMatches,
       verifiedScriptPaths: scriptEntries.filter(item => item.status === "included" &&
-        TRUSTED_GAME_SOURCE_BASELINE.resources[item.key] === item.sha256).map(item => item.key),
+        activeBaseline.resources[item.key] === item.sha256).map(item => item.key),
       presentScriptPaths: scriptEntries.filter(item => item.status === "included").map(item => item.key),
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
+      missingBaselineResources,
+      ignoredInlineDataScriptCount,
+      sourceBaselineProfile: isCurrentBuild ? "2026-12-05-current-build" : "legacy-pinned-build",
       sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
       dependencyInventory,
       fingerprint, changedSincePreviousScan,
@@ -518,12 +544,14 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
       resourceCount: expectedCount, includedCount, failedCount: entries.length - includedCount,
       capturedAtMs,
-      limitation: "Compatibility is verified only when the exact known main bundle and every discovered same-origin script match the extracted baseline; undiscoverable or cross-origin resources remain outside coverage."
+      limitation: "Compatibility is verified only when the exact selected main bundle and its reviewed same-origin script manifest match. JSON-LD/import-map data scripts are excluded from executable-script checks; undiscoverable or cross-origin resources remain outside coverage."
     };
     record("source_guard.scan", {
       status: snapshot.status, coverage: snapshot.coverage, resourceCount: expectedCount,
       includedCount, failedCount: snapshot.failedCount, fingerprintAvailable: Boolean(fingerprint),
       changedSincePreviousScan, baselineVerified, mainBundleMatches,
+      missingBaselineResourceCount: missingBaselineResources.length,
+      ignoredInlineDataScriptCount,
       sourceDriftStatus: sourceDrift?.status || null,
       changedProbeCount: sourceDrift?.formulaInspection?.changedRegions?.length ?? null,
       economicParametersValid: economicParameters.valid, economicParameterMissingCount: economicParameters.missing?.length ?? null,
