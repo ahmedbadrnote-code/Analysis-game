@@ -241,3 +241,9 @@ Next engineering sequence:
 5. Add mutation/failure tests and keep execution disabled until the necessary adapters independently pass.
 
 The earlier 22-file lazy export is useful source evidence, but it is not proof that the 22 chunks were loaded in the live diagnostic session. No source-dependent adapter is currently verified. Source-change adaptation remains deferred to the final roadmap phase.
+
+## Current-build source inspection — Analysis 021
+
+The observer now traverses the Vite dependency map in a newly named main bundle, fetches declared same-origin lazy chunks without credentials, and reports exact dependency coverage. The TXT source export uses the same dependency discovery with hard file/size limits.
+
+A new partial parser recognizes only the current global-income multiplier and passive-base expressions. It returns `partialValid` and deliberately leaves the complete parameter set invalid. No gameplay calculation consumes these partial values. The next source-analysis task is full parsing of cashback, policy, tax, luxury and project catalogues, followed by per-adapter resource verification. Source-change adaptation remains the final roadmap phase.
