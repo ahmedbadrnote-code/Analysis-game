@@ -282,3 +282,19 @@ The observer reads the current local-save policy (`balanced`, `aggressive`, or `
 ### Partial global-income factor preview
 
 The observer now multiplies only the verified local components of the game's global-income formula: Meeza cashback, active Whale Pass, the four local timed boosts (quiz/VIP/call/wheel), and the local penalty state. It labels this as a **known local subtotal**, never as the full global multiplier. The source shows that `vip_black_card`, `vip_starter_crown`, and `clanIncomePct` are supplied through separate authenticated/runtime state (`syncExternalBoosts`); the current read-only observer cannot access that private component state reliably, so these inputs remain explicitly missing and the overall factor remains incomplete.
+
+
+## Runtime source export and diagnostics
+
+The observer panel includes three explicit diagnostic exports:
+
+- **Game source export** collects discoverable same-origin JavaScript and CSS resources, inline scripts, a manifest, and SHA-256 fingerprints where Web Crypto is available. Large exports are split into numbered TXT parts.
+- **Full session log** records session start/stop, observer snapshots, relevant observer errors, and browser-level uncaught errors/unhandled promise rejections. Retention is bounded to the latest 3,000 events / approximately 2 MB.
+- **Diagnostic report** provides a compact summary and recent errors/events for faster triage.
+
+Privacy and coverage boundaries:
+- Exports never read or serialize localStorage save contents, cookies, credentials, or authenticated request headers.
+- Resource URLs are restricted to same-origin and have query strings/fragments removed; common token/secret patterns and JWTs are redacted.
+- Cross-origin resources, server-side code, protected resources, and assets not exposed to the page cannot be exported. A failed or skipped resource is listed in the manifest.
+- Source export is an explicit user action and can create multiple TXT downloads. Browser download restrictions may require allowing downloads.
+- Diagnostics are local to the current page session; no logs or source files are uploaded automatically.
