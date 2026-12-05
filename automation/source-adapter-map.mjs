@@ -10,7 +10,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["global_income_multiplier"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: [],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["globalIncome", "cashbackTiers"],
+        relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
@@ -19,7 +21,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["passive_income_base"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: [],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["passive", "projectCatalogue"],
+        relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md"]
   },
   {
@@ -36,7 +40,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["financial_policy_table", "tax_bracket_table", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["financialPolicies", "taxBrackets", "taxModel"],
+        relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
   },
   {
@@ -45,7 +51,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["luxury_effect_caps", "royal_luxury_scaling", "royal_luxury_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["luxuryCaps", "royalCatalogue", "royalLuxuryScaling"],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
   },
   {
@@ -78,7 +86,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["auction_relic_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: [],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   },
@@ -88,7 +98,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["cashback_tier_table"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: [],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["cashbackTiers"],
+        relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   },
   {
@@ -97,7 +109,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["upgrade_project_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    relatedUiResources: [],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["projectCatalogue"],
+        relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   }
 ]);
@@ -108,22 +122,38 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
   const dynamicBaseline = sourceGuard?.compatibility === "verified_dynamic" &&
     sourceGuard?.baselineVerified === false && sourceGuard?.semanticRevalidation?.valid === true &&
     sourceGuard?.economicParameters?.valid === true;
+  const currentBuild = sourceGuard?.sourceBaselineProfile === "2026-12-05-current-build";
   const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
   const present = new Set(Array.isArray(sourceGuard?.presentScriptPaths) ? sourceGuard.presentScriptPaths : []);
+  const economicSections = sourceGuard?.economicParameters?.sectionsValid || {};
   const adapters = SOURCE_ADAPTER_MAP.map(adapter => {
     const paths = exactBaseline ? verified : present;
-    const missingResources = adapter.requiredResources.filter(path => !paths.has(path));
+    const hasCurrentMapping = Array.isArray(adapter.currentBuildRequiredResources);
+    const requiredResources = currentBuild
+      ? (hasCurrentMapping ? adapter.currentBuildRequiredResources : [])
+      : adapter.requiredResources;
+    const missingResources = currentBuild && !hasCurrentMapping
+      ? ["current_build_resource_mapping_missing"]
+      : requiredResources.filter(path => !paths.has(path));
+    const requiredSections = currentBuild ? (adapter.currentBuildRequiredSections || []) : [];
+    const missingEconomicSections = currentBuild && requiredSections.length
+      ? requiredSections.filter(section => sourceGuard?.economicParameters?.valid !== true ||
+          economicSections[section] !== true)
+      : [];
     const dynamicAllowed = dynamicBaseline && adapter.dynamicSourceCompatible === true &&
       adapter.requiresExactBaseline !== true;
     const sourceReady = exactBaseline || dynamicAllowed;
     const catalogueReady = !adapter.requiresAuctionCatalogue || sourceGuard?.auctionCatalogue?.valid === true;
-    const ready = sourceReady && missingResources.length === 0 && catalogueReady;
+    const ready = sourceReady && missingResources.length === 0 &&
+      missingEconomicSections.length === 0 && catalogueReady;
     return {
       id: adapter.id,
       label: adapter.label,
       status: ready ? (dynamicAllowed ? "verified_dynamic" : "verified") : "needs_revalidation",
-      requiredResources: [...adapter.requiredResources],
+      requiredResources: [...requiredResources],
       missingResources,
+      requiredEconomicSections: [...requiredSections],
+      missingEconomicSections,
       relatedUiResources: [...adapter.relatedUiResources],
       ...(adapter.requiresAuctionCatalogue ? { catalogueValid: sourceGuard?.auctionCatalogue?.valid === true } : {})
     };
