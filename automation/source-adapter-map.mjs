@@ -63,7 +63,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "auction_relic_catalogue",
     label: "Auction relic catalogue and ROI inputs",
-    requiredResources: ["/assets/index-BklVzDTD.js", "/assets/EmpireAuctionPanel-CES066ZY.js"],
+    requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
