@@ -321,6 +321,30 @@ test("financial policy observer exposes source multipliers and preserves unknown
   assert.equal(buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "balanced", policyCooldownUntilMs: "bad" }, 10000).cooldownActive, null);
 });
 
+test("base passive income snapshot follows project synergy, stock dividends and external company dividends", async () => {
+  const { buildBasePassiveIncomeSnapshot } = await import("../observer-core.mjs");
+  const catalogue = [
+    { id: "project_a", category: "project", incomePerSec: 10 },
+    { id: "project_b", category: "project", incomePerSec: 5 },
+    { id: "click_a", category: "click", clickBonus: 2 }
+  ];
+  const save = { hasStarted: true, projectsOwned: { project_a: 2, project_b: 1, special_passive_synergy: 2 },
+    companyStocks: { stock_a: { ownedShares: 3, dividendPerSharePerSec: 4 },
+      stock_zero: { ownedShares: 0 } } };
+  const runtime = { valid: true, companyDividendPerSec: 7 };
+  const result = buildBasePassiveIncomeSnapshot(save, runtime, catalogue);
+  assert.equal(result.valid, true);
+  assert.equal(result.projectIncomePerSec, 25);
+  assert.equal(result.synergyMultiplier, 1.1);
+  assert.equal(result.projectIncomeAfterSynergyPerSec, 27.5);
+  assert.equal(result.companyStockDividendsPerSec, 12);
+  assert.equal(result.externalCompanyDividendsPerSec, 7);
+  assert.equal(result.basePassivePerSec, 46.5);
+  assert.equal(buildBasePassiveIncomeSnapshot(save, { ...runtime, companyDividendPerSec: null }, catalogue).valid, false);
+  assert.equal(buildBasePassiveIncomeSnapshot({ ...save, companyStocks: { bad: { ownedShares: 2 } } }, runtime, catalogue).valid, false);
+  assert.equal(buildBasePassiveIncomeSnapshot({ ...save, projectsOwned: { project_a: -1 } }, runtime, catalogue).valid, false);
+});
+
 test("React runtime reader extracts one exact external income state and rejects ambiguity or malformed values", async () => {
   const { readReactExternalIncomeState } = await import("../observer-core.mjs");
   const makeFiber = state => ({ memoizedState: { memoizedState: state, next: null }, child: null, sibling: null });
