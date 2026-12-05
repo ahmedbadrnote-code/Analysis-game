@@ -500,15 +500,14 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
       break;
     case "wire_cut": {
       const required = crisis.wires.filter(wire => wire.shouldCut && !wire.isCut);
-      required.sort((a, b) => {
-        if (a.cutOrder === null && b.cutOrder === null) return 0;
-        if (a.cutOrder === null) return 1;
-        if (b.cutOrder === null) return -1;
-        return a.cutOrder - b.cutOrder;
-      });
+      const hasExplicitOrder = required.some(wire => wire.cutOrder !== null);
+      if (hasExplicitOrder && required.some(wire => wire.cutOrder === null)) {
+        return blocked("wire_cut_order_ambiguous");
+      }
+      if (hasExplicitOrder) required.sort((a, b) => a.cutOrder - b.cutOrder);
       let expected = crisis.nextWireOrder;
       for (const wire of required) {
-        if (wire.cutOrder !== null && wire.cutOrder !== expected) return blocked("wire_cut_order_gap");
+        if (hasExplicitOrder && wire.cutOrder !== expected) return blocked("wire_cut_order_gap");
         actions.push({ kind: "cut_required_wire", id: wire.id, order: expected });
         expected++;
       }
