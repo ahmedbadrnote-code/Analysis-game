@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildEffectivePassiveIncomeSnapshot } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
 
 test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
   const company = normalizeCompanyRecord({
@@ -776,4 +776,97 @@ test("current-build effective passive model also blocks when wealth penalty inpu
   });
   assert.equal(result.valid, false);
   assert.equal(result.reason, "effective_passive_cap_or_wealth_penalty_unverified");
+});
+
+
+test("crisis solution planner remains advisory and derives safe steps for all static puzzle modes", () => {
+  const snapshot = crisis => ({ valid: true, active: true, crisis, remainingMs: 12000 });
+  const base = { id: "crisis_test", startedAt: 1000, expiresAt: 20000, lossPercent: 0.1 };
+
+  const code = buildCrisisSolutionPlan(snapshot({ ...base, type: "cyber_code_breach",
+    actionMode: "code_entry", targetCode: "12345", enteredCode: "12" }));
+  assert.deepEqual(code.actions, [
+    { kind: "enter_digit", digit: "3" },
+    { kind: "enter_digit", digit: "4" },
+    { kind: "enter_digit", digit: "5" }
+  ]);
+
+  const sequence = buildCrisisSolutionPlan(snapshot({ ...base, type: "liquidity_freeze",
+    actionMode: "sequence", nextSequenceOrder: 2,
+    sequenceItems: [{ id: "d1", order: 99 }, { id: "s3", order: 3 },
+      { id: "s2", order: 2 }, { id: "s4", order: 4 }, { id: "s1", order: 1 }] }));
+  assert.deepEqual(sequence.actions.map(action => action.id), ["s2", "s3", "s4"]);
+
+  const audit = buildCrisisSolutionPlan(snapshot({ ...base, type: "regulatory_audit",
+    actionMode: "multi_choice", auditStepIndex: 0, auditSteps: [
+      { choices: [{ isCorrect: false }, { isCorrect: true }] },
+      { choices: [{ isCorrect: true }, { isCorrect: false }] }
+    ] }));
+  assert.deepEqual(audit.actions.map(action => action.choiceIndex), [1, 0]);
+
+  const fakeInvoices = buildCrisisSolutionPlan(snapshot({ ...base, type: "fake_invoice_hunt",
+    actionMode: "spot_fake", fakeItems: [
+      { id: "f1", isFake: true, cleared: false }, { id: "f2", isFake: true, cleared: true },
+      { id: "l1", isFake: false, cleared: false }
+    ] }));
+  assert.deepEqual(fakeInvoices.actions.map(action => action.id), ["f1"]);
+
+  const wires = buildCrisisSolutionPlan(snapshot({ ...base, type: "vault_wire_defuse",
+    actionMode: "wire_cut", nextWireOrder: 1, wires: [
+      { id: "w2", shouldCut: true, cutOrder: 2, isCut: false },
+      { id: "w1", shouldCut: true, cutOrder: 1, isCut: false },
+      { id: "safe", shouldCut: false, cutOrder: null, isCut: false }
+    ] }));
+  assert.deepEqual(wires.actions.map(action => action.id), ["w1", "w2"]);
+
+  const math = buildCrisisSolutionPlan(snapshot({ ...base, type: "quick_math_ledger",
+    actionMode: "math_shield", mathStepIndex: 0,
+    mathSteps: [{ correctValue: 18 }, { correctValue: 42 }] }));
+  assert.deepEqual(math.actions.map(action => action.answer), [18, 42]);
+
+  const virus = buildCrisisSolutionPlan(snapshot({ ...base, type: "virus_firewall_purge",
+    actionMode: "spam_purge", virusWave: 1, virusNodes: [
+      { id: "v1", isVirus: true, purged: false },
+      { id: "v2", isVirus: true, purged: true },
+      { id: "safe", isVirus: false, purged: false }
+    ] }));
+  assert.deepEqual(virus.actions.map(action => action.id), ["v1"]);
+
+  for (const plan of [code, sequence, audit, fakeInvoices, wires, math, virus]) {
+    assert.equal(plan.valid, true);
+    assert.equal(plan.canAutoSolve, true);
+    assert.equal(plan.executionAuthorized, false);
+    assert.equal(plan.actionModePolicy, "advisory_only");
+  }
+});
+
+test("crisis solution planner marks timing and charge puzzles as requiring live pacing", () => {
+  const snapshot = crisis => ({ valid: true, active: true, crisis, remainingMs: 5000 });
+  const base = { id: "crisis_live", startedAt: 1000, expiresAt: 7000, lossPercent: 0.1 };
+  const timing = buildCrisisSolutionPlan(snapshot({ ...base, type: "market_flash_crash",
+    actionMode: "timing_zone", zoneStart: 30, zoneWidth: 15, timingSpeed: 1.2,
+    timingHits: 1, timingHitsRequired: 3 }));
+  assert.equal(timing.canAutoSolve, false);
+  assert.equal(timing.reason, "moving_timing_zone_requires_live_visual_position");
+  const charge = buildCrisisSolutionPlan(snapshot({ ...base, type: "server_blackout",
+    actionMode: "drain_charge", chargeLevel: 10, chargePerTap: 6, chargeDrainPerTick: 1.5 }));
+  assert.equal(charge.canAutoSolve, false);
+  assert.equal(charge.actions[0].tapsNeeded, 15);
+  assert.equal(charge.executionAuthorized, false);
+});
+
+test("crisis solution planner fails closed for missing state and ambiguous wire order", () => {
+  assert.equal(buildCrisisSolutionPlan(null).valid, false);
+  assert.equal(buildCrisisSolutionPlan({ valid: true, active: false, crisis: null }).reason,
+    "no_active_crisis");
+  const plan = buildCrisisSolutionPlan({ valid: true, active: true, remainingMs: 1000, crisis: {
+    id: "crisis_wire", type: "vault_wire_defuse", actionMode: "wire_cut",
+    startedAt: 1, expiresAt: 2000, lossPercent: 0.1, nextWireOrder: 1,
+    wires: [
+      { id: "ordered", shouldCut: true, cutOrder: 1, isCut: false },
+      { id: "unordered", shouldCut: true, cutOrder: null, isCut: false }
+    ]
+  } });
+  assert.equal(plan.valid, false);
+  assert.equal(plan.reason, "wire_cut_order_ambiguous");
 });
