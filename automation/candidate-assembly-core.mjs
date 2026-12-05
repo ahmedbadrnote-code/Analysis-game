@@ -19,9 +19,12 @@ export function assemblePassiveProjectCandidates(snapshot, catalogue, options = 
     rankingBasis: "incremental_net_recurring_egp_per_hour",
     actionMode: "advisory_only", executionEnabled: false
   });
+  const sourceCompatibilityVerified = snapshot?.sourceGuard?.compatibility === "verified" ||
+    (snapshot?.sourceGuard?.compatibility === "verified_dynamic" &&
+      snapshot?.sourceGuard?.semanticRevalidation?.valid === true);
   if (!snapshot || typeof snapshot !== "object" || !Array.isArray(catalogue) ||
       now === null || snapshot.localSaveVerified !== true ||
-      snapshot.sourceGuard?.compatibility !== "verified" ||
+      !sourceCompatibilityVerified ||
       snapshot.sourceGuard?.economicParameters?.valid !== true ||
       snapshot.sourceGuard?.economicParameters?.trustedByManifest !== true) {
     return invalid("source_or_local_snapshot_not_verified");
