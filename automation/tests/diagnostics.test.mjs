@@ -490,11 +490,11 @@ test("current-build adapter compatibility requires exact resources and verified 
   const companyChunkMissing = buildSourceAdapterCompatibility({
     ...base,
     verifiedScriptPaths: base.verifiedScriptPaths.filter(path =>
-      path !== "/assets/PlayerCompaniesPanel-DOcoykhS.js")
+      path !== "/assets/PlayerCompaniesPanel-B_EqbQza.js")
   });
   assert.equal(companyChunkMissing.verifiedCount, 10);
   assert.ok(companyChunkMissing.adapters.find(item => item.id === "company_cashflow_ranking")
-    .missingResources.includes("/assets/PlayerCompaniesPanel-DOcoykhS.js"));
+    .missingResources.includes("/assets/PlayerCompaniesPanel-B_EqbQza.js"));
 });
 
 
