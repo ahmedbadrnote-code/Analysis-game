@@ -614,3 +614,15 @@
 - Added fail-closed checks and regression coverage; current adapter mapping reaches 8/11 verified when exact manifest and source sections match.
 - CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212/212 tests and built artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114).
 - No gameplay execution enabled; live source verification remains pending.
+
+
+## 2026-12-05 — Analysis 063: new current source and social formula refresh
+
+- Received both owner-provided source export parts captured at 14:38 UTC.
+- Replaced the current source baseline with `index-BYe1eSQ7.js` and exact raw hashes for 24 JavaScript resources.
+- Updated the company panel and related financial, auction, VIP and clan lazy-resource mappings.
+- Corrected current-build passive and tax parser signatures, including the 55% overhead cap and external company dividend identifier.
+- Verified the static crisis/Flash React hook positions (6 and 9) from the current root component.
+- Updated the social advisory model for current luxury-defense scaling, the 120m loot ceiling, 500m gift maximum, and incoming theft cash-loss cap/Royal Vault protection.
+- CI run [#592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546) passed 227/227 tests and all source/bundle checks; artifact [15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298).
+- Live page diagnostics remain pending. No gameplay actions or financial transactions were executed; no merge to `main`.
