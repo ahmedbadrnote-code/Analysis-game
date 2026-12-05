@@ -112,3 +112,17 @@ The same report records effective passive income 77,498.76909191953 per second a
 This closes the same-capture comparison for the current inactive-Flash state and validates the current public observer access path. It does not retroactively explain the anomalous 18:58 report (43,149.348 with exposed factors of 1); that older snapshot remains an isolated, unresolved historical discrepancy and must not be mixed with this sample.
 
 Saved passive income is still not calibrated: the three earlier calibration reports had `savedPassivePerSec: null`, and this compact paired report does not expose a separately labeled saved-passive value. No gameplay action or financial transaction was executed. No merge to `main` was performed.
+
+## Saved-passive save-field inspection — 19:23 (user-provided console result)
+
+A read-only inspection of the decoded local save returned:
+
+- `saveFound: true`
+- `saveDecoded: true`
+- `passivePerSecExists: false`
+- `passivePerSecType: "undefined"`
+- `matchingFields: []`
+
+This confirms that the decoded save inspected in this session does not contain a `passivePerSec` field or another matching saved-passive field found by that probe. It explains why the current calibration report emits `savedPassivePerSec: null`: the observer's report builder reads `snapshot.passivePerSec`, but the inspected save does not establish that value. This is an evidence boundary, not proof that the game has no saved-passive concept anywhere in its runtime or server model. Do not substitute the unlabeled financial header rate; it is separately classified as `header_passive_rate`.
+
+Next investigation should trace the game's current source/runtime for any separately maintained saved-passive value and determine whether it is exposed in React state, a different save key, or not exposed to the local observer at all. Until then, saved-passive calibration remains unavailable and must stay null. No game action or financial transaction was executed; no merge to `main` was performed.
