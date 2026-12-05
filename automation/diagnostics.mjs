@@ -270,17 +270,19 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         }
         const raw = await response.text();
         const source = redactDiagnosticText(raw);
-        const digest = await sha256(source);
+        const sourceDigest = await sha256(raw);
+        const exportedDigest = await sha256(source);
         const label = target.url.slice(origin.length);
         const section = "===== " + target.kind.toUpperCase() + " " + label + " =====\n" +
-          "SHA-256: " + digest + "\n" + source;
+          "SOURCE SHA-256 (raw fetched bytes): " + sourceDigest + "\n" +
+          "EXPORTED TEXT SHA-256 (after redaction): " + exportedDigest + "\n" + source;
         if (total + section.length > MAX_SOURCE_CHARS) {
           manifest.push({ url: label, kind: target.kind, status: "skipped_size_limit", chars: source.length });
           continue;
         }
         sections.push(section);
         total += section.length;
-        manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sha256: digest });
+        manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: source !== raw });
       } catch (error) {
         manifest.push({ url: target.url.slice(origin.length), kind: target.kind,
           status: "fetch_failed", reason: redactDiagnosticText(error?.message || error) });
