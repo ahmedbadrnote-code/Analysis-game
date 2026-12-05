@@ -139,6 +139,10 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   const autoStart = sourceText.indexOf("en=(0,R.useMemo)(()=>");
   const autoRegion = autoStart < 0 ? "" : sourceText.slice(autoStart, autoStart + 650);
   const starterMatch = sourceText.match(/function Od\(e,t\)\{[\s\S]{0,400}?n>=([0-9.]+e[0-9.]+|[0-9.]+)[\s\S]{0,300}?:\{active:!0,[\s\S]{0,250}?clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)/);
+  const royalScalingMatch = sourceText.match(/function En\(e,t\)\{[\s\S]{0,180}?r=1\+\(n-1\)\*([0-9.]+)[\s\S]{0,260}?taxDiscountPct:Math\.min\(([0-9.]+),Math\.round\(e\.taxDiscountPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)\),defenseBonusPct:Math\.round\(e\.defenseBonusPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)/);
+  const royalCatalogue = [...sourceText.matchAll(/\\{id:`(royal_[^`]+)`[^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)]
+    .map(match => ({ id: match[1], clickBoostPct: Number(match[2]), passiveBoostPct: Number(match[3]),
+      taxDiscountPct: Number(match[4]), defenseBonusPct: Number(match[5]) }));
   const values = {
     globalIncome: {
       blackVipBonus: dottedDecimal(capture(globalRegion, /\(Ke\?\.([0-9.]+):0\)/)),
@@ -168,9 +172,17 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       durationMs: starterMatch ? decimal(starterMatch[1]) : null,
       clickMultiplier: starterMatch ? decimal(starterMatch[2]) : null,
       passiveMultiplier: starterMatch ? decimal(starterMatch[3]) : null
+    },
+    royalLuxuryScaling: {
+      levelScalePerLevel: royalScalingMatch ? decimal(royalScalingMatch[1]) : null,
+      taxDiscountCap: royalScalingMatch ? decimal(royalScalingMatch[2]) : null,
+      taxScalePerLevel: royalScalingMatch ? decimal(royalScalingMatch[3]) : null,
+      defenseScalePerLevel: royalScalingMatch ? decimal(royalScalingMatch[4]) : null,
+      maxLevel: 5
     }
   };
   const missing = [];
+  if (royalCatalogue.length !== 3) missing.push("royalCatalogue");
   for (const [group, fields] of Object.entries(values)) {
     for (const [key, value] of Object.entries(fields)) {
       if (!Number.isFinite(value) || value < 0) missing.push(group + "." + key);
@@ -181,7 +193,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     sourcePath,
     parserVersion: 1,
     missing,
-    parameters: missing.length === 0 ? values : null,
+    parameters: missing.length === 0 ? { ...values, royalCatalogue } : null,
     extractedAtMs: Date.now(),
     note: "Values parsed from the current main bundle. They may be consumed only when the pinned source baseline is verified; a changed bundle remains blocked."
   };
