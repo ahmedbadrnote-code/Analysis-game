@@ -90,3 +90,53 @@ export function buildSourceRevalidationReport({
     note: "Not-observed lazy chunks are not treated as missing. This report classifies evidence only; it does not approve changed source or enable any adapter."
   };
 }
+
+
+/**
+ * Connect changed source probes to the adapters whose formulas depend on them.
+ * Adapters without configured probes are explicitly reported as coverage gaps.
+ */
+export function buildSourceProbeImpactReport(formulaInspection, adapters) {
+  if (!formulaInspection || !Array.isArray(formulaInspection.probes)) {
+    return {
+      status: "not_run",
+      changedProbeIds: [],
+      unmappedChangedProbeIds: [],
+      adaptersWithoutProbeCoverage: [],
+      adapterImpacts: []
+    };
+  }
+  const adapterList = Array.isArray(adapters) ? adapters : [];
+  const changedProbeIds = Array.isArray(formulaInspection.changedRegions)
+    ? formulaInspection.changedRegions.map(item => item.id).filter(id => typeof id === "string")
+    : formulaInspection.probes.filter(item => item.status !== "known_signature_matches")
+      .map(item => item.id).filter(id => typeof id === "string");
+  const mappedIds = new Set(adapterList.flatMap(adapter =>
+    Array.isArray(adapter?.sourceProbeIds) ? adapter.sourceProbeIds : []
+  ));
+  const adapterImpacts = adapterList.map(adapter => {
+    const configured = Array.isArray(adapter?.sourceProbeIds) ? adapter.sourceProbeIds : [];
+    const changed = configured.filter(id => changedProbeIds.includes(id));
+    return {
+      id: adapter.id,
+      label: adapter.label,
+      probeCoverage: configured.length ? "configured" : "not_configured",
+      configuredProbeIds: [...configured],
+      changedProbeIds: changed,
+      status: changed.length ? "changed_probe_requires_revalidation" :
+        configured.length ? "known_probes_match" : "probe_coverage_missing"
+    };
+  });
+  const unmappedChangedProbeIds = changedProbeIds.filter(id => !mappedIds.has(id));
+  const adaptersWithoutProbeCoverage = adapterImpacts
+    .filter(item => item.probeCoverage === "not_configured").map(item => item.id);
+  return {
+    status: changedProbeIds.length || unmappedChangedProbeIds.length || adaptersWithoutProbeCoverage.length
+      ? "review_required" : "known_probes_match",
+    changedProbeIds,
+    unmappedChangedProbeIds,
+    adaptersWithoutProbeCoverage,
+    adapterImpacts,
+    note: "Probe mapping is diagnostic coverage, not proof that unchanged regions are fully equivalent. Adapters without probes remain visible as coverage gaps."
+  };
+}
