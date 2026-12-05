@@ -928,7 +928,7 @@ export function buildEffectivePassiveIncomeSnapshot({
 function completeBaseFactor(cashbackRate, whalePassBonus, vipBonusPct, clanBonusPct) {
   if ([cashbackRate, whalePassBonus, vipBonusPct, clanBonusPct].some(value =>
       !Number.isFinite(value) || value < 0)) return null;
-  return 1 + cashbackRate + whalePassBonus + vipBonusPct + clanBonusPct;
+  return 1 + cashbackRate + whalePassBonus + vipBonusPct + clanBonusPct / 100;
 }
 
 export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now(), externalIncomeRuntime = null, sourceParameters = undefined) {
