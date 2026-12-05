@@ -64,20 +64,26 @@ export function selectNextAction(candidates, context = {}) {
   if (context.stateVerified !== true) blocked.push("game_state_unverified");
   if (context.identityVerified !== true) blocked.push("account_identity_unverified");
   if (context.activeModal !== false) blocked.push("modal_active");
+  const balance = finiteNonNegative(context.balance);
+  const reserve = finiteNonNegative(context.reserve);
+  const now = finiteNonNegative(context.now ?? Date.now());
+  const minimumNetValue = finiteNonNegative(context.minimumNetValue ?? 0);
+  if (balance === null || reserve === null || reserve > balance) blocked.push("balance_or_reserve_unverified");
+  if (now === null || minimumNetValue === null) blocked.push("planning_thresholds_unverified");
   if (blocked.length) return { action: null, blocked };
 
   const maxRisk = RISK[context.maxRisk || "low"] ?? RISK.low;
-  const balance = Math.max(0, Number(context.balance) || 0);
-  const reserve = Math.max(0, Number(context.reserve) || 0);
-  const spendable = Math.max(0, balance - reserve);
-  const now = Number(context.now) || Date.now();
+  const spendable = balance - reserve;
 
   const eligible = (Array.isArray(candidates) ? candidates : [])
     .filter(candidate => candidate && candidate.id)
     .filter(candidate => candidate.excluded !== true)
     .filter(candidate => candidate.verified === true)
     .filter(candidate => candidate.preconditionsMet === true)
-    .filter(candidate => (Number(candidate.cooldownUntil) || 0) <= now)
+    .filter(candidate => {
+      const cooldown = finiteNonNegative(candidate.cooldownUntil ?? 0);
+      return cooldown !== null && cooldown <= now;
+    })
     .filter(candidate => (RISK[candidate.risk || "high"] ?? RISK.high) <= maxRisk)
     .filter(candidate => typeof candidate.requiresInternet === "boolean" &&
       typeof candidate.requiresAuth === "boolean" &&
@@ -85,14 +91,16 @@ export function selectNextAction(candidates, context = {}) {
     .filter(candidate => !candidate.requiresInternet || context.online === true)
     .filter(candidate => !candidate.requiresAuth || context.authenticated === true)
     .filter(candidate => !candidate.requiresServerConfirm || context.serverConfirmationAvailable === true)
-    .map(candidate => ({
-      ...candidate,
-      spendAmount: Math.max(0, Number(candidate.spendAmount) || 0),
-      expectedNetValue: Number(candidate.expectedNetValue) || 0,
-      priority: Number(candidate.priority) || 0
-    }))
+    .map(candidate => {
+      const spendAmount = finiteNonNegative(candidate.spendAmount);
+      const expectedNetValue = finiteNonNegative(candidate.expectedNetValue);
+      const priority = finiteNonNegative(candidate.priority ?? 0);
+      if (spendAmount === null || expectedNetValue === null || priority === null) return null;
+      return { ...candidate, spendAmount, expectedNetValue, priority };
+    })
+    .filter(Boolean)
     .filter(candidate => candidate.spendAmount <= spendable)
-    .filter(candidate => candidate.expectedNetValue > (Number(context.minimumNetValue) || 0))
+    .filter(candidate => candidate.expectedNetValue > minimumNetValue)
     .sort((a, b) =>
       b.priority - a.priority ||
       b.expectedNetValue - a.expectedNetValue ||
