@@ -374,6 +374,7 @@ test("base passive income snapshot follows project synergy, stock dividends and 
   assert.equal(result.projectIncomePerSec, 25);
   assert.equal(result.synergyMultiplier, 1.1);
   assert.ok(Math.abs(result.projectIncomeAfterSynergyPerSec - 27.5) < 1e-9);
+  assert.equal(result.rawCompanyStockDividendsPerSec, 12);
   assert.equal(result.companyStockDividendsPerSec, 12);
   assert.equal(result.externalCompanyDividendsPerSec, 7);
   assert.equal(result.basePassivePerSec, 46.5);
@@ -538,7 +539,8 @@ test("global-income preview completes only with a valid observed external runtim
   assert.equal(complete.complete, true);
   assert.equal(complete.components.vipFactor, 1.45);
   assert.equal(complete.components.clanFactor, 1.12);
-  assert.equal(complete.fullFactor, complete.knownLocalFactor * 1.45 * 1.12);
+  assert.ok(Math.abs(complete.fullFactor - complete.components.baseFactor *
+    complete.components.temporaryFactor * complete.components.penaltyFactor) < 1e-12);
   assert.deepEqual(complete.missingExternalInputs, []);
   assert.equal(buildGlobalIncomeFactorPreview(save, card, timers, now, { ...external, clanIncomePct: null }).complete, false);
 });
@@ -558,9 +560,9 @@ test("global-income preview reports only known local factors and never assumes e
   assert.equal(result.complete, false);
   assert.equal(result.components.cashbackFactor, 1.025);
   assert.equal(result.components.whalePassFactor, 1.2);
-  assert.equal(result.components.temporaryFactor, 1.464);
+  assert.equal(result.components.temporaryFactor, 1.3924);
   assert.equal(result.components.penaltyFactor, 1);
-  assert.equal(result.knownLocalFactor, 1.025 * 1.2 * 1.464);
+  assert.ok(Math.abs(result.knownLocalFactor - (1 + 0.025 + 0.2) * 1.3924) < 1e-12);
   assert.deepEqual(result.missingExternalInputs, ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"]);
   assert.equal(buildGlobalIncomeFactorPreview({ ...save, quizBoostUntil: undefined }, card, timers, now).valid, false);
   assert.equal(buildGlobalIncomeFactorPreview(save, { valid: false }, timers, now).knownLocalFactor, null);
@@ -597,11 +599,12 @@ test("observer formula adapters consume extracted source parameters instead of f
     valid: true,
     parameters: {
       globalIncome: {
-        blackVipBonus: 0.4, starterCrownBonus: 0.2, whalePassBonus: 0.5,
+        baseFormulaAdditive: true, blackVipBonus: 0.4, starterCrownBonus: 0.2, whalePassBonus: 0.5,
         clanCapPct: 10, quizBoost: 1.5, vipBoost: 2, callBoost: 1.25,
         wheelBoost: 1.1, temporaryBoostCap: 2.5, penaltyMultiplier: 0.8
       },
       passive: { synergyPerLevel: 0.1, autoClickerPerLevel: 0.7 },
+      stockDividendDiminishingReturns: { linearThreshold: 100, cap: 2_000 },
       starterBoost: { durationMs: 1000, clickMultiplier: 2, passiveMultiplier: 3 },
       luxuryCaps: { clickPct: 50, passivePct: 70, defensePct: 25, taxPct: 30 },
       royalLuxuryScaling: { levelScalePerLevel: 0.5, taxDiscountCap: 12, taxScalePerLevel: 0.2 },
@@ -636,7 +639,9 @@ test("observer formula adapters consume extracted source parameters instead of f
   assert.equal(global.components.penaltyFactor, 0.8);
   assert.ok(Math.abs(global.components.vipFactor - 1.6) < 1e-9);
   assert.equal(global.components.clanFactor, 1.1);
-  assert.ok(Math.abs(global.fullFactor - 5.808) < 1e-9);
+  assert.equal(global.components.baseFactor, 2.3);
+  assert.ok(Math.abs(global.knownLocalFactor - 3.2) < 1e-9);
+  assert.ok(Math.abs(global.fullFactor - 4.6) < 1e-9);
 
   const luxury = buildLuxuryStrategicPerksSnapshot({
     hasStarted: true, luxuryAssets: { asset: { owned: 1, clickBoostPct: 100,
