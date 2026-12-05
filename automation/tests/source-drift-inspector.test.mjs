@@ -179,7 +179,7 @@ test("current Vite income parser reports partial results when supporting section
   });
   assert.ok(parsed.missing.includes("taxModel"));
   const inspection = inspectKnownSourceDrift(source, "/assets/index-current.js");
-  assert.equal(inspection.profile, "vite-current-income-v2");
+  assert.equal(inspection.profile, "vite-current-income-v4");
   assert.equal(inspection.status, "known_income_signatures_match");
   assert.equal(inspection.changedRegions.length, 0);
 });
