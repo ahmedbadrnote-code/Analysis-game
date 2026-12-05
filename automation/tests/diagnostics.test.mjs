@@ -146,3 +146,36 @@ test("unknown or changed script resources block trusted source compatibility", a
   assert.equal(snapshot.unknownScriptCount, 1);
   diagnostics.stopSession();
 });
+
+test("newly discovered known lazy chunks do not look like a source change", async () => {
+  const hashes = {
+    "known extracted bundle": "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4",
+    "known lazy chunk": "dbefb8fca0c61dbe51988264baa3af442ae7d918dd5602471c08c41440e68d92"
+  };
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto: { subtle: { digest: async (_algorithm, bytes) => {
+      const body = new TextDecoder().decode(bytes);
+      const hex = hashes[body] || "00".repeat(32);
+      return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
+    } } }, setTimeout, clearTimeout,
+    fetch: async url => ({ ok: true, status: 200, url,
+      text: async () => url.endsWith("index-BklVzDTD.js") ? "known extracted bundle" : "known lazy chunk" }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const scripts = [{ src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" }];
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts, querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const first = await diagnostics.scanSourceFingerprint();
+  assert.equal(first.baselineVerified, true);
+  scripts.push({ src: "https://egp-empire.pages.dev/assets/AdminAnalyticsModal-CkNpUyVJ.js" });
+  const second = await diagnostics.scanSourceFingerprint();
+  assert.equal(second.baselineVerified, true);
+  assert.equal(second.changedSincePreviousScan, false);
+  assert.equal(second.changeDetectedThisSession, false);
+  assert.deepEqual(second.changedResourceKeys, []);
+  diagnostics.stopSession();
+});
