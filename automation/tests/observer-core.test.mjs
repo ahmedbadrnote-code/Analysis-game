@@ -363,7 +363,7 @@ test("React runtime reader extracts one exact external income state and rejects 
   const state = { vipItems: ["vip_black_card", "vip_starter_crown"], clanIncomePct: 12,
     clanTaxDiscountPct: 4, companyDividendPerSec: 7, companyPortfolioValue: 250 };
   const root = { __reactContainer$test: makeFiber(state) };
-  const result = readReactExternalIncomeState(root, 12345);
+  const result = readReactExternalIncomeState(root, 12345, { compatibility: "verified" });
   assert.equal(result.valid, true, JSON.stringify(result));
   assert.deepEqual(result.vipItems, ["vip_black_card", "vip_starter_crown"]);
   assert.equal(result.clanIncomePct, 12);
@@ -374,7 +374,7 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(result.capturedAtMs, 12345);
   const activeFlash = readReactExternalIncomeState({ __reactContainer$flash: makeFiber(state, {
     id: "flash_income_surge", expiresAt: 20000, clickMultiplier: 1.15, passiveMultiplier: 1.6
-  }) }, 12345);
+  }) }, 12345, { compatibility: "verified" });
   assert.equal(activeFlash.valid, true);
   assert.equal(activeFlash.activeFlashEvent.active, true);
   assert.equal(activeFlash.activeFlashEvent.passiveMultiplier, 1.6);
