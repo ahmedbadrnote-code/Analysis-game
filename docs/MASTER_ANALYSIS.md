@@ -720,3 +720,8 @@ Confirmed differences in the main bundle:
 The calibration report is not usable as a complete baseline: saved passive income is null, base/global/effective income are invalid, visible income lines are empty, and only an external company dividend/sec value of 15,575 was observed. The diagnostic reports source compatibility `needs_revalidation`, 16 changed formula probes, 0/11 adapters verified, 22 lazy chunks not observed and 3 added-unknown scripts. The current capture therefore does not establish complete source or formula coverage.
 
 All source-dependent gameplay actions remain disabled pending lazy-chunk recovery, adapter revalidation and a fresh complete income calibration. See Analysis 017 for exact before/after tables and the next evidence request.
+
+
+## Analysis 018 — Lazy company and financial source
+
+The 2026-12-05 05:05 lazy export contains 22/22 files with no download failures. It confirms the player-company row schema, companyEnhancements map normalization, operating-profit formula and 1.5m/sec net-profit cap. The existing company helper currently uses a 25m/sec cap, and the observer omits several company fields plus the enhancements map. These are tracked as concrete implementation tasks; no gameplay execution is enabled. See analyses/018-lazy-company-financial-tax-source.md.
