@@ -225,5 +225,8 @@ test("starter boost observer uses the local startedAt timestamp and preserves un
   assert.equal(expired.passiveMultiplier, 1);
   assert.equal(buildStarterBoostSnapshot({ hasStarted: true, stats: {} }, 91000).active, null);
   assert.equal(buildStarterBoostSnapshot({ hasStarted: false, stats: { startedAt: 1000 } }, 91000).valid, false);
-  assert.equal(buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 1000 } }, 500).valid, false);
+  const futureTimestamp = buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 1000 } }, 500);
+  assert.equal(futureTimestamp.valid, true);
+  assert.equal(futureTimestamp.active, false);
+  assert.equal(futureTimestamp.passiveMultiplier, 1);
 });
