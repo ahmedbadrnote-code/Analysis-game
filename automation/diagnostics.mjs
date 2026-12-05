@@ -445,6 +445,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       mainBundleMatches, baselineOriginMatches,
       verifiedScriptPaths: scriptEntries.filter(item => item.status === "included" &&
         TRUSTED_GAME_SOURCE_BASELINE.resources[item.key] === item.sha256).map(item => item.key),
+      presentScriptPaths: scriptEntries.filter(item => item.status === "included").map(item => item.key),
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
