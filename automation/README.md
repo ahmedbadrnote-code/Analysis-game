@@ -17,6 +17,10 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 ## Get the browser-ready script
 
+**Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
+
+Latest company-observer build: [successful Actions run #474](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47482922345) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47482922345/artifacts/15916792773).
+
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
 1. Open the [latest successful Automation code checks run](https://github.com/ahmedbadrnote-code/Analysis-game/actions/workflows/automation-check.yml?query=branch%3Aautomation-v1).
