@@ -249,3 +249,9 @@ The observer now traverses the Vite dependency map in a newly named main bundle,
 A new partial parser recognizes only the current global-income multiplier and passive-base expressions. It returns `partialValid` and deliberately leaves the complete parameter set invalid. No gameplay calculation consumes these partial values. The next source-analysis task is full parsing of cashback, policy, tax, luxury and project catalogues, followed by per-adapter resource verification. Source-change adaptation remains the final roadmap phase.
 
 Final verification for the Vite-aware scanner/export completed in CI run [#486](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855): 203 tests, syntax checks, browser bundle and artifact upload passed. Artifact [15919333699](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855/artifacts/15919333699). The live page still needs to be checked with this build; no source adapter is thereby verified.
+
+## Analysis 022 — current-build parser coverage
+
+The current-build parser now extracts all 11 mapped sections from actual captured December 5 source fragments: income factors, passive base, auto-clicker and starter boost, cashback tiers, tax brackets/formula, financial policies, project catalogue, royal catalogue/scaling and luxury caps. Parser output deliberately remains diagnostic-only and does not authorize adapters.
+
+CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205 tests plus syntax, bundle and artifact checks; artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097). Next: review/pin exact current main and lazy resource hashes, then verify adapters individually against live runtime state.
