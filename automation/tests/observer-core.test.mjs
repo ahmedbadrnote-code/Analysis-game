@@ -717,3 +717,24 @@ test("cashback and project previews consume source-extracted tables", async () =
   assert.equal(projects.candidates.length, 1);
   assert.equal(projects.candidates[0].id, "dynamic_project");
 });
+
+
+test("current-build effective passive model stays blocked until its cap and multiplier transform is mapped", () => {
+  const result = buildEffectivePassiveIncomeSnapshot({
+    save: { hasStarted: true },
+    basePassive: { valid: true, basePassivePerSec: 100 },
+    globalIncome: { complete: true, fullFactor: 1 },
+    timedEffects: { valid: true, effects: { bankFreezeUntil: { valid: true, active: false } } },
+    starterBoost: { valid: true, clickMultiplier: 1, passiveMultiplier: 1 },
+    financialPolicy: { valid: true, policyId: "balanced", passiveMultiplier: 1, clickMultiplier: 1 },
+    externalRuntime: { valid: true, activeFlashEvent: { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1 } },
+    catalogue: [],
+    sourceParameters: {
+      valid: true,
+      profile: "vite-current-economy-v3",
+      sectionsValid: { effectiveIncomeFormula: false }
+    }
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "effective_income_formula_unverified");
+});
