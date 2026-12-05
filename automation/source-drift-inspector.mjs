@@ -377,6 +377,11 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     const taxFunction = taxStart < 0 || taxEnd < 0 ? "" : sourceText.slice(taxStart, taxEnd + 1);
     const shieldMatch = taxFunction.match(/h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)&&\(g=(\d+)\)/);
     const investorMatch = taxFunction.match(/h>=(\d+)\?_=([0-9]+):h>=(\d+)\?_=([0-9]+):h>=(\d+)&&\(_=([0-9]+)\)/);
+    const starterMatch = sourceText.match(/function zd\(e,t\)\{if\(!e\|\|e<=0\)return\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\};let n=t-e;return n<0\|\|n>=([0-9.e+-]+)\?\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\}:\{active:!0,remainingSec:Math.max\(1,Math.ceil\(\(Fd-n\)\/1e3\)\),clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)\}\}/);
+    const starterBoost = starterMatch ? {
+      durationMs: Number(starterMatch[1]), clickMultiplier: Number(starterMatch[2]),
+      passiveMultiplier: Number(starterMatch[3])
+    } : null;
     const taxModel = {
       investmentShieldThresholds: shieldMatch ? [
         { minPct: Number(shieldMatch[1]), discountPct: Number(shieldMatch[2]) },
@@ -413,14 +418,15 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       luxuryCaps: Object.values(luxuryCaps).every(value => Number.isFinite(value) && value >= 0),
       taxModel: !!shieldMatch && !!investorMatch &&
         [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier,
-          taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite)
+          taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite),
+      starterBoost: !!starterMatch && [starterBoost.durationMs, starterBoost.clickMultiplier,
+        starterBoost.passiveMultiplier].every(Number.isFinite)
     };
     const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
-    missing.push("starterBoost");
-    const allObservedSectionsValid = missing.length === 1;
+    const allObservedSectionsValid = missing.length === 0;
     const parameters = {
       globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
-      royalCatalogue, luxuryCaps, taxModel,
+      royalCatalogue, luxuryCaps, taxModel, starterBoost,
       royalLuxuryScaling: scalingMatch ? {
         levelScalePerLevel: Number(scalingMatch[1]), taxDiscountCap: Number(scalingMatch[2]),
         taxScalePerLevel: Number(scalingMatch[3]), defenseScalePerLevel: Number(scalingMatch[4]), maxLevel: 5
@@ -430,7 +436,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       valid: false, partialValid: allObservedSectionsValid, sourcePath, parserVersion: 3,
       profile: "vite-current-economy-v3", sectionsValid,
       missing, parameters, extractedAtMs: Date.now(),
-      note: "Current-build economic sections were parsed independently. Starter-boost timing remains unverified, so this object is diagnostic-only and is not accepted as a complete runtime parameter set."
+      note: "All currently mapped current-build economic sections are parsed independently. The result remains diagnostic-only until the exact source manifest and each consuming adapter are separately verified."
     };
   }
   if (typeof sourceText !== "string" || sourceText.length === 0) {
