@@ -1004,3 +1004,10 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Added strict local-save snapshot for click, passive and tax multipliers plus validated policy cooldown.
 - [x] Added regression tests for all three policies, unknown IDs, missing state and malformed cooldown.
 - [x] GitHub Actions run [#47454204786](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47454204786) passed all 131 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Partial global-income factor observer integration
+- [x] Reproduced the known local portion of the source-defined global-income formula: cashback, Whale Pass, timed boosts and penalty.
+- [x] Exposed the known local subtotal separately from the complete global multiplier.
+- [x] Explicitly retained authenticated VIP entitlement flags and clan income percentage as missing external inputs.
+- [x] Added tests for factor composition, timer validation and unknown external inputs.
+- [ ] Verify the complete CI test and browser-bundle workflow before marking this integration complete.
