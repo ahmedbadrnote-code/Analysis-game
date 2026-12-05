@@ -7,7 +7,7 @@
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -155,6 +155,7 @@ export function installObserver() {
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
     const crisisSolutionPreview = buildCrisisSolutionPlan(externalIncomeRuntime.activeCrisis);
+    const crisisUiDryRun = inspectCrisisUiTargets(document, crisisSolutionPreview);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime, runtimeSourceParameters);
     const basePassiveIncomeSnapshot = buildBasePassiveIncomeSnapshot(save, externalIncomeRuntime, PROJECT_CATALOGUE, runtimeSourceParameters);
     const effectivePassiveIncomeSnapshot = buildEffectivePassiveIncomeSnapshot({
@@ -201,6 +202,7 @@ export function installObserver() {
       effectivePassiveIncomeSnapshot,
       externalIncomeRuntime,
       crisisSolutionPreview,
+      crisisUiDryRun,
       sourceGuard: state.sourceGuardSnapshot,
       sourceAdapterCompatibility: buildSourceAdapterCompatibility(state.sourceGuardSnapshot),
       companiesOwned: companiesOwnedState.value,
@@ -328,6 +330,8 @@ export function installObserver() {
             (snapshot.crisisSolutionPreview.canAutoSolve ? " — قابلة للتحويل لاحقاً إلى تنفيذ" : " — تحتاج توقيتاً بصرياً")
           : "لا توجد أزمة نشطة"
         : "قراءة غير متاحة — " + escapeHtml(snapshot.externalIncomeRuntime.activeCrisis?.reason || "unknown")) + "</b></div>" +
+      "<div>فحص زر الأزمة (بدون ضغط): <b>" + escapeHtml(snapshot.crisisUiDryRun?.status || "غير متاح") +
+        " — مطابقات: " + (snapshot.crisisUiDryRun?.matchedCount ?? 0) + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>مضاعفات السياسة: <b>" + (snapshot.financialPolicySnapshot.valid ? "ضغط ×" + snapshot.financialPolicySnapshot.clickMultiplier + " — سلبي ×" + snapshot.financialPolicySnapshot.passiveMultiplier + " — ضريبة ×" + snapshot.financialPolicySnapshot.taxMultiplier + (snapshot.financialPolicySnapshot.cooldownValid ? " — تبريد " + (snapshot.financialPolicySnapshot.cooldownActive ? snapshot.financialPolicySnapshot.cooldownRemainingSec + "ث" : "منتهٍ") : " — التبريد غير معروف") : "غير متاحة — السياسة غير موثوقة") + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
@@ -380,6 +384,8 @@ export function installObserver() {
       activeCrisisType: snapshot?.externalIncomeRuntime?.activeCrisis?.crisis?.type || null,
       crisisPlanReady: snapshot?.crisisSolutionPreview?.ready === true,
       crisisPlanActionCount: snapshot?.crisisSolutionPreview?.actions?.length ?? 0,
+      crisisUiDryRunStatus: snapshot?.crisisUiDryRun?.status || "not_available",
+      crisisUiTargetMatches: snapshot?.crisisUiDryRun?.matchedCount ?? 0,
       sourceGuardStatus: snapshot?.sourceGuard?.status || "not_scanned",
       sourceGuardCompatibility: snapshot?.sourceGuard?.compatibility || "needs_revalidation",
       sourceAdaptersVerified: snapshot?.sourceAdapterCompatibility?.verifiedCount ?? 0,
