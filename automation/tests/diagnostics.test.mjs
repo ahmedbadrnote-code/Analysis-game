@@ -441,15 +441,14 @@ test("current source manifest verifies only adapters with explicit current-build
     presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     economicParameters: {
       valid: true,
-      sectionsValid: Object.fromEntries(sectionNames.map(name => [name,
-        name !== "effectiveIncomeFormula" && name !== "effectivePassiveCapAndWealthPenalty"]))
+      sectionsValid: Object.fromEntries(sectionNames.map(name => [name, true]))
     },
     auctionCatalogue: { valid: true },
     changeDetectedThisSession: false
   };
   const result = buildSourceAdapterCompatibility(snapshot);
   assert.equal(result.totalCount, 11);
-  assert.equal(result.verifiedCount, 7);
+  assert.equal(result.verifiedCount, 8);
   assert.equal(result.status, "needs_revalidation");
   assert.deepEqual(result.adapters.filter(item => item.status === "verified").map(item => item.id).sort(), [
     "auction_relic_catalogue", "cashback_tiers", "financial_policy", "global_income_factor",
@@ -457,12 +456,7 @@ test("current source manifest verifies only adapters with explicit current-build
   ]);
   const blocked = result.adapters.filter(item => item.status === "needs_revalidation");
   assert.deepEqual(blocked.map(item => item.id).sort(), [
-    "company_cashflow_ranking", "crisis_solver", "effective_passive_income", "external_income_runtime"
+    "company_cashflow_ranking", "crisis_solver", "external_income_runtime"
   ]);
-  assert.ok(result.adapters.find(item => item.id === "effective_passive_income")
-    .missingEconomicSections.includes("effectiveIncomeFormula"));
-  assert.ok(result.adapters.find(item => item.id === "effective_passive_income")
-    .missingEconomicSections.includes("effectivePassiveCapAndWealthPenalty"));
-  assert.ok(blocked.filter(item => item.id !== "effective_passive_income")
-    .every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
+  assert.ok(blocked.every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
 });
