@@ -230,3 +230,20 @@ Tax coverage was also checked against the existing unit tests in `automation/tes
 Accordingly, the remaining tax-focused live coverage is limited to observing an already-existing positive idle-cash tax state and, if it naturally occurs, an already-active bank freeze. Do not alter balances, buy/sell assets, activate boosts, freeze the bank, or take any other gameplay action merely to manufacture a test state. If these states are not naturally available, retain the unit/source verification and label the live state as unobserved.
 
 Loans are explicitly removed from the remaining-work checklist. No gameplay transaction or main-branch merge was performed.
+
+
+## Additional current-build audit — global effects, luxury, starter, vault, and bank freeze
+
+A further source-to-observer comparison was completed against the same December 5 fixture:
+
+- **Base passive memo:** the current game sums project income, applies the 5% per-level synergy, adds the diminishing-return-adjusted stock dividends, and adds nonnegative external company dividends. This is the same sequence implemented by `buildBasePassiveIncomeSnapshot`.
+- **Normal passive generation:** the current game multiplies the base by the global-income factor, Flash passive factor, luxury passive factor, financial-policy passive factor, active-investor multiplier, starter multiplier, and vault multiplier, then applies the passive-wealth multiplier and adds Auto-Clicker gross. The observer constructs the same factor chain and applies the source-trusted passive cap.
+- **Bank freeze:** the current game explicitly sets both the tax-input gross passive and the generated passive result to zero while frozen; operating overhead is also zero. The tax helper's idle-cash tax is additionally capped by 35% of gross passive, so with this source path's zero gross passive the idle-cash tax is also zero. The observer's integrated path follows this by passing zero gross passive into the tax profile. The pure income calculator can accept an externally supplied tax value while frozen, but that is a generic calculation contract, not the current game's integrated frozen-state result.
+- **Temporary global effects:** the source has a bounded product of quiz/VIP/call/wheel boosts; the observer reads the same expiry timestamps and applies the source-parameterized factors and cap.
+- **Flash:** the current source helper reports the active Flash click/passive multipliers and falls back to neutral factors when inactive; the observer reads the current React runtime Flash state and validates it before using either factor.
+- **Luxury and royal luxury:** the source applies percentage bonuses with the click/passive/tax caps and the royal-level scaling rules. The observer reads owned luxury state, royal catalogue and levels, and active auction buff, then applies the same source-parameterized scaling and caps.
+- **Starter and vault:** the observer reads the starter start timestamp and source-defined duration/multipliers, and only applies the vault multiplier when its expiry is active and the multiplier is valid. The 19:29:53 live sample observed both as inactive/neutral.
+
+This is a source-structure verification for the listed branches, not a live demonstration of every active effect. No active effect should be triggered solely for testing. If a relevant effect is naturally active during a later snapshot, its same-capture multiplier and remaining time can be compared without changing gameplay state.
+
+The user has explicitly excluded loans from automation scope; no loan workflow, loan action, or loan-specific validation is required.
