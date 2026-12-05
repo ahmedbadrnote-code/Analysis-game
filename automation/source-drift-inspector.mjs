@@ -421,8 +421,9 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
         effectiveIncomeRegion.includes("Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t") &&
         effectiveIncomeRegion.includes("return Mt*n+$t") &&
         effectiveNetRegion.includes("Math.max(0,en-Gt.operatingCostPerSec)"),
-      valid: false,
-      reason: "global_passive_cap_and_mp_transform_not_yet_mapped"
+      valid: effectiveIncomeFormula.shapeObserved && !!capMatch && !!wealthMatch,
+      reason: effectiveIncomeFormula.shapeObserved && !!capMatch && !!wealthMatch
+        ? null : "global_passive_cap_and_mp_transform_not_yet_mapped"
     };
     const sectionsValid = {
       globalIncome: Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0),
@@ -454,8 +455,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
           passive.wealthPenalty?.secondSlope].every(Number.isFinite)
     };
     const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
-    const coreSections = Object.keys(sectionsValid).filter(name =>
-      name !== "effectiveIncomeFormula" && name !== "effectivePassiveCapAndWealthPenalty");
+    const coreSections = Object.keys(sectionsValid);
     const allObservedSectionsValid = coreSections.every(name => sectionsValid[name] === true);
     const parameters = {
       globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
