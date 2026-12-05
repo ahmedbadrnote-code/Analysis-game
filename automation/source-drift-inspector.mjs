@@ -26,7 +26,7 @@ const PROBES = Object.freeze([
     required: [
       "(t.projectsOwned.special_passive_synergy??0)*.05",
       "e.ownedShares*e.dividendPerSharePerSec",
-      "Math.max(0,T.companyDividendPerSec)"
+      "Math.max(0,w.companyDividendPerSec)"
     ]
   },
   {
