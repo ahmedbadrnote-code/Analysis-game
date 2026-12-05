@@ -596,3 +596,12 @@
 - Confirmed all mapped sections parse from the captured source fixture; overall parser remains `valid:false` pending trusted manifest and adapter-specific verification.
 - CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205/205 tests and built the browser artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097).
 - No gameplay actions enabled.
+
+## 2026-12-05 — Analysis 023 current source manifest
+
+- Added exact SHA-256 manifest for current main bundle, all 22 Vite lazy chunks and Workbox.
+- Required all 24 scripts to match before current-build source compatibility is verified.
+- Promoted parsed current economic parameters only after exact manifest match.
+- Added per-adapter current-build resource and parser-section gates; 7/11 can pass, four remain blocked.
+- CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208/208 tests and built artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774).
+- No gameplay execution enabled; live validation remains pending.
