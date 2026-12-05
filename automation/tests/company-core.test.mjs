@@ -58,9 +58,24 @@ test("company operating model separates gross revenue, payroll and capped net pr
   assert.ok(result.payrollPerSec > 0);
   assert.equal(
     result.netProfitPerSec,
-    Math.min(25_000_000, Math.max(Math.round(result.grossRevenuePerSec * 0.12),
+    Math.min(1_500_000, Math.max(Math.round(result.grossRevenuePerSec * 0.12),
       result.grossRevenuePerSec - result.payrollPerSec))
   );
+});
+
+test("company net profit uses the verified 1.5m/sec source cap", () => {
+  const result = calculateCompanyOperatingSnapshot({
+    company: {
+      ...baseCompany,
+      sectorId: "green_energy",
+      employees: 10_000,
+      healthScore: 100
+    },
+    enhancements: { hqLevel: 5, branches: ["riyadh"], executives: ["cto", "cfo"] },
+    nowMs: 1_000_000
+  });
+  assert.ok(result.grossRevenuePerSec > 1_500_000);
+  assert.equal(result.netProfitPerSec, 1_500_000);
 });
 
 test("company model applies source health decay and enhancement multipliers", () => {
