@@ -429,6 +429,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       status: snapshot.status, coverage: snapshot.coverage, resourceCount: expectedCount,
       includedCount, failedCount: snapshot.failedCount, fingerprintAvailable: Boolean(fingerprint),
       changedSincePreviousScan, baselineVerified, mainBundleMatches,
+      sourceDriftStatus: sourceDrift?.status || null,
+      changedProbeCount: sourceDrift?.formulaInspection?.changedRegions?.length ?? null,
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       sourceDriftStatus: sourceDrift?.status || "not_needed_or_unavailable",
       changedProbeCount: sourceDrift?.changedRegions?.length ?? null
