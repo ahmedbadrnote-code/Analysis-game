@@ -193,3 +193,17 @@ When this final phase is authorized to begin, it should:
 6. Preserve prior baselines and a versioned change history; never collect, export or store account credentials, cookies or session tokens as part of detection.
 
 Scheduling rule: this phase remains last, after feature implementation, live-state integration, execution safeguards, and end-to-end operational validation. Its presence in the roadmap is planning only and grants no implementation or execution authorization.
+
+
+## Next operational gate — live income calibration
+
+This is the current active milestone. It is not the deferred game-change adaptation phase.
+
+1. [x] Build a privacy-minimal calibration payload from explicitly whitelisted income fields.
+2. [x] Add a dedicated TXT export API and observer-panel control.
+3. [x] Add regression tests for missing values, visible income-line filtering and excluded personal/save fields.
+4. [ ] Complete CI verification, then use the export in a real Android game session to compare the game's visible passive-income value with the observer model. The live-session comparison is an owner-side validation gate, not a code task and is not included in the implementation counter.
+
+Current implementation substeps: **3/3 code changes complete; CI verification pending.** After CI, the next operational gate is a live-session capture. No live-session values are available to the bot until the user runs it in the game page and shares the calibration TXT.
+
+The export does not include balance, net worth, gems, holdings, company names, player/account identifiers, local save contents, cookies, tokens or credentials. It remains read-only and cannot execute gameplay actions.
