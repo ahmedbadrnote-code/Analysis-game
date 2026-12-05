@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -141,6 +141,9 @@ export function installObserver() {
     const balance = safeNumber(save.balance);
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
+    const projectsOwnedState = readRecordCollection(save.projectsOwned);
+    const companiesOwnedState = readRecordCollection(save.companiesOwned);
+    const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
     const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : null;
     const today = localDayKey();
@@ -165,7 +168,12 @@ export function installObserver() {
       goldGrams: safeNumber(gold.owned),
       goldPrice: safeNumber(gold.price),
       financialPolicy: String(save.financialPolicy || "unknown"),
-      projectsOwned: save.projectsOwned && typeof save.projectsOwned === "object" ? save.projectsOwned : {},
+      projectsOwned: projectsOwnedState.value,
+      projectsOwnedState: { valid: projectsOwnedState.valid, count: projectsOwnedState.count },
+      companiesOwned: companiesOwnedState.value,
+      companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
+      companyEnhancements: companyEnhancementsState.value,
+      companyEnhancementsState: { valid: companyEnhancementsState.valid, count: companyEnhancementsState.count },
       assetValue,
       globalStockValue,
       luxuryValue,
