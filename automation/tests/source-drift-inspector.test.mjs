@@ -205,7 +205,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
     "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
     "Ve*.45*t",
     "jt=[" + cashback + "];function Mt",
-    "bt=[" + tax + "],xt=[{id:`balanced`}]",
+    "bt=[" + tax + "],",
     "xt=[" + policies + "];function St",
     "Pt=[" + projects + "];",
     "Cn=[" + royals + "];function wn",
