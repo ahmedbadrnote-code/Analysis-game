@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, extractSourceEconomicParameters } from "./source-drift-inspector.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -394,10 +394,14 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
+    const economicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+      : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
     const sourceDrift = !baselineVerified ? {
       status: formulaInspection?.status || "resource_change_requires_reanalysis",
       compatibility: "needs_revalidation",
       formulaInspection,
+      extractedEconomicParameters: economicParameters,
       unclassifiedResources: [
         ...unknownScripts.map(item => ({ path: item.key, reason: "unknown_script_not_in_baseline" })),
         ...mismatchedScripts.map(item => ({ path: item.key, reason: "script_hash_mismatch" })),
@@ -417,7 +421,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
-      sourceDrift,
+      sourceDrift, economicParameters,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -431,6 +435,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       changedSincePreviousScan, baselineVerified, mainBundleMatches,
       sourceDriftStatus: sourceDrift?.status || null,
       changedProbeCount: sourceDrift?.formulaInspection?.changedRegions?.length ?? null,
+      economicParametersValid: economicParameters.valid, economicParameterMissingCount: economicParameters.missing?.length ?? null,
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       sourceDriftStatus: sourceDrift?.status || "not_needed_or_unavailable",
       changedProbeCount: sourceDrift?.changedRegions?.length ?? null
