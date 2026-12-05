@@ -47,6 +47,7 @@ const api = {
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
+      passiveProjects: "collect().passiveProjectCandidateAssembly returns same-snapshot, after-tax recurring project candidates; advisory only, no reserve inference or purchases",
       founding: "planFounding({ hasTycoonVip, reserve, plannedCompanyCount? }) builds a reserve-safe repeat-sector plan from a fresh verified observer snapshot; never creates companies",
       acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
       execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
