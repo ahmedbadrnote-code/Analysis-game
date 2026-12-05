@@ -38,7 +38,12 @@ export function buildSourceRevalidationReport({
   const changedPaths = new Set(resources.filter(item => item.status === "changed").map(item => item.path));
   const unavailablePaths = new Set(resources.filter(item => item.status === "unavailable").map(item => item.path));
   const addedPaths = new Set(added.map(item => item.path));
-  const globalReviewRequired = changedPaths.size > 0 || unavailablePaths.size > 0 || addedPaths.size > 0;
+  const requiredPaths = new Set(adapterList.flatMap(adapter =>
+    Array.isArray(adapter?.requiredResources) ? adapter.requiredResources : []
+  ));
+  const requiredNotObserved = [...requiredPaths].filter(path => !observedByPath.has(path));
+  const globalReviewRequired = changedPaths.size > 0 || unavailablePaths.size > 0 ||
+    addedPaths.size > 0 || requiredNotObserved.length > 0;
 
   const adapterImpacts = adapterList.map(adapter => {
     const required = Array.isArray(adapter?.requiredResources) ? adapter.requiredResources : [];
@@ -76,7 +81,8 @@ export function buildSourceRevalidationReport({
       changed: count("changed"),
       unavailable: count("unavailable"),
       notObserved: count("not_observed"),
-      addedUnknown: added.length
+      addedUnknown: added.length,
+      requiredNotObserved: requiredNotObserved.length
     },
     resources,
     addedUnknownResources: added,
