@@ -170,8 +170,10 @@ export function calculateEffectivePassiveIncome({
   const autoClick = bankFrozen ? 0 : Number(autoClickerGrossPerSec);
   const grossPassivePerSec = boostedPassivePerSec + autoClick;
   const operatingCost = bankFrozen ? 0 : Number(operatingCostPerSec);
-  const idleTax = bankFrozen ? 0 : Number(idleCashTaxPerSec);
-  const loanDrag = bankFrozen ? 0 : Number(loanDragPerSec);
+  // Bank freeze stops passive generation and operating overhead, but the game's
+  // tick still applies idle-cash tax and active-loan interest.
+  const idleTax = Number(idleCashTaxPerSec);
+  const loanDrag = Number(loanDragPerSec);
   const effectivePassivePerSec = Math.max(0, grossPassivePerSec - operatingCost);
   return {
     valid: Number.isFinite(grossPassivePerSec) && Number.isFinite(effectivePassivePerSec),
