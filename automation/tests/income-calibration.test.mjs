@@ -145,8 +145,8 @@ test("income calibration recognizes the game's unlabeled compact financial heade
   ]);
   assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.visibleValue, 113267);
   assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.matches, true);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, -887.3);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, false);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 887.3);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
 });
 
 test("income calibration captures zero operating cost and Arabic compact units", () => {
