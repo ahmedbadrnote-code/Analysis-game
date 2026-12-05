@@ -587,3 +587,32 @@ test("tax profile consumes extracted tax brackets, policy multipliers and tax-mo
   assert.ok(Math.abs(profile.idleCashTaxPerSec - 0.408) < 1e-9);
   assert.ok(Math.abs(profile.operatingCostPerSec - 2.88) < 1e-9);
 });
+
+test("auction relic valuation uses source-extracted tax and market-fee caps", () => {
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      taxBrackets: [{ index: 0, minNetWorth: 0, idleCashAllowance: 0,
+        idleCashRatePerMin: 0, operatingOverheadRate: 0 }],
+      financialPolicies: [{ id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 1 }],
+      taxModel: {
+        investmentShieldThresholds: [], activeInvestorThresholds: [],
+        goldExemptionMultiplier: 0, extraTaxDiscountCapPct: 20,
+        minimumTaxMultiplier: 0.1, secondsPerMinute: 60, operatingOverheadCap: 0.5
+      },
+      luxuryCaps: { marketFeeFloor: 0.7, marketFeeDiscountPct: 20 }
+    }
+  };
+  const result = calculateAuctionRelicValue({
+    basePassiveBeforeRelicPerSec: 10, currentPassiveFactor: 1, passiveBonusPct: 10,
+    policyPassiveMultiplier: 1, activeInvestorBonusPct: 0, otherIncomeMultiplier: 1,
+    taxInputs: { balance: 1000, netWorth: 1000, portfolioValue: 0, goldValueEgp: 0,
+      policyId: "balanced", hasTycoonVip: false, extraTaxDiscountPct: 0 },
+    currentMarketDiscountPct: 0, relicMarketFeeDiscountPct: 50,
+    expectedBaseMarketFeesEgp: 200, durationDays: 1, bidAmount: 0,
+    sourceParameters
+  });
+  assert.equal(result.feeSavings, 40);
+  assert.equal(result.passiveBenefit, 86400);
+  assert.equal(result.totalBenefit, 86440);
+});
