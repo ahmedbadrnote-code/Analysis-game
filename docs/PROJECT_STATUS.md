@@ -1340,9 +1340,10 @@ With all current source sections valid, the adapter map now supports 8/11 adapte
 - [x] Verify current React hook positions against the December 5 source export: active crisis index 6; Flash event index 9.
 - [x] Add a fail-closed read-only active-crisis snapshot and advisory solution plans for nine puzzle modes.
 - [x] Add source-backed dialog/button target descriptors and event types for all puzzle modes.
-- [x] Test all nine crisis state shapes, action targets, and fail-closed ambiguity handling.
+- [x] Add a read-only live DOM resolver with unique-target, visibility, enabled-state and pointer-event guards.
+- [x] Test all nine crisis state shapes, action targets, and fail-closed DOM ambiguity handling.
 - [x] Add observer snapshot/diagnostic export fields for the crisis plan; no game actions are enabled.
-- [x] CI run [#47527220451](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451): **223/223 tests passed**, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+- [x] CI run [#47527654003](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003): **224/224 tests passed**, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
 - [x] Current browser artifact is attached to the workflow run above.
 - [ ] Run the new artifact in a live game session and export a fresh diagnostic/calibration report.
 - [ ] Verify live runtime values, crisis snapshot and all 11 adapters in that session.
