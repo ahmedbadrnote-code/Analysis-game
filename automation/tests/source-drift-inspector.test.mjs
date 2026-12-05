@@ -180,29 +180,30 @@ test("current Vite income parser reports partial results when supporting section
 
 
 test("current Vite economy parser extracts cashback, tax, policy, luxury, royal and project sections", () => {
+  const q = String.fromCharCode(96);
   const cashback = Array.from({ length: 10 }, (_, i) =>
-    `{level:${i},name:`Tier ${i}`,englishLabel:`Tier ${i}`,threshold:${i * 100},cashbackRate:${i / 100},requiredGoldGrams:${i + 1}}`).join(",");
+    "{level:" + i + ",name:" + q + "Tier " + i + q + ",englishLabel:" + q + "Tier " + i + q + ",threshold:" + (i * 100) + ",cashbackRate:" + (i / 100) + ",requiredGoldGrams:" + (i + 1) + "}").join(",");
   const tax = Array.from({ length: 10 }, (_, i) =>
-    `{index:${i},name:`Bracket ${i}`,minNetWorth:${i * 1000},idleCashAllowance:${i * 2000},idleCashRatePerMin:.001,operatingOverheadRate:.04,badge:`x`}`).join(",");
+    "{index:" + i + ",name:" + q + "Bracket " + i + q + ",minNetWorth:" + (i * 1000) + ",idleCashAllowance:" + (i * 2000) + ",idleCashRatePerMin:.001,operatingOverheadRate:.04,badge:" + q + "x" + q + "}").join(",");
   const policies = [
-    "{id:`balanced`,clickMult:1,passiveMult:1,taxMult:1}",
-    "{id:`aggressive`,clickMult:1.15,passiveMult:1.12,taxMult:1.32}",
-    "{id:`tax_shelter`,clickMult:.85,passiveMult:.98,taxMult:.8}"
+    "{id:" + q + "balanced" + q + ",clickMult:1,passiveMult:1,taxMult:1}",
+    "{id:" + q + "aggressive" + q + ",clickMult:1.15,passiveMult:1.12,taxMult:1.32}",
+    "{id:" + q + "tax_shelter" + q + ",clickMult:.85,passiveMult:.98,taxMult:.8}"
   ].join(",");
   const projects = Array.from({ length: 25 }, (_, i) => {
     const id = i === 0 ? "special_passive_synergy" : i === 1 ? "cd_27" : "project_" + i;
     const category = i === 0 ? "special" : "project";
     const income = i === 1 ? ",incomePerSec:.75" : "";
-    return `{id:`${id}`,name:`Project ${i}`,subtitle:`Description ${i}`,category:`${category}`,baseCost:100,costMultiplier:1.5,unlockAtEarned:0${income}}`;
+    return "{id:" + q + id + q + ",name:" + q + "Project " + i + q + ",subtitle:" + q + "Description " + i + q + ",category:" + q + category + q + ",baseCost:100,costMultiplier:1.5,unlockAtEarned:0" + income + "}";
   }).join(",");
   const royals = [
-    "{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6}",
-    "{id:`royal_empire_yacht`,clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9}",
-    "{id:`royal_billionaire_island`,clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}"
+    "{id:" + q + "royal_gold_jet" + q + ",clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6}",
+    "{id:" + q + "royal_empire_yacht" + q + ",clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9}",
+    "{id:" + q + "royal_billionaire_island" + q + ",clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}"
   ].join(",");
   const source = [
     "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
-    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
     "Ve*.45*t",
     "jt=[" + cashback + "];function Mt",
     "bt=[" + tax + "],",
