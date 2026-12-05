@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -394,16 +394,37 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
+    const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+      : null;
     const economicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
     const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
+    const dynamicRevalidationValid = !baselineVerified &&
+      baselineOriginMatches && Boolean(mainEntry && mainEntry.status === "included") &&
+      unknownScripts.length === 0 &&
+      mismatchedScripts.length === 1 && mismatchedScripts[0].key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath &&
+      !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged &&
+      structureInspection?.valid === true && economicParameters.valid === true && auctionCatalogue.valid === true;
+    const semanticRevalidation = {
+      valid: dynamicRevalidationValid,
+      status: dynamicRevalidationValid ? "numeric_parameters_revalidated" :
+        structureInspection?.status || "not_eligible_for_dynamic_revalidation",
+      structureInspection,
+      formulaInspection,
+      economicParametersValid: economicParameters.valid,
+      auctionCatalogueValid: auctionCatalogue.valid,
+      note: "A changed main bundle is accepted only after a fresh page session, exact origin match, unchanged known resource set, recognized formula structure, and complete parameter extraction. Hook-index-dependent adapters remain pinned to the exact baseline."
+    };
+    const effectiveCompatibility = baselineVerified ? "verified" :
+      dynamicRevalidationValid ? "verified_dynamic" : "needs_revalidation";
     const sourceDrift = !baselineVerified ? {
       status: formulaInspection?.status || "resource_change_requires_reanalysis",
-      compatibility: "needs_revalidation",
-      formulaInspection,
+      compatibility: effectiveCompatibility,
+      formulaInspection, structureInspection, semanticRevalidation,
       extractedEconomicParameters: economicParameters,
       extractedAuctionCatalogue: auctionCatalogue,
       unclassifiedResources: [
@@ -415,9 +436,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
       baselineVerified ? "baseline_verified" : "baseline_unverified";
     const snapshot = {
-      available: Boolean(fingerprint), status,
-      compatibility: baselineVerified ? "verified" : "needs_revalidation",
-      baselineVerified, baselineVersion: "2026-12-04-main-and-22-lazy-chunks",
+      available: Boolean(fingerprint),
+      status: baselineVerified ? status : dynamicRevalidationValid ? "dynamic_parameters_verified" : status,
+      compatibility: effectiveCompatibility,
+      baselineVerified, hookIndexCompatible: baselineVerified,
+      semanticRevalidation, baselineVersion: "2026-12-04-main-and-22-lazy-chunks",
       baselineEvidence: TRUSTED_GAME_SOURCE_BASELINE.evidence,
       mainBundleMatches, baselineOriginMatches,
       verifiedScriptPaths: scriptEntries.filter(item => item.status === "included" &&
