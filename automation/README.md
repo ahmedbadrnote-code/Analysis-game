@@ -250,3 +250,7 @@ Latest ranking comparator verification: [GitHub Actions run 47352553715](https:/
 `company.rankCompanyFoundingSectors(context)` compares all five founding sectors by initial founder cashflow/second at one timestamp, then payback and cost. It recommends only the highest-yield sector; it may recommend a partial count if one or two units fit after reserve, and waits if even one is unaffordable. It never falls back to a lower-yield sector. This reflects the user's in-game confirmation that duplicate sectors are allowed when names and tickers are unique. The entire planned cost must fit balance after reserve. This helper is advisory only; it does not generate or submit names/tickers and does not create companies. Macro comparisons reflect the current 15-minute phase only.
 
 The market acquisition strategy is intentionally bounded to the 45 companies currently visible in the game's market slice. Any result must be described as best within that visible sample, not best in the full game. Existing raw-field and founder-cashflow verification gates remain mandatory.
+
+### Local-save structural validation hardening
+
+The observer now marks a local save structurally valid only when hasStarted is exactly true and balance is explicitly present, finite and non-negative. Null, blank, boolean, malformed, negative and pre-start save states remain unverified. This is only a local structure check; it does not establish authenticated identity, cloud hydration, server persistence or authorization for actions. Regression tests cover the accepted and rejected cases.
