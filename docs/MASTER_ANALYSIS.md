@@ -732,3 +732,16 @@ The 2026-12-05 05:05 lazy export contains 22/22 files with no download failures.
 The new lazy export reports 22 expected / 22 downloaded / 0 failed and contains 22 unique resource sections. The chunks import the current `index-DJJ2hNZz.js` bundle. The company panel identifies four enhancement keys: `productLv`, `marketingLv`, `efficiencyLv`, and `legalLv`. Enhancement state is read from `companyEnhancements[companyId]`, separately from management state containing HQ level, branches, executives, decisions, contracts and dividend policy.
 
 The financial summary and stages/tax modals consume normalized financial/tax fields; they do not define the calculations that produce them. Exact enhancement formulas, costs, caps and mutation handlers still require tracing in the new main bundle and persistence layer. The lazy capture resolves the missing-chunk gap for these 22 listed resources, not necessarily every resource in the app. No adapter is re-enabled and gameplay execution remains disabled. See `analyses/046-complete-lazy-source-and-company-schema.md`.
+
+
+## Analysis 063 — current source capture (2026-12-05 14:38 UTC)
+
+Detailed report: [Analysis 063](../analyses/063-current-game-source-2026-12-05-1438.md).
+
+The latest two-part owner export identifies `/assets/index-BYe1eSQ7.js` (raw SHA-256 `e983c6d1c4110ac26fd9f3f45faba2a3e5f9d12d7abf59f0e2b9d7ec2b087142`) and 24 script resources (main + 22 Vite lazy dependencies + Workbox). The previous `index-DJJ2hNZz.js` current-build baseline is superseded. The new 24-script raw SHA-256 manifest is pinned in `automation/current-game-source-baseline.mjs`; the company panel now requires `PlayerCompaniesPanel-B_EqbQza.js`.
+
+Confirmed current formula changes include the 18% top Meeza cashback tier, 2.5m/sec owned-company-stock dividend cap with diminishing returns after 200k/sec, current 5.5 passive cap and wealth penalty, 55% tax-overhead cap, and the 45% gold-value idle-cash exemption. The current company sector values and dividend policy rates are documented in Analysis 063. The current social source also required corrections: target luxury defense is 2.5% each capped at 24%, the source loot ceiling resolves to 120m, outgoing gifts cap at 500m, and incoming theft losses are capped at 5% of current cash with Royal Vault reducing the actual loss to 25% and extending the shield to 45 minutes.
+
+The root component's static hook layout remains active crisis index 6 and Flash event index 9. Current source parser, manifest, adapter map, hook fixture, social model and tests were updated. CI run [#592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546) passed **227/227 tests** and all syntax, browser-bundle and artifact checks; artifact [15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298).
+
+This is static source and CI verification only. Live owner-side diagnostic validation is still required before confirming 11/11 adapters or enabling any game action. No gameplay actions or financial transactions were executed; no changes were merged to `main`.
