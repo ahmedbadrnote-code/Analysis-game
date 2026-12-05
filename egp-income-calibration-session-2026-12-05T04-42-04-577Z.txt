@@ -1,0 +1,69 @@
+EGP EMPIRE AUTOMATION — INCOME CALIBRATION
+Generated: 2026-12-05T04:45:45.587Z
+
+{
+  "reportType": "income-calibration",
+  "schemaVersion": 1,
+  "capturedAt": 1796445945554,
+  "localSaveStructurallyValid": true,
+  "sourceCompatibility": "needs_revalidation",
+  "sourceStatus": "baseline_unverified",
+  "savedPassivePerSec": null,
+  "basePassive": {
+    "valid": false,
+    "reason": "source_passive_parameters_unavailable",
+    "projectIncomePerSec": null,
+    "synergyMultiplier": null,
+    "projectIncomeAfterSynergyPerSec": null,
+    "companyStockDividendsPerSec": null,
+    "externalCompanyDividendsPerSec": null,
+    "basePassivePerSec": null
+  },
+  "globalIncome": {
+    "valid": false,
+    "complete": false,
+    "reason": "source_global_income_parameters_unavailable",
+    "knownLocalFactor": null,
+    "fullFactor": null,
+    "components": {
+      "cashbackFactor": null,
+      "whalePassFactor": null,
+      "temporaryFactor": null,
+      "penaltyFactor": null,
+      "vipFactor": null,
+      "clanFactor": null
+    }
+  },
+  "externalRuntime": {
+    "valid": true,
+    "companyDividendPerSec": 15575,
+    "clanIncomePct": 0,
+    "activeFlashValid": false,
+    "activeFlash": false,
+    "flashPassiveMultiplier": null
+  },
+  "effectiveIncome": {
+    "valid": false,
+    "reason": "required_income_inputs_incomplete",
+    "prePolicyPassivePerSec": null,
+    "boostedPassivePerSec": null,
+    "autoClickerGrossPerSec": null,
+    "grossPassivePerSec": null,
+    "operatingCostPerSec": null,
+    "effectivePassivePerSec": null,
+    "idleCashTaxPerSec": null,
+    "loanDragPerSec": null,
+    "estimatedCashNetPerSec": null,
+    "globalIncomeMultiplier": null,
+    "luxuryPassiveFactor": null,
+    "policyPassiveMultiplier": null,
+    "starterPassiveMultiplier": null,
+    "vaultMultiplier": null,
+    "activeInvestorBonusPct": null
+  },
+  "visibleIncomeLines": [],
+  "privacy": "No balance, net worth, holdings, company names, player/account identifiers, local save, cookies, tokens or credentials are included."
+}
+
+Use: compare saved passive income, reconstructed model components and matching visible game labels.
+This report is advisory evidence only; it does not prove server persistence or authorize actions.
