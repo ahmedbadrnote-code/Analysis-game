@@ -209,3 +209,21 @@ test("project purchase preview is advisory and uses explicit local-save purchase
   assert.equal(buildProjectPurchasePreview({ ...save, hasStarted: false }, catalogue, 12345).valid, false);
   assert.equal(buildProjectPurchasePreview(save, null, 12345).valid, false);
 });
+test("starter boost observer uses the local startedAt timestamp and preserves unknown state", async () => {
+  const { buildStarterBoostSnapshot } = await import("../observer-core.mjs");
+  const active = buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 1000 } }, 91000);
+  assert.equal(active.valid, true);
+  assert.equal(active.active, true);
+  assert.equal(active.clickMultiplier, 1.5);
+  assert.equal(active.passiveMultiplier, 1.35);
+  assert.equal(active.remainingSec, 90);
+  assert.equal(active.source, "local_save.stats.startedAt");
+  assert.equal(active.actionMode, "advisory_only");
+  const expired = buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 1000 } }, 181000);
+  assert.equal(expired.valid, true);
+  assert.equal(expired.active, false);
+  assert.equal(expired.passiveMultiplier, 1);
+  assert.equal(buildStarterBoostSnapshot({ hasStarted: true, stats: {} }, 91000).active, null);
+  assert.equal(buildStarterBoostSnapshot({ hasStarted: false, stats: { startedAt: 1000 } }, 91000).valid, false);
+  assert.equal(buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 1000 } }, 500).valid, false);
+});
