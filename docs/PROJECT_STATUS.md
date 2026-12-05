@@ -1211,3 +1211,18 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [ ] Keep all gameplay execution disabled until source and economic models are revalidated.
 
 Current safety gate: `needs_revalidation`; 0/11 adapters verified. The diagnostic reports 16 changed formula probes, 22 unobserved lazy resources and 3 added-unknown scripts. The report's observed external company dividend/sec value of 15,575 is not the player's complete passive income. No old formula is accepted as current solely because it existed in the previous bundle.
+
+
+## Complete lazy-source capture — 2026-12-05 (Analysis 018)
+
+- [x] Retrieved `incoming/game-source/egp-lazy-source-2026-12-05T05-05-51-117Z.txt` from `main`; export header reports 22/22 downloaded and 0 failed.
+- [x] Parsed and confirmed 22 unique JavaScript resource sections; all lazy chunks import the current `index-DJJ2hNZz.js` bundle.
+- [x] Identified company enhancement keys: `productLv`, `marketingLv`, `efficiencyLv`, `legalLv`.
+- [x] Confirmed the UI keeps `companyEnhancements[companyId]` separate from the company management state (HQ, branches, executives, decisions, contracts and dividend policy).
+- [x] Recorded the financial-summary and tax-modal data contracts; these are presentation consumers and do not independently validate the underlying main-bundle calculations.
+- [x] Created `analyses/018-complete-lazy-source-and-company-schema.md`.
+- [ ] Trace exact enhancement formulas, costs, caps and mutation handlers in the new main bundle.
+- [ ] Trace the actual persistence/data-loading path and update the observer schema without guessed aliases.
+- [ ] Revalidate all source-dependent adapters and rerun complete income calibration.
+
+Current safety gate remains `needs_revalidation`. The 22-resource lazy-capture gap is resolved for this listed set, but exact enhancement formulas, main-bundle calculation paths and action handlers remain pending. No source-dependent adapter is verified by Analysis 018; gameplay execution remains disabled.
