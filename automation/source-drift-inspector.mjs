@@ -238,11 +238,16 @@ function inspectCurrentBuildIncome(sourceText, sourcePath) {
     ]],
     ["passive_income_base", passiveRegion, [
       "t.projectsOwned.special_passive_synergy??0)*.05",
-      "e.ownedShares*e.dividendPerSharePerSec", "Math.max(0,w.companyDividendPerSec)"
+      "e.ownedShares*e.dividendPerSharePerSec"
     ]]
   ];
   const probes = checks.map(([id, region, required]) => {
     const missingPatterns = required.filter(pattern => !region.includes(pattern));
+    if (id === "passive_income_base" &&
+        !region.includes("Math.max(0,w.companyDividendPerSec)") &&
+        !region.includes("Math.max(0,T.companyDividendPerSec)")) {
+      missingPatterns.push("company_dividend_source_missing");
+    }
     return { id, label: id === "global_income_multiplier" ? "Global income multiplier" : "Passive-income base",
       status: missingPatterns.length ? "signature_changed" : "known_signature_matches",
       missingPatterns, excerpt: missingPatterns.length ? region.slice(0, 500) : "" };
