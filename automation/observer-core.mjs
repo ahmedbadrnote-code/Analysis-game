@@ -532,7 +532,7 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
     crisisId: crisis.id, crisisType: crisis.type, actionMode: crisis.actionMode,
     remainingMs: crisisSnapshot.remainingMs ?? null,
     source: "validated_active_crisis", actionModePolicy: "advisory_only",
-    executionAuthorized: false
+    executionAuthorized: false, mustRevalidateAfterEachAction: true
   };
 }
 
