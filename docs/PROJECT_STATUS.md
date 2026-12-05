@@ -1080,3 +1080,16 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - The pinned hashes identify the analyzed extraction, not a claim that the live game still serves it. Live compatibility is established only by a runtime exact match.
 - This baseline does not cover server-side code, cross-origin resources, or assets that the browser never exposes to the observer.
 - All changes remain on `automation-v1`; no merge to `main`, no game-side financial action.
+
+
+## Active implementation roadmap counter — supersedes historical checkbox totals for progress updates
+Only executable engineering tasks that will actually be implemented are counted here. Historical backlog items, manual device checks, live-session checks requiring the owner, and out-of-scope work are excluded from this counter.
+
+- [x] Pin the verified 2026-12-04 source baseline: main bundle plus 22 lazy chunks.
+- [x] Verify exact origin, main bundle hash, and every discovered same-origin script against the pinned baseline.
+- [x] Make source compatibility fail closed by default; only a verified baseline may enable the fixed-index Flash adapter.
+- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, and safe rejection; CI passed 145/145 tests.
+- [ ] Map each implemented observer/formula adapter to the exact source resources and evidence it depends on.
+- [ ] Add source-drift inspection that identifies changed formula/state regions and produces a focused re-analysis report before any stale adapter can be re-enabled.
+
+**Active implementation progress: 4/6 complete; 2 executable engineering steps remain.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
