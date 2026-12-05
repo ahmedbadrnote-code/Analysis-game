@@ -60,6 +60,23 @@ No game action, company creation/acquisition, purchase, gift, theft, crisis clic
 - **Crisis response:** source and hook structure are verified, but a live active-crisis capture and mode-specific UI dry-run are still required.
 - **Financial/social execution:** robbery, gifts, player transfers, company creation/acquisition, and all other state-changing operations remain blocked until their own fresh evidence and safety gates pass. Loans remain excluded by the user's strategy.
 
-## 6. Next work item
+## 6. Read-only income calibration export
 
-Build the read-only income calibration comparison from the existing snapshot fields and ensure the export clearly distinguishes saved passive income, computed base passive income, gross passive income, operating overhead, idle-cash tax, and estimated net cash flow. Then use the fresh calibration to validate the effective-income model before advancing to company ranking.
+Implemented on `automation-v1`:
+- The calibration export now reads visible game text from the game root element, not the whole document, so it does not accidentally compare the observer panel against itself.
+- Visible lines are classified into safe metric labels: saved passive, base passive, effective passive, gross passive, operating cost, idle-cash tax, or generic passive income.
+- The export retains only currency/per-second measurements and the safe category label. It never exports the raw visible line, player name, account identifier, balance-only line, or unrelated numbers.
+- Added a privacy regression test covering Arabic and English labels, multiple income layers, and player-name/balance redaction.
+
+Commit: `5d1f4929cd94ac0b0022b85262188f0b1ec29d5f`
+
+GitHub Actions run [#625](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47549514493) completed successfully. All syntax checks, all 232 unit tests, browser bundling, bundle syntax validation, and artifact upload passed. Artifact: `egp-empire-automation` (83,175 bytes).
+
+## 7. Remaining verification gates and next work
+
+The calibration export is implemented, but no fresh live calibration file has yet been supplied from the current game session. The next work item is to compare that live export's saved/base/effective/gross/operating-cost/tax/net values and visible game labels. This is still read-only and does not execute game actions.
+
+After live income calibration:
+- Reconcile the 48 observed company rows with a fresh complete company market cache and rank by actual net founder cashflow.
+- Wait for a real active-crisis capture before testing crisis-plan generation and UI dry-run.
+- Keep robbery, gifts, player transfers, company founding/acquisition, and all other state-changing operations behind fresh evidence and explicit execution safety gates. Loans remain excluded.
