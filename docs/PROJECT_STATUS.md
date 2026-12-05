@@ -1352,3 +1352,23 @@ With all current source sections valid, the adapter map now supports 8/11 adapte
 - [ ] Complete the integrated safe operating cycle.
 
 Current work branch: `automation-v1`. No changes merged to `main`. No loans, financial transactions or gameplay actions were executed. The final game-change detection/adaptation phase remains deferred.
+
+
+## Analysis 063 — new source baseline and social model refresh (2026-12-05)
+
+- [x] Receive and inspect both 14:38 source-export parts.
+- [x] Identify the new main bundle `index-BYe1eSQ7.js` and 24 script resources (main + 22 Vite dependencies + Workbox).
+- [x] Pin raw SHA-256 values for all 24 scripts in `automation/current-game-source-baseline.mjs`.
+- [x] Update current-build mappings for the main bundle, company panel, financial/tax modal, auction panel, VIP store and clan panels.
+- [x] Update current parser for the new passive-company-dividend identifier and the current tax formula/55% overhead cap.
+- [x] Add the current root hook fragment and statically verify crisis hook index 6 and Flash hook index 9.
+- [x] Reconcile current social steal chance, loot, gift and incoming-theft formulas; update `automation/social-core.mjs` and regression tests.
+- [x] CI run [#592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546) passed **227/227 tests**, syntax, browser bundle, bundled syntax and artifact upload; artifact [15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298).
+- [ ] Run artifact [15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298) in the live game and export a fresh diagnostic report.
+- [ ] Confirm all 11 adapters and authenticated VIP/Clan/Flash runtime state from that live report.
+- [ ] Capture a real crisis and validate the read-only snapshot.
+- [ ] Run DOM target checks for all nine crisis types in dry-run.
+- [ ] Refresh company market data and verify the live cashflow ranking.
+- [ ] Complete the integrated safe operating cycle.
+
+The six operational stages remain open; source capture and CI work do not count as live operational completion. Current work remains on `automation-v1`; `main` was not modified or merged. No loans, gifts, steals, purchases, crisis actions or other gameplay mutations were performed. Final game-change detection/adaptation remains deferred.
