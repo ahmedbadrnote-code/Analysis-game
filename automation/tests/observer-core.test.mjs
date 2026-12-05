@@ -504,7 +504,7 @@ test("effective passive income reproduces global, luxury, policy, investor, star
   assert.equal(result.grossPassivePerSec, 22.7);
   assert.equal(result.effectivePassivePerSec, 22.7);
   assert.equal(result.estimatedCashNetPerSec, 22.7);
-  assert.equal(result.taxBracket, "Starter exemption");
+  assert.equal(result.taxBracket, "إعفاء روّاد البداية");
   assert.equal(result.activeInvestorBonusPct, 0);
   assert.equal(result.vaultMultiplier, 1);
 });
