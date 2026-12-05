@@ -5,7 +5,7 @@
  * Paste into the game's browser console / Eruda after the game loads.
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -147,6 +147,7 @@ export function installObserver() {
     const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, capturedAtMs);
     const starterBoost = buildStarterBoostSnapshot(save, capturedAtMs);
     const timedGameEffects = buildTimedGameEffects(save, capturedAtMs);
+    const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs);
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -178,6 +179,7 @@ export function installObserver() {
       projectPurchasePreview: { ...projectPurchasePreview, catalogueSource: PROJECT_CATALOGUE_SOURCE },
       starterBoost,
       timedGameEffects,
+      cardCashback,
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
@@ -280,6 +282,7 @@ export function installObserver() {
       "<div>معاينة أهلية الترقيات: <b>" + (snapshot.projectPurchasePreview.valid ? snapshot.projectPurchasePreview.candidates.filter(item => item.valid && item.canBuy).length + "/" + snapshot.projectPurchasePreview.candidates.length + " قابلة للشراء حسب الحفظ المحلي" : "غير متاحة — مدخلات غير مكتملة") + "</b> — لا يتم الشراء</div>" +
       "<div>دفعة البداية: <b>" + (snapshot.starterBoost.valid ? (snapshot.starterBoost.active ? "نشطة — ضغط ×" + snapshot.starterBoost.clickMultiplier + " / سلبي ×" + snapshot.starterBoost.passiveMultiplier + " (" + snapshot.starterBoost.remainingSec + "ث)" : "انتهت") : "غير متاحة — وقت البداية غير موثوق") + "</b></div>" +
       "<div>تأثيرات مؤقتة: <b>" + ["feverUntil","penaltyUntil","bankFreezeUntil","quizBoostUntil","vipBoostUntil","callBoostUntil","wheelBoostUntil","whalePassExpiresAtMs","vaultBoost","activeAuctionBuff"].map(key => { const effect = snapshot.timedGameEffects.effects[key]; return key + ": " + (effect.valid ? (effect.active ? "نشط" : "منتهٍ") : "غير معروف"); }).join(" — ") + "</b></div>" +
+      "<div>فئة البطاقة/الكاش باك: <b>" + (snapshot.cardCashback.valid ? snapshot.cardCashback.label + " — " + (snapshot.cardCashback.cashbackRate * 100) + "% (عامل ×" + snapshot.cardCashback.cashbackFactor + ")" : "غير متاح — إجمالي المكتسب غير موثوق") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
     const list = el.querySelector("[data-companies]");
