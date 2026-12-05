@@ -276,25 +276,35 @@ test("December 5 captured main-bundle fragments pass every current economy secti
 });
 
 
-test("current-build Flash hook layout resolves activeFlashEvent to index 9", () => {
-  const before = Array.from({ length: 8 }, (_, i) =>
+test("current-build crisis and Flash hook layouts resolve to indexes 6 and 9", () => {
+  const beforeCrisis = Array.from({ length: 5 }, (_, i) =>
     "[state" + i + ",set" + i + "]=(0,z.useState)(null)"
   ).join(",");
+  const between = Array.from({ length: 3 }, (_, i) =>
+    "[middle" + i + ",setMiddle" + i + "]=(0,z.useState)(null)"
+  ).join(",");
   const source = "function jp(){let e=(0,z.useRef)(null);e.current||=xp();let" +
-    before + ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeFlashEvent:_";
+    beforeCrisis + ",[d,f]=(0,z.useState)(null)," + between +
+    ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeCrisis:d;activeFlashEvent:_";
   const result = inspectCurrentBuildHookLayout(source);
   assert.equal(result.valid, true);
-  assert.equal(result.hookIndex, 9);
-  assert.equal(result.stateHooksBeforeTarget, 8);
-  assert.equal(result.refHooksBeforeTarget, 1);
+  assert.deepEqual(result.hookIndices, { activeCrisis: 6, activeFlashEvent: 9 });
+  assert.equal(result.crisisStateHooksBefore, 5);
+  assert.equal(result.flashStateHooksBefore, 8);
+  assert.equal(result.crisisRefHooksBefore, 1);
+  assert.equal(result.flashRefHooksBefore, 1);
 });
 
-test("current-build Flash hook inspection fails closed when hook order changes", () => {
-  const before = Array.from({ length: 7 }, (_, i) =>
+test("current-build hook inspection fails closed when the crisis hook order changes", () => {
+  const beforeCrisis = Array.from({ length: 4 }, (_, i) =>
     "[state" + i + ",set" + i + "]=(0,z.useState)(null)"
   ).join(",");
+  const between = Array.from({ length: 3 }, (_, i) =>
+    "[middle" + i + ",setMiddle" + i + "]=(0,z.useState)(null)"
+  ).join(",");
   const source = "function jp(){let e=(0,z.useRef)(null);e.current||=xp();let" +
-    before + ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeFlashEvent:_";
+    beforeCrisis + ",[d,f]=(0,z.useState)(null)," + between +
+    ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeCrisis:d;activeFlashEvent:_";
   const result = inspectCurrentBuildHookLayout(source);
   assert.equal(result.valid, false);
   assert.equal(result.reason, "hook_order_changed");
