@@ -91,11 +91,82 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
 }
 
 /**
+ * Read the game's external income state from its current React hook tree.
+ * This is a read-only, fail-closed adapter tied to the inspected app structure.
+ * It is not a stable public API or proof of server persistence.
+ */
+export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.now()) {
+  const capturedAt = toFiniteNumber(capturedAtMs);
+  const invalid = reason => ({ valid: false, vipItems: null, clanIncomePct: null,
+    capturedAtMs: capturedAt, source: "react_fiber.game_external_boost_state", reason });
+  if (!rootElement || typeof rootElement !== "object" || capturedAt === null || capturedAt < 0) {
+    return invalid("root_or_timestamp_unavailable");
+  }
+  let containerKey = null;
+  try {
+    containerKey = Object.keys(rootElement).find(key => key.startsWith("__reactContainer$")) || null;
+  } catch {
+    return invalid("react_root_unreadable");
+  }
+  if (!containerKey) return invalid("react_root_not_found");
+  const containerFiber = rootElement[containerKey];
+  const rootFiber = containerFiber?.current || containerFiber?.stateNode?.current || containerFiber;
+  if (!rootFiber || typeof rootFiber !== "object") return invalid("react_fiber_unavailable");
+
+  const allowedVipItems = new Set([
+    "vip_starter_crown", "vip_royal_vault", "vip_crisis_radar",
+    "vip_black_card", "vip_royal_clan", "vip_tycoon_license"
+  ]);
+  const matches = [];
+  const seen = new Set();
+  const stack = [rootFiber];
+  let visited = 0;
+  while (stack.length && visited < 10000) {
+    const fiber = stack.pop();
+    if (!fiber || typeof fiber !== "object" || seen.has(fiber)) continue;
+    seen.add(fiber);
+    visited++;
+    let hook = fiber.memoizedState;
+    let hookGuard = 0;
+    while (hook && typeof hook === "object" && hookGuard++ < 200) {
+      const value = hook.memoizedState;
+      if (value && typeof value === "object" && !Array.isArray(value) &&
+          Object.prototype.hasOwnProperty.call(value, "vipItems") &&
+          Object.prototype.hasOwnProperty.call(value, "clanIncomePct") &&
+          Object.prototype.hasOwnProperty.call(value, "companyDividendPerSec") &&
+          Object.prototype.hasOwnProperty.call(value, "companyPortfolioValue")) {
+        matches.push(value);
+      }
+      hook = hook.next;
+    }
+    if (fiber.sibling) stack.push(fiber.sibling);
+    if (fiber.child) stack.push(fiber.child);
+  }
+  if (stack.length) return invalid("react_tree_scan_limit");
+  if (matches.length !== 1) return invalid(matches.length ? "ambiguous_external_state" : "external_state_not_found");
+  const state = matches[0];
+  if (!Array.isArray(state.vipItems) || state.vipItems.length > 10 ||
+      !state.vipItems.every(item => typeof item === "string" && allowedVipItems.has(item)) ||
+      !Number.isFinite(state.clanIncomePct) || state.clanIncomePct < 0) {
+    return invalid("external_state_malformed");
+  }
+  return {
+    valid: true,
+    vipItems: [...new Set(state.vipItems)],
+    clanIncomePct: state.clanIncomePct,
+    capturedAtMs: capturedAt,
+    source: "react_fiber.game_external_boost_state",
+    trust: "runtime_observed_not_server_persistence_proof",
+    actionMode: "advisory_only"
+  };
+}
+
+/**
  * Compute only the locally provable portion of the game's global-income multiplier.
  * VIP entitlements and clan income are supplied by separate authenticated runtime state,
  * which this read-only observer cannot currently access; they remain explicitly unknown.
  */
-export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now()) {
+export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now(), externalIncomeRuntime = null) {
   const now = toFiniteNumber(capturedAtMs);
   const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
   const expiry = key => {
@@ -127,19 +198,38 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
   const knownLocalFactor = localInputsValid
     ? cashbackFactor * whalePassFactor * temporaryFactor * penaltyFactor
     : null;
+  const externalValid = externalIncomeRuntime?.valid === true &&
+    Array.isArray(externalIncomeRuntime.vipItems) &&
+    Number.isFinite(externalIncomeRuntime.clanIncomePct) &&
+    externalIncomeRuntime.clanIncomePct >= 0;
+  const vipItems = externalValid ? externalIncomeRuntime.vipItems : null;
+  const vipFactor = externalValid
+    ? 1 + (vipItems.includes("vip_black_card") ? 0.3 : 0) +
+      (vipItems.includes("vip_starter_crown") ? 0.15 : 0)
+    : null;
+  const clanFactor = externalValid
+    ? 1 + Math.min(20, Math.max(0, externalIncomeRuntime.clanIncomePct)) / 100
+    : null;
+  const complete = localInputsValid && externalValid;
+  const fullFactor = complete ? knownLocalFactor * vipFactor * clanFactor : null;
   return {
     valid: localInputsValid,
-    complete: false,
+    complete,
     knownLocalFactor,
-    components: { cashbackFactor, whalePassFactor, temporaryFactor, penaltyFactor },
+    fullFactor,
+    externalInputsValid: externalValid,
+    components: { cashbackFactor, whalePassFactor, temporaryFactor, penaltyFactor, vipFactor, clanFactor },
     temporaryStates: timers,
     whalePassActive,
     penalized,
-    missingExternalInputs: ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"],
-    source: "local_save + verified_global_multiplier_formula",
+    missingExternalInputs: externalValid ? [] : ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"],
+    externalSource: externalValid ? externalIncomeRuntime.source || "runtime_external_state" : null,
+    source: "local_save + inspected_react_runtime + verified_global_multiplier_formula",
     capturedAtMs: now,
     actionMode: "advisory_only",
-    note: "Known local subtotal only; not the full global income multiplier."
+    note: complete
+      ? "Complete factor from the observed local save and live runtime state; not proof of server persistence."
+      : "Known local subtotal only; external VIP/clan inputs remain unknown."
   };
 }
 
