@@ -551,3 +551,9 @@ test("fee reducer respects crisis-radar VIP floor, max level, affordability and 
   assert.equal(noVolume.reason, "fee_floor_or_no_trading_volume");
   assert.equal(calculateFeeReducerMarginalValue({ ...base, spendableBalance: 10 }).reason, "unaffordable_or_invalid_cost");
 });
+
+test("auto-clicker calculation accepts a source-extracted per-level multiplier", () => {
+  assert.equal(computeAutoClickerGrossPerSecond(2, 10, 0.7), 14);
+  assert.equal(computeAutoClickerGrossPerSecond(2, 10, 0.45), 9);
+  assert.ok(Number.isNaN(computeAutoClickerGrossPerSecond(2, 10, null)));
+});
