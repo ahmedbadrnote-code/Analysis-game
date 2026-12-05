@@ -354,3 +354,8 @@ Static source hook positions remain crisis index 6 and Flash index 9. The latest
 ### Strict local planning inputs — Analysis 071
 
 Both local-only and online scheduler paths now require explicit finite balance/reserve values, valid planning thresholds, explicit nonnegative candidate cost and expected net value, and explicit boolean declarations for internet/auth/server dependencies. The common growth ranker applies the same dependency-declaration rule. Missing or malformed inputs are rejected rather than coerced to zero. This is advisory planning only; it does not enable execution. See [Analysis 071](../analyses/071-strict-local-planning-input-validation.md).
+
+
+### Economic decision pipeline boundaries — Analysis 072
+
+The operational `plan()` scheduler prioritizes caller-supplied actions; it is not the ROI ranker. The common growth ranker accepts only precomputed confidence-scored net EGP/hour candidates. Founding, acquisition, company-enhancement, social-event and active-click metrics remain separate until their units and observation horizons can be normalized without assumptions. An observer-driven unified candidate generator is the next implementation stage; it is not yet claimed complete. See [Analysis 072](../analyses/072-economic-decision-pipeline-boundaries.md).
