@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
@@ -475,6 +475,10 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
+    const hookLayoutInspection = isCurrentBuild && driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? inspectCurrentBuildHookLayout(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+      : null;
+    const hookIndexCompatible = baselineVerified && (!isCurrentBuild || hookLayoutInspection?.valid === true);
     const parsedEconomicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
@@ -525,7 +529,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       available: Boolean(fingerprint),
       status: baselineVerified ? status : dynamicRevalidationValid ? "dynamic_parameters_verified" : status,
       compatibility: effectiveCompatibility,
-      baselineVerified, hookIndexCompatible: baselineVerified && !isCurrentBuild,
+      baselineVerified, hookIndexCompatible, hookLayoutInspection,
       semanticRevalidation, baselineVersion: activeBaseline.version || "2026-12-04-main-and-22-lazy-chunks",
       baselineEvidence: activeBaseline.evidence,
       mainBundleMatches, baselineOriginMatches,
