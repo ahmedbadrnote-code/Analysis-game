@@ -485,7 +485,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     };
     return {
       valid: false, partialValid: allObservedSectionsValid, sourcePath, parserVersion: 4,
-      profile: "vite-current-economy-v3", sectionsValid,
+      profile: "vite-current-economy-v4", sectionsValid,
       missing, parameters, extractedAtMs: Date.now(),
       note: "All currently mapped current-build economic sections are parsed independently. The result remains diagnostic-only until the exact source manifest and each consuming adapter are separately verified."
     };
