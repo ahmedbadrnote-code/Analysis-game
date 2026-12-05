@@ -943,18 +943,30 @@ test("React crisis reader validates all nine current-build crisis shapes", async
 });
 
 
-test("crisis DOM dry-run requires one visible matching button and never authorizes execution", async () => {
+test("crisis DOM dry-run requires one visible interactive matching button and never authorizes execution", async () => {
   const { inspectCrisisUiTargets } = await import("../observer-core.mjs");
   const button = (text, disabled = false, visible = true) => ({
-    textContent: text, disabled, getClientRects: () => visible ? [{}] : []
+    textContent: text, disabled, parentElement: null,
+    getClientRects: () => visible ? [{}] : []
   });
-  const makeDocument = (buttons, grids = []) => {
+  const makeDocument = (buttons, grids = [], wrapperStyle = null) => {
     const dialog = {
+      parentElement: null,
       getAttribute: name => name === "aria-label" ? "Test crisis" : null,
       querySelectorAll: selector => selector === "button" ? buttons :
         selector === "div.grid.grid-cols-3.gap-2" ? grids : []
     };
-    return { querySelectorAll: selector => selector === '[role="alertdialog"]' ? [dialog] : [] };
+    const wrapper = wrapperStyle ? { parentElement: dialog, styleInfo: wrapperStyle } : dialog;
+    for (const item of buttons) item.parentElement = wrapper;
+    for (const grid of grids) {
+      grid.parentElement = wrapper;
+      for (const item of grid.buttons || []) item.parentElement = grid;
+    }
+    return {
+      defaultView: { getComputedStyle: node => node.styleInfo ||
+        { display: "block", visibility: "visible", pointerEvents: "auto", opacity: "1" } },
+      querySelectorAll: selector => selector === '[role="alertdialog"]' ? [dialog] : []
+    };
   };
   const plan = { valid: true, dialog: { role: "alertdialog", ariaLabel: "Test crisis" },
     actions: [{ kind: "enter_digit", event: "pointerdown",
@@ -971,6 +983,10 @@ test("crisis DOM dry-run requires one visible matching button and never authoriz
   assert.equal(disabled.status, "crisis_button_disabled");
   const hidden = inspectCrisisUiTargets(makeDocument([button("3", false, false)]), plan);
   assert.equal(hidden.status, "crisis_button_not_visible");
+  const blockedParent = inspectCrisisUiTargets(makeDocument([button("3")], [], {
+    display: "block", visibility: "visible", pointerEvents: "none", opacity: "0.6"
+  }), plan);
+  assert.equal(blockedParent.status, "crisis_button_not_interactive");
   const missing = inspectCrisisUiTargets({ querySelectorAll: () => [] }, plan);
   assert.equal(missing.status, "crisis_dialog_not_found");
 
@@ -978,7 +994,8 @@ test("crisis DOM dry-run requires one visible matching button and never authoriz
     kind: "click_virus_node", event: "pointerdown",
     target: { role: "button", container: "virus-node-grid", buttonIndex: 1 }
   }] };
-  const grid = { querySelectorAll: () => [button("خزينة"), button("فيروس!"), button("فيروس!")] };
+  const virusButtons = [button("خزينة"), button("فيروس!"), button("فيروس!")];
+  const grid = { buttons: virusButtons, querySelectorAll: () => virusButtons };
   const virusTarget = inspectCrisisUiTargets(makeDocument([], [grid]), virusPlan);
   assert.equal(virusTarget.valid, true);
   assert.equal(virusTarget.status, "unique_visible_target");
