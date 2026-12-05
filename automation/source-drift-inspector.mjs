@@ -364,7 +364,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   };
 }
 
-export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/EmpireAuctionPanel-CES066ZY.js") {
+export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
   if (typeof sourceText !== "string" || sourceText.length === 0) {
     return { valid: false, sourcePath, relics: [], missing: ["auction_source_text"] };
   }
