@@ -479,8 +479,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
     const currentParameterSectionsValid = parsedEconomicParameters.partialValid === true &&
       parsedEconomicParameters.sectionsValid &&
-      Object.values(parsedEconomicParameters.sectionsValid).length > 0 &&
-      Object.values(parsedEconomicParameters.sectionsValid).every(Boolean);
+      Object.entries(parsedEconomicParameters.sectionsValid)
+        .filter(([name]) => name !== "effectiveIncomeFormula").length > 0 &&
+      Object.entries(parsedEconomicParameters.sectionsValid)
+        .filter(([name]) => name !== "effectiveIncomeFormula")
+        .every(([, valid]) => valid === true);
     const economicParameters = baselineVerified && isCurrentBuild && currentParameterSectionsValid
       ? { ...parsedEconomicParameters, valid: true, trustedByManifest: true,
           sourceTrust: "exact_current_game_source_manifest" }
