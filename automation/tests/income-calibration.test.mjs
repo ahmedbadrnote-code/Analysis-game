@@ -153,6 +153,22 @@ test("income calibration recognizes the game's unlabeled compact financial heade
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
 });
 
+test("income calibration parses the live financial header including currency labels", () => {
+  const report = buildIncomeCalibrationReport({
+    passivePerSec: 77500,
+    effectivePassiveIncomeSnapshot: { operatingCostPerSec: 1031 }
+  }, "+77.5 ألف ج.م/ث -1,031 ج.م/ث");
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[saved_passive]: +77.5 ألف ج.م/ث",
+    "visible_income_value[operating_cost]: -1,031 ج.م/ث"
+  ]);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.visibleValue, 77500);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 1031);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+});
+
 test("income calibration captures zero operating cost and Arabic compact units", () => {
   const report = buildIncomeCalibrationReport({
     passivePerSec: 12000,
