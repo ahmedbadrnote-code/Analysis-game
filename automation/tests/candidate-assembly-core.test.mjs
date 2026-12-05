@@ -47,6 +47,10 @@ test("assembles and sorts only source-backed affordable recurring project opport
 test("fails closed when source or required runtime snapshot is incomplete", () => {
   assert.equal(assemblePassiveProjectCandidates({ ...makeSnapshot(), localSaveVerified: false }, catalogue).valid, false);
   assert.equal(assemblePassiveProjectCandidates({ ...makeSnapshot(), sourceGuard: {} }, catalogue).reason, "source_or_local_snapshot_not_verified");
+  const dynamic = makeSnapshot();
+  dynamic.sourceGuard = { compatibility: "verified_dynamic", semanticRevalidation: { valid: true },
+    economicParameters: { valid: true, trustedByManifest: true } };
+  assert.equal(assemblePassiveProjectCandidates(dynamic, catalogue).valid, true);
   const snapshot = makeSnapshot();
   snapshot.externalIncomeRuntime.valid = false;
   assert.equal(assemblePassiveProjectCandidates(snapshot, catalogue).reason, "required_economic_snapshot_incomplete");
