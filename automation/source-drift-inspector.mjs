@@ -311,19 +311,19 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     };
     const dotted = (region, pattern) => capture(region, pattern);
     const globalIncome = {
-      blackVipBonus: dotted(globalRegion, /\(Ge\?\.([0-9.]+):0\)/),
-      starterCrownBonus: dotted(globalRegion, /\(We\?\.([0-9.]+):0\)/),
-      whalePassBonus: dotted(globalRegion, /\(mt\?\.([0-9.]+):0\)/),
+      blackVipBonus: dotted(globalRegion, /\(Ge\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
+      starterCrownBonus: dotted(globalRegion, /\(We\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
+      whalePassBonus: dotted(globalRegion, /\(mt\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       clanCapPct: capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,T\.clanIncomePct\)\)\/100/),
       quizBoost: capture(globalRegion, /t=lt\?([0-9.]+):1/),
       vipBoost: capture(globalRegion, /n=ut\?([0-9.]+):1/),
       callBoost: capture(globalRegion, /r=dt\?([0-9.]+):1/),
       wheelBoost: capture(globalRegion, /i=ft\?([0-9.]+):1/),
       temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
-      penaltyMultiplier: dotted(globalRegion, /o=ot\?\.([0-9.]+):1/)
+      penaltyMultiplier: dotted(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
     };
     const passive = {
-      synergyPerLevel: dotted(passiveRegion, /special_passive_synergy\?\?0\)\*\.([0-9.]+)/)
+      synergyPerLevel: dotted(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/)
     };
     const globalValid = Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0);
     const passiveValid = Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
