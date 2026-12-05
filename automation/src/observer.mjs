@@ -24,7 +24,10 @@ export function installObserver() {
     lastSnapshot: null,
     lastError: null,
     startedAt: 0,
-    intervalMs: 2000
+    intervalMs: 2000,
+    sourceGuardSnapshot: null,
+    sourceGuardTimer: null,
+    sourceScanInFlight: false
   };
 
   const diagnostics = createDiagnostics(window, document);
@@ -154,7 +157,7 @@ export function installObserver() {
     const timedGameEffects = buildTimedGameEffects(save, capturedAtMs);
     const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs);
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs);
-    const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs);
+    const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime);
     const basePassiveIncomeSnapshot = buildBasePassiveIncomeSnapshot(save, externalIncomeRuntime, PROJECT_CATALOGUE);
     const effectivePassiveIncomeSnapshot = buildEffectivePassiveIncomeSnapshot({
@@ -199,6 +202,7 @@ export function installObserver() {
       basePassiveIncomeSnapshot,
       effectivePassiveIncomeSnapshot,
       externalIncomeRuntime,
+      sourceGuard: state.sourceGuardSnapshot,
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
@@ -307,6 +311,7 @@ export function installObserver() {
       "<div>تأثيرات مؤقتة: <b>" + ["feverUntil","penaltyUntil","bankFreezeUntil","quizBoostUntil","vipBoostUntil","callBoostUntil","wheelBoostUntil","whalePassExpiresAtMs","vaultBoost","activeAuctionBuff"].map(key => { const effect = snapshot.timedGameEffects.effects[key]; return key + ": " + (effect.valid ? (effect.active ? "نشط" : "منتهٍ") : "غير معروف"); }).join(" — ") + "</b></div>" +
       "<div>فئة البطاقة/الكاش باك: <b>" + (snapshot.cardCashback.valid ? snapshot.cardCashback.label + " — " + (snapshot.cardCashback.cashbackRate * 100) + "% (عامل ×" + snapshot.cardCashback.cashbackFactor + ")" : "غير متاح — إجمالي المكتسب غير موثوق") + "</b></div>" +
       "<div>عامل الدخل: <b>" + (snapshot.globalIncomeFactorPreview.complete ? "المضاعف المرصود ×" + snapshot.globalIncomeFactorPreview.fullFactor.toFixed(4) : snapshot.globalIncomeFactorPreview.valid ? "الجزء المحلي ×" + snapshot.globalIncomeFactorPreview.knownLocalFactor.toFixed(4) + " — VIP/الكلان غير متاحين" : "غير مكتمل — توجد بيانات محلية ناقصة") + "</b></div>" +
+      "<div>بصمة مصدر اللعبة: <b>" + (snapshot.sourceGuard ? escapeHtml(snapshot.sourceGuard.status) + " — " + escapeHtml(snapshot.sourceGuard.coverage || "تغطية غير مكتملة") + " — التوافق يحتاج مراجعة" : "لم يتم الفحص بعد") + "</b> — لا يوجد خط أساس موثوق للنسخة المنشورة</div>" +
       "<div>بيانات VIP والكلان: <b>" + (snapshot.externalIncomeRuntime.valid ? "مقروءة من حالة React الحالية — الكلان +" + snapshot.externalIncomeRuntime.clanIncomePct + "% — Black VIP: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_black_card") ? "نعم" : "لا") + " — Starter Crown: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_starter_crown") ? "نعم" : "لا") : "غير متاحة (" + escapeHtml(snapshot.externalIncomeRuntime.reason || "unknown") + ")") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>مضاعفات السياسة: <b>" + (snapshot.financialPolicySnapshot.valid ? "ضغط ×" + snapshot.financialPolicySnapshot.clickMultiplier + " — سلبي ×" + snapshot.financialPolicySnapshot.passiveMultiplier + " — ضريبة ×" + snapshot.financialPolicySnapshot.taxMultiplier + (snapshot.financialPolicySnapshot.cooldownValid ? " — تبريد " + (snapshot.financialPolicySnapshot.cooldownActive ? snapshot.financialPolicySnapshot.cooldownRemainingSec + "ث" : "منتهٍ") : " — التبريد غير معروف") : "غير متاحة — السياسة غير موثوقة") + "</b></div>" +
@@ -317,6 +322,31 @@ export function installObserver() {
           " | صحة: " + (c.health ?? "؟") + "% | إيراد/ث: " + money(c.revenuePerSec) +
           (c.isBankrupt ? " | مفلسة" : "")).join("\n")
       : "لا توجد شركات في الكاش المحلي.";
+  }
+
+  async function refreshSourceGuard() {
+    if (state.sourceScanInFlight) return state.sourceGuardSnapshot;
+    state.sourceScanInFlight = true;
+    try {
+      state.sourceGuardSnapshot = await diagnostics.scanSourceFingerprint();
+      diagnostics.record("observer.source_guard_updated", {
+        status: state.sourceGuardSnapshot?.status || "unavailable",
+        compatibility: state.sourceGuardSnapshot?.compatibility || "needs_revalidation",
+        changedSincePreviousScan: state.sourceGuardSnapshot?.changedSincePreviousScan === true
+      }, state.sourceGuardSnapshot?.changedSincePreviousScan ? "warn" : "info");
+      collect();
+      return state.sourceGuardSnapshot;
+    } catch (error) {
+      state.sourceGuardSnapshot = {
+        available: false, status: "scan_failed", compatibility: "needs_revalidation",
+        baselineVerified: false, reason: String(error?.message || error), capturedAtMs: Date.now()
+      };
+      diagnostics.record("observer.source_guard_failed", { message: error?.message || error }, "error");
+      collect();
+      return state.sourceGuardSnapshot;
+    } finally {
+      state.sourceScanInFlight = false;
+    }
   }
 
   function collect() {
@@ -331,6 +361,8 @@ export function installObserver() {
       effectivePassiveReason: snapshot?.effectivePassiveIncomeSnapshot?.reason || null,
       globalIncomeComplete: snapshot?.globalIncomeFactorPreview?.complete === true,
       externalRuntimeValid: snapshot?.externalIncomeRuntime?.valid === true,
+      sourceGuardStatus: snapshot?.sourceGuard?.status || "not_scanned",
+      sourceGuardCompatibility: snapshot?.sourceGuard?.compatibility || "needs_revalidation",
       companyRows: snapshot?.companies?.length ?? null,
       runtimeOnline: snapshot?.runtimeSignals?.online ?? null
     });
@@ -416,6 +448,7 @@ export function installObserver() {
     diagnostics.record("observer.monitoring_started", { intervalMs: state.intervalMs });
     collect();
     state.timer = window.setInterval(collect, state.intervalMs);
+    state.sourceGuardTimer = window.setInterval(refreshSourceGuard, 60_000);
   }
 
   function stop() {
@@ -423,6 +456,8 @@ export function installObserver() {
     diagnostics.record("observer.monitoring_stopped", {});
     if (state.timer) window.clearInterval(state.timer);
     state.timer = null;
+    if (state.sourceGuardTimer) window.clearInterval(state.sourceGuardTimer);
+    state.sourceGuardTimer = null;
     render(state.lastSnapshot);
   }
 
@@ -441,6 +476,7 @@ export function installObserver() {
   window[KEY] = api;
   createPanel();
   collect();
+  refreshSourceGuard();
   console.info("[EGP Automation] Observer installed. Read-only mode.", api);
   return api;
 }
