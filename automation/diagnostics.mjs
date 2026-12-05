@@ -25,6 +25,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
   let totalChars = 0;
   let lastExport = null;
   let lastSourceFingerprint = null;
+  let sourceFingerprintChanged = false;
   const listeners = [];
 
   function makeSessionId(timestamp) {
@@ -325,12 +326,14 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       ? await sha256(JSON.stringify(entries))
       : null;
     const changedSincePreviousScan = Boolean(fingerprint && lastSourceFingerprint && fingerprint !== lastSourceFingerprint);
-    const status = !fingerprint ? "incomplete" : !lastSourceFingerprint ? "baseline_unverified" :
-      changedSincePreviousScan ? "changed_since_previous_scan" : "unchanged_since_previous_scan";
+    if (changedSincePreviousScan) sourceFingerprintChanged = true;
+    const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
+      !lastSourceFingerprint ? "baseline_unverified" : "unchanged_since_previous_scan";
     if (fingerprint) lastSourceFingerprint = fingerprint;
     const snapshot = {
       available: Boolean(fingerprint), status, compatibility: "needs_revalidation",
       baselineVerified: false, fingerprint, changedSincePreviousScan,
+      changeDetectedThisSession: sourceFingerprintChanged,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
       resourceCount: expectedCount, includedCount, failedCount: entries.length - includedCount,
       capturedAtMs,
