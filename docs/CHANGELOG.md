@@ -525,3 +525,13 @@
 - Report: `analyses/045-special-upgrade-effects.md`.
 
 - CI run #115 (`47327885226`) passed 53/53 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Analysis 017 — Post-update source drift and income calibration (2026-12-05)
+
+- Located the uploaded source parts, calibration report, diagnostic and session log on branch `New-data`.
+- Identified the new live main bundle `index-DJJ2hNZz.js` and confirmed it differs from the previous `index-BklVzDTD.js` baseline.
+- Recorded changed global timed-boost factors/cap, tax brackets, tax-drain cap logic and cashback card thresholds/rates/gold requirements.
+- Confirmed the visible company dividend policy rates remain unchanged, without treating that as proof that company action handlers are unchanged.
+- Calibration remains incomplete; 22 lazy-loaded feature chunks were not observed and all 11 source-dependent adapters require revalidation.
+- Report: `analyses/017-post-update-source-drift-and-income-calibration.md`.
