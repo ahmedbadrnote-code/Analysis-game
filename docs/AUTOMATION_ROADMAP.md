@@ -282,12 +282,13 @@ This section supersedes the earlier December 5 notes above that still described 
 - [x] Add a fail-closed runtime reader for validated active crisis state.
 - [x] Add read-only solution planning for all nine crisis modes; timing-zone and charge-drain remain pacing-dependent.
 - [x] Derive source-backed dialog/button target descriptors and the required click/pointer event for each mode.
-- [x] Test all nine runtime crisis shapes, action targets, ambiguous wire-order rejection and per-action refresh requirements.
+- [x] Add a read-only live DOM resolver that requires a unique visible, enabled, interactive target inside the correct alert dialog.
+- [x] Test all nine runtime crisis shapes, action targets, ambiguous wire-order rejection, DOM ambiguity/visibility/pointer-event guards and per-action refresh requirements.
 - [x] Expose the crisis plan in observer snapshots and diagnostic exports; execution remains disabled.
-- [x] CI [#47527220451](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451) passed **223/223 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
-- [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451).
+- [x] CI [#47527654003](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003) passed **224/224 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
+- [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003).
 
-Implementation and verification substeps completed in this update: **11/11 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
+Implementation and verification substeps completed in this update: **12/12 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
 
 ### Remaining operational gates (not counted as completed code tasks)
 
