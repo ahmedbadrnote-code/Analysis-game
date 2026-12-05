@@ -1330,3 +1330,22 @@ The current manifest can verify 7/11 adapters when live hashes match. Effective 
 - [x] CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212/212 tests and bundle checks; artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114).
 
 With all current source sections valid, the adapter map now supports 8/11 adapters. The remaining three are external runtime state, company cashflow ranking and crisis solver. Live verification of the 24-resource manifest remains pending. No gameplay actions are enabled.
+
+
+## 2026-12-05 — current runtime and crisis adapter update
+
+- [x] Correct the current-build source revalidation path; legacy builds still use their own legacy resource mappings.
+- [x] Add explicit current-build resources for VIP/Clan/Flash, company cashflow and crisis adapters.
+- [x] Require the current `PlayerCompaniesPanel-DOcoykhS.js` chunk for company cashflow verification.
+- [x] Verify current React hook positions against the December 5 source export: active crisis index 6; Flash event index 9.
+- [x] Add a fail-closed read-only active-crisis snapshot and advisory solution plans for nine puzzle modes.
+- [x] Add observer snapshot/diagnostic export fields for the crisis plan; no game actions are enabled.
+- [x] CI run [#47526494641](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526494641): **221/221 tests passed**, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
+- [x] Current browser artifact is attached to the workflow run above.
+- [ ] Run the new artifact in a live game session and export a fresh diagnostic/calibration report.
+- [ ] Verify live runtime values, crisis snapshot and all 11 adapters in that session.
+- [ ] Validate crisis UI selectors in dry-run before any live solver execution.
+- [ ] Refresh the bounded company market data and verify actual company cashflow/ranking.
+- [ ] Complete the integrated safe operating cycle.
+
+Current work branch: `automation-v1`. No changes merged to `main`. No loans, financial transactions or gameplay actions were executed. The final game-change detection/adaptation phase remains deferred.
