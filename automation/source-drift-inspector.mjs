@@ -394,7 +394,7 @@ export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/
 
 
 function normalizeSourceNumbers(value) {
-  return value.replace(/(?<![A-Za-z_$])(?:0x[0-9a-f]+|(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:e[+-]?[0-9]+)?)(?![A-Za-z_$])/gi, "#");
+  return value.replace(/(?<![A-Za-z_$])(?:0x[0-9a-f]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?)(?![A-Za-z_$])/gi, "#");
 }
 
 export function inspectKnownSourceStructure(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
