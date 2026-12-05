@@ -992,3 +992,9 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Missing and malformed fields remain unknown; no absent values are converted into inactive/zero states.
 - [x] Added regression tests for active, expired, missing, malformed and pre-start cases.
 - [x] GitHub Actions run [#47453822371](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47453822371) passed all 129 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Meeza cashback observer integration
+- [x] Derived the ten source-defined card tiers and cashback rates from `totalEarned` using the verified bundle thresholds.
+- [x] Exposed the current card tier, cashback rate and factor in the read-only observer panel.
+- [x] Added boundary tests for every tier and invalid/missing save inputs.
+- [ ] Verify the complete CI test and browser-bundle workflow before marking this integration complete.
