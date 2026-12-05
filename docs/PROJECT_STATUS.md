@@ -1073,7 +1073,7 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 
 ## Trusted source baseline integration — 2026-12-05
 - [x] Added a pinned baseline from the verified extraction dated 2026-12-04: the exact main-bundle SHA-256 and all 22 recovered lazy-chunk SHA-256 values.
-- [x] Runtime verification now checks the expected game origin, exact main bundle, and every discovered same-origin JavaScript resource against the pinned manifest; unknown or mismatched scripts block compatibility.
+- [x] Runtime verification now checks the expected game origin, exact main bundle, and every discovered same-origin JavaScript resource against the pinned manifest; unknown or mismatched scripts block compatibility. Newly discovered known lazy chunks are not misclassified as source changes.
 - [x] The Flash React-hook adapter can now be enabled only when this exact source baseline is verified in the current scan; any source change during the session permanently returns the guard to revalidation mode.
 - [x] Added tests for exact-baseline acceptance and unknown-script rejection.
 - Baseline evidence: `EGP_EMPIRE_VERIFIED_EXTRACTION.txt`, captured 2026-12-04 08:19 UTC; Analysis 015 records all 23 resources as HTTP 200 and valid JS. The main bundle hash is independently recorded in Analysis 015.
@@ -1088,7 +1088,7 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Pin the verified 2026-12-04 source baseline: main bundle plus 22 lazy chunks.
 - [x] Verify exact origin, main bundle hash, and every discovered same-origin script against the pinned baseline.
 - [x] Make source compatibility fail closed by default; only a verified baseline may enable the fixed-index Flash adapter.
-- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, and safe rejection; CI passed 145/145 tests.
+- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI passed 145/145 tests, with the lazy-discovery regression added in this follow-up.
 - [ ] Map each implemented observer/formula adapter to the exact source resources and evidence it depends on.
 - [ ] Add source-drift inspection that identifies changed formula/state regions and produces a focused re-analysis report before any stale adapter can be re-enabled.
 
