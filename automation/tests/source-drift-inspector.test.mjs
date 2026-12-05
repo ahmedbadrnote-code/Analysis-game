@@ -280,7 +280,7 @@ test("current-build crisis and Flash hook layouts resolve to indexes 6 and 9", (
   const beforeCrisis = Array.from({ length: 5 }, (_, i) =>
     "[state" + i + ",set" + i + "]=(0,z.useState)(null)"
   ).join(",");
-  const between = Array.from({ length: 3 }, (_, i) =>
+  const between = Array.from({ length: 2 }, (_, i) =>
     "[middle" + i + ",setMiddle" + i + "]=(0,z.useState)(null)"
   ).join(",");
   const source = "function jp(){let e=(0,z.useRef)(null);e.current||=xp();let" +
