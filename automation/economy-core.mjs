@@ -387,8 +387,13 @@ export function calculateAuctionRelicValue({
   relicMarketFeeDiscountPct = 0,
   expectedBaseMarketFeesEgp = 0,
   durationDays = 0,
-  bidAmount = 0
+  bidAmount = 0,
+  sourceParameters = undefined
 } = {}) {
+  if (sourceParameters !== undefined && sourceParameters?.valid !== true) {
+    return { valid: false, reason: "source_auction_formula_parameters_unavailable" };
+  }
+  const sourceValues = sourceParameters?.parameters;
   const basePassive = Math.max(0, Number(basePassiveBeforeRelicPerSec) || 0);
   const passiveFactor = Math.max(0, Number(currentPassiveFactor) || 0);
   const addedPassive = Math.max(0, Number(passiveBonusPct) || 0) / 100;
@@ -397,12 +402,15 @@ export function calculateAuctionRelicValue({
   const beforeTax = calculateTaxProfile({
     ...taxInputs,
     grossPassivePerSec: grossBefore,
-    extraTaxDiscountPct: currentTaxDiscountPct
+    extraTaxDiscountPct: currentTaxDiscountPct,
+    sourceParameters
   });
   const afterTax = calculateTaxProfile({
     ...taxInputs,
     grossPassivePerSec: grossAfter,
-    extraTaxDiscountPct: Math.min(45, Math.max(0, Number(currentTaxDiscountPct) || 0) + Math.max(0, Number(relicTaxDiscountPct) || 0))
+    extraTaxDiscountPct: Math.min(sourceValues?.taxModel?.extraTaxDiscountCapPct ?? 45,
+      Math.max(0, Number(currentTaxDiscountPct) || 0) + Math.max(0, Number(relicTaxDiscountPct) || 0)),
+    sourceParameters
   });
   const policyFactor = Math.max(0, Number(policyPassiveMultiplier) || 0);
   const investorFactor = 1 + Math.max(0, Number(activeInvestorBonusPct) || 0) / 100;
@@ -414,8 +422,11 @@ export function calculateAuctionRelicValue({
   const incrementalNetPerSec = netAfter - netBefore;
   const days = Math.max(0, Number(durationDays) || 0);
   const passiveBenefit = incrementalNetPerSec * days * 86400;
-  const beforeFeeFactor = Math.max(0.4, 1 - Math.min(60, Math.max(0, Number(currentMarketDiscountPct) || 0)) / 100);
-  const afterFeeFactor = Math.max(0.4, 1 - Math.min(60,
+  const marketFeeFloor = sourceValues?.luxuryCaps?.marketFeeFloor ?? 0.4;
+  const marketFeeDiscountCap = sourceValues?.luxuryCaps?.marketFeeDiscountPct ?? 60;
+  const beforeFeeFactor = Math.max(marketFeeFloor,
+    1 - Math.min(marketFeeDiscountCap, Math.max(0, Number(currentMarketDiscountPct) || 0)) / 100);
+  const afterFeeFactor = Math.max(marketFeeFloor, 1 - Math.min(marketFeeDiscountCap,
     Math.max(0, Number(currentMarketDiscountPct) || 0) + Math.max(0, Number(relicMarketFeeDiscountPct) || 0)
   ) / 100);
   const feeSavings = Math.max(0, Number(expectedBaseMarketFeesEgp) || 0) * (beforeFeeFactor - afterFeeFactor);
