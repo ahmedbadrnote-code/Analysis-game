@@ -208,6 +208,124 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue,
     actionMode: "advisory_only" };
 }
 
+
+const CRISIS_ACTION_MODES = Object.freeze({
+  cyber_code_breach: "code_entry",
+  liquidity_freeze: "sequence",
+  market_flash_crash: "timing_zone",
+  server_blackout: "drain_charge",
+  regulatory_audit: "multi_choice",
+  fake_invoice_hunt: "spot_fake",
+  vault_wire_defuse: "wire_cut",
+  quick_math_ledger: "math_shield",
+  virus_firewall_purge: "spam_purge"
+});
+
+function readReactCrisisSnapshot(raw, capturedAtMs) {
+  const invalid = reason => ({ valid: false, active: null, crisis: null, reason,
+    source: "react_fiber.game_active_crisis" });
+  if (raw === null) return { valid: true, active: false, crisis: null, reason: null,
+    source: "react_fiber.game_active_crisis", actionMode: "advisory_only" };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
+      typeof raw.id !== "string" || !raw.id.startsWith("crisis_") ||
+      !Object.prototype.hasOwnProperty.call(CRISIS_ACTION_MODES, raw.type) ||
+      raw.actionMode !== CRISIS_ACTION_MODES[raw.type]) return invalid("active_crisis_identity_or_mode_invalid");
+  const startedAt = toFiniteNumber(raw.startedAt);
+  const expiresAt = toFiniteNumber(raw.expiresAt);
+  const lossPercent = toFiniteNumber(raw.lossPercent);
+  if (startedAt === null || expiresAt === null || expiresAt <= startedAt ||
+      lossPercent === null || lossPercent < 0 || lossPercent > 1) return invalid("active_crisis_timing_or_loss_invalid");
+  const details = {};
+  const number = key => toFiniteNumber(raw[key]);
+  const array = key => Array.isArray(raw[key]) ? raw[key] : null;
+  const string = (value, optional = false) => typeof value === "string" || (optional && value == null);
+  switch (raw.actionMode) {
+    case "code_entry":
+      if (typeof raw.targetCode !== "string" || !/^\d{5}$/.test(raw.targetCode) ||
+          typeof raw.enteredCode !== "string" || !/^\d{0,5}$/.test(raw.enteredCode)) return invalid("crisis_code_entry_shape_invalid");
+      details.targetCode = raw.targetCode;
+      details.enteredCode = raw.enteredCode;
+      break;
+    case "sequence": {
+      const items = array("sequenceItems");
+      const next = number("nextSequenceOrder");
+      if (!items || items.length < 4 || next === null ||
+          !items.every(item => item && typeof item.id === "string" && Number.isFinite(item.order))) return invalid("crisis_sequence_shape_invalid");
+      details.sequenceItems = items.map(item => ({ id: item.id, order: item.order }));
+      details.nextSequenceOrder = next;
+      break;
+    }
+    case "timing_zone": {
+      const start = number("zoneStart"), width = number("zoneWidth");
+      const hits = number("timingHits"), required = number("timingHitsRequired");
+      const speed = number("timingSpeed");
+      if ([start, width, hits, required, speed].some(value => value === null) ||
+          start < 0 || width <= 0 || start + width > 100 || hits < 0 || required < 1 || speed <= 0) return invalid("crisis_timing_zone_shape_invalid");
+      Object.assign(details, { zoneStart: start, zoneWidth: width, timingHits: hits,
+        timingHitsRequired: required, timingSpeed: speed });
+      break;
+    }
+    case "drain_charge": {
+      const level = number("chargeLevel"), perTap = number("chargePerTap"), drain = number("chargeDrainPerTick");
+      if ([level, perTap, drain].some(value => value === null) || level < 0 || level > 100 || perTap <= 0 || drain < 0) return invalid("crisis_drain_charge_shape_invalid");
+      Object.assign(details, { chargeLevel: level, chargePerTap: perTap, chargeDrainPerTick: drain });
+      break;
+    }
+    case "multi_choice": {
+      const steps = array("auditSteps");
+      if (!steps || steps.length < 2 || !steps.every(step => step && Array.isArray(step.choices) &&
+          step.choices.length >= 2 && step.choices.every(choice => choice && typeof choice.isCorrect === "boolean"))) return invalid("crisis_audit_shape_invalid");
+      details.auditSteps = steps.map(step => ({ prompt: string(step.prompt, true) ? step.prompt ?? "" : "",
+        choices: step.choices.map(choice => ({ label: string(choice.label, true) ? choice.label ?? "" : "",
+          isCorrect: choice.isCorrect })) }));
+      details.auditStepIndex = number("auditStepIndex") ?? 0;
+      break;
+    }
+    case "spot_fake": {
+      const items = array("fakeItems");
+      if (!items || items.length < 6 || !items.every(item => item && typeof item.id === "string" &&
+          typeof item.isFake === "boolean" && typeof item.cleared === "boolean")) return invalid("crisis_fake_invoice_shape_invalid");
+      details.fakeItems = items.map(item => ({ id: item.id, isFake: item.isFake, cleared: item.cleared }));
+      break;
+    }
+    case "wire_cut": {
+      const wires = array("wires");
+      if (!string(raw.wireRule) || !wires || wires.length < 2 || !wires.every(wire => wire &&
+          typeof wire.id === "string" && typeof wire.shouldCut === "boolean" && typeof wire.isCut === "boolean")) return invalid("crisis_wire_shape_invalid");
+      details.wireRule = raw.wireRule;
+      details.wires = wires.map(wire => ({ id: wire.id, shouldCut: wire.shouldCut,
+        cutOrder: toFiniteNumber(wire.cutOrder), isCut: wire.isCut }));
+      details.nextWireOrder = number("nextWireOrder") ?? 1;
+      break;
+    }
+    case "math_shield": {
+      const steps = array("mathSteps");
+      if (!steps || steps.length < 2 || !steps.every(step => step && toFiniteNumber(step.correctValue) !== null)) return invalid("crisis_math_shape_invalid");
+      details.mathSteps = steps.map(step => ({ correctValue: toFiniteNumber(step.correctValue),
+        equation: string(step.equation, true) ? step.equation ?? "" : "" }));
+      details.mathStepIndex = number("mathStepIndex") ?? 0;
+      details.mathMistakes = number("mathMistakes") ?? 0;
+      break;
+    }
+    case "spam_purge": {
+      const nodes = array("virusNodes");
+      const wave = number("virusWave"), total = number("virusWavesTotal");
+      if (!nodes || nodes.length < 5 || !nodes.every(node => node && typeof node.id === "string" &&
+          typeof node.isVirus === "boolean" && typeof node.purged === "boolean") ||
+          wave === null || total === null || wave < 1 || total < wave) return invalid("crisis_virus_shape_invalid");
+      details.virusNodes = nodes.map(node => ({ id: node.id, isVirus: node.isVirus, purged: node.purged }));
+      Object.assign(details, { virusWave: wave, virusWavesTotal: total });
+      break;
+    }
+    default: return invalid("crisis_action_mode_unsupported");
+  }
+  const crisis = { id: raw.id, type: raw.type, actionMode: raw.actionMode,
+    startedAt, expiresAt, lossPercent, ...details };
+  return { valid: true, active: expiresAt > capturedAtMs, crisis, reason: null,
+    remainingMs: Math.max(0, expiresAt - capturedAtMs),
+    source: "react_fiber.game_active_crisis", actionMode: "advisory_only" };
+}
+
 /**
  * Read the game's external income state from its current React hook tree.
  * This is a read-only, fail-closed adapter tied to the inspected app structure.
@@ -265,6 +383,12 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
   if (stack.length) return invalid("react_tree_scan_limit");
   if (matches.length !== 1) return invalid(matches.length ? "ambiguous_external_state" : "external_state_not_found");
   const { state, hookValues, hookCount } = matches[0];
+  const activeCrisis = sourceGuard?.hookIndexCompatible === true
+    ? (hookCount > 6 ? readReactCrisisSnapshot(hookValues[6], capturedAt) :
+        { valid: false, active: null, crisis: null, reason: "active_crisis_hook_unavailable",
+          source: "react_fiber.game_active_crisis" })
+    : { valid: false, active: null, crisis: null, reason: "source_version_needs_revalidation",
+        source: "react_fiber.game_active_crisis" };
   const clanTaxDiscountPct = toFiniteNumber(state.clanTaxDiscountPct ?? 0);
   if (!Array.isArray(state.vipItems) || state.vipItems.length > 10 ||
       !state.vipItems.every(item => typeof item === "string" && allowedVipItems.has(item)) ||
@@ -308,6 +432,7 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
     companyDividendPerSec: state.companyDividendPerSec,
     companyPortfolioValue: state.companyPortfolioValue,
     activeFlashEvent,
+    activeCrisis,
     capturedAtMs: capturedAt,
     source: "react_fiber.game_external_boost_state",
     trust: "runtime_observed_not_server_persistence_proof",
