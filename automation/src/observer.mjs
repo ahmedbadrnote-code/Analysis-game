@@ -5,7 +5,7 @@
  * Paste into the game's browser console / Eruda after the game loads.
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -149,6 +149,7 @@ export function installObserver() {
     const timedGameEffects = buildTimedGameEffects(save, capturedAtMs);
     const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs);
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs);
+    const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs);
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -182,6 +183,7 @@ export function installObserver() {
       timedGameEffects,
       cardCashback,
       financialPolicySnapshot,
+      globalIncomeFactorPreview,
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
@@ -285,6 +287,7 @@ export function installObserver() {
       "<div>دفعة البداية: <b>" + (snapshot.starterBoost.valid ? (snapshot.starterBoost.active ? "نشطة — ضغط ×" + snapshot.starterBoost.clickMultiplier + " / سلبي ×" + snapshot.starterBoost.passiveMultiplier + " (" + snapshot.starterBoost.remainingSec + "ث)" : "انتهت") : "غير متاحة — وقت البداية غير موثوق") + "</b></div>" +
       "<div>تأثيرات مؤقتة: <b>" + ["feverUntil","penaltyUntil","bankFreezeUntil","quizBoostUntil","vipBoostUntil","callBoostUntil","wheelBoostUntil","whalePassExpiresAtMs","vaultBoost","activeAuctionBuff"].map(key => { const effect = snapshot.timedGameEffects.effects[key]; return key + ": " + (effect.valid ? (effect.active ? "نشط" : "منتهٍ") : "غير معروف"); }).join(" — ") + "</b></div>" +
       "<div>فئة البطاقة/الكاش باك: <b>" + (snapshot.cardCashback.valid ? snapshot.cardCashback.label + " — " + (snapshot.cardCashback.cashbackRate * 100) + "% (عامل ×" + snapshot.cardCashback.cashbackFactor + ")" : "غير متاح — إجمالي المكتسب غير موثوق") + "</b></div>" +
+      "<div>عوامل الدخل المعروفة: <b>" + (snapshot.globalIncomeFactorPreview.valid ? "العامل المحلي الجزئي ×" + snapshot.globalIncomeFactorPreview.knownLocalFactor.toFixed(4) + " — غير شامل VIP والكلان" : "غير مكتمل — توجد بيانات محلية ناقصة") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>مضاعفات السياسة: <b>" + (snapshot.financialPolicySnapshot.valid ? "ضغط ×" + snapshot.financialPolicySnapshot.clickMultiplier + " — سلبي ×" + snapshot.financialPolicySnapshot.passiveMultiplier + " — ضريبة ×" + snapshot.financialPolicySnapshot.taxMultiplier + (snapshot.financialPolicySnapshot.cooldownValid ? " — تبريد " + (snapshot.financialPolicySnapshot.cooldownActive ? snapshot.financialPolicySnapshot.cooldownRemainingSec + "ث" : "منتهٍ") : " — التبريد غير معروف") : "غير متاحة — السياسة غير موثوقة") + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
