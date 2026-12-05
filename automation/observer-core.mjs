@@ -243,7 +243,7 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
     return invalid("external_state_malformed");
   }
   let activeFlashEvent;
-  if (sourceGuard?.compatibility !== "verified") {
+  if (sourceGuard?.hookIndexCompatible !== true) {
     activeFlashEvent = { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null,
       expiresAtMs: null, reason: "source_version_needs_revalidation",
       source: "react_fiber.game_active_flash_event" };
