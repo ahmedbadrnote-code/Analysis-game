@@ -6,6 +6,7 @@ import {
   computeBasePassiveIncome,
   computeAutoClickerGrossPerSecond,
   calculateEffectivePassiveIncome,
+  calculatePassiveWealthMultiplier,
   calculateGlobalIncomeMultiplier,
   calculateStarterBoost,
   paybackSeconds,
@@ -615,4 +616,44 @@ test("auction relic valuation uses source-extracted tax and market-fee caps", ()
   assert.ok(Math.abs(result.feeSavings - 40) < 1e-9);
   assert.equal(result.passiveBenefit, 86400);
   assert.equal(result.totalBenefit, 86440);
+});
+
+
+test("passive wealth penalty follows the current game's two logarithmic bands and floors", () => {
+  const parameters = {
+    threshold1: 50_000_000_000,
+    threshold2: 1_000_000_000_000,
+    firstFloor: 0.45,
+    firstSlope: 0.45,
+    secondFloor: 0.15,
+    secondBase: 0.45,
+    secondSlope: 0.7
+  };
+  assert.equal(calculatePassiveWealthMultiplier(50_000_000_000, parameters), 1);
+  assert.ok(Math.abs(calculatePassiveWealthMultiplier(500_000_000_000, parameters) -
+    (1 / (1 + Math.log10(10) * 0.45))) < 1e-12);
+  assert.ok(Math.abs(calculatePassiveWealthMultiplier(2_000_000_000_000, parameters) -
+    (0.45 / (1 + Math.log10(2) * 0.7))) < 1e-12);
+  assert.equal(calculatePassiveWealthMultiplier(1e30, parameters), 0.15);
+  assert.equal(calculatePassiveWealthMultiplier(null, parameters), null);
+});
+
+test("effective passive income applies the global multiplier cap and wealth penalty", () => {
+  const result = calculateEffectivePassiveIncome({
+    basePassivePerSec: 100,
+    globalIncomeMultiplier: 2,
+    luxuryPassiveFactor: 2,
+    policyPassiveMultiplier: 2,
+    starterPassiveMultiplier: 2,
+    globalPassiveMultiplierCap: 5.5,
+    passiveWealthMultiplier: 0.5,
+    autoClickerGrossPerSec: 10,
+    operatingCostPerSec: 10
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.rawPassiveMultiplier, 16);
+  assert.equal(result.cappedPassiveMultiplier, 5.5);
+  assert.equal(result.boostedPassivePerSec, 275);
+  assert.equal(result.grossPassivePerSec, 285);
+  assert.equal(result.effectivePassivePerSec, 275);
 });
