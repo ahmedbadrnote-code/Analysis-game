@@ -524,7 +524,7 @@ export function installObserver() {
     };
     panel.querySelector("[data-income-export]").onclick = () => {
       try {
-        const snapshot = state.lastSnapshot || collect();
+        const snapshot = collect();
         const result = diagnostics.exportIncomeCalibration(snapshot, document.body?.innerText || "");
         diagnostics.record("ui.income_calibration_export_completed", result);
         const button = panel.querySelector("[data-income-export]");
