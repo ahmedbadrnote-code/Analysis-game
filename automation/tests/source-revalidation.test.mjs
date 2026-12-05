@@ -83,3 +83,55 @@ test("observer panel displays the per-resource source revalidation counts", asyn
   assert.ok(observer.includes("resourceRevalidation.counts.requiredNotObserved"));
   assert.ok(observer.includes("resourceRevalidation.counts.addedUnknown"));
 });
+
+
+test("current build uses explicit current-build resources and does not flag legacy paths", () => {
+  const currentAdapters = [
+    { id: "mapped", requiredResources: ["/old-main.js"], currentBuildRequiredResources: ["/new-main.js"] },
+    { id: "unmapped", requiredResources: ["/old-main.js"] }
+  ];
+  const report = buildSourceRevalidationReport({
+    baselineResources: { "/new-main.js": "new-hash" },
+    observedResources: [{ kind: "script", key: "/new-main.js", status: "included", sha256: "new-hash" }],
+    adapters: currentAdapters,
+    currentBuild: true
+  });
+  assert.equal(report.counts.requiredNotObserved, 0);
+  assert.equal(report.counts.missingCurrentBuildMappings, 1);
+  assert.deepEqual(report.missingCurrentBuildMappings, ["unmapped"]);
+  assert.equal(report.adapterImpacts.find(item => item.id === "mapped").status,
+    "no_observed_required_resource_change");
+  assert.equal(report.adapterImpacts.find(item => item.id === "unmapped").status,
+    "current_build_resource_mapping_missing");
+  assert.equal(report.status, "review_required");
+});
+
+test("all mapped current-build adapters are evaluated against the new main bundle", () => {
+  const currentAdapters = [
+    { id: "a", requiredResources: ["/old-main.js"], currentBuildRequiredResources: ["/new-main.js"] },
+    { id: "b", requiredResources: ["/old-main.js"], currentBuildRequiredResources: ["/new-main.js"] }
+  ];
+  const report = buildSourceRevalidationReport({
+    baselineResources: { "/new-main.js": "new-hash" },
+    observedResources: [{ kind: "script", key: "/new-main.js", status: "included", sha256: "new-hash" }],
+    adapters: currentAdapters,
+    currentBuild: true
+  });
+  assert.equal(report.status, "no_observed_drift");
+  assert.equal(report.counts.requiredNotObserved, 0);
+  assert.equal(report.counts.missingCurrentBuildMappings, 0);
+  assert.ok(report.adapterImpacts.every(item => item.status === "no_observed_required_resource_change"));
+});
+
+test("legacy baseline continues to use legacy requiredResources", () => {
+  const report = buildSourceRevalidationReport({
+    baselineResources: { "/old-main.js": "old-hash" },
+    observedResources: [{ kind: "script", key: "/old-main.js", status: "included", sha256: "old-hash" }],
+    adapters: [
+      { id: "legacy", requiredResources: ["/old-main.js"], currentBuildRequiredResources: ["/new-main.js"] }
+    ],
+    currentBuild: false
+  });
+  assert.equal(report.status, "no_observed_drift");
+  assert.equal(report.adapterImpacts[0].status, "no_observed_required_resource_change");
+});
