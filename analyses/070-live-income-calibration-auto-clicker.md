@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 Branch: `automation-v1`
-Status: **live-snapshot calibration verified; cross-state behavior still requires repeated sampling**
+Status: **three live flash-state calibration samples verified; same-snapshot observer comparison and saved-passive calibration remain pending**
 
 ## Evidence
 
@@ -59,3 +59,24 @@ Using the same reconstructed base click power of 27,453.1:
 The effective passive model value was 81,373.70754651549 per second; the visible header rounded to `+81.4 ألف ج.م/ث`. Operating cost was 931.668117 per second and the visible label rounded to `-931 ج.م/ث`, within the parser's tolerance.
 
 Together with the 19:05 sample, this is evidence that the calibration formula responds correctly across two observed active-flash multiplier values (1.15 and 1.05). It is not a same-instant observer-versus-calibration pair, so it does not close the separate temporal observer snapshot discrepancy. Saved passive income remains unavailable.
+
+
+## Third live calibration sample — 19:16:34
+
+The third report captured no active flash. The global income factor remained 1.08, while luxury click, policy click, starter click and vault factors were 1.
+
+Using the reconstructed base click power of 27,453.1:
+- `27,453.1 × 1.08 × 1.00 = 29,649.348`, exactly matching reported `autoClickerClickMultiplier`.
+- `5 × 0.45 × 29,649.348 = 66,711.033`, exactly matching reported `autoClickerGrossPerSec`.
+
+The effective passive model value was 77,498.76909191953 per second; the visible header rounded to `+77.5 ألف ج.م/ث`. Operating cost was 887.3029685994408 per second and the visible label rounded to `-887 ج.م/ث`, within the parser's tolerance.
+
+Across the three calibration reports, the active-flash multipliers 1.15, 1.05 and 1.00 each produce the exact expected auto-clicker click multiplier and gross income. This verifies the calibration arithmetic across these three observed states. It does not independently verify the observer's separate 18:58 snapshot.
+
+## Observer access-path correction
+
+The current bundle's public entry point is `window.__EGP_AUTOMATION_V1__`. The modular bootstrap spreads the observer API onto this object, including `collect()` and `status()`. The observer's `collect()` function creates one normalized snapshot and stores it as `lastSnapshot`; the exact income runtime read is performed from the game's `#root` React container by the source-guarded `readReactExternalIncomeState` adapter.
+
+A later generic traversal of enumerable `window` properties failed to find the observer object. That result is a failed heuristic lookup, not evidence that the observer is unavailable. The next live check must call the documented public `collect()` entry point once and emit a privacy-minimal subset of that single snapshot, preserving its capture timestamps. The cross-check remains pending until that paired live output is received.
+
+Saved passive income remains unavailable (`savedPassivePerSec: null` in all three reports). No gameplay action or financial transaction was used for these checks, and no merge to `main` was performed.
