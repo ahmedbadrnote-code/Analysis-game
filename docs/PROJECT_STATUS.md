@@ -1156,7 +1156,10 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Added regression checks that every configured probe ID exists, changed probes map only to declared dependent adapters, and unknown probe changes remain unmapped review blockers.
 - [x] Exposed changed-probe counts and adapter coverage in the observer panel and diagnostic TXT report.
 - [x] Updated the synthetic inspector fixture to cover all 18 source probes and the real-bundle test to require all 18 signatures.
-- CI [#47476926797](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476926797) passed **182/182 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- CI [#47476998312](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476998312) passed **183/183 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - Probe matches are limited evidence, not proof of complete source equivalence. The exact source baseline remains the authority; changed or unknown source stays fail-closed.
 
-**Active formula-probe coverage progress: 5/5 complete; 0 remaining.**
+
+- [x] Final coverage assertion verifies that every one of the 18 inspector probes is assigned to at least one adapter and that auction/company/crisis probe changes map to their dedicated adapters.
+
+**Active formula-probe coverage progress: 6/6 complete; 0 remaining.**
