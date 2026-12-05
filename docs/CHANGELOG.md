@@ -577,3 +577,12 @@
 - Auction catalogue extraction succeeded with 10 relics; all 11 source adapters remain unverified.
 - Added `analyses/020-diagnostic-root-cause-december-5.md` and updated project status/roadmap.
 - No gameplay action or financial operation was executed or enabled.
+
+## 2026-12-05 — Analysis 021 implementation
+
+- Added Vite dependency-map parsing and recursive same-origin lazy-chunk fetching to source scanning.
+- Added lazy-resource coverage details to the observer and diagnostic report.
+- Extended source TXT export to include Vite-declared lazy JavaScript chunks.
+- Added a partial current-build parser for global income multipliers and passive-base synergy/dividend structure.
+- Added regression tests; CI run #485 passed 203/203 tests, syntax checks and browser bundle validation. Run #486 verifies the final source-export traversal addition.
+- Partial parser values remain diagnostic-only; no adapters or gameplay actions were authorized.
