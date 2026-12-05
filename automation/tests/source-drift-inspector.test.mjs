@@ -215,7 +215,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
     "Cn=[" + royals + "];function wn",
     "function Tn(e,t){let n=Math.max(1,Math.min(5,Math.floor(t||1))),r=1+(n-1)*.45;return{level:n,clickBoostPct:Math.round(e.clickBoostPct*r),passiveBoostPct:Math.round(e.passiveBoostPct*r),taxDiscountPct:Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35))),defenseBonusPct:Math.round(e.defenseBonusPct*(1+(n-1)*.25))}}",
     "clickFactor:1+Math.min(75,e)/100,passiveFactor:1+Math.min(65,n)/100,defenseBonusPct:Math.min(75,r),taxDiscountPct:Math.min(45,i),marketFeeFactor:Math.max(.4,1-Math.min(60,a)/100)",
-    "function St(e){let{balance:h}=e;h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);let v=Math.round(Math.max(0,i)*.45),w=Math.max(.28,x*f.taxMult*S*C),O=u.idleCashRatePerMin*w,k=b*O/60,E=T*.35,A=Math.max(0,Math.min(k,E,te)),D=T*E,ne=Math.max(0,T-D),re=A+D;Math.min(.55,u.operatingOverheadRate*w);Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C)}var Ct="
+    "function St(e){h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);let v=Math.round(Math.max(0,i)*.45),ee=1-Math.min(45,Math.max(0,c))/100,C=Math.max(.28,x*f.taxMult*S*ee),w=Math.max(0,a),T=Math.min(.55,u.operatingOverheadRate*C),D=u.idleCashRatePerMin*C,O=b*D/60}var Ct="
   ].join(";");
   const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
   assert.equal(parsed.valid, false);
