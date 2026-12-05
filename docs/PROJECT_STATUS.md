@@ -1069,3 +1069,14 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [ ] Verify source scanning and observer display in the actual Android browser / Eruda session; inaccessible cross-origin, protected, server-side and undiscoverable resources remain outside coverage.
 - The guard deliberately reports `needs_revalidation` until a trusted baseline is established; it does not claim automatic semantic adaptation to changed game formulas.
 - All changes remain on `automation-v1`; no merge to `main`, no in-game financial action.
+
+
+## Trusted source baseline integration — 2026-12-05
+- [x] Added a pinned baseline from the verified extraction dated 2026-12-04: the exact main-bundle SHA-256 and all 22 recovered lazy-chunk SHA-256 values.
+- [x] Runtime verification now checks the expected game origin, exact main bundle, and every discovered same-origin JavaScript resource against the pinned manifest; unknown or mismatched scripts block compatibility.
+- [x] The Flash React-hook adapter can now be enabled only when this exact source baseline is verified in the current scan; any source change during the session permanently returns the guard to revalidation mode.
+- [x] Added tests for exact-baseline acceptance and unknown-script rejection.
+- Baseline evidence: `EGP_EMPIRE_VERIFIED_EXTRACTION.txt`, captured 2026-12-04 08:19 UTC; Analysis 015 records all 23 resources as HTTP 200 and valid JS. The main bundle hash is independently recorded in Analysis 015.
+- The pinned hashes identify the analyzed extraction, not a claim that the live game still serves it. Live compatibility is established only by a runtime exact match.
+- This baseline does not cover server-side code, cross-origin resources, or assets that the browser never exposes to the observer.
+- All changes remain on `automation-v1`; no merge to `main`, no game-side financial action.
