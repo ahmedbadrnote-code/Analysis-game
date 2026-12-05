@@ -5,8 +5,8 @@ import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicP
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
-    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.85,r*i*a*o) ut?1.2:1 dt?1.35:1 ft?1.22:1 pt?1.3:1 st?.55:1",
-    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05 e.ownedShares*e.dividendPerSharePerSec Math.max(0,T.companyDividendPerSec)",
+    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,w.clanIncomePct))/100 Math.min(1.85,r*i*a*o) ut?1.2:1 dt?1.35:1 ft?1.22:1 pt?1.3:1 st?.55:1",
+    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05 e.ownedShares*e.dividendPerSharePerSec Math.max(0,w.companyDividendPerSec)",
     "yt=(0,R.useMemo)(()=> Math.min(120,e)/100 Math.min(140,n)/100 Math.min(75,r) Math.min(45,i) Math.max(.4,1-Math.min(60,a)/100)",
     "tn=(0,R.useMemo)(()=> Nt*Tt*_t*yt.passiveFactor*Kt.policyPassiveMult*e*Yt.passiveMultiplier*Qt+en",
     "en=(0,R.useMemo)(()=> He*.45*e if(He<=0||lt)return 0",
@@ -33,7 +33,7 @@ test("known source formula and state probes match the analyzed source signatures
 
 test("changed or missing source formula anchors produce focused re-analysis regions", () => {
   const source = [
-    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.9,r*i*a*o)",
+    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,w.clanIncomePct))/100 Math.min(1.9,r*i*a*o)",
     "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05",
     "activeFlashEvent:_"
   ].join(";");
@@ -155,15 +155,17 @@ test("Vite dependency extraction returns only safe same-origin asset module path
 
 test("current Vite income parser reports partial results when supporting sections are absent", () => {
   const source = [
-    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
-    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}"
+    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,w.companyDividendPerSec)}",
+    "function pp(e){if(!Number.isFinite(e)||e<=0)return 0;let t=2e5;if(e<=t)return e;let n=t+Math.sqrt((e-t)*t);return Math.min(25e5,n)}"
   ].join(";");
   const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, false);
-  assert.equal(parsed.parserVersion, 3);
+  assert.equal(parsed.parserVersion, 4);
   assert.equal(parsed.sectionsValid.globalIncome, true);
   assert.equal(parsed.sectionsValid.passive, true);
+  assert.equal(parsed.sectionsValid.stockDividendDiminishingReturns, false);
   assert.equal(parsed.sectionsValid.cashbackTiers, false);
   assert.deepEqual(parsed.parameters.globalIncome, {
     blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
@@ -206,8 +208,8 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
     "{id:" + q + "royal_billionaire_island" + q + ",clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}"
   ].join(",");
   const source = [
-    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
-    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
+    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,w.companyDividendPerSec)}",
     "en=(0,z.useMemo)(()=>{if(ct)return 0;let e=1+Gt.activeInvestorBonusPct/100,t=mp(Bt),n=Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t;return Mt*n+$t}",
     "tn=(0,z.useMemo)(()=>ct?0:Math.max(0,en-Gt.operatingCostPerSec))",
     "Ve*.45*t",
@@ -224,7 +226,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
-  assert.equal(parsed.parserVersion, 3);
+  assert.equal(parsed.parserVersion, 4);
   assert.ok(Object.entries(parsed.sectionsValid).filter(([name]) => name !== "effectiveIncomeFormula")
     .every(([, valid]) => valid === true), JSON.stringify(parsed.sectionsValid));
   assert.equal(parsed.sectionsValid.effectiveIncomeFormula, true);
@@ -254,7 +256,7 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   const parsed = extractSourceEconomicParameters(source, "/assets/index-DJJ2hNZz.js");
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
-  assert.equal(parsed.parserVersion, 3);
+  assert.equal(parsed.parserVersion, 4);
   assert.ok(Object.values(parsed.sectionsValid).every(valid => valid === true), JSON.stringify(parsed.sectionsValid));
   assert.equal(parsed.sectionsValid.effectiveIncomeFormula, true);
   assert.equal(parsed.parameters.cashbackTiers.length, 10);
@@ -263,6 +265,10 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.parameters.projectCatalogue.length, 25);
   assert.equal(parsed.parameters.royalCatalogue.length, 3);
   assert.equal(parsed.parameters.globalIncome.temporaryBoostCap, 1.65);
+  assert.equal(parsed.parameters.globalIncome.baseFormulaAdditive, true);
+  assert.deepEqual(parsed.parameters.stockDividendDiminishingReturns, {
+    linearThreshold: 200_000, cap: 2_500_000
+  });
   assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
   assert.equal(parsed.parameters.luxuryCaps.passivePct, 65);
   assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
