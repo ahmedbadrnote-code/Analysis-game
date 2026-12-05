@@ -72,7 +72,7 @@ Implemented on `automation-v1`:
 
 Latest code commit: `adc1ad5b9def9962c1796303458f7855f6a94604`
 
-GitHub Actions run [#628](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47549687684) completed successfully. Syntax checks, the full unit-test suite, browser bundling, bundle syntax validation, and artifact upload all passed. Artifact: `egp-empire-automation` (83,560 bytes).
+GitHub Actions run [#628](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47549687684) completed successfully. Syntax checks, all 233 unit tests (233 passed, 0 failed), browser bundling, bundle syntax validation, and artifact upload all passed. Artifact: `egp-empire-automation` (83,560 bytes).
 
 ## 7. Remaining verification gates and next work
 
