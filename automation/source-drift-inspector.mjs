@@ -166,7 +166,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       defensePct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),r\)/)),
       taxPct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),i\)/)),
       marketFeeFloor: decimal(capture(luxuryRegion, /Math\.max\(([0-9.]+),1-Math\.min\(([0-9.]+),a\)\/100\)/)),
-      marketFeeDiscountPct: decimal(capture(luxuryRegion, /Math\.max\([0-9.]+,1-Math\.min\(([0-9.]+),a\)\/100\)/, 2))
+      marketFeeDiscountPct: decimal(capture(luxuryRegion, /Math\.max\([0-9.]+,1-Math\.min\(([0-9.]+),a\)\/100\)/, 1))
     },
     starterBoost: {
       durationMs: starterMatch ? decimal(starterMatch[1]) : null,
