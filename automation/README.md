@@ -258,3 +258,7 @@ The observer now marks a local save structurally valid only when hasStarted is e
 ### Unknown-versus-empty economic collections
 
 The observer now preserves `projectsOwned`, `companiesOwned`, and `companyEnhancements` as `null` when the local save omits or malforms them, instead of silently replacing missing data with `{}`. Each collection also exposes an explicit validity flag and item count; a valid empty object is reported as count zero, while unknown remains null. This prevents future calculators from mistaking missing source state for a genuinely empty portfolio.
+
+### Read-only upgrade eligibility preview
+
+The observer now feeds the source-verified upgrade catalogue and explicit local-save inputs (`balance`, `totalEarned`, `prestigeCount`, and a valid `projectsOwned` record) into the existing purchase-eligibility calculator. It exposes per-upgrade cost/eligibility results and a small panel count only when every required input is present and valid. Missing or malformed inputs produce an unavailable preview, never a guessed zero/empty portfolio. This is a local client-side preview only: it does not verify server authorization, cloud persistence, or execute a purchase.
