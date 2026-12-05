@@ -1,5 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
-import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES } from "./economy-core.mjs";
+import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES, calculateTaxProfile, calculateEffectivePassiveIncome, computeBaseClickPower, computeAutoClickerGrossPerSecond } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -194,37 +194,266 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
     visited++;
     let hook = fiber.memoizedState;
     let hookGuard = 0;
+    let hookIndex = 0;
+    const hookValues = [];
     while (hook && typeof hook === "object" && hookGuard++ < 200) {
-      const value = hook.memoizedState;
-      if (value && typeof value === "object" && !Array.isArray(value) &&
-          Object.prototype.hasOwnProperty.call(value, "vipItems") &&
-          Object.prototype.hasOwnProperty.call(value, "clanIncomePct") &&
-          Object.prototype.hasOwnProperty.call(value, "companyDividendPerSec") &&
-          Object.prototype.hasOwnProperty.call(value, "companyPortfolioValue")) {
-        matches.push(value);
-      }
+      hookValues.push(hook.memoizedState);
       hook = hook.next;
+      hookIndex++;
     }
+    const state = hookValues.find(value => value && typeof value === "object" && !Array.isArray(value) &&
+      Object.prototype.hasOwnProperty.call(value, "vipItems") &&
+      Object.prototype.hasOwnProperty.call(value, "clanIncomePct") &&
+      Object.prototype.hasOwnProperty.call(value, "companyDividendPerSec") &&
+      Object.prototype.hasOwnProperty.call(value, "companyPortfolioValue"));
+    if (state) matches.push({ state, hookValues, hookCount: hookIndex });
     if (fiber.sibling) stack.push(fiber.sibling);
     if (fiber.child) stack.push(fiber.child);
   }
   if (stack.length) return invalid("react_tree_scan_limit");
   if (matches.length !== 1) return invalid(matches.length ? "ambiguous_external_state" : "external_state_not_found");
-  const state = matches[0];
+  const { state, hookValues, hookCount } = matches[0];
+  const clanTaxDiscountPct = state.clanTaxDiscountPct;
   if (!Array.isArray(state.vipItems) || state.vipItems.length > 10 ||
       !state.vipItems.every(item => typeof item === "string" && allowedVipItems.has(item)) ||
-      !Number.isFinite(state.clanIncomePct) || state.clanIncomePct < 0) {
+      !Number.isFinite(state.clanIncomePct) || state.clanIncomePct < 0 ||
+      !Number.isFinite(state.clanTaxDiscountPct) || clanTaxDiscountPct < 0 ||
+      !Number.isFinite(state.companyDividendPerSec) || state.companyDividendPerSec < 0 ||
+      !Number.isFinite(state.companyPortfolioValue) || state.companyPortfolioValue < 0) {
     return invalid("external_state_malformed");
+  }
+  // The inspected game component declares one useRef before its state hooks;
+  // activeFlashEvent is the tenth hook (zero-based index 9) in this source shape.
+  const flashRaw = hookCount > 9 ? hookValues[9] : undefined;
+  let activeFlashEvent;
+  if (flashRaw === null) {
+    activeFlashEvent = { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1,
+      expiresAtMs: 0, source: "react_fiber.game_active_flash_event" };
+  } else if (flashRaw && typeof flashRaw === "object" && !Array.isArray(flashRaw) &&
+      typeof flashRaw.id === "string" && flashRaw.id.startsWith("flash_") &&
+      Number.isFinite(flashRaw.expiresAt) && Number.isFinite(flashRaw.clickMultiplier) &&
+      flashRaw.clickMultiplier > 0 && Number.isFinite(flashRaw.passiveMultiplier) &&
+      flashRaw.passiveMultiplier > 0) {
+    activeFlashEvent = { valid: true, active: flashRaw.expiresAt > capturedAt,
+      clickMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.clickMultiplier : 1,
+      passiveMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.passiveMultiplier : 1,
+      expiresAtMs: flashRaw.expiresAt, id: flashRaw.id,
+      source: "react_fiber.game_active_flash_event" };
+  } else {
+    return invalid("active_flash_hook_shape_unrecognized");
   }
   return {
     valid: true,
     vipItems: [...new Set(state.vipItems)],
     clanIncomePct: state.clanIncomePct,
+    clanTaxDiscountPct,
+    companyDividendPerSec: state.companyDividendPerSec,
+    companyPortfolioValue: state.companyPortfolioValue,
+    activeFlashEvent,
     capturedAtMs: capturedAt,
     source: "react_fiber.game_external_boost_state",
     trust: "runtime_observed_not_server_persistence_proof",
     actionMode: "advisory_only"
   };
+}
+
+/**
+ * Reconstruct the game's luxury strategic factors from the live local save.
+ * Royal-luxury catalogue values are intentionally source-versioned; unknown IDs fail closed.
+ */
+export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
+  const invalid = reason => ({ valid: false, reason, clickFactor: null, passiveFactor: null,
+    taxDiscountPct: null, source: "local_save.luxuryAssets + royal_luxury_catalogue + active_auction_buff" });
+  if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
+      !save.luxuryAssets || typeof save.luxuryAssets !== "object" || Array.isArray(save.luxuryAssets) ||
+      !Array.isArray(save.royalLuxuryIds) ||
+      !save.royalLuxuryLevels || typeof save.royalLuxuryLevels !== "object" || Array.isArray(save.royalLuxuryLevels) ||
+      timedEffects?.effects?.activeAuctionBuff?.valid !== true) {
+    return invalid("luxury_inputs_missing_or_invalid");
+  }
+  let clickPct = 0, passivePct = 0, taxDiscountPct = 0;
+  for (const [id, item] of Object.entries(save.luxuryAssets)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return invalid("invalid_luxury_asset:" + id);
+    const owned = toFiniteNumber(item.owned);
+    if (owned === null || owned < 0) return invalid("invalid_luxury_owned:" + id);
+    if (owned <= 0) continue;
+    for (const [field, target] of [["clickBoostPct", "click"], ["passiveBoostPct", "passive"], ["taxDiscountPct", "tax"]]) {
+      const raw = item[field] === null || item[field] === undefined ? 0 : toFiniteNumber(item[field]);
+      if (raw === null || raw < 0) return invalid("invalid_luxury_" + field + ":" + id);
+      if (target === "click") clickPct += raw;
+      else if (target === "passive") passivePct += raw;
+      else taxDiscountPct += raw;
+    }
+  }
+  const royalCatalogue = {
+    royal_gold_jet: { clickBoostPct: 15, passiveBoostPct: 12, taxDiscountPct: 3 },
+    royal_empire_yacht: { clickBoostPct: 25, passiveBoostPct: 20, taxDiscountPct: 5 },
+    royal_billionaire_island: { clickBoostPct: 40, passiveBoostPct: 32, taxDiscountPct: 8 }
+  };
+  for (const id of save.royalLuxuryIds) {
+    const base = royalCatalogue[id];
+    if (!base) return invalid("unknown_royal_luxury_id:" + id);
+    const rawLevel = save.royalLuxuryLevels[id] ?? 1;
+    const level = toFiniteNumber(rawLevel);
+    if (level === null || !Number.isInteger(level) || level < 1 || level > 5) {
+      return invalid("invalid_royal_luxury_level:" + id);
+    }
+    const scale = 1 + (level - 1) * 0.45;
+    clickPct += Math.round(base.clickBoostPct * scale);
+    passivePct += Math.round(base.passiveBoostPct * scale);
+    taxDiscountPct += Math.min(18, Math.round(base.taxDiscountPct * (1 + (level - 1) * 0.35)));
+  }
+  const auction = timedEffects.effects.activeAuctionBuff;
+  if (auction.active === true) {
+    passivePct += auction.passiveBoostPct;
+    taxDiscountPct += auction.taxDiscountPct;
+  }
+  const valid = [clickPct, passivePct, taxDiscountPct].every(Number.isFinite);
+  if (!valid) return invalid("luxury_factor_overflow");
+  return { valid: true, clickFactor: 1 + Math.min(120, clickPct) / 100,
+    passiveFactor: 1 + Math.min(140, passivePct) / 100,
+    taxDiscountPct: Math.min(45, taxDiscountPct), clickBoostPct: clickPct,
+    passiveBoostPct: passivePct, source: "local_save + verified_royal_luxury_catalogue + active_auction_buff",
+    actionMode: "advisory_only" };
+}
+
+/**
+ * Calculate effective passive income using the game's current source formula.
+ * Missing runtime inputs, unrecognized luxury data, active-loan data, or stale
+ * hook layout are never silently replaced with zero.
+ */
+export function buildEffectivePassiveIncomeSnapshot({
+  save, basePassive, globalIncome, timedEffects, starterBoost, financialPolicy,
+  externalRuntime, catalogue, capturedAtMs = Date.now()
+} = {}) {
+  const invalid = reason => ({ valid: false, reason, grossPassivePerSec: null,
+    effectivePassivePerSec: null, estimatedCashNetPerSec: null,
+    source: "verified_game_formula + current_local_save + react_runtime", actionMode: "advisory_only" });
+  const now = toFiniteNumber(capturedAtMs);
+  if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
+      now === null || now < 0 || basePassive?.valid !== true || globalIncome?.complete !== true ||
+      timedEffects?.valid !== true || starterBoost?.valid !== true || financialPolicy?.valid !== true ||
+      externalRuntime?.valid !== true || !Array.isArray(catalogue)) {
+    return invalid("required_income_inputs_incomplete");
+  }
+  const flash = externalRuntime.activeFlashEvent;
+  if (flash?.valid !== true || typeof flash.active !== "boolean" ||
+      !Number.isFinite(flash.clickMultiplier) || !Number.isFinite(flash.passiveMultiplier)) {
+    return invalid("active_flash_event_unavailable");
+  }
+  const luxury = buildLuxuryStrategicPerksSnapshot(save, timedEffects);
+  if (!luxury.valid) return invalid(luxury.reason);
+  const bankFreeze = timedEffects.effects.bankFreezeUntil;
+  if (bankFreeze?.valid !== true || typeof bankFreeze.active !== "boolean") return invalid("bank_freeze_state_unknown");
+  const balance = toFiniteNumber(save.balance);
+  const assets = sumOwnedMarketValue(save.assets);
+  const stockRows = save.companyStocks;
+  if (!stockRows || typeof stockRows !== "object" || Array.isArray(stockRows)) return invalid("company_stock_value_unavailable");
+  let stockValue = 0;
+  for (const [id, stock] of Object.entries(stockRows)) {
+    if (!stock || typeof stock !== "object" || Array.isArray(stock)) return invalid("invalid_stock_value:" + id);
+    const shares = toFiniteNumber(stock.ownedShares);
+    const price = toFiniteNumber(stock.price);
+    if (shares === null || shares < 0 || price === null || price < 0) return invalid("invalid_stock_value:" + id);
+    stockValue += shares * price;
+  }
+  const luxuryValue = sumOwnedMarketValue(save.luxuryAssets);
+  const companyPortfolioValue = toFiniteNumber(externalRuntime.companyPortfolioValue);
+  const gold = save.assets?.GOLD24;
+  const goldOwned = toFiniteNumber(gold?.owned), goldPrice = toFiniteNumber(gold?.price);
+  if (balance === null || balance < 0 || !assets.complete || !luxuryValue.complete ||
+      companyPortfolioValue === null || companyPortfolioValue < 0 ||
+      goldOwned === null || goldOwned < 0 || goldPrice === null || goldPrice < 0 ||
+      !Number.isFinite(stockValue)) return invalid("portfolio_or_gold_valuation_incomplete");
+  const portfolioValue = assets.value + stockValue + luxuryValue.value + companyPortfolioValue;
+  const netWorth = balance + portfolioValue;
+  const accountantLevelRaw = save.projectsOwned?.special_tax_accountant ?? 0;
+  const accountantLevel = toFiniteNumber(accountantLevelRaw);
+  if (accountantLevel === null || !Number.isInteger(accountantLevel) || accountantLevel < 0) {
+    return invalid("invalid_tax_accountant_level");
+  }
+  const clanTaxDiscountPct = toFiniteNumber(externalRuntime.clanTaxDiscountPct);
+  if (clanTaxDiscountPct === null || clanTaxDiscountPct < 0) return invalid("clan_tax_discount_unknown");
+  const extraTaxDiscountPct = Math.min(45, luxury.taxDiscountPct + clanTaxDiscountPct + accountantLevel * 6);
+  const bankFrozen = bankFreeze.active;
+  const grossForTax = bankFrozen ? 0 : basePassive.basePassivePerSec *
+    globalIncome.fullFactor * flash.passiveMultiplier * luxury.passiveFactor;
+  const taxProfile = calculateTaxProfile({
+    balance, netWorth, portfolioValue, goldValueEgp: goldOwned * goldPrice,
+    grossPassivePerSec: grossForTax, policyId: financialPolicy.policyId,
+    hasTycoonVip: externalRuntime.vipItems.includes("vip_tycoon_license"),
+    extraTaxDiscountPct
+  });
+  const projects = readRecordCollection(save.projectsOwned);
+  if (!projects.valid) return invalid("project_levels_unavailable");
+  const autoClickerLevel = toFiniteNumber(projects.value.special_auto_clicker ?? 0);
+  if (autoClickerLevel === null || !Number.isInteger(autoClickerLevel) || autoClickerLevel < 0) {
+    return invalid("invalid_auto_clicker_level");
+  }
+  for (const item of catalogue) {
+    if (item?.category !== "click") continue;
+    const raw = projects.value[item.id] ?? 0;
+    const level = toFiniteNumber(raw);
+    if (level === null || !Number.isInteger(level) || level < 0) return invalid("invalid_click_project_level:" + item.id);
+  }
+  const baseClickPower = computeBaseClickPower(projects.value, catalogue);
+  const vault = timedEffects.effects.vaultBoost;
+  if (vault?.valid !== true || typeof vault.active !== "boolean" ||
+      (vault.active && (!Number.isFinite(vault.multiplier) || vault.multiplier < 1))) {
+    return invalid("vault_boost_state_unknown");
+  }
+  const vaultMultiplier = vault.active ? vault.multiplier : 1;
+  const clickMultiplier = Math.max(1, baseClickPower * globalIncome.fullFactor *
+    luxury.clickFactor * flash.clickMultiplier * financialPolicy.clickMultiplier *
+    starterBoost.clickMultiplier * vaultMultiplier);
+  const autoClickerGrossPerSec = bankFrozen ? 0 :
+    computeAutoClickerGrossPerSecond(autoClickerLevel, clickMultiplier);
+  let loanDragPerSec = 0;
+  if (save.activeLoan === null) {
+    loanDragPerSec = 0;
+  } else if (save.activeLoan && typeof save.activeLoan === "object" && !Array.isArray(save.activeLoan)) {
+    const amountOwed = toFiniteNumber(save.activeLoan.amountOwed);
+    const interestRatePerMin = toFiniteNumber(save.activeLoan.interestRatePerMin);
+    if (amountOwed === null || amountOwed < 0 || interestRatePerMin === null || interestRatePerMin < 0) {
+      return invalid("active_loan_cost_unknown");
+    }
+    loanDragPerSec = save.activeLoan.interestFrozen ? 0 :
+      amountOwed * (Math.pow(1 + interestRatePerMin, 4) - 1);
+  } else {
+    return invalid("active_loan_state_unknown");
+  }
+  const result = calculateEffectivePassiveIncome({
+    basePassivePerSec: basePassive.basePassivePerSec,
+    globalIncomeMultiplier: globalIncome.fullFactor * flash.passiveMultiplier,
+    whalePassPassiveMultiplier: 1,
+    luxuryPassiveFactor: luxury.passiveFactor,
+    policyPassiveMultiplier: financialPolicy.passiveMultiplier,
+    activeInvestorBonusPct: taxProfile.activeInvestorBonusPct,
+    starterPassiveMultiplier: starterBoost.passiveMultiplier,
+    vaultBoostMultiplier: vaultMultiplier,
+    autoClickerGrossPerSec,
+    operatingCostPerSec: taxProfile.operatingCostPerSec,
+    idleCashTaxPerSec: taxProfile.idleCashTaxPerSec,
+    loanDragPerSec,
+    bankFrozen
+  });
+  if (!result.valid) return invalid(result.reason || "effective_income_calculation_failed");
+  return { valid: true, ...result, grossForTaxPerSec: grossForTax,
+    activeInvestorBonusPct: taxProfile.activeInvestorBonusPct,
+    operatingOverheadRate: taxProfile.effectiveOverheadRate,
+    idleCashAllowance: taxProfile.idleCashAllowance,
+    taxableIdleCash: taxProfile.taxableIdleCash,
+    taxBracket: taxProfile.bracket.name,
+    investedRatioPct: taxProfile.investedRatioPct,
+    investmentShieldDiscountPct: taxProfile.investmentShieldDiscountPct,
+    extraTaxDiscountPct, globalIncomeMultiplier: globalIncome.fullFactor,
+    flashPassiveMultiplier: flash.passiveMultiplier, flashClickMultiplier: flash.clickMultiplier,
+    luxuryPassiveFactor: luxury.passiveFactor, luxuryClickFactor: luxury.clickFactor,
+    policyPassiveMultiplier: financialPolicy.passiveMultiplier,
+    starterPassiveMultiplier: starterBoost.passiveMultiplier, vaultMultiplier,
+    autoClickerLevel, autoClickerGrossPerSec,
+    portfolioValue, netWorth, source: "verified_game_formula + current_local_save + react_runtime",
+    actionMode: "advisory_only", capturedAtMs: now };
 }
 
 /**
