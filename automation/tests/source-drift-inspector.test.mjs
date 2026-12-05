@@ -205,6 +205,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
     "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
     "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
     "Ve*.45*t",
+    "function zd(e,t){if(!e||e<=0)return{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1};let n=t-e;return n<0||n>=18e4?{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1}:{active:!0,remainingSec:Math.max(1,Math.ceil((Fd-n)/1e3)),clickMultiplier:1.5,passiveMultiplier:1.35}}",
     "jt=[" + cashback + "];function Mt",
     "bt=[" + tax + "],xt=[" + policies + "];function St",
     "Pt=[" + projects + "];",
@@ -228,7 +229,10 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.parameters.royalLuxuryScaling.levelScalePerLevel, 0.45);
   assert.equal(parsed.parameters.luxuryCaps.passivePct, 65);
   assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
-  assert.ok(parsed.missing.includes("starterBoost"));
+  assert.equal(parsed.parameters.starterBoost.durationMs, 180000);
+  assert.equal(parsed.parameters.starterBoost.clickMultiplier, 1.5);
+  assert.equal(parsed.parameters.starterBoost.passiveMultiplier, 1.35);
+  assert.ok(!parsed.missing.includes("starterBoost"));
 });
 
 
@@ -248,5 +252,7 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
   assert.equal(parsed.parameters.luxuryCaps.passivePct, 65);
   assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
-  assert.ok(parsed.missing.includes("starterBoost"));
+  assert.equal(parsed.parameters.starterBoost.durationMs, 180000);
+  assert.equal(parsed.parameters.starterBoost.passiveMultiplier, 1.35);
+  assert.ok(!parsed.missing.includes("starterBoost"));
 });
