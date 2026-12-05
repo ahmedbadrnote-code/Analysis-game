@@ -28,6 +28,9 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
   const cooldown = finiteNonNegative(candidate.cooldownUntilMs ?? 0);
   if (now === null || cooldown === null || cooldown > now) return null;
 
+  if (typeof candidate.requiresInternet !== "boolean" ||
+      typeof candidate.requiresAuth !== "boolean" ||
+      typeof candidate.requiresServerConfirm !== "boolean") return null;
   if (context.localOnlyMode === true) {
     if (candidate.localOnly !== true || candidate.requiresInternet !== false ||
         candidate.requiresAuth !== false || candidate.requiresServerConfirm !== false) return null;
