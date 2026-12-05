@@ -63,6 +63,8 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "VIP, clan and Flash runtime state",
     sourceProbeIds: ["external_income_state", "flash_event_export"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
@@ -71,7 +73,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Company founding and acquisition economics",
     sourceProbeIds: ["company_cashflow_payout"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    relatedUiResources: ["/assets/PlayerCompaniesPanel-CHUmmaJG.js"],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js", "/assets/PlayerCompaniesPanel-DOcoykhS.js"],
+    currentBuildRequiredSections: [],
+    relatedUiResources: [],
     evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
   },
   {
@@ -79,6 +83,8 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Crisis solver formulas",
     sourceProbeIds: ["crisis_solver_generation"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
   },
@@ -137,6 +143,10 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
     const missingResources = currentBuild && !hasCurrentMapping
       ? ["current_build_resource_mapping_missing"]
       : requiredResources.filter(path => !paths.has(path));
+    if (currentBuild && adapter.id === "external_income_runtime" &&
+        sourceGuard?.hookIndexCompatible !== true) {
+      missingResources.push("current_build_hook_layout_unverified");
+    }
     const requiredSections = currentBuild ? (adapter.currentBuildRequiredSections || []) : [];
     const missingEconomicSections = currentBuild && requiredSections.length
       ? requiredSections.filter(section => sourceGuard?.economicParameters?.valid !== true ||
