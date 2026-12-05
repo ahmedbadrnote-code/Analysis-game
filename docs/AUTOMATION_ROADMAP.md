@@ -224,3 +224,7 @@ Implementation substeps: **5/5 complete; 0 remaining** for this adapter integrat
 
 ## 2026-12-05 implementation update — company source integration
 The 22-file lazy export was reviewed and the company row contract is now normalized into observer snapshots. The company model cap is aligned to 1,500,000/sec. CI run #474 passed 200/200 tests and produced a valid browser bundle. Remaining gate is a fresh live-game observer snapshot; no gameplay execution is enabled. Source-change adaptive handling remains the final roadmap phase.
+
+
+## Runtime packaging clarification — 2026-12-05
+The checked-in `automation/dragon-engine.js` is a legacy standalone observer and is not the current modular bundle. The current calibration export control exists in `automation/src/observer.mjs` and is included in the generated Actions artifact. README now identifies the correct artifact and the legacy file displays a warning. The owner-side check remains open: run the generated artifact from Actions run #474 and confirm the button is visible. Do not count this as live calibration or company runtime validation.
