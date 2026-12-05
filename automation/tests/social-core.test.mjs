@@ -107,7 +107,8 @@ test("incoming gifts and blocked-steal compensation count once; theft loss is ca
     totalEarnedIncrease: result.totalEarnedIncrease,
     endingBalance: result.endingBalance,
     newlyProcessedInteractions: result.newlyProcessedInteractions,
-    processedIdWindow: result.processedIdWindow
+    processedIdWindow: result.processedIdWindow,
+    newProcessedIds: result.newProcessedIds
   }, {
     giftsReceived: 1,
     blockedStealCompensation: 4_000,
@@ -117,7 +118,8 @@ test("incoming gifts and blocked-steal compensation count once; theft loss is ca
     totalEarnedIncrease: 16_000,
     endingBalance: 63_500,
     newlyProcessedInteractions: 3,
-    processedIdWindow: 60
+    processedIdWindow: 60,
+    newProcessedIds: ["g1", "s1", "s2"]
   });
 });
 
