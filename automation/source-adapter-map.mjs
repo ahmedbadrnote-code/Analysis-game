@@ -143,7 +143,7 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
     const missingResources = currentBuild && !hasCurrentMapping
       ? ["current_build_resource_mapping_missing"]
       : requiredResources.filter(path => !paths.has(path));
-    if (currentBuild && adapter.id === "external_income_runtime" &&
+    if (currentBuild && ["external_income_runtime", "crisis_solver"].includes(adapter.id) &&
         sourceGuard?.hookIndexCompatible !== true) {
       missingResources.push("current_build_hook_layout_unverified");
     }
