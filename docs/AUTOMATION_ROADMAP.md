@@ -281,11 +281,13 @@ This section supersedes the earlier December 5 notes above that still described 
 - [x] Verify the current React hook layout against the actual December 5 source export: `activeCrisis` index 6 and `activeFlashEvent` index 9.
 - [x] Add a fail-closed runtime reader for validated active crisis state.
 - [x] Add read-only solution planning for all nine crisis modes; timing-zone and charge-drain remain pacing-dependent.
+- [x] Derive source-backed dialog/button target descriptors and the required click/pointer event for each mode.
+- [x] Test all nine runtime crisis shapes, action targets, ambiguous wire-order rejection and per-action refresh requirements.
 - [x] Expose the crisis plan in observer snapshots and diagnostic exports; execution remains disabled.
 - [x] CI [#47527220451](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451) passed **223/223 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
 - [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451).
 
-Implementation and verification substeps completed in this update: **9/9 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
+Implementation and verification substeps completed in this update: **11/11 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
 
 ### Remaining operational gates (not counted as completed code tasks)
 
