@@ -941,3 +941,51 @@ test("React crisis reader validates all nine current-build crisis shapes", async
     assert.ok(plan.actions.every(action => action.target && action.event));
   }
 });
+
+
+test("crisis DOM dry-run requires one visible matching button and never authorizes execution", async () => {
+  const { inspectCrisisUiTargets } = await import("../observer-core.mjs");
+  const button = (text, disabled = false, visible = true) => ({
+    textContent: text, disabled, getClientRects: () => visible ? [{}] : []
+  });
+  const makeDocument = (buttons, grids = []) => {
+    const dialog = {
+      getAttribute: name => name === "aria-label" ? "Test crisis" : null,
+      querySelectorAll: selector => selector === "button" ? buttons :
+        selector === "div.grid.grid-cols-3.gap-2" ? grids : []
+    };
+    return { querySelectorAll: selector => selector === '[role="alertdialog"]' ? [dialog] : [] };
+  };
+  const plan = { valid: true, dialog: { role: "alertdialog", ariaLabel: "Test crisis" },
+    actions: [{ kind: "enter_digit", event: "pointerdown",
+      target: { role: "button", exactText: "3" } }] };
+  const resolved = inspectCrisisUiTargets(makeDocument([button("3"), button("4")]), plan);
+  assert.equal(resolved.valid, true);
+  assert.equal(resolved.status, "unique_visible_target");
+  assert.equal(resolved.event, "pointerdown");
+  assert.equal(resolved.executionAuthorized, false);
+
+  const ambiguous = inspectCrisisUiTargets(makeDocument([button("3"), button("3")]), plan);
+  assert.equal(ambiguous.status, "ambiguous_crisis_button");
+  const disabled = inspectCrisisUiTargets(makeDocument([button("3", true)]), plan);
+  assert.equal(disabled.status, "crisis_button_disabled");
+  const hidden = inspectCrisisUiTargets(makeDocument([button("3", false, false)]), plan);
+  assert.equal(hidden.status, "crisis_button_not_visible");
+  const missing = inspectCrisisUiTargets({ querySelectorAll: () => [] }, plan);
+  assert.equal(missing.status, "crisis_dialog_not_found");
+
+  const virusPlan = { valid: true, dialog: plan.dialog, actions: [{
+    kind: "click_virus_node", event: "pointerdown",
+    target: { role: "button", container: "virus-node-grid", buttonIndex: 1 }
+  }] };
+  const grid = { querySelectorAll: () => [button("خزينة"), button("فيروس!"), button("فيروس!")] };
+  const virusTarget = inspectCrisisUiTargets(makeDocument([], [grid]), virusPlan);
+  assert.equal(virusTarget.valid, true);
+  assert.equal(virusTarget.status, "unique_visible_target");
+  const safeTarget = inspectCrisisUiTargets(makeDocument([], [grid]), {
+    ...virusPlan, actions: [{ ...virusPlan.actions[0], target: {
+      role: "button", container: "virus-node-grid", buttonIndex: 0
+    } }]
+  });
+  assert.equal(safeTarget.status, "virus_target_not_currently_active");
+});
