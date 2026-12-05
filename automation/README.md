@@ -274,3 +274,7 @@ The observer now reads the explicit local expiry timestamps for fever, penalty, 
 ### Meeza card cashback observer
 
 The observer derives the current Meeza tier and cashback factor from the local save's `totalEarned` using the ten exact thresholds in the verified game bundle (0% through 22%). This exposes one verified input to the global income formula only; the full multiplier is intentionally not calculated yet because VIP entitlements and clan income percentage come from separate runtime state and must not be defaulted to zero. The preview is read-only and advisory.
+
+### Financial policy observer
+
+The observer reads the current local-save policy (`balanced`, `aggressive`, or `tax_shelter`) and displays the exact source-defined click, passive-income and tax multipliers. It also reports the policy-change cooldown only when its timestamp is valid. Unknown or unrecognized policy IDs do not silently fall back to `balanced`; the snapshot is advisory and does not change policy.
