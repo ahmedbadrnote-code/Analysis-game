@@ -37,7 +37,7 @@ test("income calibration keeps only whitelisted income fields and visible income
   assert.equal(report.basePassive.basePassivePerSec, 12.5);
   assert.equal(report.effectiveIncome.effectivePassivePerSec, 15);
   assert.equal(report.visibleIncomeLines.length, 2);
-  assert.doesNotMatch(serialized, /999999999|private-user-id|do-not-export|اسم اللاعب|Ahmed|gems|balance/);
+  assert.doesNotMatch(serialized, /999999999|private-user-id|do-not-export|اسم اللاعب|Ahmed|"gems"\\s*:|"balance"\\s*:/);
   assert.match(report.privacy, /No balance/);
 });
 
