@@ -92,3 +92,57 @@ test("source fingerprint detects a changed bundle but does not accept it as comp
   assert.equal(third.changeDetectedThisSession, true);
   diagnostics.stopSession();
 });
+
+test("trusted extracted main bundle baseline verifies only exact known same-origin scripts", async () => {
+  const expected = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
+  const crypto = { subtle: { digest: async () => Uint8Array.from(expected.match(/../g).map(x => parseInt(x, 16))).buffer } };
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto, setTimeout, clearTimeout,
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => "known extracted bundle" }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts: [{ src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" }],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(snapshot.mainBundleMatches, true);
+  assert.equal(snapshot.baselineOriginMatches, true);
+  assert.equal(snapshot.baselineVerified, true);
+  assert.equal(snapshot.compatibility, "verified");
+  assert.equal(snapshot.baselineVersion, "2026-12-04-main-and-22-lazy-chunks");
+  diagnostics.stopSession();
+});
+
+test("unknown or changed script resources block trusted source compatibility", async () => {
+  const knownHash = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
+  const otherHash = "00".repeat(32);
+  let unknown = false;
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto: { subtle: { digest: async (_algorithm, bytes) => {
+      const text = new TextDecoder().decode(bytes);
+      const hex = text.includes("unknown") || text.includes("changed") ? otherHash : knownHash;
+      return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
+    } } }, setTimeout, clearTimeout,
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => url.includes("unknown.js") ? "unknown script" : "known bundle" }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts: [
+      { src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" },
+      { src: "https://egp-empire.pages.dev/assets/unknown.js" }
+    ],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(snapshot.baselineVerified, false);
+  assert.equal(snapshot.compatibility, "needs_revalidation");
+  assert.equal(snapshot.unknownScriptCount, 1);
+  diagnostics.stopSession();
+});
