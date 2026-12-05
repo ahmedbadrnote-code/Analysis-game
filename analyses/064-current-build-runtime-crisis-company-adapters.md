@@ -54,14 +54,14 @@ This verifies the current source location and payout relationship. Ranking all a
 
 ## 5. Verification and remaining limitations
 
-The GitHub Actions run for commit `fe696024e221a92c698fb730443af3b065acc1c1` passed:
+The GitHub Actions run for commit `423bd2889333bcdf6d0f5e26a44bfe9b6cfabeeb` passed:
 - source syntax checks;
-- all 221 unit tests (221 passed, 0 failed);
+- all 222 unit tests (222 passed, 0 failed);
 - single-file browser bundle generation;
 - bundled script syntax check;
 - browser artifact upload.
 
-The tests cover both current React hook indexes, read-only active-crisis extraction, all nine crisis snapshot shapes, advisory solution plans, timing/charge pacing limitations, and fail-closed wire ordering.
+The tests cover both current React hook indexes, read-only active-crisis extraction, all nine crisis snapshot shapes, advisory solution plans, timing/charge pacing limitations, fail-closed wire ordering, and a complete current-manifest-to-adapter resource revalidation. Every proposed crisis action requires a fresh state read before the next action.
 
 Still required before any automated crisis response:
 - capture a live session with an active crisis to verify the runtime hook snapshot against a real React tree;
