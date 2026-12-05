@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure, extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -141,4 +141,36 @@ test("numeric-only source changes preserve recognized formula structure but stil
   const structureReport = inspectKnownSourceStructure(changed);
   assert.equal(structureReport.status, "structure_matches", JSON.stringify(structureReport.failedProbeIds));
   assert.equal(structureReport.valid, true);
+});
+
+
+test("Vite dependency extraction returns only safe same-origin asset module paths", async () => {
+  const source = `const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PlayerCompaniesPanel-NEW.js","assets/FinancialSummaryModal-NEW.js","../outside.js","https://evil.example/a.js"])))=>i.map(i=>d[i]);import{a as e}from"./jsx-runtime-NEW.js";`;
+  assert.deepEqual(extractViteDependencyPaths(source), [
+    "/assets/FinancialSummaryModal-NEW.js",
+    "/assets/PlayerCompaniesPanel-NEW.js",
+    "/assets/jsx-runtime-NEW.js"
+  ]);
+});
+
+test("current Vite income parser extracts only independently matched income sections", () => {
+  const source = [
+    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}"
+  ].join(";");
+  const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
+  assert.equal(parsed.valid, false);
+  assert.equal(parsed.partialValid, true);
+  assert.deepEqual(parsed.sectionsValid, { globalIncome: true, passive: true });
+  assert.deepEqual(parsed.parameters.globalIncome, {
+    blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
+    quizBoost: 1.18, vipBoost: 1.28, callBoost: 1.18, wheelBoost: 1.24,
+    temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
+  });
+  assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
+  assert.ok(parsed.missing.includes("taxModel"));
+  const inspection = inspectKnownSourceDrift(source, "/assets/index-current.js");
+  assert.equal(inspection.profile, "vite-current-income-v2");
+  assert.equal(inspection.status, "known_income_signatures_match");
+  assert.equal(inspection.changedRegions.length, 0);
 });
