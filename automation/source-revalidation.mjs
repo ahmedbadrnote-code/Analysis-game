@@ -5,7 +5,8 @@
 export function buildSourceRevalidationReport({
   baselineResources,
   observedResources,
-  adapters
+  adapters,
+  currentBuild = false
 } = {}) {
   const baseline = baselineResources && typeof baselineResources === "object" ? baselineResources : {};
   const observed = Array.isArray(observedResources) ? observedResources : [];
@@ -38,15 +39,19 @@ export function buildSourceRevalidationReport({
   const changedPaths = new Set(resources.filter(item => item.status === "changed").map(item => item.path));
   const unavailablePaths = new Set(resources.filter(item => item.status === "unavailable").map(item => item.path));
   const addedPaths = new Set(added.map(item => item.path));
-  const requiredPaths = new Set(adapterList.flatMap(adapter =>
-    Array.isArray(adapter?.requiredResources) ? adapter.requiredResources : []
-  ));
+  const resourceMapping = adapter => currentBuild
+    ? (Array.isArray(adapter?.currentBuildRequiredResources) ? adapter.currentBuildRequiredResources : null)
+    : (Array.isArray(adapter?.requiredResources) ? adapter.requiredResources : []);
+  const missingCurrentBuildMappings = currentBuild
+    ? adapterList.filter(adapter => resourceMapping(adapter) === null).map(adapter => adapter.id)
+    : [];
+  const requiredPaths = new Set(adapterList.flatMap(adapter => resourceMapping(adapter) || []));
   const requiredNotObserved = [...requiredPaths].filter(path => !observedByPath.has(path));
   const globalReviewRequired = changedPaths.size > 0 || unavailablePaths.size > 0 ||
-    addedPaths.size > 0 || requiredNotObserved.length > 0;
+    addedPaths.size > 0 || requiredNotObserved.length > 0 || missingCurrentBuildMappings.length > 0;
 
   const adapterImpacts = adapterList.map(adapter => {
-    const required = Array.isArray(adapter?.requiredResources) ? adapter.requiredResources : [];
+    const required = resourceMapping(adapter) || [];
     const related = Array.isArray(adapter?.relatedUiResources) ? adapter.relatedUiResources : [];
     const changedRequired = required.filter(path => changedPaths.has(path));
     const unavailableRequired = required.filter(path => unavailablePaths.has(path));
@@ -54,7 +59,9 @@ export function buildSourceRevalidationReport({
     const changedRelated = related.filter(path => changedPaths.has(path) || unavailablePaths.has(path));
     const addedUnknown = added.length > 0;
     let status = "no_observed_required_resource_change";
-    if (changedRequired.length || unavailableRequired.length || unobservedRequired.length) {
+    if (currentBuild && resourceMapping(adapter) === null) {
+      status = "current_build_resource_mapping_missing";
+    } else if (changedRequired.length || unavailableRequired.length || unobservedRequired.length) {
       status = "required_resource_needs_revalidation";
     } else if (changedRelated.length) {
       status = "related_ui_evidence_changed";
@@ -82,12 +89,14 @@ export function buildSourceRevalidationReport({
       unavailable: count("unavailable"),
       notObserved: count("not_observed"),
       addedUnknown: added.length,
-      requiredNotObserved: requiredNotObserved.length
+      requiredNotObserved: requiredNotObserved.length,
+      missingCurrentBuildMappings: missingCurrentBuildMappings.length
     },
+    missingCurrentBuildMappings,
     resources,
     addedUnknownResources: added,
     adapterImpacts,
-    note: "Not-observed lazy chunks are not treated as missing. This report classifies evidence only; it does not approve changed source or enable any adapter."
+    note: "Not-observed lazy chunks are not treated as missing. Current-build adapters must have explicit currentBuildRequiredResources mappings; legacy requiredResources are never silently reused for a different build. This report classifies evidence only; it does not approve changed source or enable any adapter."
   };
 }
 
