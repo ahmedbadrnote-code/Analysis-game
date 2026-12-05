@@ -61,7 +61,7 @@ const EXECUTIVE_EFFECTS = Object.freeze({
 const DECISION_REVENUE_BONUS = Object.freeze({
   rd_sprint: 24, viral_marketing: 38, expansion_deal: 30
 });
-const MAX_NET_PROFIT_PER_SEC = 25_000_000;
+const MAX_NET_PROFIT_PER_SEC = 1_500_000;
 
 function finiteNonNegative(value) {
   if (value === null || value === undefined || typeof value === "boolean" ||
