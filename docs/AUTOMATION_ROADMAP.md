@@ -207,3 +207,15 @@ This is the current active milestone. It is not the deferred game-change adaptat
 Current implementation substeps: **3/3 code changes complete; CI verified (194/194 tests, source syntax, browser bundle, bundled syntax and artifact upload; final hardened run [#47478187690](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690)).** The next operational gate is a live-session capture. No live-session values are available to the bot until the user runs it in the game page and shares the calibration TXT.
 
 The export does not include balance, net worth, gems, holdings, company names, player/account identifiers, local save contents, cookies, tokens or credentials. It remains read-only and cannot execute gameplay actions.
+
+
+## Observer-backed company founding integration — 2026-12-05
+
+- [x] Connect the existing repeat-sector company founding ranker to a fresh observer snapshot through a read-only adapter.
+- [x] Fail closed unless source compatibility, local-save structure, owned-company count and balance are verified.
+- [x] Require explicit Tycoon VIP status and cash reserve rather than guessing either value.
+- [x] Expose `planFounding({ hasTycoonVip, reserve, plannedCompanyCount? })` in the browser API; it refreshes the snapshot and returns a recommendation only.
+- [x] Test the normal three-company cap, all required data gates and missing context.
+- CI [#47478853525](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478853525) passed **198/198 tests** plus source syntax, browser bundling, bundled syntax and artifact upload.
+
+Implementation substeps: **5/5 complete; 0 remaining** for this adapter integration. Live runtime verification and the required explicit VIP/reserve inputs are separate validation inputs, not counted as code tasks. No company is created or replaced. The deferred game-change adaptation phase remains untouched.
