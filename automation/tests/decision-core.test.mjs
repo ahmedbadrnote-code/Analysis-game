@@ -5,7 +5,8 @@ import { selectNextAction, canRetryAfterAmbiguousResult } from "../decision-core
 const trustedContext = {
   busy: false, pageVisible: true, online: true,
   persistenceReady: true, stateVerified: true,
-  identityVerified: true, activeModal: false
+  identityVerified: true, activeModal: false,
+  balance: 100, reserve: 0, now: 1000
 };
 
 const safeAction = {
@@ -35,6 +36,31 @@ test("scheduler serializes and blocks when busy, hidden, offline or modal is act
     { activeModal: true }
   ]) {
     assert.equal(selectNextAction([safeAction], { ...trustedContext, ...context }).action, null);
+  }
+});
+
+test("online scheduler requires explicit finite balance and reserve", () => {
+  for (const patch of [
+    { balance: undefined },
+    { reserve: undefined },
+    { balance: "unknown" },
+    { reserve: 101 }
+  ]) {
+    const result = selectNextAction([safeAction], { ...trustedContext, ...patch });
+    assert.equal(result.action, null);
+    assert.ok(result.blocked.includes("balance_or_reserve_unverified"));
+  }
+});
+
+test("online scheduler rejects candidates with missing or invalid spend and return", () => {
+  for (const patch of [
+    { spendAmount: undefined },
+    { spendAmount: -1 },
+    { expectedNetValue: undefined },
+    { expectedNetValue: "unknown" }
+  ]) {
+    const result = selectNextAction([{ ...safeAction, ...patch }], trustedContext);
+    assert.equal(result.action, null);
   }
 });
 
@@ -95,7 +121,8 @@ test("scheduler fails closed when any runtime safety signal is missing", () => {
   assert.equal(result.action, null);
   assert.deepEqual(result.blocked, [
     "busy", "page_hidden", "offline", "persistence_unverified",
-    "game_state_unverified", "account_identity_unverified", "modal_active"
+    "game_state_unverified", "account_identity_unverified", "modal_active",
+    "balance_or_reserve_unverified"
   ]);
 });
 
