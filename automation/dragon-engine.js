@@ -239,6 +239,9 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <b>EGP Empire — Automation</b><span style="font-size:10px;color:#94a3b8">${VERSION}</span>
       </div>
+      <div style="background:#7f1d1d;color:#fee2e2;border-radius:8px;padding:8px;margin:8px 0;font-weight:600">
+        تنبيه: هذا ملف قديم لا يحتوي على زر «تقرير معايرة الدخل». استخدم ملف dragon-engine.js المستخرج من أحدث GitHub Actions artifact، وليس هذا الملف الموجود داخل مجلد automation بالمستودع.
+      </div>
       <div data-status style="color:#86efac;margin:6px 0">جاهز</div>
       <div data-metrics style="display:grid;gap:3px"></div>
       <hr style="border-color:#334155;margin:8px 0">
