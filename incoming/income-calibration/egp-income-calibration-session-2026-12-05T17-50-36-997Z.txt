@@ -1,0 +1,95 @@
+EGP EMPIRE AUTOMATION — INCOME CALIBRATION
+Generated: 2026-12-05T17:53:56.597Z
+
+{
+  "reportType": "income-calibration",
+  "schemaVersion": 2,
+  "capturedAt": 1796493236500,
+  "localSaveStructurallyValid": true,
+  "sourceCompatibility": "verified",
+  "sourceStatus": "baseline_verified",
+  "savedPassivePerSec": null,
+  "basePassive": {
+    "valid": true,
+    "reason": null,
+    "projectIncomePerSec": 0,
+    "synergyMultiplier": 1.15,
+    "projectIncomeAfterSynergyPerSec": 0,
+    "companyStockDividendsPerSec": 48.464215122562024,
+    "externalCompanyDividendsPerSec": 9961,
+    "basePassivePerSec": 10009.464215122562
+  },
+  "globalIncome": {
+    "valid": true,
+    "complete": true,
+    "reason": null,
+    "knownLocalFactor": 1.08,
+    "fullFactor": 1.08,
+    "components": {
+      "cashbackFactor": 1.08,
+      "whalePassFactor": 1,
+      "temporaryFactor": 1,
+      "penaltyFactor": 1,
+      "vipFactor": 1,
+      "clanFactor": 1
+    }
+  },
+  "externalRuntime": {
+    "valid": true,
+    "companyDividendPerSec": 9961,
+    "clanIncomePct": 0,
+    "activeFlashValid": true,
+    "activeFlash": true,
+    "flashPassiveMultiplier": 1.05
+  },
+  "effectiveIncome": {
+    "valid": true,
+    "reason": null,
+    "prePolicyPassivePerSec": 11350.732419948987,
+    "boostedPassivePerSec": 12258.791013544906,
+    "autoClickerGrossPerSec": 101940.33465,
+    "grossPassivePerSec": 114199.12566354491,
+    "operatingCostPerSec": 931.6681170294129,
+    "effectivePassivePerSec": 113267.45754651549,
+    "idleCashTaxPerSec": 0,
+    "loanDragPerSec": 0,
+    "estimatedCashNetPerSec": 113267.45754651549,
+    "globalIncomeMultiplier": 1.08,
+    "luxuryPassiveFactor": 1,
+    "policyPassiveMultiplier": 1,
+    "starterPassiveMultiplier": 1,
+    "vaultMultiplier": 1,
+    "activeInvestorBonusPct": 8
+  },
+  "visibleIncomeLines": [],
+  "visibleIncomeComparisons": {
+    "savedPassivePerSec": {
+      "available": false,
+      "modelValue": null,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    },
+    "basePassivePerSec": {
+      "available": false,
+      "modelValue": 10009.464215122562,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    },
+    "effectivePassivePerSec": {
+      "available": false,
+      "modelValue": 113267.45754651549,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    }
+  },
+  "privacy": "No balance, net worth, holdings, company names, player/account identifiers, local save, cookies, tokens or credentials are included."
+}
+
+Use: compare saved passive income, reconstructed model components and matching visible game labels.
+This report is advisory evidence only; it does not prove server persistence or authorize actions.
