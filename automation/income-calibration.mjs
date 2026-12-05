@@ -44,7 +44,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       // React renders the two financial-header spans as adjacent flex children.
       // innerText may concatenate them into one line (for example +12K/ث-1K/ث),
       // so extract each signed per-second token independently before label parsing.
-      const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)\s*\/(?:ث|sec|s)/gi)];
+      const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)(?:\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE))?\s*\/(?:ث|sec|s)/gi)];
       if (compactRates.length) {
         return compactRates.slice(0, 5).map(match => {
           const category = match[1] === "-" ? "operating_cost" : "saved_passive";
