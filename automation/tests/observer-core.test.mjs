@@ -336,7 +336,7 @@ test("base passive income snapshot follows project synergy, stock dividends and 
   assert.equal(result.valid, true);
   assert.equal(result.projectIncomePerSec, 25);
   assert.equal(result.synergyMultiplier, 1.1);
-  assert.equal(result.projectIncomeAfterSynergyPerSec, 27.5);
+  assert.ok(Math.abs(result.projectIncomeAfterSynergyPerSec - 27.5) < 1e-9);
   assert.equal(result.companyStockDividendsPerSec, 12);
   assert.equal(result.externalCompanyDividendsPerSec, 7);
   assert.equal(result.basePassivePerSec, 46.5);
