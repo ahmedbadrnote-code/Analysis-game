@@ -79,6 +79,10 @@ export function selectNextAction(candidates, context = {}) {
     .filter(candidate => candidate.preconditionsMet === true)
     .filter(candidate => (Number(candidate.cooldownUntil) || 0) <= now)
     .filter(candidate => (RISK[candidate.risk || "high"] ?? RISK.high) <= maxRisk)
+    .filter(candidate => typeof candidate.requiresInternet === "boolean" &&
+      typeof candidate.requiresAuth === "boolean" &&
+      typeof candidate.requiresServerConfirm === "boolean")
+    .filter(candidate => !candidate.requiresInternet || context.online === true)
     .filter(candidate => !candidate.requiresAuth || context.authenticated === true)
     .filter(candidate => !candidate.requiresServerConfirm || context.serverConfirmationAvailable === true)
     .map(candidate => ({
