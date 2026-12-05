@@ -112,6 +112,24 @@ export function calculateStarterBoost(startedAtMs, nowMs) {
  * Operating overhead is calculated by the game from the pre-policy passive base;
  * idle-cash tax and loan interest are reported separately, not hidden in this result.
  */
+export function calculatePassiveWealthMultiplier(netWorth, parameters) {
+  const worth = Number(netWorth);
+  if (netWorth === null || netWorth === undefined || !Number.isFinite(worth) || worth < 0 ||
+      !parameters || typeof parameters !== "object") return null;
+  const { threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope } = parameters;
+  const values = [threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope].map(Number);
+  if (!values.every(Number.isFinite) || threshold1 <= 0 || threshold2 <= threshold1 ||
+      firstFloor < 0 || firstFloor > 1 || firstSlope < 0 ||
+      secondFloor < 0 || secondFloor > 1 || secondBase < 0 || secondSlope < 0) return null;
+  if (worth <= threshold1) return 1;
+  if (worth <= threshold2) {
+    const log = Math.log10(worth / threshold1);
+    return Math.max(firstFloor, 1 / (1 + log * firstSlope));
+  }
+  const log = Math.log10(worth / threshold2);
+  return Math.max(secondFloor, secondBase / (1 + log * secondSlope));
+}
+
 export function calculateEffectivePassiveIncome({
   basePassivePerSec,
   globalIncomeMultiplier = 1,
@@ -125,7 +143,9 @@ export function calculateEffectivePassiveIncome({
   operatingCostPerSec = 0,
   idleCashTaxPerSec = 0,
   loanDragPerSec = 0,
-  bankFrozen = false
+  bankFrozen = false,
+  globalPassiveMultiplierCap = Number.POSITIVE_INFINITY,
+  passiveWealthMultiplier = 1
 } = {}) {
   const required = Number(basePassivePerSec);
   if (basePassivePerSec === null || basePassivePerSec === undefined ||
@@ -135,7 +155,8 @@ export function calculateEffectivePassiveIncome({
   }
   const factors = {
     globalIncomeMultiplier, whalePassPassiveMultiplier, luxuryPassiveFactor,
-    policyPassiveMultiplier, starterPassiveMultiplier, vaultBoostMultiplier
+    policyPassiveMultiplier, starterPassiveMultiplier, vaultBoostMultiplier,
+    passiveWealthMultiplier
   };
   for (const [name, raw] of Object.entries(factors)) {
     if (raw === null || raw === undefined || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
@@ -152,6 +173,9 @@ export function calculateEffectivePassiveIncome({
     Number(globalIncomeMultiplier) *
     Number(whalePassPassiveMultiplier) *
     Number(luxuryPassiveFactor);
+  const cap = Number(globalPassiveMultiplierCap);
+  if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap === undefined ||
+      Number.isNaN(cap) || cap <= 0) return { valid: false, reason: "invalid_globalPassiveMultiplierCap" };
   if (activeInvestorBonusPct === null || activeInvestorBonusPct === undefined ||
       (typeof activeInvestorBonusPct === "string" && activeInvestorBonusPct.trim() === "") ||
       !Number.isFinite(Number(activeInvestorBonusPct))) {
@@ -161,12 +185,13 @@ export function calculateEffectivePassiveIncome({
   if (!Number.isFinite(investorMultiplier) || investorMultiplier < 0) {
     return { valid: false, reason: "invalid_activeInvestorBonusPct" };
   }
+  const rawPassiveMultiplier = Number(globalIncomeMultiplier) *
+    Number(whalePassPassiveMultiplier) * Number(luxuryPassiveFactor) *
+    Number(policyPassiveMultiplier) * investorMultiplier *
+    Number(starterPassiveMultiplier) * Number(vaultBoostMultiplier);
+  const cappedPassiveMultiplier = Math.min(cap, rawPassiveMultiplier);
   const boostedPassivePerSec = bankFrozen ? 0 :
-    prePolicyPassivePerSec *
-    Number(policyPassiveMultiplier) *
-    investorMultiplier *
-    Number(starterPassiveMultiplier) *
-    Number(vaultBoostMultiplier);
+    required * cappedPassiveMultiplier * Number(passiveWealthMultiplier);
   const autoClick = bankFrozen ? 0 : Number(autoClickerGrossPerSec);
   const grossPassivePerSec = boostedPassivePerSec + autoClick;
   const operatingCost = bankFrozen ? 0 : Number(operatingCostPerSec);
@@ -178,6 +203,10 @@ export function calculateEffectivePassiveIncome({
   return {
     valid: Number.isFinite(grossPassivePerSec) && Number.isFinite(effectivePassivePerSec),
     prePolicyPassivePerSec,
+    rawPassiveMultiplier,
+    cappedPassiveMultiplier,
+    globalPassiveMultiplierCap: cap,
+    passiveWealthMultiplier: Number(passiveWealthMultiplier),
     boostedPassivePerSec,
     autoClickerGrossPerSec: autoClick,
     grossPassivePerSec,
