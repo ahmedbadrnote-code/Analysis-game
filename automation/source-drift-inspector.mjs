@@ -233,16 +233,22 @@ function inspectCurrentBuildIncome(sourceText, sourcePath) {
   const passiveRegion = sourceText.slice(passiveStart, passiveStart + 900);
   const checks = [
     ["global_income_multiplier", globalRegion, [
-      "Math.min(20,Math.max(0,T.clanIncomePct))/100", "Math.min(1.65,t*n*r*i)",
-      "t=lt?1.18:1", "n=ut?1.28:1", "r=dt?1.18:1", "i=ft?1.24:1", "o=ot?.55:1"
+      "Math.min(1.65,t*n*r*i)", "t=lt?1.18:1", "n=ut?1.28:1",
+      "r=dt?1.18:1", "i=ft?1.24:1", "o=ot?.55:1",
+      "e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)"
     ]],
     ["passive_income_base", passiveRegion, [
       "t.projectsOwned.special_passive_synergy??0)*.05",
-      "e.ownedShares*e.dividendPerSharePerSec"
+      "e.ownedShares*e.dividendPerSharePerSec", "let i=pp(r)"
     ]]
   ];
   const probes = checks.map(([id, region, required]) => {
     const missingPatterns = required.filter(pattern => !region.includes(pattern));
+    if (id === "global_income_multiplier" &&
+        !region.includes("Math.min(20,Math.max(0,w.clanIncomePct))/100") &&
+        !region.includes("Math.min(20,Math.max(0,T.clanIncomePct))/100")) {
+      missingPatterns.push("clan_income_identifier_missing");
+    }
     if (id === "passive_income_base" &&
         !region.includes("Math.max(0,w.companyDividendPerSec)") &&
         !region.includes("Math.max(0,T.companyDividendPerSec)")) {
@@ -255,7 +261,7 @@ function inspectCurrentBuildIncome(sourceText, sourcePath) {
   const changedRegions = probes.filter(item => item.status !== "known_signature_matches");
   return {
     sourcePath, status: changedRegions.length ? "formula_or_state_drift_detected" : "known_income_signatures_match",
-    compatibility: "needs_revalidation", profile: "vite-current-income-v2",
+    compatibility: "needs_revalidation", profile: "vite-current-income-v4",
     coverage: "2_income_regions_only", probes, changedRegions,
     note: "Only global multiplier and passive-base expressions were inspected. Other adapters and lazy-resource logic remain unverified."
   };
@@ -305,7 +311,9 @@ export function getSourceDriftProbeIds() {
 export function extractSourceEconomicParameters(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
   if (typeof sourceText === "string" &&
       sourceText.includes("wt=(0,z.useMemo)(()=>") &&
-      sourceText.includes("Mt=(0,z.useMemo)(()=>")) {
+      sourceText.includes("Mt=(0,z.useMemo)(()=>") &&
+      sourceText.includes("w.clanIncomePct") &&
+      sourceText.includes("w.companyDividendPerSec")) {
     const globalStart = sourceText.indexOf("wt=(0,z.useMemo)(()=>");
     const passiveStart = sourceText.indexOf("Mt=(0,z.useMemo)(()=>");
     const globalRegion = sourceText.slice(globalStart, globalStart + 900);
