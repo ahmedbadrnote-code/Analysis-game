@@ -321,6 +321,46 @@ test("financial policy observer exposes source multipliers and preserves unknown
   assert.equal(buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "balanced", policyCooldownUntilMs: "bad" }, 10000).cooldownActive, null);
 });
 
+test("React runtime reader extracts one exact external income state and rejects ambiguity or malformed values", async () => {
+  const { readReactExternalIncomeState } = await import("../observer-core.mjs");
+  const makeFiber = state => ({ memoizedState: { memoizedState: state, next: null }, child: null, sibling: null });
+  const state = { vipItems: ["vip_black_card", "vip_starter_crown"], clanIncomePct: 12,
+    companyDividendPerSec: 0, companyPortfolioValue: 0 };
+  const root = { __reactContainer$test: makeFiber(state) };
+  const result = readReactExternalIncomeState(root, 12345);
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.vipItems, ["vip_black_card", "vip_starter_crown"]);
+  assert.equal(result.clanIncomePct, 12);
+  assert.equal(result.capturedAtMs, 12345);
+  assert.equal(readReactExternalIncomeState({}, 12345).valid, false);
+  const malformed = { __reactContainer$test: makeFiber({ ...state, clanIncomePct: "12" }) };
+  assert.equal(readReactExternalIncomeState(malformed, 12345).valid, false);
+  const unknownVip = { __reactContainer$test: makeFiber({ ...state, vipItems: ["vip_unknown"] }) };
+  assert.equal(readReactExternalIncomeState(unknownVip, 12345).valid, false);
+  const duplicate = { __reactContainer$test: { ...makeFiber(state), child: makeFiber({ ...state }) } };
+  assert.equal(readReactExternalIncomeState(duplicate, 12345).reason, "ambiguous_external_state");
+});
+
+test("global-income preview completes only with a valid observed external runtime state", async () => {
+  const { buildGlobalIncomeFactorPreview, buildCardCashbackSnapshot, buildTimedGameEffects } = await import("../observer-core.mjs");
+  const save = { hasStarted: true, totalEarned: 750000, whalePassExpiresAtMs: 20000,
+    penaltyUntil: 0, quizBoostUntil: 20000, vipBoostUntil: 0, callBoostUntil: 20000, wheelBoostUntil: 0 };
+  const now = 10000;
+  const card = buildCardCashbackSnapshot(save, now);
+  const timers = buildTimedGameEffects(save, now);
+  const local = buildGlobalIncomeFactorPreview(save, card, timers, now);
+  const external = { valid: true, vipItems: ["vip_black_card", "vip_starter_crown"],
+    clanIncomePct: 12, source: "react_fiber.game_external_boost_state" };
+  const complete = buildGlobalIncomeFactorPreview(save, card, timers, now, external);
+  assert.equal(local.complete, false);
+  assert.equal(complete.complete, true);
+  assert.equal(complete.components.vipFactor, 1.45);
+  assert.equal(complete.components.clanFactor, 1.12);
+  assert.equal(complete.fullFactor, complete.knownLocalFactor * 1.45 * 1.12);
+  assert.deepEqual(complete.missingExternalInputs, []);
+  assert.equal(buildGlobalIncomeFactorPreview(save, card, timers, now, { ...external, clanIncomePct: null }).complete, false);
+});
+
 test("global-income preview reports only known local factors and never assumes external VIP or clan inputs", async () => {
   const { buildGlobalIncomeFactorPreview, buildCardCashbackSnapshot, buildTimedGameEffects } = await import("../observer-core.mjs");
   const save = {
