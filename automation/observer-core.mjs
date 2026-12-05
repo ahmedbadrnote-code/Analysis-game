@@ -213,11 +213,11 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
   if (stack.length) return invalid("react_tree_scan_limit");
   if (matches.length !== 1) return invalid(matches.length ? "ambiguous_external_state" : "external_state_not_found");
   const { state, hookValues, hookCount } = matches[0];
-  const clanTaxDiscountPct = state.clanTaxDiscountPct;
+  const clanTaxDiscountPct = toFiniteNumber(state.clanTaxDiscountPct ?? 0);
   if (!Array.isArray(state.vipItems) || state.vipItems.length > 10 ||
       !state.vipItems.every(item => typeof item === "string" && allowedVipItems.has(item)) ||
       !Number.isFinite(state.clanIncomePct) || state.clanIncomePct < 0 ||
-      !Number.isFinite(state.clanTaxDiscountPct) || clanTaxDiscountPct < 0 ||
+      clanTaxDiscountPct === null || clanTaxDiscountPct < 0 ||
       !Number.isFinite(state.companyDividendPerSec) || state.companyDividendPerSec < 0 ||
       !Number.isFinite(state.companyPortfolioValue) || state.companyPortfolioValue < 0) {
     return invalid("external_state_malformed");
