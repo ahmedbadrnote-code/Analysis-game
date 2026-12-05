@@ -179,3 +179,26 @@ test("newly discovered known lazy chunks do not look like a source change", asyn
   assert.deepEqual(second.changedResourceKeys, []);
   diagnostics.stopSession();
 });
+
+test("source adapter registry requires every declared resource and a verified unchanged baseline", async () => {
+  const { buildSourceAdapterCompatibility, SOURCE_ADAPTER_MAP } = await import("../source-adapter-map.mjs");
+  const main = "/assets/index-BklVzDTD.js";
+  const verified = buildSourceAdapterCompatibility({
+    compatibility: "verified", baselineVerified: true, changeDetectedThisSession: false,
+    verifiedScriptPaths: [main]
+  });
+  assert.equal(verified.status, "verified");
+  assert.equal(verified.verifiedCount, SOURCE_ADAPTER_MAP.length);
+  const changed = buildSourceAdapterCompatibility({
+    compatibility: "needs_revalidation", baselineVerified: false, changeDetectedThisSession: true,
+    verifiedScriptPaths: [main]
+  });
+  assert.equal(changed.verifiedCount, 0);
+  assert.equal(changed.status, "needs_revalidation");
+  const missing = buildSourceAdapterCompatibility({
+    compatibility: "verified", baselineVerified: true, changeDetectedThisSession: false,
+    verifiedScriptPaths: []
+  });
+  assert.equal(missing.verifiedCount, 0);
+  assert.ok(missing.adapters.every(adapter => adapter.missingResources.includes(main)));
+});
