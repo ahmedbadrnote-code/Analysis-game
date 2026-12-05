@@ -230,3 +230,23 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
   assert.ok(parsed.missing.includes("starterBoost"));
 });
+
+
+test("December 5 captured main-bundle fragments pass every current economy section parser", async () => {
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const parsed = extractSourceEconomicParameters(source, "/assets/index-DJJ2hNZz.js");
+  assert.equal(parsed.valid, false);
+  assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.parserVersion, 3);
+  assert.ok(Object.values(parsed.sectionsValid).every(Boolean), JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.parameters.cashbackTiers.length, 10);
+  assert.equal(parsed.parameters.taxBrackets.length, 10);
+  assert.equal(parsed.parameters.financialPolicies.length, 3);
+  assert.equal(parsed.parameters.projectCatalogue.length, 25);
+  assert.equal(parsed.parameters.royalCatalogue.length, 3);
+  assert.equal(parsed.parameters.globalIncome.temporaryBoostCap, 1.65);
+  assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
+  assert.equal(parsed.parameters.luxuryCaps.passivePct, 65);
+  assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
+  assert.ok(parsed.missing.includes("starterBoost"));
+});
