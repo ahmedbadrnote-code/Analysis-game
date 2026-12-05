@@ -27,6 +27,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     if (/ضريبة التشغيل|مصاريف التشغيل|operating cost|operating overhead/.test(value)) return "operating_cost";
     if (/ضريبة الكاش العاطل|idle.cash tax/.test(value)) return "idle_cash_tax";
     if (/الدخل السلبي|passive income|passive per second/.test(value)) return "passive_income";
+    if (/\bincome\b|\bearnings?\b|الدخل/.test(value)) return "income";
     return null;
   };
 
@@ -40,7 +41,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       if (!category) return null;
       // Keep only currency/per-second measurements. Never export the raw page line,
       // player names, balances, IDs, or unrelated numbers.
-      const values = [...line.matchAll(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
+      const values = [...line.matchAll(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?\s*[KMBT]?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
         .map(match => match[0].trim());
       return values.length ? "visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ") : null;
     })
@@ -51,9 +52,10 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     const line = visibleIncomeLines.find(value => value.startsWith(prefix));
     if (!line) return null;
     const first = line.slice(prefix.length).split(" | ")[0];
-    const match = first.match(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+    const match = first.match(/([-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:\s*([KMBT]))?/i);
     if (!match) return null;
-    const value = Number(match[0].replace(/,/g, ""));
+    const scale = ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12 })[String(match[2] || "").toUpperCase()] || 1;
+    const value = Number(match[1].replace(/,/g, "")) * scale;
     return Number.isFinite(value) ? value : null;
   };
   const compareVisible = (category, modelValue) => {
@@ -110,6 +112,8 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       valid: effective.valid === true,
       reason: typeof effective.reason === "string" ? effective.reason : null,
       ...pick(effective, ["prePolicyPassivePerSec", "boostedPassivePerSec", "autoClickerGrossPerSec",
+        "autoClickerLevel", "autoClickerClickMultiplier", "autoClickerMultiplierCap",
+        "flashClickMultiplier", "globalPassiveMultiplierCap", "passiveWealthMultiplier",
         "grossPassivePerSec", "operatingCostPerSec", "effectivePassivePerSec",
         "idleCashTaxPerSec", "loanDragPerSec", "estimatedCashNetPerSec",
         "globalIncomeMultiplier", "luxuryPassiveFactor", "policyPassiveMultiplier",
