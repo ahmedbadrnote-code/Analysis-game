@@ -71,10 +71,14 @@ export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now(), sourc
  */
 export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const now = toFiniteNumber(capturedAtMs);
-  const sourceValid = sourceParameters === undefined || sourceParameters?.valid === true;
+  const sourceValues = sourceParameters === undefined ? null :
+    sourceParameters?.valid === true ? sourceParameters.parameters : null;
+  const dynamicPolicies = sourceValues?.financialPolicies
+    ? Object.fromEntries(sourceValues.financialPolicies.map(item => [item.id, item])) : null;
+  const sourceValid = sourceParameters === undefined || !!dynamicPolicies;
   const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
   const policyId = typeof save?.financialPolicy === "string" ? save.financialPolicy : null;
-  const policy = policyId ? FINANCIAL_POLICIES[policyId] : null;
+  const policy = policyId ? (dynamicPolicies || FINANCIAL_POLICIES)[policyId] : null;
   const cooldown = save?.policyCooldownUntilMs;
   const cooldownAt = cooldown === null || cooldown === undefined || cooldown === "" ? null : toFiniteNumber(cooldown);
   const cooldownValid = cooldownAt !== null && cooldownAt >= 0 && now !== null && now >= 0;
