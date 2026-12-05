@@ -19,7 +19,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest verified bundle after the entrypoint warning: [Actions run #475](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090). This run passed 200/200 tests, source syntax, bundle creation, bundled syntax and artifact upload.
+Latest verified bundle: [Actions run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114). This run passed 212/212 tests, source syntax, browser bundle validation and artifact upload.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
@@ -37,6 +37,17 @@ The current bundle exposes:
 - `window.__EGP_AUTOMATION_V1__.social` — pure, advisory calculators (`estimateStealOutcome`, `evaluateCashGift`, `summarizeIncomingSocialCash`); no social transaction is executed.
 - `window.__EGP_AUTOMATION_V1__.growthRanking` — strict normalized candidate ranking (`rankGrowthCandidates`); requires expected net EGP/hour and confidence, and is not an executor.
 - `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete.
+
+
+## Current-build source verification — Analysis 024
+
+- The current game-source manifest pins 24 JavaScript resources: the main bundle, all 22 Vite-declared lazy chunks, and Workbox.
+- All 24 hashes must match before current-build source parameters are trusted.
+- The current parser covers the mapped income, passive, starter boost, cashback, tax, policy, project, royal and luxury sections.
+- The effective passive model includes the 5.5 multiplier cap and the net-worth penalty function. It fails closed if either formula section is missing.
+- The adapter map can verify 8/11 adapters once the live page matches the exact manifest. External runtime state, company cashflow ranking and crisis solver remain blocked.
+- The live game has not yet been checked with this latest artifact; a fresh diagnostic TXT is still required.
+- No gameplay action is enabled. Loans remain excluded.
 
 ## Runtime limitation
 
