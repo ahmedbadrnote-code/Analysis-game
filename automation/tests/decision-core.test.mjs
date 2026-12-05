@@ -119,3 +119,72 @@ test("local-only mode fails closed without a valid local save and rejects online
   assert.equal(result.action, null);
   assert.deepEqual(result.blocked, ["local_save_unverified"]);
 });
+
+test("local-only planning requires an explicit verified balance and reserve", () => {
+  const local = {
+    id: "local_project_upgrade", localOnly: true,
+    requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
+    priority: 50, expectedNetValue: 500, spendAmount: 0, risk: "low",
+    verified: true, preconditionsMet: true
+  };
+  const base = {
+    localOnlyMode: true, localSaveVerified: true,
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false,
+    balance: 100, reserve: 20, now: 1000
+  };
+  for (const patch of [
+    { balance: undefined },
+    { reserve: undefined },
+    { balance: "unknown" },
+    { reserve: 101 }
+  ]) {
+    const result = selectNextAction([local], { ...base, ...patch });
+    assert.equal(result.action, null);
+    assert.ok(result.blocked.includes("balance_or_reserve_unverified"));
+  }
+});
+
+test("local-only planning rejects candidates with missing or invalid cost and return", () => {
+  const base = {
+    id: "local_project_upgrade", localOnly: true,
+    requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
+    priority: 50, expectedNetValue: 500, spendAmount: 10, risk: "low",
+    verified: true, preconditionsMet: true
+  };
+  const context = {
+    localOnlyMode: true, localSaveVerified: true,
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false,
+    balance: 100, reserve: 20, now: 1000
+  };
+  for (const patch of [
+    { spendAmount: undefined },
+    { spendAmount: -1 },
+    { expectedNetValue: undefined },
+    { expectedNetValue: "unknown" }
+  ]) {
+    const result = selectNextAction([{ ...base, ...patch }], context);
+    assert.equal(result.action, null);
+  }
+});
+
+test("local-only planning requires explicit false declarations for online dependencies", () => {
+  const local = {
+    id: "local_project_upgrade", localOnly: true,
+    requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
+    priority: 50, expectedNetValue: 500, spendAmount: 10, risk: "low",
+    verified: true, preconditionsMet: true
+  };
+  const context = {
+    localOnlyMode: true, localSaveVerified: true,
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false,
+    balance: 100, reserve: 20, now: 1000
+  };
+  for (const patch of [
+    { requiresInternet: undefined },
+    { requiresAuth: true },
+    { requiresServerConfirm: undefined }
+  ]) {
+    assert.equal(selectNextAction([{ ...local, ...patch }], context).action, null);
+  }
+});
+
