@@ -724,7 +724,7 @@ All source-dependent gameplay actions remain disabled pending lazy-chunk recover
 
 ## Analysis 018 — Lazy company and financial source
 
-The 2026-12-05 05:05 lazy export contains 22/22 files with no download failures. It confirms the player-company row schema, companyEnhancements map normalization, operating-profit formula and 1.5m/sec net-profit cap. The existing company helper currently uses a 25m/sec cap, and the observer omits several company fields plus the enhancements map. These are tracked as concrete implementation tasks; no gameplay execution is enabled. See analyses/018-lazy-company-financial-tax-source.md.
+The 2026-12-05 05:05 lazy export contains 22/22 files with no download failures. It confirms the player-company row schema, companyEnhancements map normalization, operating-profit formula and 1.5m/sec net-profit cap. The existing company helper currently uses a 25m/sec cap, and the observer omits several company row fields; the enhancements map is already present in the snapshot. These are tracked as concrete implementation tasks; no gameplay execution is enabled. See analyses/018-lazy-company-financial-tax-source.md.
 
 
 ## Analysis 046 — Complete lazy-source capture and company schema (2026-12-05)
