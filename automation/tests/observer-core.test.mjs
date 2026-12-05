@@ -372,6 +372,12 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(result.companyPortfolioValue, 250);
   assert.deepEqual(result.activeFlashEvent, { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1, expiresAtMs: 0, source: "react_fiber.game_active_flash_event" });
   assert.equal(result.capturedAtMs, 12345);
+  const activeFlash = readReactExternalIncomeState({ __reactContainer$flash: makeFiber(state, {
+    id: "flash_income_surge", expiresAt: 20000, clickMultiplier: 1.15, passiveMultiplier: 1.6
+  }) }, 12345);
+  assert.equal(activeFlash.valid, true);
+  assert.equal(activeFlash.activeFlashEvent.active, true);
+  assert.equal(activeFlash.activeFlashEvent.passiveMultiplier, 1.6);
   assert.equal(readReactExternalIncomeState({}, 12345).valid, false);
   const malformed = { __reactContainer$test: makeFiber({ ...state, clanIncomePct: "12" }) };
   assert.equal(readReactExternalIncomeState(malformed, 12345).valid, false);
@@ -379,6 +385,25 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(readReactExternalIncomeState(unknownVip, 12345).valid, false);
   const duplicate = { __reactContainer$test: { ...makeFiber(state), child: makeFiber({ ...state }) } };
   assert.equal(readReactExternalIncomeState(duplicate, 12345).reason, "ambiguous_external_state");
+});
+
+test("luxury factors include owned luxury assets, scaled royal luxury and active auction buff", async () => {
+  const { buildLuxuryStrategicPerksSnapshot, buildTimedGameEffects } = await import("../observer-core.mjs");
+  const save = {
+    hasStarted: true,
+    luxuryAssets: { villa: { owned: 1, clickBoostPct: 10, passiveBoostPct: 15, taxDiscountPct: 2 } },
+    royalLuxuryIds: ["royal_gold_jet"], royalLuxuryLevels: { royal_gold_jet: 2 },
+    activeAuctionBuff: { relicId: "relic-1", expiresAtMs: 20000, passiveBoostPct: 12, taxDiscountPct: 5 }
+  };
+  const timed = buildTimedGameEffects(save, 10000);
+  const result = buildLuxuryStrategicPerksSnapshot(save, timed);
+  assert.equal(result.valid, true);
+  assert.equal(result.clickBoostPct, 32);
+  assert.equal(result.passiveBoostPct, 44);
+  assert.equal(result.taxDiscountPct, 11);
+  assert.equal(result.clickFactor, 1.32);
+  assert.equal(result.passiveFactor, 1.44);
+  assert.equal(buildLuxuryStrategicPerksSnapshot({ ...save, royalLuxuryIds: ["unknown"] }, timed).valid, false);
 });
 
 test("effective passive income reproduces global, luxury, policy, investor, starter, vault and auto-clicker layers", async () => {
