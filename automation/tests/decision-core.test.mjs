@@ -13,6 +13,9 @@ const safeAction = {
   priority: 900,
   expectedNetValue: 1000,
   spendAmount: 0,
+  requiresInternet: false,
+  requiresAuth: false,
+  requiresServerConfirm: false,
   risk: "low",
   verified: true,
   preconditionsMet: true
@@ -63,6 +66,19 @@ test("ambiguous retry is denied until server reconciliation is complete", () => 
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: false, actionIdMatches: true, stateMatchesExpected: false }), false);
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: true, actionIdMatches: true, stateMatchesExpected: false }), true);
   assert.equal(canRetryAfterAmbiguousResult({ serverReconciled: true, actionIdMatches: true, stateMatchesExpected: true }), false);
+});
+
+test("online scheduler rejects candidates with unknown dependency declarations", () => {
+  for (const patch of [
+    { requiresInternet: undefined },
+    { requiresAuth: undefined },
+    { requiresServerConfirm: undefined }
+  ]) {
+    const result = selectNextAction([{ ...safeAction, ...patch }], {
+      ...trustedContext, maxRisk: "low", balance: 100, reserve: 0
+    });
+    assert.equal(result.action, null);
+  }
 });
 
 test("scheduler requires both trusted game state and verified account identity", () => {
