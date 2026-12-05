@@ -229,7 +229,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
       typeof raw.id !== "string" || !raw.id.startsWith("crisis_") ||
       !Object.prototype.hasOwnProperty.call(CRISIS_ACTION_MODES, raw.type) ||
-      raw.actionMode !== CRISIS_ACTION_MODES[raw.type]) return invalid("active_crisis_identity_or_mode_invalid");
+      raw.actionMode !== CRISIS_ACTION_MODES[raw.type] ||
+      typeof raw.title !== "string" || !raw.title.trim()) return invalid("active_crisis_identity_or_mode_invalid");
   const startedAt = toFiniteNumber(raw.startedAt);
   const expiresAt = toFiniteNumber(raw.expiresAt);
   const lossPercent = toFiniteNumber(raw.lossPercent);
@@ -250,7 +251,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
       const items = array("sequenceItems");
       const next = number("nextSequenceOrder");
       if (!items || items.length < 4 || next === null ||
-          !items.every(item => item && typeof item.id === "string" && Number.isFinite(item.order))) return invalid("crisis_sequence_shape_invalid");
+          !items.every(item => item && typeof item.id === "string" && typeof item.label === "string" &&
+            item.label.trim() && Number.isFinite(item.order))) return invalid("crisis_sequence_shape_invalid");
       details.sequenceItems = items.map(item => ({ id: item.id, order: item.order,
         label: typeof item.label === "string" ? item.label : "" }));
       details.nextSequenceOrder = next;
@@ -275,7 +277,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
     case "multi_choice": {
       const steps = array("auditSteps");
       if (!steps || steps.length < 2 || !steps.every(step => step && Array.isArray(step.choices) &&
-          step.choices.length >= 2 && step.choices.every(choice => choice && typeof choice.isCorrect === "boolean"))) return invalid("crisis_audit_shape_invalid");
+          step.choices.length >= 2 && step.choices.every(choice => choice && typeof choice.label === "string" &&
+          choice.label.trim() && typeof choice.isCorrect === "boolean"))) return invalid("crisis_audit_shape_invalid");
       details.auditSteps = steps.map(step => ({ prompt: string(step.prompt, true) ? step.prompt ?? "" : "",
         choices: step.choices.map(choice => ({ label: string(choice.label, true) ? choice.label ?? "" : "",
           isCorrect: choice.isCorrect })) }));
@@ -285,7 +288,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
     case "spot_fake": {
       const items = array("fakeItems");
       if (!items || items.length < 6 || !items.every(item => item && typeof item.id === "string" &&
-          typeof item.isFake === "boolean" && typeof item.cleared === "boolean")) return invalid("crisis_fake_invoice_shape_invalid");
+          typeof item.isFake === "boolean" && typeof item.cleared === "boolean" &&
+          typeof item.label === "string" && item.label.trim())) return invalid("crisis_fake_invoice_shape_invalid");
       details.fakeItems = items.map(item => ({ id: item.id, isFake: item.isFake, cleared: item.cleared,
         label: typeof item.label === "string" ? item.label : "",
         amountLabel: typeof item.amountLabel === "string" ? item.amountLabel : "" }));
@@ -294,7 +298,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
     case "wire_cut": {
       const wires = array("wires");
       if (!string(raw.wireRule) || !wires || wires.length < 2 || !wires.every(wire => wire &&
-          typeof wire.id === "string" && typeof wire.shouldCut === "boolean" && typeof wire.isCut === "boolean")) return invalid("crisis_wire_shape_invalid");
+          typeof wire.id === "string" && typeof wire.label === "string" && wire.label.trim() &&
+          typeof wire.shouldCut === "boolean" && typeof wire.isCut === "boolean")) return invalid("crisis_wire_shape_invalid");
       details.wireRule = raw.wireRule;
       details.wires = wires.map(wire => ({ id: wire.id, shouldCut: wire.shouldCut,
         cutOrder: toFiniteNumber(wire.cutOrder), isCut: wire.isCut,
@@ -505,7 +510,8 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
         const choiceIndex = crisis.auditSteps[stepIndex].choices.findIndex(choice => choice.isCorrect);
         if (choiceIndex < 0) return blocked("correct_audit_choice_missing");
         actions.push({ kind: "select_audit_choice", stepIndex, choiceIndex, event: "click",
-          target: { role: "button", container: "current-audit-step", buttonIndex: choiceIndex } });
+          target: { role: "button", container: "current-audit-step", buttonIndex: choiceIndex,
+            containsText: crisis.auditSteps[stepIndex].choices[choiceIndex].label } });
       }
       break;
     case "spot_fake":
