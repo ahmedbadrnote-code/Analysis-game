@@ -107,7 +107,10 @@ export function installObserver() {
   function normalizeSnapshot(save, companyCache, runtimeSignals) {
     if (!save) return null;
     const capturedAtMs = Date.now();
-    const runtimeSourceParameters = state.sourceGuardSnapshot?.baselineVerified === true &&
+    const sourceParametersTrusted = state.sourceGuardSnapshot?.compatibility === "verified" ||
+      (state.sourceGuardSnapshot?.compatibility === "verified_dynamic" &&
+       state.sourceGuardSnapshot?.semanticRevalidation?.valid === true);
+    const runtimeSourceParameters = sourceParametersTrusted &&
       state.sourceGuardSnapshot?.economicParameters?.valid === true
       ? state.sourceGuardSnapshot.economicParameters : { valid: false };
     const assets = save.assets && typeof save.assets === "object" && !Array.isArray(save.assets)
