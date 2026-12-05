@@ -453,7 +453,37 @@ export function installObserver() {
       catch (error) { diagnostics.record("ui.log_export_failed", { message: error?.message || error }, "error"); }
     };
     panel.querySelector("[data-report-export]").onclick = () => {
-      try { diagnostics.exportReport({ observer: status(), crisis: window[KEY]?.crisis?.status?.() || null }); }
+      try {
+        const sourceGuard = state.sourceGuardSnapshot;
+        const snapshot = state.lastSnapshot;
+        diagnostics.exportReport({ observer: {
+          version: VERSION,
+          running: state.running,
+          lastError: state.lastError,
+          capturedAt: snapshot?.capturedAt ?? null,
+          sourceGuard: sourceGuard ? {
+            status: sourceGuard.status,
+            compatibility: sourceGuard.compatibility,
+            baselineVersion: sourceGuard.baselineVersion,
+            baselineVerified: sourceGuard.baselineVerified,
+            coverage: sourceGuard.coverage,
+            resourceCount: sourceGuard.resourceCount,
+            includedCount: sourceGuard.includedCount,
+            failedCount: sourceGuard.failedCount,
+            unknownScriptCount: sourceGuard.unknownScriptCount,
+            mismatchedScriptCount: sourceGuard.mismatchedScriptCount,
+            changedResourceKeys: sourceGuard.changedResourceKeys
+          } : null,
+          sourceAdapterCompatibility: snapshot?.sourceAdapterCompatibility ? {
+            status: snapshot.sourceAdapterCompatibility.status,
+            verifiedCount: snapshot.sourceAdapterCompatibility.verifiedCount,
+            totalCount: snapshot.sourceAdapterCompatibility.totalCount,
+            adapters: snapshot.sourceAdapterCompatibility.adapters.map(item => ({
+              id: item.id, status: item.status, missingResources: item.missingResources
+            }))
+          } : null
+        } }); 
+      }
       catch (error) { diagnostics.record("ui.report_export_failed", { message: error?.message || error }, "error"); }
     };
     panel.querySelector("[data-close]").onclick = () => panel.remove();
