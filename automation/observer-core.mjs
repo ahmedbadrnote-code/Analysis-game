@@ -35,14 +35,16 @@ export function toFiniteNumber(value) {
  * Derive the Meeza cashback tier from totalEarned using the game's verified thresholds.
  * This is one known input to global income; it is not the complete global multiplier.
  */
-export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now()) {
+export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const now = toFiniteNumber(capturedAtMs);
   const earned = toFiniteNumber(save?.totalEarned);
   const valid = !!save && typeof save === "object" && !Array.isArray(save) &&
     save.hasStarted === true && now !== null && now >= 0 && earned !== null && earned >= 0;
-  if (!valid) {
+  if (!valid || (sourceParameters !== undefined && sourceParameters?.valid !== true)) {
     return { valid: false, tier: null, label: null, cashbackRate: null, cashbackFactor: null,
-      totalEarned: null, source: "local_save.totalEarned", capturedAtMs: now, actionMode: "advisory_only" };
+      totalEarned: null, reason: sourceParameters !== undefined && sourceParameters?.valid !== true
+        ? "source_cashback_table_unverified" : "invalid_local_cashback_input",
+      source: "local_save.totalEarned + verified_meeza_tier_table", capturedAtMs: now, actionMode: "advisory_only" };
   }
   const tiers = [
     { tier: 0, label: "Classic Meeza", threshold: 0, cashbackRate: 0 },
@@ -67,8 +69,9 @@ export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now()) {
  * Read the active financial policy and its source-defined income/tax multipliers.
  * Missing or unrecognized policy state stays unknown instead of defaulting to balanced.
  */
-export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
+export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const now = toFiniteNumber(capturedAtMs);
+  const sourceValid = sourceParameters === undefined || sourceParameters?.valid === true;
   const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
   const policyId = typeof save?.financialPolicy === "string" ? save.financialPolicy : null;
   const policy = policyId ? FINANCIAL_POLICIES[policyId] : null;
@@ -76,14 +79,15 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
   const cooldownAt = cooldown === null || cooldown === undefined || cooldown === "" ? null : toFiniteNumber(cooldown);
   const cooldownValid = cooldownAt !== null && cooldownAt >= 0 && now !== null && now >= 0;
   return {
-    valid: validSave && now !== null && now >= 0 && !!policy,
-    policyId: validSave && policy ? policyId : null,
-    clickMultiplier: validSave && policy ? policy.clickMult : null,
-    passiveMultiplier: validSave && policy ? policy.passiveMult : null,
-    taxMultiplier: validSave && policy ? policy.taxMult : null,
-    cooldownValid: validSave && cooldownValid,
-    cooldownActive: validSave && cooldownValid ? cooldownAt > now : null,
-    cooldownRemainingSec: validSave && cooldownValid ? Math.max(0, Math.ceil((cooldownAt - now) / 1000)) : null,
+    valid: sourceValid && validSave && now !== null && now >= 0 && !!policy,
+    reason: sourceValid ? null : "source_financial_policy_unverified",
+    policyId: sourceValid && validSave && policy ? policyId : null,
+    clickMultiplier: sourceValid && validSave && policy ? policy.clickMult : null,
+    passiveMultiplier: sourceValid && validSave && policy ? policy.passiveMult : null,
+    taxMultiplier: sourceValid && validSave && policy ? policy.taxMult : null,
+    cooldownValid: sourceValid && validSave && cooldownValid,
+    cooldownActive: sourceValid && validSave && cooldownValid ? cooldownAt > now : null,
+    cooldownRemainingSec: sourceValid && validSave && cooldownValid ? Math.max(0, Math.ceil((cooldownAt - now) / 1000)) : null,
     source: "local_save.financialPolicy",
     capturedAtMs: now,
     actionMode: "advisory_only"
@@ -650,7 +654,7 @@ export function buildTimedGameEffects(save, capturedAtMs = Date.now()) {
 }
 
 /** Build an advisory-only purchase preview from one current local-save snapshot. */
-export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now()) {
+export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const projects = readRecordCollection(save?.projectsOwned);
   const capturedAt = toFiniteNumber(capturedAtMs);
   const valid = !!save && typeof save === "object" && !Array.isArray(save) &&
@@ -658,9 +662,12 @@ export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date
     Number.isFinite(save.totalEarned) && save.totalEarned >= 0 &&
     Number.isInteger(save.prestigeCount) && save.prestigeCount >= 0 &&
     projects.valid && Array.isArray(catalogue) && capturedAt !== null && capturedAt >= 0;
-  if (!valid) {
-    return { valid: false, source: "local_save", capturedAtMs: capturedAt,
-      actionMode: "advisory_only", reason: "incomplete_local_purchase_inputs", candidates: null };
+  if (!valid || (sourceParameters !== undefined && sourceParameters?.valid !== true)) {
+    return { valid: false, source: "local_save + verified_source_catalogue", capturedAtMs: capturedAt,
+      actionMode: "advisory_only",
+      reason: sourceParameters !== undefined && sourceParameters?.valid !== true
+        ? "source_project_catalogue_unverified" : "incomplete_local_purchase_inputs",
+      candidates: null };
   }
   return {
     valid: true,
