@@ -91,6 +91,72 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
 }
 
 /**
+ * Reconstruct the source-defined pre-multiplier passive-income base:
+ * project income + project synergy + stock dividends + external company dividends.
+ * Every owned holding that contributes income must have explicit valid fields.
+ */
+export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue) {
+  const invalid = reason => ({ valid: false, reason, projectIncomePerSec: null,
+    synergyLevel: null, synergyMultiplier: null, projectIncomeAfterSynergyPerSec: null,
+    companyStockDividendsPerSec: null, externalCompanyDividendsPerSec: null,
+    basePassivePerSec: null, source: "local_save + react_runtime + verified_project_catalogue",
+    actionMode: "advisory_only" });
+  if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
+      !save.projectsOwned || typeof save.projectsOwned !== "object" || Array.isArray(save.projectsOwned) ||
+      !save.companyStocks || typeof save.companyStocks !== "object" || Array.isArray(save.companyStocks) ||
+      !Array.isArray(catalogue) || !externalRuntime || externalRuntime.valid !== true ||
+      !Number.isFinite(externalRuntime.companyDividendPerSec) || externalRuntime.companyDividendPerSec < 0) {
+    return invalid("required_base_income_inputs_missing");
+  }
+  let projectIncomePerSec = 0;
+  for (const item of catalogue) {
+    if (item?.category !== "project" || !Number.isFinite(item.incomePerSec)) continue;
+    const rawLevel = save.projectsOwned[item.id];
+    const level = rawLevel === null || rawLevel === undefined ? 0 : Number(rawLevel);
+    if (!Number.isFinite(level) || level < 0 || !Number.isInteger(level)) {
+      return invalid("invalid_project_level:" + item.id);
+    }
+    projectIncomePerSec += level * item.incomePerSec;
+  }
+  const rawSynergy = save.projectsOwned.special_passive_synergy;
+  const synergyLevel = rawSynergy === null || rawSynergy === undefined ? 0 : Number(rawSynergy);
+  if (!Number.isFinite(synergyLevel) || synergyLevel < 0 || !Number.isInteger(synergyLevel)) {
+    return invalid("invalid_passive_synergy_level");
+  }
+  let companyStockDividendsPerSec = 0;
+  for (const [stockId, stock] of Object.entries(save.companyStocks)) {
+    if (!stock || typeof stock !== "object" || Array.isArray(stock)) {
+      return invalid("invalid_company_stock:" + stockId);
+    }
+    const shares = Number(stock.ownedShares);
+    if (stock.ownedShares === null || stock.ownedShares === undefined ||
+        !Number.isFinite(shares) || shares < 0) {
+      return invalid("invalid_company_stock_shares:" + stockId);
+    }
+    if (shares > 0) {
+      const dividend = Number(stock.dividendPerSharePerSec);
+      if (stock.dividendPerSharePerSec === null || stock.dividendPerSharePerSec === undefined ||
+          !Number.isFinite(dividend) || dividend < 0) {
+        return invalid("invalid_company_stock_dividend:" + stockId);
+      }
+      companyStockDividendsPerSec += shares * dividend;
+    }
+  }
+  const synergyMultiplier = 1 + synergyLevel * 0.05;
+  const projectIncomeAfterSynergyPerSec = projectIncomePerSec * synergyMultiplier;
+  const externalCompanyDividendsPerSec = externalRuntime.companyDividendPerSec;
+  const basePassivePerSec = projectIncomeAfterSynergyPerSec +
+    companyStockDividendsPerSec + externalCompanyDividendsPerSec;
+  if (![projectIncomePerSec, companyStockDividendsPerSec, basePassivePerSec].every(Number.isFinite)) {
+    return invalid("base_income_overflow");
+  }
+  return { valid: true, reason: null, projectIncomePerSec, synergyLevel, synergyMultiplier,
+    projectIncomeAfterSynergyPerSec, companyStockDividendsPerSec, externalCompanyDividendsPerSec,
+    basePassivePerSec, source: "local_save + react_runtime + verified_project_catalogue",
+    actionMode: "advisory_only" };
+}
+
+/**
  * Read the game's external income state from its current React hook tree.
  * This is a read-only, fail-closed adapter tied to the inspected app structure.
  * It is not a stable public API or proof of server persistence.
