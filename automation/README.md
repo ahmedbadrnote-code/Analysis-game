@@ -19,7 +19,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest verified bundle: [Actions run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15935733017). This run passed 224/224 tests, source syntax, browser bundle validation and artifact upload.
+Latest verified bundle: [Actions run 47527654003](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15935733017). This run passed 224/224 tests, source syntax, browser bundle validation and artifact upload.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
@@ -45,7 +45,7 @@ The current bundle exposes:
 - All 24 hashes must match before current-build source parameters are trusted.
 - The current parser covers the mapped income, passive, starter boost, cashback, tax, policy, project, royal and luxury sections.
 - The effective passive model includes the 5.5 multiplier cap and the net-worth penalty function. It fails closed if either formula section is missing.
-- The adapter map can verify 8/11 adapters once the live page matches the exact manifest. External runtime state, company cashflow ranking and crisis solver remain blocked.
+- The current adapter map covers all 11 adapters. External runtime and crisis compatibility also require the exact current React hook layout; company cashflow requires its current lazy panel chunk. The live page still needs a fresh scan.
 - The live game has not yet been checked with this latest artifact; a fresh diagnostic TXT is still required. The report now includes current active-crisis state, advisory solution plan, and a unique-visible-button dry-run status when a crisis is open.
 - No gameplay action is enabled. Loans remain excluded.
 
