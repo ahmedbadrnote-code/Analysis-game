@@ -1057,3 +1057,15 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - Browser artifact: [egp-empire-automation #15905371346](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47457693783/artifacts/15905371346).
 - The result remains advisory-only. Any missing or changed runtime field prevents a complete figure; no financial actions are executed.
 - All changes remain on `automation-v1`; no merge to `main`.
+
+
+## Automatic game-source fingerprint guard — 2026-12-05
+- [x] Added a same-origin runtime source scanner for discoverable JavaScript, CSS and inline scripts; resource URLs are normalized without query strings or fragments.
+- [x] Added deterministic SHA-256 resource/aggregate fingerprints, partial-coverage reporting, fetch-failure reporting and session-only change detection; source contents and local save data are not persisted or exported by this scan.
+- [x] Added automatic initial scan and a 60-second rescan while monitoring; a changed fingerprint is logged and shown in the observer panel.
+- [x] Guarded the brittle React hook-index Flash adapter: unless a trusted source compatibility state is explicitly verified, Flash values are marked unavailable and effective-income reconstruction fails closed rather than trusting a stale hook index.
+- [x] Added regression tests for same-origin filtering, URL query removal, stable/changed fingerprints, unverified-baseline handling and Flash-adapter blocking.
+- [ ] Configure and verify a trusted baseline against a real deployed game build; consecutive equal scans only prove no observed change during this session, not compatibility with the analyzed source.
+- [ ] Verify source scanning and observer display in the actual Android browser / Eruda session; inaccessible cross-origin, protected, server-side and undiscoverable resources remain outside coverage.
+- The guard deliberately reports `needs_revalidation` until a trusted baseline is established; it does not claim automatic semantic adaptation to changed game formulas.
+- All changes remain on `automation-v1`; no merge to `main`, no in-game financial action.
