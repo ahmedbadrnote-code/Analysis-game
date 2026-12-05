@@ -12,7 +12,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     dynamicSourceCompatible: true,
     currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["globalIncome", "cashbackTiers"],
-        relatedUiResources: [],
+        relatedUiResources: ["/assets/VipStoreModal-BHyiuxIu.js", "/assets/ClansPanel-CcoNis5v.js", "/assets/ClanSideDrawer-BnV2u85t.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
@@ -44,7 +44,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     dynamicSourceCompatible: true,
     currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["financialPolicies", "taxBrackets", "taxModel"],
-        relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
+        relatedUiResources: ["/assets/StagesAndTaxModal-WzpHCvRH.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
   },
   {
@@ -55,7 +55,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     dynamicSourceCompatible: true,
     currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["luxuryCaps", "royalCatalogue", "royalLuxuryScaling"],
-        relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-CrIPFbRm.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
   },
   {
@@ -65,7 +65,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     requiredResources: ["/assets/index-BklVzDTD.js"],
     currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: [],
-    relatedUiResources: [],
+    relatedUiResources: ["/assets/VipStoreModal-BHyiuxIu.js", "/assets/ClansPanel-CcoNis5v.js", "/assets/ClanSideDrawer-BnV2u85t.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
@@ -96,7 +96,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     dynamicSourceCompatible: true,
     currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: [],
-        relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-CrIPFbRm.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   },
