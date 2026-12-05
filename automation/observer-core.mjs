@@ -630,6 +630,29 @@ export function inspectCrisisUiTargets(documentRoot, plan) {
     const disabled = target.disabled === true;
     const visible = typeof target.getClientRects === "function"
       ? target.getClientRects().length > 0 : null;
+    const view = documentRoot.defaultView || documentRoot.ownerDocument?.defaultView;
+    if (!view || typeof view.getComputedStyle !== "function") return {
+      valid: false, status: "crisis_computed_style_unavailable", dialogCount: 1,
+      matchedCount, disabled, visible, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run"
+    };
+    let ancestor = target;
+    let reachedDialog = false;
+    let ancestorGuard = 0;
+    while (ancestor && ancestorGuard++ < 30) {
+      const style = view.getComputedStyle(ancestor);
+      if (!style || style.display === "none" || style.visibility === "hidden" ||
+          style.pointerEvents === "none" || style.opacity === "0") {
+        return { valid: false, status: "crisis_button_not_interactive",
+          dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
+          source: "live_dom_crisis_dry_run" };
+      }
+      if (ancestor === dialog) { reachedDialog = true; break; }
+      ancestor = ancestor.parentElement;
+    }
+    if (!reachedDialog) return { valid: false, status: "crisis_button_outside_dialog_tree",
+      dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run" };
     if (disabled) return { valid: false, status: "crisis_button_disabled",
       dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
       source: "live_dom_crisis_dry_run" };
