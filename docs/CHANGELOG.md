@@ -550,3 +550,11 @@
 - Documented financial-summary and tax-modal data contracts without treating UI consumers as proof of underlying formulas.
 - Exact enhancement calculations and mutation handlers remain pending main-bundle tracing; gameplay execution remains disabled.
 - Report: `analyses/046-complete-lazy-source-and-company-schema.md`.
+
+
+## 2026-12-05 — Company model source alignment
+- Corrected company net-profit cap to 1,500,000 per second.
+- Added source-aligned company-row normalization and observer integration.
+- Added cap and observer-schema regression tests.
+- CI run #474 passed 200/200 tests and built the browser bundle.
+- Live in-game observer validation remains pending; execution remains disabled.
