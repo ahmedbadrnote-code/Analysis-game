@@ -24,6 +24,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
   let started = false;
   let totalChars = 0;
   let lastExport = null;
+  let lastSourceFingerprint = null;
   const listeners = [];
 
   function makeSessionId(timestamp) {
@@ -278,6 +279,71 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     return lastExport;
   }
 
+  async function scanSourceFingerprint() {
+    const capturedAtMs = Date.now();
+    if (!documentRef?.location?.origin || typeof windowRef?.fetch !== "function") {
+      return { available: false, status: "unavailable", compatibility: "needs_revalidation",
+        reason: "same_origin_fetch_unavailable", capturedAtMs };
+    }
+    const origin = documentRef.location.origin;
+    const targets = collectSourceTargets();
+    const entries = [];
+    const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
+    for (let index = 0; index < inlineScripts.length; index++) {
+      const digest = await sha256(inlineScripts[index].textContent);
+      entries.push({ kind: "inline-script", key: "inline-" + index, status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
+    }
+    for (const target of targets) {
+      try {
+        const controller = new AbortController();
+        const timeout = windowRef.setTimeout(() => controller.abort(), 12_000);
+        const response = await windowRef.fetch(target.url, {
+          method: "GET", credentials: "omit", redirect: "follow", signal: controller.signal,
+          headers: { "Accept": target.kind === "stylesheet" ? "text/css,*/*;q=0.1" : "text/javascript,*/*;q=0.1" }
+        }).finally(() => windowRef.clearTimeout(timeout));
+        if (!response.ok) {
+          entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "http_" + response.status });
+          continue;
+        }
+        const finalUrl = new URL(response.url || target.url, origin);
+        if (finalUrl.origin !== origin) {
+          entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "redirected_cross_origin_skipped" });
+          continue;
+        }
+        const digest = await sha256(await response.text());
+        entries.push({ kind: target.kind, key: target.url.slice(origin.length),
+          status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
+      } catch {
+        entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "fetch_failed" });
+      }
+    }
+    entries.sort((a, b) => (a.kind + "|" + a.key).localeCompare(b.kind + "|" + b.key));
+    const expectedCount = inlineScripts.length + targets.length;
+    const includedCount = entries.filter(item => item.status === "included").length;
+    const complete = expectedCount > 0 && entries.length === expectedCount && includedCount === expectedCount;
+    const fingerprint = includedCount > 0 && entries.every(item => item.status === "included")
+      ? await sha256(JSON.stringify(entries))
+      : null;
+    const changedSincePreviousScan = Boolean(fingerprint && lastSourceFingerprint && fingerprint !== lastSourceFingerprint);
+    const status = !fingerprint ? "incomplete" : !lastSourceFingerprint ? "baseline_unverified" :
+      changedSincePreviousScan ? "changed_since_previous_scan" : "unchanged_since_previous_scan";
+    if (fingerprint) lastSourceFingerprint = fingerprint;
+    const snapshot = {
+      available: Boolean(fingerprint), status, compatibility: "needs_revalidation",
+      baselineVerified: false, fingerprint, changedSincePreviousScan,
+      coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
+      resourceCount: expectedCount, includedCount, failedCount: entries.length - includedCount,
+      capturedAtMs,
+      limitation: "No trusted deployed-build baseline is configured; matching consecutive scans do not prove formula compatibility."
+    };
+    record("source_guard.scan", {
+      status: snapshot.status, coverage: snapshot.coverage, resourceCount: expectedCount,
+      includedCount, failedCount: snapshot.failedCount, fingerprintAvailable: Boolean(fingerprint),
+      changedSincePreviousScan
+    }, changedSincePreviousScan ? "warn" : "info");
+    return snapshot;
+  }
+
   function exportReport(extra = {}) {
     const report = [
       "EGP EMPIRE AUTOMATION — DIAGNOSTIC REPORT",
@@ -312,5 +378,5 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
   }
 
   startSession();
-  return { record, startSession, stopSession, exportLogs, exportGameSources, exportReport, getStatus };
+  return { record, startSession, stopSession, exportLogs, exportGameSources, scanSourceFingerprint, exportReport, getStatus };
 }
