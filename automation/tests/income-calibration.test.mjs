@@ -95,6 +95,10 @@ test("income calibration compares labeled visible values with saved, base and ef
     effectivePassivePerSec: {
       available: true, modelValue: 30, visibleValue: 29,
       delta: -1, tolerance: 0.15, matches: false
+    },
+    operatingCostPerSec: {
+      available: false, modelValue: null, visibleValue: null,
+      delta: null, tolerance: null, matches: null
     }
   });
 });
