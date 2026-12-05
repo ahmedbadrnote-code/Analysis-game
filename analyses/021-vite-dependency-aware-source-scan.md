@@ -48,7 +48,7 @@ Implemented:
 - Diagnostic TXT export and observer panel expose lazy dependency coverage and partial parser status.
 - Added tests for path filtering, current-build numeric extraction, and recursive lazy-resource scanning.
 
-CI run #485 passed all 203 tests, syntax checks and browser bundle validation before the final source-export traversal addition. CI run #486 is the verification run for that final addition; its result must be checked before treating the export change as validated.
+CI run #485 passed all 203 tests, syntax checks and browser bundle validation before the final source-export traversal addition. CI run #486 passed all 203 tests, syntax checks, browser bundle validation and artifact upload. Artifact: [15919333699](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855/artifacts/15919333699).
 
 ## 5. Next work
 
