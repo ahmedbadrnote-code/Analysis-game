@@ -327,6 +327,10 @@ export function installObserver() {
       valid: Boolean(snapshot?.localSaveVerified),
       balanceAvailable: Number.isFinite(snapshot?.balance),
       passiveIncomeAvailable: Number.isFinite(snapshot?.passivePerSec),
+      effectivePassiveAvailable: snapshot?.effectivePassiveIncomeSnapshot?.valid === true,
+      effectivePassiveReason: snapshot?.effectivePassiveIncomeSnapshot?.reason || null,
+      globalIncomeComplete: snapshot?.globalIncomeFactorPreview?.complete === true,
+      externalRuntimeValid: snapshot?.externalIncomeRuntime?.valid === true,
       companyRows: snapshot?.companies?.length ?? null,
       runtimeOnline: snapshot?.runtimeSignals?.online ?? null
     });
