@@ -1339,6 +1339,8 @@ With all current source sections valid, the adapter map now supports 8/11 adapte
 - [x] Require the current `PlayerCompaniesPanel-DOcoykhS.js` chunk for company cashflow verification.
 - [x] Verify current React hook positions against the December 5 source export: active crisis index 6; Flash event index 9.
 - [x] Add a fail-closed read-only active-crisis snapshot and advisory solution plans for nine puzzle modes.
+- [x] Add source-backed dialog/button target descriptors and event types for all puzzle modes.
+- [x] Test all nine crisis state shapes, action targets, and fail-closed ambiguity handling.
 - [x] Add observer snapshot/diagnostic export fields for the crisis plan; no game actions are enabled.
 - [x] CI run [#47527220451](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451): **223/223 tests passed**, source syntax, browser bundle, bundled syntax and artifact upload succeeded.
 - [x] Current browser artifact is attached to the workflow run above.
