@@ -400,7 +400,7 @@ test("effective passive income reproduces global, luxury, policy, investor, star
     },
     companyStocks: {}, assets: { GOLD24: { owned: 0, price: 1 } },
     luxuryAssets: {}, royalLuxuryIds: [], royalLuxuryLevels: {},
-    activeLoan: null, whalePassExpiresAtMs: 0, penaltyUntil: 0,
+    activeLoan: null, activeAuctionBuff: null, whalePassExpiresAtMs: 0, penaltyUntil: 0,
     quizBoostUntil: 0, vipBoostUntil: 0, callBoostUntil: 0, wheelBoostUntil: 0,
     bankFreezeUntil: 0, behaviorState: { vaultBoostUntilMs: 0, vaultBoostMultiplier: 1 }
   };
