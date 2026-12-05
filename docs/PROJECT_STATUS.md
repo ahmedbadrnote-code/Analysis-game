@@ -978,4 +978,4 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Exposed per-upgrade advisory results with capture timestamp and catalogue provenance; incomplete inputs block the preview.
 - [x] Added a panel summary without enabling purchase clicks or RPCs.
 - [x] Added regression tests for eligible, locked, missing, malformed and pre-start states.
-- [ ] Verify the full CI test and browser-bundle workflow before marking this integration complete.
+- [x] GitHub Actions run [#47453464092](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47453464092) passed all 127 tests, source syntax, browser bundle, bundled syntax and artifact upload.
