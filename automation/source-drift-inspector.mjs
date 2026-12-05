@@ -400,6 +400,18 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       secondsPerMinute: capture(taxFunction, /k=b\*O\/([0-9.]+)/),
       operatingOverheadCap: capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/)
     };
+    const effectiveIncomeStart = sourceText.indexOf("en=(0,z.useMemo)(()=>");
+    const effectiveIncomeRegion = effectiveIncomeStart < 0 ? "" : sourceText.slice(effectiveIncomeStart, effectiveIncomeStart + 900);
+    const effectiveNetStart = sourceText.indexOf("tn=(0,z.useMemo)(()=>", effectiveIncomeStart);
+    const effectiveNetRegion = effectiveNetStart < 0 ? "" : sourceText.slice(effectiveNetStart, effectiveNetStart + 220);
+    const effectiveIncomeFormula = {
+      valid: effectiveIncomeRegion.includes("if(ct)return 0") &&
+        effectiveIncomeRegion.includes("let e=1+Gt.activeInvestorBonusPct/100") &&
+        effectiveIncomeRegion.includes("Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t") &&
+        effectiveIncomeRegion.includes("return Mt*n+$t") &&
+        effectiveNetRegion.includes("Math.max(0,en-Gt.operatingCostPerSec)"),
+      reason: "global_passive_cap_and_mp_transform_not_yet_mapped"
+    };
     const sectionsValid = {
       globalIncome: Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0),
       passive: Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
@@ -420,13 +432,15 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
         [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier,
           taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite),
       starterBoost: !!starterMatch && [starterBoost.durationMs, starterBoost.clickMultiplier,
-        starterBoost.passiveMultiplier].every(Number.isFinite)
+        starterBoost.passiveMultiplier].every(Number.isFinite),
+      effectiveIncomeFormula: effectiveIncomeFormula.valid
     };
     const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
-    const allObservedSectionsValid = missing.length === 0;
+    const coreSections = Object.keys(sectionsValid).filter(name => name !== "effectiveIncomeFormula");
+    const allObservedSectionsValid = coreSections.every(name => sectionsValid[name] === true);
     const parameters = {
       globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
-      royalCatalogue, luxuryCaps, taxModel, starterBoost,
+      royalCatalogue, luxuryCaps, taxModel, starterBoost, effectiveIncomeFormula,
       royalLuxuryScaling: scalingMatch ? {
         levelScalePerLevel: Number(scalingMatch[1]), taxDiscountCap: Number(scalingMatch[2]),
         taxScalePerLevel: Number(scalingMatch[3]), defenseScalePerLevel: Number(scalingMatch[4]), maxLevel: 5
