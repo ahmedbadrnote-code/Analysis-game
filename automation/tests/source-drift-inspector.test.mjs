@@ -165,12 +165,12 @@ test("current Vite income parser reports partial results when supporting section
   assert.equal(parsed.parserVersion, 4);
   assert.equal(parsed.sectionsValid.globalIncome, true);
   assert.equal(parsed.sectionsValid.passive, true);
-  assert.equal(parsed.sectionsValid.stockDividendDiminishingReturns, false);
+  assert.equal(parsed.sectionsValid.stockDividendDiminishingReturns, true);
   assert.equal(parsed.sectionsValid.cashbackTiers, false);
   assert.deepEqual(parsed.parameters.globalIncome, {
     blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
     quizBoost: 1.18, vipBoost: 1.28, callBoost: 1.18, wheelBoost: 1.24,
-    temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
+    temporaryBoostCap: 1.65, penaltyMultiplier: 0.55, baseFormulaAdditive: true
   });
   assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
   assert.equal(parsed.parameters.globalIncome.baseFormulaAdditive, true);
@@ -210,6 +210,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   const source = [
     "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
     "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,w.companyDividendPerSec)}",
+    "function pp(e){if(!Number.isFinite(e)||e<=0)return 0;let t=2e5;if(e<=t)return e;let n=t+Math.sqrt((e-t)*t);return Math.min(25e5,n)}",
     "en=(0,z.useMemo)(()=>{if(ct)return 0;let e=1+Gt.activeInvestorBonusPct/100,t=mp(Bt),n=Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t;return Mt*n+$t}",
     "tn=(0,z.useMemo)(()=>ct?0:Math.max(0,en-Gt.operatingCostPerSec))",
     "Ve*.45*t",
@@ -232,6 +233,8 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.sectionsValid.effectiveIncomeFormula, true);
   assert.equal(parsed.parameters.effectiveIncomeFormula.valid, true);
   assert.ok(!parsed.missing.includes("effectiveIncomeFormula"));
+  assert.equal(parsed.parameters.stockDividendDiminishingReturns.linearThreshold, 200_000);
+  assert.equal(parsed.parameters.stockDividendDiminishingReturns.cap, 2_500_000);
   assert.equal(parsed.parameters.cashbackTiers.length, 10);
   assert.equal(parsed.parameters.cashbackTiers[9].englishLabel, "Tier 9");
   assert.equal(parsed.parameters.taxBrackets.length, 10);
