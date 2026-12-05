@@ -26,6 +26,10 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     if (/gross passive|إجمالي الدخل السلبي/.test(value)) return "gross_passive";
     if (/ضريبة التشغيل|مصاريف التشغيل|operating cost|operating overhead/.test(value)) return "operating_cost";
     if (/ضريبة الكاش العاطل|idle.cash tax/.test(value)) return "idle_cash_tax";
+    // The game's compact financial header deliberately has no text label:
+    // it renders +<passivePerSec>/ث and -<estimatedExpensePerSec>/ث as separate spans.
+    if (/^\\+\\s*[-+]?\\d[\\d٠-٩,٬]*(?:[.,٫]\\d+)?\\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\\s*\\/(?:ث|sec|s)\\s*$/i.test(value)) return "saved_passive";
+    if (/^-\\s*\\d[\\d٠-٩,٬]*(?:[.,٫]\\d+)?\\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\\s*\\/(?:ث|sec|s)\\s*$/i.test(value) || /^مصاريف\\s*0(?:\\s|$)/.test(value)) return "operating_cost";
     if (/الدخل السلبي|passive income|passive per second/.test(value)) return "passive_income";
     if (/\bincome\b|\bearnings?\b|الدخل/.test(value)) return "income";
     return null;
@@ -74,7 +78,8 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
     basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
-    effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec)
+    effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec),
+    operatingCostPerSec: compareVisible("operating_cost", effective.operatingCostPerSec)
   };
 
   return {
