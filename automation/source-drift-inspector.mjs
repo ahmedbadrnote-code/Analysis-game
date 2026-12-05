@@ -213,6 +213,39 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   const policyRegion = policyStart < 0 || policyEnd < 0 ? "" : sourceText.slice(policyStart, policyEnd);
   const financialPolicies = [...policyRegion.matchAll(/\{id:`([^`]+)`[^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)]
     .map(match => ({ id: match[1], clickMult: Number(match[2]), passiveMult: Number(match[3]), taxMult: Number(match[4]) }));
+  const cashbackStart = sourceText.indexOf("var Mt=[");
+  const cashbackEnd = cashbackStart < 0 ? -1 : sourceText.indexOf("];function Nt", cashbackStart);
+  const cashbackRegion = cashbackStart < 0 || cashbackEnd < 0 ? "" : sourceText.slice(cashbackStart, cashbackEnd + 1);
+  const cashbackTiers = [...cashbackRegion.matchAll(/\{level:(\d+),name:`([^`]+)`,englishLabel:`([^`]+)`,threshold:([^,]+),cashbackRate:([^,]+),requiredGoldGrams:([^,]+)/g)]
+    .map(match => ({ level: Number(match[1]), name: match[2], englishLabel: match[3],
+      threshold: Number(match[4]), cashbackRate: Number(match[5]), requiredGoldGrams: Number(match[6]) }));
+  const projectStart = sourceText.indexOf("var Ft=[");
+  const projectEnd = projectStart < 0 ? -1 : sourceText.indexOf("];", projectStart);
+  const projectRegion = projectStart < 0 || projectEnd < 0 ? "" : sourceText.slice(projectStart, projectEnd + 1);
+  const projectCatalogue = [...projectRegion.matchAll(/\{id:`([^`]+)`,name:`([^`]+)`,subtitle:`([^`]+)`,category:`([^`]+)`,([^}]+)\}/g)]
+    .map(match => {
+      const body = match[5];
+      const property = (key, pattern) => {
+        const found = body.match(pattern);
+        return found ? found[1] : null;
+      };
+      const number = value => value === null ? null : Number(value);
+      const item = {
+        id: match[1], name: match[2], subtitle: match[3], category: match[4],
+        baseCost: number(property("baseCost", /baseCost:([^,]+)/)),
+        costMultiplier: number(property("costMultiplier", /costMultiplier:([^,]+)/)),
+        unlockAtEarned: number(property("unlockAtEarned", /unlockAtEarned:([^,]+)/))
+      };
+      const clickBonus = property("clickBonus", /clickBonus:([^,]+)/);
+      const maxLevel = property("maxLevel", /maxLevel:([^,]+)/);
+      const incomePerSec = property("incomePerSec", /incomePerSec:([^,]+)/);
+      const effectLabel = property("effectLabel", /effectLabel:`([^`]+)`/);
+      if (clickBonus !== null) item.clickBonus = number(clickBonus);
+      if (maxLevel !== null) item.maxLevel = number(maxLevel);
+      if (incomePerSec !== null) item.incomePerSec = number(incomePerSec);
+      if (effectLabel !== null) item.effectLabel = effectLabel;
+      return item;
+    });
   const taxFunctionStart = sourceText.indexOf("function Ct(e){let{balance:");
   const taxFunctionEnd = taxFunctionStart < 0 ? -1 : sourceText.indexOf("}var wt=", taxFunctionStart);
   const taxFunction = taxFunctionStart < 0 || taxFunctionEnd < 0 ? "" : sourceText.slice(taxFunctionStart, taxFunctionEnd + 1);
@@ -282,6 +315,11 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   }
   if (financialPolicies.length !== 3 || financialPolicies.some(item =>
       ![item.clickMult, item.passiveMult, item.taxMult].every(Number.isFinite))) missing.push("financialPolicies");
+  if (cashbackTiers.length !== 10 || cashbackTiers.some(item =>
+      ![item.threshold, item.cashbackRate, item.requiredGoldGrams].every(Number.isFinite))) missing.push("cashbackTiers");
+  if (projectCatalogue.length !== 25 || projectCatalogue.some(item =>
+      !item.id || !item.name || !item.category ||
+      ![item.baseCost, item.costMultiplier, item.unlockAtEarned].every(Number.isFinite))) missing.push("projectCatalogue");
   for (const [group, fields] of Object.entries(values)) {
     for (const [key, value] of Object.entries(fields)) {
       if (Array.isArray(value)) {
@@ -296,7 +334,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     sourcePath,
     parserVersion: 1,
     missing,
-    parameters: missing.length === 0 ? { ...values, royalCatalogue, taxBrackets, financialPolicies } : null,
+    parameters: missing.length === 0 ? { ...values, royalCatalogue, taxBrackets, financialPolicies, cashbackTiers, projectCatalogue } : null,
     extractedAtMs: Date.now(),
     note: "Values parsed from the current main bundle. They may be consumed only when the pinned source baseline is verified; a changed bundle remains blocked."
   };
