@@ -1088,8 +1088,8 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Pin the verified 2026-12-04 source baseline: main bundle plus 22 lazy chunks.
 - [x] Verify exact origin, main bundle hash, and every discovered same-origin script against the pinned baseline.
 - [x] Make source compatibility fail closed by default; only a verified baseline may enable the fixed-index Flash adapter.
-- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI [#47459134226](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47459134226) passed **147/147 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI [#47459398590](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47459398590) passed **151/151 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - [x] Map each implemented observer/formula adapter to its exact required source resource and supporting analysis documents; expose per-adapter readiness in the observer panel.
-- [ ] Add source-drift inspection that identifies changed formula/state regions and produces a focused re-analysis report before any stale adapter can be re-enabled.
+- [x] Add source-drift inspection for the global multiplier, passive base, luxury caps, effective passive income, auto-clicker, bank freeze, external runtime state and Flash export; changed regions and unknown resources are included in the diagnostic report while every changed source remains blocked pending re-analysis.
 
-**Active implementation progress: 5/6 complete; 1 executable engineering step remains.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
+**Active implementation progress: 6/6 complete; 0 remaining in this source-compatibility milestone.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
