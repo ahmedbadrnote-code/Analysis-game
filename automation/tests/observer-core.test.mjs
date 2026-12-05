@@ -163,3 +163,18 @@ test("company market cache does not infer ownership or complete coverage without
   assert.equal(result.fresh, false);
   assert.equal(splitCompanyMarketCache(null, 11_000).valid, false);
 });
+
+test("local save validation requires a started game and an explicit finite non-negative balance", async () => {
+  const { isLocalSaveStructurallyValid } = await import("../observer-core.mjs");
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: 0 }), true);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: "125.5" }), true);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: false, balance: 100 }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: undefined, balance: 100 }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: null }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: "" }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: true }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: -1 }), false);
+  assert.equal(isLocalSaveStructurallyValid({ hasStarted: true, balance: Number.NaN }), false);
+  assert.equal(isLocalSaveStructurallyValid(null), false);
+  assert.equal(isLocalSaveStructurallyValid([]), false);
+});
