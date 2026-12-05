@@ -58,13 +58,23 @@ test("live-source click catalogue reproduces the verified base click power", () 
     click_ai_execution: 2,
     click_central_ops: 1
   };
-  assert.equal(
-    PROJECT_CATALOGUE.find(item => item.id === "click_ai_execution")?.clickBonus,
-    1600
+  assert.deepEqual(
+    (({ baseCost, clickBonus, unlockAtEarned }) => ({ baseCost, clickBonus, unlockAtEarned }))(
+      PROJECT_CATALOGUE.find(item => item.id === "click_ai_execution")
+    ),
+    { baseCost: 35e5, clickBonus: 1600, unlockAtEarned: 15e5 }
   );
-  assert.equal(
-    PROJECT_CATALOGUE.find(item => item.id === "click_central_ops")?.clickBonus,
-    24000
+  assert.deepEqual(
+    (({ baseCost, clickBonus, unlockAtEarned }) => ({ baseCost, clickBonus, unlockAtEarned }))(
+      PROJECT_CATALOGUE.find(item => item.id === "click_central_ops")
+    ),
+    { baseCost: 85e6, clickBonus: 24000, unlockAtEarned: 35e6 }
+  );
+  assert.deepEqual(
+    (({ baseCost, clickBonus, unlockAtEarned }) => ({ baseCost, clickBonus, unlockAtEarned }))(
+      PROJECT_CATALOGUE.find(item => item.id === "click_imperial_desk")
+    ),
+    { baseCost: 25e8, clickBonus: 42e4, unlockAtEarned: 1e9 }
   );
   assert.equal(computeBaseClickPower(projectsOwned, PROJECT_CATALOGUE), 27453.1);
 });
