@@ -1,6 +1,6 @@
 /**
  * Evidence map for the observer's source-derived adapters.
- * All current formula/state adapters depend on the verified main game bundle.
+ * All current formula/state adapters depend on the pinned or structurally revalidated main game bundle.
  * Lazy UI chunks are recorded as related evidence, not required for formulas.
  */
 export const SOURCE_ADAPTER_MAP = Object.freeze([
@@ -72,6 +72,22 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
+  },
+  {
+    id: "cashback_tiers",
+    label: "Meeza cashback thresholds",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
+    relatedUiResources: [],
+    evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
+  },
+  {
+    id: "project_upgrade_catalogue",
+    label: "Project and upgrade purchase catalogue",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
+    relatedUiResources: [],
+    evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   }
 ]);
 
