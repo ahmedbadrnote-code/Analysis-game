@@ -289,7 +289,7 @@ The observer now multiplies only the verified local components of the game's glo
 The observer panel includes three explicit diagnostic exports:
 
 - **Game source export** collects discoverable same-origin JavaScript and CSS resources, inline scripts, a manifest, and SHA-256 fingerprints where Web Crypto is available. Large exports are split into numbered TXT parts.
-- **Full session log** records session start/stop, observer snapshots, relevant observer errors, and browser-level uncaught errors/unhandled promise rejections. Retention is bounded to the latest 3,000 events / approximately 2 MB.
+- **Full session log** records session start/stop, observer snapshots, relevant observer errors, and browser-level uncaught errors/unhandled promise rejections. Retention is bounded to the latest 3,000 events / approximately 2 MB; it does not monkey-patch or capture every arbitrary console message.
 - **Diagnostic report** provides a compact summary and recent errors/events for faster triage.
 
 Privacy and coverage boundaries:
