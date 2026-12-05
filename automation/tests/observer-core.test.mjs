@@ -178,3 +178,14 @@ test("local save validation requires a started game and an explicit finite non-n
   assert.equal(isLocalSaveStructurallyValid(null), false);
   assert.equal(isLocalSaveStructurallyValid([]), false);
 });
+test("record collection reader distinguishes missing, malformed and genuinely empty collections", async () => {
+  const { readRecordCollection } = await import("../observer-core.mjs");
+  assert.deepEqual(readRecordCollection({}), { valid: true, count: 0, value: {} });
+  assert.deepEqual(readRecordCollection({ alpha: { level: 2 }, beta: { level: 1 } }), {
+    valid: true, count: 2, value: { alpha: { level: 2 }, beta: { level: 1 } }
+  });
+  assert.deepEqual(readRecordCollection(null), { valid: false, count: null, value: null });
+  assert.deepEqual(readRecordCollection(undefined), { valid: false, count: null, value: null });
+  assert.deepEqual(readRecordCollection([]), { valid: false, count: null, value: null });
+  assert.deepEqual(readRecordCollection(""), { valid: false, count: null, value: null });
+});
