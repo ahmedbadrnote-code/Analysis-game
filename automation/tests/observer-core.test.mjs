@@ -836,6 +836,7 @@ test("crisis solution planner remains advisory and derives safe steps for all st
     assert.equal(plan.valid, true);
     assert.equal(plan.canAutoSolve, true);
     assert.equal(plan.executionAuthorized, false);
+    assert.equal(plan.mustRevalidateAfterEachAction, true);
     assert.equal(plan.actionModePolicy, "advisory_only");
   }
 });
