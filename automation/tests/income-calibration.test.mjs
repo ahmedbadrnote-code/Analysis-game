@@ -30,13 +30,14 @@ test("income calibration keeps only whitelisted income fields and visible income
       balance: 999999999, private: "no"
     },
     sourceGuard: { compatibility: "verified", status: "baseline_verified" }
-  }, "الرصيد 999999\nالدخل السلبي: 15 ج.م/ث\nاسم اللاعب: Ahmed\nPassive income 15/sec");
+  }, "الرصيد 999999\nالدخل السلبي: 15 ج.م/ث\nاسم اللاعب: Ahmed\nPassive income Ahmed 15/sec");
 
   const serialized = JSON.stringify(report);
   assert.equal(report.savedPassivePerSec, 12.5);
   assert.equal(report.basePassive.basePassivePerSec, 12.5);
   assert.equal(report.effectiveIncome.effectivePassivePerSec, 15);
   assert.equal(report.visibleIncomeLines.length, 2);
+  assert.ok(report.visibleIncomeLines.every(line => line.startsWith("visible_income_value:")));
   assert.doesNotMatch(serialized, /999999999|private-user-id|do-not-export|اسم اللاعب|Ahmed|"gems"\\s*:|"balance"\\s*:/);
   assert.match(report.privacy, /No balance/);
 });
