@@ -94,28 +94,14 @@ test("source fingerprint detects a changed bundle but does not accept it as comp
   diagnostics.stopSession();
 });
 
-test("trusted extracted main bundle baseline verifies only exact known same-origin scripts", async () => {
+test("trusted extracted main bundle baseline verifies and parses all source catalogues", async () => {
   const sourceBundle = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
-  const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
-  const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
-  const start = extraction.indexOf(marker);
-  const separator = "\n================================================================================\n";
-  const headerEnd = extraction.indexOf(separator, start);
-  const contentStart = headerEnd + separator.length;
-  const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
-  const auctionChunk = extraction.slice(contentStart, nextFile);
   const mainHash = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
-  const auctionHash = "a8f57b21d788f19dd03953cfe0513aa62f5bdfd76a7d884744d939964ec9281e";
-  const crypto = { subtle: { digest: async (_algorithm, bytes) => {
-    const body = new TextDecoder().decode(bytes);
-    const hex = body.includes("relic_starter_kiosk_permit") ? auctionHash : mainHash;
-    return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
-  } } };
+  const crypto = { subtle: { digest: async () => Uint8Array.from(mainHash.match(/../g).map(x => parseInt(x, 16))).buffer } };
   const fakeWindow = {
     navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
     crypto, setTimeout, clearTimeout,
-    fetch: async url => ({ ok: true, status: 200, url,
-      text: async () => url.includes("EmpireAuctionPanel") ? auctionChunk : sourceBundle }),
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => sourceBundle }),
     addEventListener() {}, removeEventListener() {}
   };
   const fakeDocument = {
@@ -259,30 +245,17 @@ test("runtime source guard attaches focused formula drift when the pinned main b
   diagnostics.stopSession();
 });
 
-test("source guard fetches and verifies the auction lazy chunk even before the panel is opened", async () => {
+test("source guard parses auction relics from the main bundle without forcing the lazy UI chunk", async () => {
   const sourceBundle = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
-  const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
-  const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
-  const start = extraction.indexOf(marker);
-  const separator = "\n================================================================================\n";
-  const headerEnd = extraction.indexOf(separator, start);
-  const contentStart = headerEnd + separator.length;
-  const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
-  const auctionChunk = extraction.slice(contentStart, nextFile);
   const mainHash = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
-  const auctionHash = "a8f57b21d788f19dd03953cfe0513aa62f5bdfd76a7d884744d939964ec9281e";
   const calls = [];
   const fakeWindow = {
     navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
-    crypto: { subtle: { digest: async (_algorithm, bytes) => {
-      const body = new TextDecoder().decode(bytes);
-      const hex = body.includes("relic_starter_kiosk_permit") ? auctionHash : mainHash;
-      return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
-    } } }, setTimeout, clearTimeout,
+    crypto: { subtle: { digest: async () => Uint8Array.from(mainHash.match(/../g).map(x => parseInt(x, 16))).buffer } },
+    setTimeout, clearTimeout,
     fetch: async url => {
       calls.push(url);
-      return { ok: true, status: 200, url,
-        text: async () => url.includes("EmpireAuctionPanel") ? auctionChunk : sourceBundle };
+      return { ok: true, status: 200, url, text: async () => sourceBundle };
     },
     addEventListener() {}, removeEventListener() {}
   };
@@ -293,10 +266,9 @@ test("source guard fetches and verifies the auction lazy chunk even before the p
   };
   const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
   const snapshot = await diagnostics.scanSourceFingerprint();
-  assert.ok(calls.includes("https://egp-empire.pages.dev/assets/EmpireAuctionPanel-CES066ZY.js"));
+  assert.deepEqual(calls, ["https://egp-empire.pages.dev/assets/index-BklVzDTD.js"]);
   assert.equal(snapshot.baselineVerified, true);
   assert.equal(snapshot.auctionCatalogue.valid, true);
   assert.equal(snapshot.auctionCatalogue.relicCount, 10);
-  assert.ok(snapshot.verifiedScriptPaths.includes("/assets/EmpireAuctionPanel-CES066ZY.js"));
   diagnostics.stopSession();
 });
