@@ -282,8 +282,8 @@ This section supersedes the earlier December 5 notes above that still described 
 - [x] Add a fail-closed runtime reader for validated active crisis state.
 - [x] Add read-only solution planning for all nine crisis modes; timing-zone and charge-drain remain pacing-dependent.
 - [x] Expose the crisis plan in observer snapshots and diagnostic exports; execution remains disabled.
-- [x] CI [#47526746246](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526746246) passed **222/222 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
-- [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526746246).
+- [x] CI [#47527220451](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451) passed **223/223 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
+- [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527220451).
 
 Implementation and verification substeps completed in this update: **9/9 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
 
