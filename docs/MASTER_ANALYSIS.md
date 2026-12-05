@@ -701,3 +701,22 @@ Detailed report: [Analysis 060](../analyses/060-social-economy-robbery-gifts-pla
 - Local-save behavior verified in source: localStorage save, safe backup and per-user save keys; changed visible state is checked every 8 seconds, with a pagehide flush. Social actions remain separately online-only.
 
 - Cloud reconnect behavior verified: the sync hook listens for the browser `online` event, hydrates/checks cloud state, and calls `save_player_progress` with stale-overwrite protection. This confirms local-first saving followed by reconnection sync.
+
+
+## Analysis 017 — Post-update source drift and income model changes
+
+Detailed report: [Analysis 017](../analyses/017-post-update-source-drift-and-income-calibration.md).
+
+The latest owner capture identifies a new live main bundle, `index-DJJ2hNZz.js` (raw SHA-256 `b20d35343318afa7dc769197b42526578bb88f478317c60e065717df1b938938`), replacing the previously verified `index-BklVzDTD.js` baseline. The old bundle file still present at the root of the upload branch is historical baseline material, not the new live source.
+
+Confirmed differences in the main bundle:
+- The four timed global boost factors changed from 1.20 / 1.35 / 1.22 / 1.30 to 1.18 / 1.28 / 1.18 / 1.24; their combined cap changed from 1.85 to 1.65. The penalty factor remains 0.55.
+- The tax-bracket table was substantially restructured. Current net-worth thresholds range from 0 to 250 billion EGP; idle-cash allowances/rates and several tier names changed.
+- The tax calculation now caps idle-cash tax to the minimum of raw idle-cash tax, 35% of the passive-income input, and passive income remaining after operating overhead. The operating-overhead cap changed from 58% to 55%.
+- Cashback-card wealth thresholds, cashback percentages and required gold grams changed across the upper tiers.
+- The visible founder/public dividend policy table retains Growth 42%/16%, Balanced 56%/24%, and Generous 70%/32%. This does not validate the missing lazy company handlers.
+- The inspected passive-base expression still uses project income with +5% per synergy level, owned company-stock dividends and nonnegative external company dividends; this is only a narrow main-bundle finding.
+
+The calibration report is not usable as a complete baseline: saved passive income is null, base/global/effective income are invalid, visible income lines are empty, and only an external company dividend/sec value of 15,575 was observed. The diagnostic reports source compatibility `needs_revalidation`, 16 changed formula probes, 0/11 adapters verified, 22 lazy chunks not observed and 3 added-unknown scripts. The current capture therefore does not establish complete source or formula coverage.
+
+All source-dependent gameplay actions remain disabled pending lazy-chunk recovery, adapter revalidation and a fresh complete income calibration. See Analysis 017 for exact before/after tables and the next evidence request.
