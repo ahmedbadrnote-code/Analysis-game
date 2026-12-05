@@ -65,7 +65,8 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
 export function buildSourceAdapterCompatibility(sourceGuard) {
   const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
   const globallyVerified = sourceGuard?.compatibility === "verified" &&
-    sourceGuard?.baselineVerified === true && sourceGuard?.changeDetectedThisSession !== true;
+    sourceGuard?.baselineVerified === true && sourceGuard?.changeDetectedThisSession !== true &&
+    sourceGuard?.economicParameters?.valid === true;
   const adapters = SOURCE_ADAPTER_MAP.map(adapter => {
     const missingResources = adapter.requiredResources.filter(path => !verified.has(path));
     const ready = globallyVerified && missingResources.length === 0;
