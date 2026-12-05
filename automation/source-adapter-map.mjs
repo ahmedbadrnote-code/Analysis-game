@@ -31,7 +31,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Effective passive income and tax drains",
     sourceProbeIds: ["effective_passive_income", "auto_clicker_income", "operating_cost_and_bank_freeze", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    relatedUiResources: [],
+    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredSections: ["globalIncome", "passive", "financialPolicies", "taxBrackets", "taxModel", "luxuryCaps", "royalCatalogue", "royalLuxuryScaling", "starterBoost", "effectiveIncomeFormula"],
+        relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
