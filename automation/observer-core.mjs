@@ -26,6 +26,17 @@ export function toFiniteNumber(value) {
  * balance is explicitly present, finite and non-negative. This is not proof
  * of account identity, cloud hydration or server persistence.
  */
+/**
+ * Preserve the difference between an absent/malformed collection and a
+ * genuinely empty collection. Consumers must not interpret unknown as zero.
+ */
+export function readRecordCollection(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { valid: false, count: null, value: null };
+  }
+  return { valid: true, count: Object.keys(value).length, value };
+}
+
 export function isLocalSaveStructurallyValid(save) {
   if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true) {
     return false;
