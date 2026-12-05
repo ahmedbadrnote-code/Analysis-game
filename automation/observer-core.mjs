@@ -95,7 +95,7 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
  * project income + project synergy + stock dividends + external company dividends.
  * Every owned holding that contributes income must have explicit valid fields.
  */
-export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue) {
+export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue, sourceParameters = undefined) {
   const invalid = reason => ({ valid: false, reason, projectIncomePerSec: null,
     synergyLevel: null, synergyMultiplier: null, projectIncomeAfterSynergyPerSec: null,
     companyStockDividendsPerSec: null, externalCompanyDividendsPerSec: null,
@@ -142,7 +142,10 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue)
       companyStockDividendsPerSec += shares * dividend;
     }
   }
-  const synergyMultiplier = 1 + synergyLevel * 0.05;
+  const synergyPerLevel = sourceParameters === undefined ? 0.05 :
+    sourceParameters?.valid === true ? toFiniteNumber(sourceParameters.parameters?.passive?.synergyPerLevel) : null;
+  if (synergyPerLevel === null || synergyPerLevel < 0) return invalid("source_passive_parameters_unavailable");
+  const synergyMultiplier = 1 + synergyLevel * synergyPerLevel;
   const projectIncomeAfterSynergyPerSec = projectIncomePerSec * synergyMultiplier;
   const externalCompanyDividendsPerSec = externalRuntime.companyDividendPerSec;
   const basePassivePerSec = projectIncomeAfterSynergyPerSec +
@@ -150,7 +153,7 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue)
   if (![projectIncomePerSec, companyStockDividendsPerSec, basePassivePerSec].every(Number.isFinite)) {
     return invalid("base_income_overflow");
   }
-  return { valid: true, reason: null, projectIncomePerSec, synergyLevel, synergyMultiplier,
+  return { valid: true, reason: null, projectIncomePerSec, synergyLevel, synergyPerLevel, synergyMultiplier,
     projectIncomeAfterSynergyPerSec, companyStockDividendsPerSec, externalCompanyDividendsPerSec,
     basePassivePerSec, source: "local_save + react_runtime + verified_project_catalogue",
     actionMode: "advisory_only" };
@@ -267,7 +270,7 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
  * Reconstruct the game's luxury strategic factors from the live local save.
  * Royal-luxury catalogue values are intentionally source-versioned; unknown IDs fail closed.
  */
-export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
+export function buildLuxuryStrategicPerksSnapshot(save, timedEffects, sourceParameters = undefined) {
   const invalid = reason => ({ valid: false, reason, clickFactor: null, passiveFactor: null,
     taxDiscountPct: null, source: "local_save.luxuryAssets + royal_luxury_catalogue + active_auction_buff" });
   if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
@@ -291,11 +294,20 @@ export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
       else taxDiscountPct += raw;
     }
   }
-  const royalCatalogue = {
-    royal_gold_jet: { clickBoostPct: 15, passiveBoostPct: 12, taxDiscountPct: 3 },
-    royal_empire_yacht: { clickBoostPct: 25, passiveBoostPct: 20, taxDiscountPct: 5 },
-    royal_billionaire_island: { clickBoostPct: 40, passiveBoostPct: 32, taxDiscountPct: 8 }
+  const sourceValues = sourceParameters === undefined ? null :
+    sourceParameters?.valid === true ? sourceParameters.parameters : null;
+  if (sourceParameters !== undefined && !sourceValues) return invalid("source_luxury_parameters_unavailable");
+  const royalCatalogue = sourceValues?.royalCatalogue
+    ? Object.fromEntries(sourceValues.royalCatalogue.map(item => [item.id, item]))
+    : {
+      royal_gold_jet: { clickBoostPct: 15, passiveBoostPct: 12, taxDiscountPct: 3 },
+      royal_empire_yacht: { clickBoostPct: 25, passiveBoostPct: 20, taxDiscountPct: 5 },
+      royal_billionaire_island: { clickBoostPct: 40, passiveBoostPct: 32, taxDiscountPct: 8 }
+    };
+  const royalScaling = sourceValues?.royalLuxuryScaling || {
+    levelScalePerLevel: 0.45, taxDiscountCap: 18, taxScalePerLevel: 0.35
   };
+  const caps = sourceValues?.luxuryCaps || { clickPct: 120, passivePct: 140, taxPct: 45 };
   for (const id of save.royalLuxuryIds) {
     const base = royalCatalogue[id];
     if (!base) return invalid("unknown_royal_luxury_id:" + id);
@@ -304,10 +316,10 @@ export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
     if (level === null || !Number.isInteger(level) || level < 1 || level > 5) {
       return invalid("invalid_royal_luxury_level:" + id);
     }
-    const scale = 1 + (level - 1) * 0.45;
+    const scale = 1 + (level - 1) * royalScaling.levelScalePerLevel;
     clickPct += Math.round(base.clickBoostPct * scale);
     passivePct += Math.round(base.passiveBoostPct * scale);
-    taxDiscountPct += Math.min(18, Math.round(base.taxDiscountPct * (1 + (level - 1) * 0.35)));
+    taxDiscountPct += Math.min(royalScaling.taxDiscountCap, Math.round(base.taxDiscountPct * (1 + (level - 1) * royalScaling.taxScalePerLevel)));
   }
   const auction = timedEffects.effects.activeAuctionBuff;
   if (auction.active === true) {
@@ -316,9 +328,9 @@ export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
   }
   const valid = [clickPct, passivePct, taxDiscountPct].every(Number.isFinite);
   if (!valid) return invalid("luxury_factor_overflow");
-  return { valid: true, clickFactor: 1 + Math.min(120, clickPct) / 100,
-    passiveFactor: 1 + Math.min(140, passivePct) / 100,
-    taxDiscountPct: Math.min(45, taxDiscountPct), clickBoostPct: clickPct,
+  return { valid: true, clickFactor: 1 + Math.min(caps.clickPct, clickPct) / 100,
+    passiveFactor: 1 + Math.min(caps.passivePct, passivePct) / 100,
+    taxDiscountPct: Math.min(caps.taxPct, taxDiscountPct), clickBoostPct: clickPct,
     passiveBoostPct: passivePct, source: "local_save + verified_royal_luxury_catalogue + active_auction_buff",
     actionMode: "advisory_only" };
 }
@@ -330,7 +342,7 @@ export function buildLuxuryStrategicPerksSnapshot(save, timedEffects) {
  */
 export function buildEffectivePassiveIncomeSnapshot({
   save, basePassive, globalIncome, timedEffects, starterBoost, financialPolicy,
-  externalRuntime, catalogue, capturedAtMs = Date.now()
+  externalRuntime, catalogue, sourceParameters = undefined, capturedAtMs = Date.now()
 } = {}) {
   const invalid = reason => ({ valid: false, reason, grossPassivePerSec: null,
     effectivePassivePerSec: null, estimatedCashNetPerSec: null,
@@ -347,7 +359,8 @@ export function buildEffectivePassiveIncomeSnapshot({
       !Number.isFinite(flash.clickMultiplier) || !Number.isFinite(flash.passiveMultiplier)) {
     return invalid("active_flash_event_unavailable");
   }
-  const luxury = buildLuxuryStrategicPerksSnapshot(save, timedEffects);
+  if (sourceParameters !== undefined && sourceParameters?.valid !== true) return invalid("source_formula_parameters_unavailable");
+  const luxury = buildLuxuryStrategicPerksSnapshot(save, timedEffects, sourceParameters);
   if (!luxury.valid) return invalid(luxury.reason);
   const bankFreeze = timedEffects.effects.bankFreezeUntil;
   if (bankFreeze?.valid !== true || typeof bankFreeze.active !== "boolean") return invalid("bank_freeze_state_unknown");
@@ -413,7 +426,8 @@ export function buildEffectivePassiveIncomeSnapshot({
     luxury.clickFactor * flash.clickMultiplier * financialPolicy.clickMultiplier *
     starterBoost.clickMultiplier * vaultMultiplier);
   const autoClickerGrossPerSec = bankFrozen ? 0 :
-    computeAutoClickerGrossPerSecond(autoClickerLevel, clickMultiplier);
+    computeAutoClickerGrossPerSecond(autoClickerLevel, clickMultiplier,
+      sourceParameters === undefined ? 0.45 : sourceParameters.parameters.passive.autoClickerPerLevel);
   let loanDragPerSec = 0;
   if (save.activeLoan === null) {
     loanDragPerSec = 0;
@@ -467,8 +481,20 @@ export function buildEffectivePassiveIncomeSnapshot({
  * VIP entitlements and clan income are supplied by separate authenticated runtime state,
  * which this read-only observer cannot currently access; they remain explicitly unknown.
  */
-export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now(), externalIncomeRuntime = null) {
+export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now(), externalIncomeRuntime = null, sourceParameters = undefined) {
   const now = toFiniteNumber(capturedAtMs);
+  const formula = sourceParameters === undefined ? {
+    blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
+    quizBoost: 1.2, vipBoost: 1.35, callBoost: 1.22, wheelBoost: 1.3,
+    temporaryBoostCap: 1.85, penaltyMultiplier: 0.55
+  } : sourceParameters?.valid === true ? sourceParameters.parameters?.globalIncome : null;
+  if (!formula || !Object.values(formula).every(value => Number.isFinite(value) && value >= 0)) {
+    return { valid: false, complete: false, knownLocalFactor: null, fullFactor: null,
+      externalInputsValid: false, components: {}, temporaryStates: {}, whalePassActive: null,
+      penalized: null, missingExternalInputs: ["verified source formula parameters"],
+      reason: "source_global_income_parameters_unavailable",
+      source: "runtime_source_parameters_required", capturedAtMs: now, actionMode: "advisory_only" };
+  }
   const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
   const expiry = key => {
     const raw = save?.[key];
@@ -489,13 +515,13 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
   const whalePassActive = whaleExpiry === null || now === null ? null : whaleExpiry > now;
   const penalized = penaltyExpiry === null || now === null ? null : penaltyExpiry > now;
   const temporaryFactor = timersValid
-    ? Math.min(1.85, (timers.quizBoostUntil ? 1.2 : 1) *
-      (timers.vipBoostUntil ? 1.35 : 1) * (timers.callBoostUntil ? 1.22 : 1) *
-      (timers.wheelBoostUntil ? 1.3 : 1))
+    ? Math.min(formula.temporaryBoostCap, (timers.quizBoostUntil ? formula.quizBoost : 1) *
+      (timers.vipBoostUntil ? formula.vipBoost : 1) * (timers.callBoostUntil ? formula.callBoost : 1) *
+      (timers.wheelBoostUntil ? formula.wheelBoost : 1))
     : null;
   const cashbackFactor = cardCashback?.valid === true ? cardCashback.cashbackFactor : null;
-  const whalePassFactor = whalePassActive === null ? null : (whalePassActive ? 1.2 : 1);
-  const penaltyFactor = penalized === null ? null : (penalized ? 0.55 : 1);
+  const whalePassFactor = whalePassActive === null ? null : (whalePassActive ? 1 + formula.whalePassBonus : 1);
+  const penaltyFactor = penalized === null ? null : (penalized ? formula.penaltyMultiplier : 1);
   const knownLocalFactor = localInputsValid
     ? cashbackFactor * whalePassFactor * temporaryFactor * penaltyFactor
     : null;
@@ -505,11 +531,11 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
     externalIncomeRuntime.clanIncomePct >= 0;
   const vipItems = externalValid ? externalIncomeRuntime.vipItems : null;
   const vipFactor = externalValid
-    ? 1 + (vipItems.includes("vip_black_card") ? 0.3 : 0) +
-      (vipItems.includes("vip_starter_crown") ? 0.15 : 0)
+    ? 1 + (vipItems.includes("vip_black_card") ? formula.blackVipBonus : 0) +
+      (vipItems.includes("vip_starter_crown") ? formula.starterCrownBonus : 0)
     : null;
   const clanFactor = externalValid
-    ? 1 + Math.min(20, Math.max(0, externalIncomeRuntime.clanIncomePct)) / 100
+    ? 1 + Math.min(formula.clanCapPct, Math.max(0, externalIncomeRuntime.clanIncomePct)) / 100
     : null;
   const complete = localInputsValid && externalValid;
   const fullFactor = complete ? knownLocalFactor * vipFactor * clanFactor : null;
@@ -535,7 +561,7 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
 }
 
 /** Read the source-defined three-minute starter boost from the local save timestamp. */
-export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
+export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const capturedAt = toFiniteNumber(capturedAtMs);
   const startedAt = toFiniteNumber(save?.stats?.startedAt);
   if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
@@ -543,6 +569,22 @@ export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
     return { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null,
       remainingSec: null, source: "local_save.stats.startedAt", capturedAtMs: capturedAt,
       actionMode: "advisory_only" };
+  }
+  if (sourceParameters !== undefined) {
+    const params = sourceParameters?.valid === true ? sourceParameters.parameters?.starterBoost : null;
+    if (!params || ![params.durationMs, params.clickMultiplier, params.passiveMultiplier].every(Number.isFinite) ||
+        params.durationMs <= 0 || params.clickMultiplier <= 0 || params.passiveMultiplier <= 0) {
+      return { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null,
+        remainingSec: null, reason: "source_starter_parameters_unavailable",
+        source: "verified_runtime_source_parameters", capturedAtMs: capturedAt, actionMode: "advisory_only" };
+    }
+    const elapsed = capturedAt - startedAt;
+    const active = elapsed >= 0 && elapsed < params.durationMs;
+    return { valid: true, active, clickMultiplier: active ? params.clickMultiplier : 1,
+      passiveMultiplier: active ? params.passiveMultiplier : 1,
+      remainingSec: active ? Math.max(1, Math.ceil((params.durationMs - elapsed) / 1000)) : 0,
+      source: "local_save.stats.startedAt + live_game_source_parameters",
+      capturedAtMs: capturedAt, actionMode: "advisory_only" };
   }
   return { ...calculateStarterBoost(startedAt, capturedAt),
     source: "local_save.stats.startedAt", capturedAtMs: capturedAt,
