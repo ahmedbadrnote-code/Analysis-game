@@ -231,11 +231,11 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
         { minPct: Number(investorMatch[3]), bonusPct: Number(investorMatch[4]) },
         { minPct: Number(investorMatch[5]), bonusPct: Number(investorMatch[6]) }
       ] : null,
-      goldExemptionMultiplier: decimal(capture(taxFunction, /Math\\.max\\(0,i\\)\\*([0-9.]+)/)),
-      extraTaxDiscountCapPct: decimal(capture(taxFunction, /Math\\.min\\(([0-9.]+),Math\\.max\\(0,c\\)\\)/)),
-      minimumTaxMultiplier: decimal(capture(taxFunction, /Math\\.max\\(([0-9.]+),x\\*f\\.taxMult\\*S\\*C\\)/)),
-      secondsPerMinute: decimal(capture(taxFunction, /E=b\\*T\\/([0-9.]+)/)),
-      operatingOverheadCap: decimal(capture(taxFunction, /Math\\.min\\(([0-9.]+),u\\.operatingOverheadRate\\*w\\)/))
+      goldExemptionMultiplier: decimal(capture(taxFunction, /Math\.max\(0,i\)\*([0-9.]+)/)),
+      extraTaxDiscountCapPct: decimal(capture(taxFunction, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/)),
+      minimumTaxMultiplier: decimal(capture(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*C\)/)),
+      secondsPerMinute: decimal(capture(taxFunction, /E=b\*T\/([0-9.]+)/)),
+      operatingOverheadCap: decimal(capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/))
     }
   };
   const missing = [];
@@ -248,7 +248,11 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       ![item.clickMult, item.passiveMult, item.taxMult].every(Number.isFinite))) missing.push("financialPolicies");
   for (const [group, fields] of Object.entries(values)) {
     for (const [key, value] of Object.entries(fields)) {
-      if (!Number.isFinite(value) || value < 0) missing.push(group + "." + key);
+      if (Array.isArray(value)) {
+        if (value.length === 0) missing.push(group + "." + key);
+      } else if (!Number.isFinite(value) || value < 0) {
+        missing.push(group + "." + key);
+      }
     }
   }
   return {
