@@ -42,7 +42,9 @@ Supported source-backed modes:
 
 All crisis callbacks reject input during the first second after creation. The failure path applies a loss based on the generated `lossPercent`, marks a temporary penalty and increments the failure statistic. The success path grants a cash reward calculated as 2% of balance, bounded between EGP 2,500 and EGP 30,000,000. These are game-source rules, not permission for the automation to trigger any action.
 
-The runtime reader exposes puzzle inputs only after structural validation. It does not click buttons, submit answers, change game state, or claim cloud persistence.
+The runtime reader exposes puzzle inputs only after structural validation. A separate `buildCrisisSolutionPlan` now derives an advisory plan for the seven static puzzle modes. It identifies the remaining digits, ordered sequence items, correct audit-choice indexes, fake invoice IDs, ordered wire IDs, math answers, and current virus targets. Timing-zone and generator-charge puzzles remain marked as requiring live pacing. Ambiguous wire ordering and missing puzzle evidence fail closed.
+
+The observer snapshot and diagnostic export now include `crisisSolutionPreview`. Every plan explicitly carries `executionAuthorized: false`; it does not click buttons, submit answers, change game state, or claim cloud persistence.
 
 ## 4. Company cashflow evidence
 
@@ -52,14 +54,14 @@ This verifies the current source location and payout relationship. Ranking all a
 
 ## 5. Verification and remaining limitations
 
-The GitHub Actions run for commit `264e1318699f31e1e606b78556ff4fe5c5c10ba6` passed:
+The GitHub Actions run for commit `fe696024e221a92c698fb730443af3b065acc1c1` passed:
 - source syntax checks;
-- complete unit test suite;
+- all 221 unit tests (221 passed, 0 failed);
 - single-file browser bundle generation;
 - bundled script syntax check;
 - browser artifact upload.
 
-The next build adds active-crisis extraction tests and requires both hook slots to pass before the runtime and crisis adapters can be considered compatible.
+The tests cover both current React hook indexes, read-only active-crisis extraction, all nine crisis snapshot shapes, advisory solution plans, timing/charge pacing limitations, and fail-closed wire ordering.
 
 Still required before any automated crisis response:
 - capture a live session with an active crisis to verify the runtime hook snapshot against a real React tree;
