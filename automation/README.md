@@ -19,7 +19,7 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest company-observer build: [successful Actions run #474](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47482922345) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47482922345/artifacts/15916792773).
+Latest verified bundle after the entrypoint warning: [Actions run #475](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090). This run passed 200/200 tests, source syntax, bundle creation, bundled syntax and artifact upload.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
