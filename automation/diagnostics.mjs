@@ -11,6 +11,7 @@ const MAX_SOURCE_FILES = 80;
 import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
+import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -519,11 +520,34 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     return lastExport;
   }
 
+  function exportIncomeCalibration(snapshot, visiblePageText = "") {
+    const calibration = buildIncomeCalibrationReport(snapshot, visiblePageText);
+    const content = [
+      "EGP EMPIRE AUTOMATION — INCOME CALIBRATION",
+      "Generated: " + new Date().toISOString(),
+      "",
+      JSON.stringify(calibration, null, 2),
+      "",
+      "Use: compare saved passive income, reconstructed model components and matching visible game labels.",
+      "This report is advisory evidence only; it does not prove server persistence or authorize actions."
+    ].join("\n");
+    const filename = "egp-income-calibration-" + sessionId + ".txt";
+    downloadText(filename, redactDiagnosticText(content));
+    lastExport = { type: "income_calibration", filename, at: Date.now() };
+    record("diagnostics.income_calibration_exported", {
+      filename, baseValid: calibration.basePassive.valid,
+      effectiveValid: calibration.effectiveIncome.valid,
+      visibleIncomeLineCount: calibration.visibleIncomeLines.length,
+      sourceCompatibility: calibration.sourceCompatibility
+    });
+    return lastExport;
+  }
+
   function getStatus() {
     return { sessionId, sessionStartedAt, started, retainedEventCount: events.length,
       retainedChars: totalChars, lastExport };
   }
 
   startSession();
-  return { record, startSession, stopSession, exportLogs, exportGameSources, scanSourceFingerprint, exportReport, getStatus };
+  return { record, startSession, stopSession, exportLogs, exportGameSources, scanSourceFingerprint, exportReport, exportIncomeCalibration, getStatus };
 }
