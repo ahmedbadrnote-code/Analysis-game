@@ -677,23 +677,32 @@ export function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/
   const componentStart = sourceText.indexOf("function jp(){let e=(0,z.useRef)(null);");
   if (componentStart < 0) return invalid("game_component_anchor_missing");
   const boundary = sourceText.indexOf("M=(0,z.useRef)(t)", componentStart);
-  const target = sourceText.indexOf("[_,v]=(0,z.useState)(null)", componentStart);
-  const exported = sourceText.indexOf("activeFlashEvent:_", componentStart);
-  if (boundary < 0 || target < componentStart || target >= boundary || exported < 0) {
-    return invalid("active_flash_state_or_export_missing");
+  const crisisTarget = sourceText.indexOf("[d,f]=(0,z.useState)(null)", componentStart);
+  const flashTarget = sourceText.indexOf("[_,v]=(0,z.useState)(null)", componentStart);
+  const crisisExported = sourceText.indexOf("activeCrisis:d", componentStart);
+  const flashExported = sourceText.indexOf("activeFlashEvent:_", componentStart);
+  if (boundary < 0 || crisisTarget < componentStart || crisisTarget >= boundary ||
+      flashTarget < componentStart || flashTarget >= boundary || crisisExported < 0 || flashExported < 0) {
+    return invalid("active_crisis_or_flash_state_export_missing");
   }
-  const beforeTarget = sourceText.slice(componentStart, target);
-  const stateHookCount = (beforeTarget.match(/\(0,z\.useState\)/g) || []).length;
-  const refHookCount = (beforeTarget.match(/\(0,z\.useRef\)/g) || []).length;
-  if (stateHookCount !== 8 || refHookCount !== 1) {
-    return { ...invalid("hook_order_changed"), stateHooksBeforeTarget: stateHookCount,
-      refHooksBeforeTarget: refHookCount };
+  const beforeCrisis = sourceText.slice(componentStart, crisisTarget);
+  const beforeFlash = sourceText.slice(componentStart, flashTarget);
+  const crisisStateHooksBefore = (beforeCrisis.match(/\(0,z\.useState\)/g) || []).length;
+  const flashStateHooksBefore = (beforeFlash.match(/\(0,z\.useState\)/g) || []).length;
+  const crisisRefHooksBefore = (beforeCrisis.match(/\(0,z\.useRef\)/g) || []).length;
+  const flashRefHooksBefore = (beforeFlash.match(/\(0,z\.useRef\)/g) || []).length;
+  if (crisisStateHooksBefore !== 5 || flashStateHooksBefore !== 8 ||
+      crisisRefHooksBefore !== 1 || flashRefHooksBefore !== 1) {
+    return { ...invalid("hook_order_changed"), crisisStateHooksBefore, flashStateHooksBefore,
+      crisisRefHooksBefore, flashRefHooksBefore };
   }
   return {
-    valid: true, status: "hook_layout_matches", sourcePath, hookIndex: 9,
-    stateHooksBeforeTarget: stateHookCount, refHooksBeforeTarget: refHookCount,
-    exportFound: true, source: "current_build_static_hook_layout",
-    note: "Exact current source layout places activeFlashEvent at React hook index 9; runtime values still require a live capture."
+    valid: true, status: "hook_layout_matches", sourcePath,
+    hookIndex: 9, hookIndices: { activeCrisis: 6, activeFlashEvent: 9 },
+    crisisStateHooksBefore, flashStateHooksBefore,
+    crisisRefHooksBefore, flashRefHooksBefore,
+    crisisExportFound: true, flashExportFound: true, source: "current_build_static_hook_layout",
+    note: "Exact current source layout places activeCrisis at hook index 6 and activeFlashEvent at index 9; runtime values still require a live capture."
   };
 }
 
