@@ -189,3 +189,23 @@ test("record collection reader distinguishes missing, malformed and genuinely em
   assert.deepEqual(readRecordCollection([]), { valid: false, count: null, value: null });
   assert.deepEqual(readRecordCollection(""), { valid: false, count: null, value: null });
 });
+test("project purchase preview is advisory and uses explicit local-save purchase inputs", async () => {
+  const { buildProjectPurchasePreview } = await import("../observer-core.mjs");
+  const catalogue = [
+    { id: "starter", name: "Starter", category: "project", baseCost: 100, costMultiplier: 2, incomePerSec: 1, unlockAtEarned: 0 },
+    { id: "locked", name: "Locked", category: "project", baseCost: 200, costMultiplier: 2, incomePerSec: 2, unlockAtEarned: 500 }
+  ];
+  const save = { hasStarted: true, balance: 150, totalEarned: 100, prestigeCount: 0, projectsOwned: { starter: 0 } };
+  const result = buildProjectPurchasePreview(save, catalogue, 12345);
+  assert.equal(result.valid, true);
+  assert.equal(result.source, "local_save");
+  assert.equal(result.capturedAtMs, 12345);
+  assert.equal(result.actionMode, "advisory_only");
+  assert.equal(result.candidates[0].canBuy, true);
+  assert.equal(result.candidates[0].cost, 100);
+  assert.equal(result.candidates[1].reason, "locked_by_total_earned");
+  assert.equal(buildProjectPurchasePreview({ ...save, balance: "150" }, catalogue, 12345).valid, false);
+  assert.equal(buildProjectPurchasePreview({ ...save, projectsOwned: undefined }, catalogue, 12345).candidates, null);
+  assert.equal(buildProjectPurchasePreview({ ...save, hasStarted: false }, catalogue, 12345).valid, false);
+  assert.equal(buildProjectPurchasePreview(save, null, 12345).valid, false);
+});
