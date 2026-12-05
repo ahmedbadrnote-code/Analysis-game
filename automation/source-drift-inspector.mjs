@@ -160,6 +160,49 @@ const PROBES = Object.freeze([
       "id:`green_hydrogen`",
       "id:`global_central_reserve`"
     ]
+  },
+  {
+    id: "auction_relic_catalogue",
+    label: "Auction relic catalogue",
+    anchor: "Ih=[{relicId:`",
+    windowChars: 6500,
+    required: [
+      "relic_starter_kiosk_permit",
+      "relic_mid_industrial_zone",
+      "relic_central_bank_fee",
+      "relic_sovereign_exchange",
+      "passiveBonusPct:",
+      "taxDiscountPct:",
+      "marketFeeDiscountPct:"
+    ]
+  },
+  {
+    id: "company_cashflow_payout",
+    label: "Founder cashflow, dividends and hostile-holder payout",
+    anchor: "p=Math.min(t_,Math.round(Math.max(u.netProfitPerSec,a.revenuePerSec*f*u.macro.revenueMult)))",
+    windowChars: 1100,
+    required: [
+      "founderPayoutRate",
+      "a.hostileShares||0)>=m",
+      "Math.min(.4,c/Math.max(100,a.totalShares))",
+      "g&&(t+=p*.35*c_)",
+      "return Math.min(n_,Math.floor(t))"
+    ]
+  },
+  {
+    id: "crisis_solver_generation",
+    label: "Crisis puzzle generation and drain mechanics",
+    anchor: "actionMode:`timing_zone`",
+    windowChars: 6500,
+    required: [
+      "timingHitsRequired:3",
+      "chargePerTap:Math.max(6.2,7.2-t*.1)",
+      "chargeDrainPerTick:Math.min(2.15,1.45+t*.08)",
+      "wireRule:t.rule",
+      "mathSteps:up(2)",
+      "virusWavesTotal:2",
+      "auditSteps:u"
+    ]
   }
 ]);
 
