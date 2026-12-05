@@ -445,7 +445,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const resourceRevalidation = buildSourceRevalidationReport({
       baselineResources: activeBaseline.resources,
       observedResources: scriptEntries,
-      adapters: SOURCE_ADAPTER_MAP
+      adapters: SOURCE_ADAPTER_MAP,
+      currentBuild: isCurrentBuild
     });
     const mainEntry = scriptEntries.find(item => item.key === activeBaseline.mainBundlePath);
     const unknownScripts = scriptEntries.filter(item => !activeBaseline.resources[item.key]);
