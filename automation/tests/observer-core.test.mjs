@@ -378,6 +378,13 @@ test("base passive income snapshot follows project synergy, stock dividends and 
   assert.equal(result.companyStockDividendsPerSec, 12);
   assert.equal(result.externalCompanyDividendsPerSec, 7);
   assert.equal(result.basePassivePerSec, 46.5);
+  const capped = buildBasePassiveIncomeSnapshot({
+    hasStarted: true, projectsOwned: {},
+    companyStocks: { stock_a: { ownedShares: 250_000, dividendPerSharePerSec: 4 } }
+  }, { valid: true, companyDividendPerSec: 0 }, []);
+  assert.equal(capped.rawCompanyStockDividendsPerSec, 1_000_000);
+  assert.equal(capped.companyStockDividendsPerSec, 600_000);
+  assert.equal(capped.basePassivePerSec, 600_000);
   assert.equal(buildBasePassiveIncomeSnapshot(save, { ...runtime, companyDividendPerSec: null }, catalogue).valid, false);
   assert.equal(buildBasePassiveIncomeSnapshot({ ...save, companyStocks: { bad: { ownedShares: 2 } } }, runtime, catalogue).valid, false);
   assert.equal(buildBasePassiveIncomeSnapshot({ ...save, projectsOwned: { project_a: -1 } }, runtime, catalogue).valid, false);
