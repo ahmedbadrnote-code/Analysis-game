@@ -610,3 +610,22 @@ test("source-dependent observer formula adapters fail closed when parsed paramet
     hasStarted: true, luxuryAssets: {}, royalLuxuryIds: [], royalLuxuryLevels: {}
   }, { effects: { activeAuctionBuff: { valid: true, active: false } } }, unavailable).valid, false);
 });
+
+test("source-derived project, cashback and policy previews are disabled without a verified source baseline", async () => {
+  const {
+    buildProjectPurchasePreview, buildCardCashbackSnapshot, buildFinancialPolicySnapshot
+  } = await import("../observer-core.mjs");
+  const unavailable = { valid: false };
+  const save = {
+    hasStarted: true, balance: 100, totalEarned: 100, prestigeCount: 0,
+    projectsOwned: {}, financialPolicy: "balanced", policyCooldownUntilMs: 0
+  };
+  assert.equal(buildProjectPurchasePreview(save, [], 1000, unavailable).reason,
+    "source_project_catalogue_unverified");
+  assert.equal(buildCardCashbackSnapshot(save, 1000, unavailable).reason,
+    "source_cashback_table_unverified");
+  const policy = buildFinancialPolicySnapshot(save, 1000, unavailable);
+  assert.equal(policy.valid, false);
+  assert.equal(policy.clickMultiplier, null);
+  assert.equal(policy.reason, "source_financial_policy_unverified");
+});
