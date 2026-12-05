@@ -374,7 +374,7 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(result.capturedAtMs, 12345);
   const activeFlash = readReactExternalIncomeState({ __reactContainer$flash: makeFiber(state, {
     id: "flash_income_surge", expiresAt: 20000, clickMultiplier: 1.15, passiveMultiplier: 1.6
-  }) }, 12345, { compatibility: "verified" });
+  }) }, 12345, { compatibility: "verified", hookIndexCompatible: true });
   assert.equal(activeFlash.valid, true);
   assert.equal(activeFlash.activeFlashEvent.active, true);
   assert.equal(activeFlash.activeFlashEvent.passiveMultiplier, 1.6);
