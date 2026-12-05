@@ -1148,3 +1148,15 @@ Only executable engineering tasks that will actually be implemented are counted 
 - The panel remains read-only; these counts do not authorize execution or change any adapter's fail-closed status.
 
 **Active resource-revalidation visibility progress: 2/2 complete; 0 remaining.**
+
+
+## Formula-probe coverage for every observer adapter — 2026-12-05
+- [x] Added source probes for auction relic catalogue integrity, company founder cashflow/dividend/hostile-holder payout, and crisis puzzle generation/drain mechanics.
+- [x] Linked each of the 11 observer adapters to one or more concrete source probes; no adapter remains without configured probe coverage.
+- [x] Added regression checks that every configured probe ID exists, changed probes map only to declared dependent adapters, and unknown probe changes remain unmapped review blockers.
+- [x] Exposed changed-probe counts and adapter coverage in the observer panel and diagnostic TXT report.
+- [x] Updated the synthetic inspector fixture to cover all 18 source probes and the real-bundle test to require all 18 signatures.
+- CI [#47476926797](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476926797) passed **182/182 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- Probe matches are limited evidence, not proof of complete source equivalence. The exact source baseline remains the authority; changed or unknown source stays fail-closed.
+
+**Active formula-probe coverage progress: 5/5 complete; 0 remaining.**
