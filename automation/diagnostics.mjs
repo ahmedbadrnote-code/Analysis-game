@@ -367,7 +367,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         const digest = await sha256(sourceText);
         entries.push({ kind: target.kind, key: sourcePath,
           status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
-        if (target.kind === "script" && /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
+        if (target.kind === "script" && sourcePath !== TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath &&
+            /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
           for (const dependencyPath of extractViteDependencyPaths(sourceText)) {
             viteDependencyPaths.add(dependencyPath);
             const dependencyUrl = new URL(dependencyPath, origin).href;
