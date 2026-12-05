@@ -6,6 +6,7 @@
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
+import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
 import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
@@ -203,6 +204,7 @@ export function installObserver() {
       effectivePassiveIncomeSnapshot,
       externalIncomeRuntime,
       sourceGuard: state.sourceGuardSnapshot,
+      sourceAdapterCompatibility: buildSourceAdapterCompatibility(state.sourceGuardSnapshot),
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
@@ -311,7 +313,8 @@ export function installObserver() {
       "<div>تأثيرات مؤقتة: <b>" + ["feverUntil","penaltyUntil","bankFreezeUntil","quizBoostUntil","vipBoostUntil","callBoostUntil","wheelBoostUntil","whalePassExpiresAtMs","vaultBoost","activeAuctionBuff"].map(key => { const effect = snapshot.timedGameEffects.effects[key]; return key + ": " + (effect.valid ? (effect.active ? "نشط" : "منتهٍ") : "غير معروف"); }).join(" — ") + "</b></div>" +
       "<div>فئة البطاقة/الكاش باك: <b>" + (snapshot.cardCashback.valid ? snapshot.cardCashback.label + " — " + (snapshot.cardCashback.cashbackRate * 100) + "% (عامل ×" + snapshot.cardCashback.cashbackFactor + ")" : "غير متاح — إجمالي المكتسب غير موثوق") + "</b></div>" +
       "<div>عامل الدخل: <b>" + (snapshot.globalIncomeFactorPreview.complete ? "المضاعف المرصود ×" + snapshot.globalIncomeFactorPreview.fullFactor.toFixed(4) : snapshot.globalIncomeFactorPreview.valid ? "الجزء المحلي ×" + snapshot.globalIncomeFactorPreview.knownLocalFactor.toFixed(4) + " — VIP/الكلان غير متاحين" : "غير مكتمل — توجد بيانات محلية ناقصة") + "</b></div>" +
-      "<div>بصمة مصدر اللعبة: <b>" + (snapshot.sourceGuard ? escapeHtml(snapshot.sourceGuard.status) + " — " + escapeHtml(snapshot.sourceGuard.coverage || "تغطية غير مكتملة") + " — التوافق يحتاج مراجعة" : "لم يتم الفحص بعد") + "</b> — لا يوجد خط أساس موثوق للنسخة المنشورة</div>" +
+      "<div>بصمة مصدر اللعبة: <b>" + (snapshot.sourceGuard ? escapeHtml(snapshot.sourceGuard.status) + " — " + (snapshot.sourceGuard.compatibility === "verified" ? "توافق النسخة مثبت" : "يحتاج إعادة تحقق") + " — " + escapeHtml(snapshot.sourceGuard.coverage || "تغطية غير مكتملة") : "لم يتم الفحص بعد") + "</b></div>" +
+      "<div>توافق قواعد البوت مع المصدر: <b>" + snapshot.sourceAdapterCompatibility.verifiedCount + "/" + snapshot.sourceAdapterCompatibility.totalCount + "</b></div>" +
       "<div>بيانات VIP والكلان: <b>" + (snapshot.externalIncomeRuntime.valid ? "مقروءة من حالة React الحالية — الكلان +" + snapshot.externalIncomeRuntime.clanIncomePct + "% — Black VIP: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_black_card") ? "نعم" : "لا") + " — Starter Crown: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_starter_crown") ? "نعم" : "لا") : "غير متاحة (" + escapeHtml(snapshot.externalIncomeRuntime.reason || "unknown") + ")") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>مضاعفات السياسة: <b>" + (snapshot.financialPolicySnapshot.valid ? "ضغط ×" + snapshot.financialPolicySnapshot.clickMultiplier + " — سلبي ×" + snapshot.financialPolicySnapshot.passiveMultiplier + " — ضريبة ×" + snapshot.financialPolicySnapshot.taxMultiplier + (snapshot.financialPolicySnapshot.cooldownValid ? " — تبريد " + (snapshot.financialPolicySnapshot.cooldownActive ? snapshot.financialPolicySnapshot.cooldownRemainingSec + "ث" : "منتهٍ") : " — التبريد غير معروف") : "غير متاحة — السياسة غير موثوقة") + "</b></div>" +
@@ -363,6 +366,8 @@ export function installObserver() {
       externalRuntimeValid: snapshot?.externalIncomeRuntime?.valid === true,
       sourceGuardStatus: snapshot?.sourceGuard?.status || "not_scanned",
       sourceGuardCompatibility: snapshot?.sourceGuard?.compatibility || "needs_revalidation",
+      sourceAdaptersVerified: snapshot?.sourceAdapterCompatibility?.verifiedCount ?? 0,
+      sourceAdaptersTotal: snapshot?.sourceAdapterCompatibility?.totalCount ?? 0,
       companyRows: snapshot?.companies?.length ?? null,
       runtimeOnline: snapshot?.runtimeSignals?.online ?? null
     });
