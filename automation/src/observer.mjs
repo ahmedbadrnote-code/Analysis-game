@@ -4,7 +4,7 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -150,7 +150,7 @@ export function installObserver() {
       capturedAt: Date.now(),
       runtimeSignals,
       localSavePresent: true,
-      localSaveVerified: typeof save.hasStarted === "boolean" && Number.isFinite(Number(save.balance)) && Number(save.balance) >= 0,
+      localSaveVerified: isLocalSaveStructurallyValid(save),
       localOwnerMarkerPresent: readLocalOwnerMarkerPresence(),
       authenticatedIdentityVerified: null,
       cloudPersistenceVerified: null,
