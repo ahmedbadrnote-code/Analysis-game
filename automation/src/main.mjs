@@ -7,6 +7,7 @@ import * as social from "../social-core.mjs";
 import * as growthRanking from "../growth-ranking-core.mjs";
 import * as companyAcquisition from "../company-acquisition-core.mjs";
 import * as execution from "../execution-core.mjs";
+import { buildCompanyFoundingPlanFromSnapshot } from "../observer-planning.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -24,6 +25,10 @@ const api = {
   growthRanking,
   companyAcquisition,
   execution,
+  planFounding(options = {}) {
+    const snapshot = observer.collect();
+    return buildCompanyFoundingPlanFromSnapshot(snapshot, options);
+  },
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
@@ -42,7 +47,7 @@ const api = {
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
-      founding: "company.rankCompanyFoundingSectors(context) ranks the five founding sectors by initial founder cashflow and returns a reserve-safe repeat-sector plan for up to three remaining slots; never creates companies",
+      founding: "planFounding({ hasTycoonVip, reserve, plannedCompanyCount? }) builds a reserve-safe repeat-sector plan from a fresh verified observer snapshot; never creates companies",
       acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
       execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
       safety: "No game action adapter or live action execution is enabled in this build."
