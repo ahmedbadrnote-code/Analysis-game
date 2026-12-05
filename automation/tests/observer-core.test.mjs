@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState } from "../observer-core.mjs";
 
 test("daily mission cache follows the game's local calendar day", () => {
   const state = { dayKey: "2026-12-04", completed: {}, claimed: {} };
