@@ -5,7 +5,7 @@
  * Paste into the game's browser console / Eruda after the game loads.
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -97,6 +97,7 @@ export function installObserver() {
 
   function normalizeSnapshot(save, companyCache, runtimeSignals) {
     if (!save) return null;
+    const capturedAtMs = Date.now();
     const assets = save.assets && typeof save.assets === "object" && !Array.isArray(save.assets)
       ? save.assets
       : null;
@@ -143,7 +144,8 @@ export function installObserver() {
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
     const projectsOwnedState = readRecordCollection(save.projectsOwned);
-    const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, Date.now());
+    const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, capturedAtMs);
+    const starterBoost = buildStarterBoostSnapshot(save, capturedAtMs);
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -173,6 +175,7 @@ export function installObserver() {
       projectsOwned: projectsOwnedState.value,
       projectsOwnedState: { valid: projectsOwnedState.valid, count: projectsOwnedState.count },
       projectPurchasePreview: { ...projectPurchasePreview, catalogueSource: PROJECT_CATALOGUE_SOURCE },
+      starterBoost,
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
