@@ -171,6 +171,10 @@ test("current Vite income parser reports partial results when supporting section
     temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
   });
   assert.equal(parsed.parameters.passive.synergyPerLevel, 0.05);
+  assert.equal(parsed.parameters.globalIncome.baseFormulaAdditive, true);
+  assert.deepEqual(parsed.parameters.stockDividendDiminishingReturns, {
+    linearThreshold: 200_000, cap: 2_500_000
+  });
   assert.ok(parsed.missing.includes("taxModel"));
   const inspection = inspectKnownSourceDrift(source, "/assets/index-current.js");
   assert.equal(inspection.profile, "vite-current-income-v2");
