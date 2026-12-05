@@ -431,7 +431,7 @@ test("current source manifest verifies only adapters with explicit current-build
   const sectionNames = [
     "globalIncome", "passive", "cashbackTiers", "taxBrackets", "financialPolicies",
     "projectCatalogue", "royalCatalogue", "royalLuxuryScaling", "luxuryCaps", "taxModel",
-    "starterBoost", "effectiveIncomeFormula"
+    "starterBoost", "effectiveIncomeFormula", "effectivePassiveCapAndWealthPenalty"
   ];
   const snapshot = {
     compatibility: "verified",
@@ -441,7 +441,8 @@ test("current source manifest verifies only adapters with explicit current-build
     presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     economicParameters: {
       valid: true,
-      sectionsValid: Object.fromEntries(sectionNames.map(name => [name, name !== "effectiveIncomeFormula"]))
+      sectionsValid: Object.fromEntries(sectionNames.map(name => [name,
+        name !== "effectiveIncomeFormula" && name !== "effectivePassiveCapAndWealthPenalty"]))
     },
     auctionCatalogue: { valid: true },
     changeDetectedThisSession: false
@@ -460,6 +461,8 @@ test("current source manifest verifies only adapters with explicit current-build
   ]);
   assert.ok(result.adapters.find(item => item.id === "effective_passive_income")
     .missingEconomicSections.includes("effectiveIncomeFormula"));
+  assert.ok(result.adapters.find(item => item.id === "effective_passive_income")
+    .missingEconomicSections.includes("effectivePassiveCapAndWealthPenalty"));
   assert.ok(blocked.filter(item => item.id !== "effective_passive_income")
     .every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
 });
