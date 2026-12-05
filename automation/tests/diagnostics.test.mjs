@@ -430,7 +430,7 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
 
 test("current source manifest verifies only adapters with explicit current-build resources and parsed sections", () => {
   const sectionNames = [
-    "globalIncome", "passive", "cashbackTiers", "taxBrackets", "financialPolicies",
+    "globalIncome", "passive", "stockDividendDiminishingReturns", "cashbackTiers", "taxBrackets", "financialPolicies",
     "projectCatalogue", "royalCatalogue", "royalLuxuryScaling", "luxuryCaps", "taxModel",
     "starterBoost", "effectiveIncomeFormula", "effectivePassiveCapAndWealthPenalty"
   ];
