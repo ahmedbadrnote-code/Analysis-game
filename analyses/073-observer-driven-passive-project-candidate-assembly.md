@@ -50,3 +50,6 @@ GitHub Actions run [#666](https://github.com/ahmedbadrnote-code/Analysis-game/ac
 ## Remaining work
 
 This completes only the passive-project candidate assembly slice. It does not complete the unified economic candidate generator. The next work is to add independent, properly normalized opportunity feeds for recurring company cashflow and other verified streams, while preserving separate horizons and event-frequency requirements. Runtime testing on the live page is still required before trusting the assembled candidates operationally.
+
+
+Follow-up hardening: source compatibility also accepts the guarded `verified_dynamic` state only when semantic revalidation is explicitly valid and economic parameters remain manifest-trusted. CI run [#669](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561108756) passed 249/249 tests and all build checks.
