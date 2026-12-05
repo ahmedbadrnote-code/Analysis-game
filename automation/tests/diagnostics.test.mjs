@@ -81,9 +81,14 @@ test("source fingerprint detects a changed bundle but does not accept it as comp
   const first = await diagnostics.scanSourceFingerprint();
   version = 2;
   const second = await diagnostics.scanSourceFingerprint();
-  assert.equal(second.status, "changed_since_previous_scan");
+  assert.equal(second.status, "changed_during_session");
   assert.equal(second.changedSincePreviousScan, true);
+  assert.equal(second.changeDetectedThisSession, true);
   assert.equal(second.compatibility, "needs_revalidation");
   assert.notEqual(first.fingerprint, second.fingerprint);
+  const third = await diagnostics.scanSourceFingerprint();
+  assert.equal(third.status, "changed_during_session");
+  assert.equal(third.changedSincePreviousScan, false);
+  assert.equal(third.changeDetectedThisSession, true);
   diagnostics.stopSession();
 });
