@@ -1279,3 +1279,16 @@ No gameplay action is enabled. This corrects an installation-path ambiguity only
 Evidence from the live diagnostic: 7/7 currently discoverable resources fetched, 22 lazy resources not observed in that page session, 3 newly named scripts classified as unknown, 16 formula probes changed/missing, 36 economic parameters unavailable, auction catalogue valid with 10 entries, and source adapters verified 0/11. The earlier 22-file lazy export is separate evidence and does not mean those chunks were loaded in this diagnostic session.
 
 Current source inspection confirms the new global multiplier and passive-base expressions exist under different minified aliases. This is a parser/source-manifest compatibility problem, not evidence that all 16 game features were removed. Next implementation work is to build a current-build dependency inventory, update semantic extraction and adapter-to-resource mapping, and add regression tests against the captured December 5 source. All source-dependent adapters remain blocked until their own required evidence passes. No gameplay actions were executed or enabled.
+
+## Analysis 021 — Vite-aware source scan (2026-12-05)
+
+- [x] Parse the current Vite `__vite__mapDeps` array and filter unsafe/non-asset paths.
+- [x] Add same-origin, credential-free recursive fetch of the new main bundle's declared lazy JavaScript dependencies to source scanning.
+- [x] Add detected/downloaded/missing dependency inventory to source guard and diagnostic TXT.
+- [x] Add a current-build partial parser for the global multiplier and passive-base formula regions.
+- [x] Keep partial parser output explicitly incomplete and unavailable to calculation consumers.
+- [x] Extend source TXT export to include Vite-declared lazy chunks within the existing resource/size limits.
+- [x] Add regression tests for path filtering, parser captures and dependency traversal.
+- [ ] Verify final CI run #486 for the export traversal addition.
+
+Current-build captures independently matched: global timed multipliers 1.18/1.28/1.18/1.24, cap 1.65, penalty 0.55, VIP/Whale factors 0.30/0.15/0.20, clan cap 20%, and passive synergy 5% per level. These are partial source observations only; they are not yet consumed by the bot. Overall source compatibility and all source-dependent adapters remain blocked.
