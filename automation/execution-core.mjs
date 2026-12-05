@@ -1,9 +1,7 @@
 /**
  * Serialized, fail-closed execution lifecycle.
- *
- * This module deliberately contains no DOM selectors and no game-specific
- * action adapters. A future adapter must prove its own UI target and verify
- * the resulting state. Ambiguous outcomes are never retried automatically.
+ * Contains no DOM selectors or game-specific action adapters.
+ * Ambiguous outcomes are quarantined and cannot be retried in this session.
  */
 const RISK = Object.freeze({ low: 0, medium: 1, high: 2 });
 
@@ -49,15 +47,11 @@ export function validateExecutionIntent(candidate, context = {}) {
   return { eligible: blocked.length === 0, blocked };
 }
 
-/**
- * Create one session-scoped executor. The executor only coordinates a
- * supplied, separately reviewed adapter; it never discovers or clicks UI
- * elements itself.
- */
 export function createExecutionController({ onEvent = () => {} } = {}) {
   let active = false;
   let activeIntentId = null;
   const completedIntentIds = new Set();
+  const uncertainIntentIds = new Set();
   let lastResult = null;
 
   function emit(type, details = {}) {
@@ -66,15 +60,21 @@ export function createExecutionController({ onEvent = () => {} } = {}) {
 
   async function execute({ candidate, context, adapter } = {}) {
     if (active) return { status: "blocked", reason: "executor_busy", activeIntentId };
-    const gate = validateExecutionIntent(candidate, context);
-    if (!gate.eligible) {
-      lastResult = { status: "blocked", intentId: candidate?.id ?? null, blocked: gate.blocked };
+    const intentId = typeof candidate?.id === "string" ? candidate.id : null;
+    if (intentId && uncertainIntentIds.has(intentId)) {
+      lastResult = { status: "blocked", intentId, blocked: ["ambiguous_intent_requires_external_reconciliation"] };
       emit("execution.blocked", lastResult);
       return lastResult;
     }
-    const intentId = candidate.id;
-    if (completedIntentIds.has(intentId)) {
+    if (intentId && completedIntentIds.has(intentId)) {
       lastResult = { status: "blocked", intentId, blocked: ["duplicate_completed_intent"] };
+      emit("execution.blocked", lastResult);
+      return lastResult;
+    }
+
+    const gate = validateExecutionIntent(candidate, context);
+    if (!gate.eligible) {
+      lastResult = { status: "blocked", intentId, blocked: gate.blocked };
       emit("execution.blocked", lastResult);
       return lastResult;
     }
@@ -91,12 +91,14 @@ export function createExecutionController({ onEvent = () => {} } = {}) {
     try {
       const dispatched = await adapter.perform({ candidate, context });
       if (!dispatched || dispatched.dispatched !== true) {
+        const definitelyNotDispatched = dispatched?.dispatched === false;
         lastResult = {
-          status: dispatched?.dispatched === false ? "not_dispatched" : "ambiguous",
+          status: definitelyNotDispatched ? "not_dispatched" : "ambiguous",
           intentId,
           reason: dispatched?.reason || "dispatch_not_confirmed"
         };
-        emit("execution.finished", lastResult);
+        if (!definitelyNotDispatched && intentId) uncertainIntentIds.add(intentId);
+        emit(definitelyNotDispatched ? "execution.not_dispatched" : "execution.ambiguous", lastResult);
         return lastResult;
       }
 
@@ -107,6 +109,7 @@ export function createExecutionController({ onEvent = () => {} } = {}) {
           intentId,
           reason: verification?.reason || "post_action_state_not_confirmed"
         };
+        if (intentId) uncertainIntentIds.add(intentId);
         emit("execution.ambiguous", lastResult);
         return lastResult;
       }
@@ -121,8 +124,8 @@ export function createExecutionController({ onEvent = () => {} } = {}) {
       emit("execution.confirmed", lastResult);
       return lastResult;
     } catch (error) {
-      // A thrown error may occur after a click was dispatched. Never infer
-      // that nothing happened and never retry this intent automatically.
+      // A thrown error may happen after dispatch; quarantine rather than retry.
+      if (intentId) uncertainIntentIds.add(intentId);
       lastResult = {
         status: "ambiguous",
         intentId,
@@ -143,6 +146,7 @@ export function createExecutionController({ onEvent = () => {} } = {}) {
         active,
         activeIntentId,
         completedIntentCount: completedIntentIds.size,
+        uncertainIntentCount: uncertainIntentIds.size,
         lastResult
       };
     }
