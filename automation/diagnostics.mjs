@@ -9,6 +9,8 @@ const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
 import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
+import { buildSourceRevalidationReport } from "./source-revalidation.mjs";
+import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -380,6 +382,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       if (item.status === "included") lastSourceResourceHashes.set(item.kind + "|" + item.key, item.sha256);
     }
     const scriptEntries = entries.filter(item => item.kind === "script");
+    const resourceRevalidation = buildSourceRevalidationReport({
+      baselineResources: TRUSTED_GAME_SOURCE_BASELINE.resources,
+      observedResources: scriptEntries,
+      adapters: SOURCE_ADAPTER_MAP
+    });
     const mainEntry = scriptEntries.find(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath);
     const unknownScripts = scriptEntries.filter(item => !TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
     const mismatchedScripts = scriptEntries.filter(item =>
@@ -451,7 +458,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
-      sourceDrift, economicParameters, auctionCatalogue,
+      sourceDrift, resourceRevalidation, economicParameters, auctionCatalogue,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -468,6 +475,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       economicParametersValid: economicParameters.valid, economicParameterMissingCount: economicParameters.missing?.length ?? null,
       auctionCatalogueValid: auctionCatalogue.valid, auctionRelicCount: auctionCatalogue.relicCount ?? 0,
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
+      resourceRevalidationStatus: resourceRevalidation.status,
+      resourceRevalidationCounts: resourceRevalidation.counts,
+      adaptersNeedingRevalidation: resourceRevalidation.adapterImpacts.filter(item =>
+        item.status === "required_resource_needs_revalidation" || item.status === "related_ui_evidence_changed"
+      ).map(item => item.id),
       sourceDriftStatus: sourceDrift?.status || "not_needed_or_unavailable",
       changedProbeCount: sourceDrift?.changedRegions?.length ?? null
     }, changedSincePreviousScan || !baselineVerified ? "warn" : "info");
