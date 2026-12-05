@@ -1,7 +1,7 @@
 /**
  * Evidence map for the observer's source-derived adapters.
  * All current formula/state adapters depend on the pinned or structurally revalidated main game bundle.
- * Lazy UI chunks are recorded as related evidence, not required for formulas.
+ * Formula adapters require the main bundle; the company cashflow adapter also requires its defining lazy panel chunk.
  */
 export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
