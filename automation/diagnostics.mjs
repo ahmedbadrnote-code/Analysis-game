@@ -56,7 +56,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
   let started = false;
   let totalChars = 0;
   let lastExport = null;
-  let lastSourceFingerprint = null;
+  const lastSourceResourceHashes = new Map();
   let sourceFingerprintChanged = false;
   const listeners = [];
 
@@ -357,8 +357,18 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const fingerprint = includedCount > 0 && entries.every(item => item.status === "included")
       ? await sha256(JSON.stringify(entries))
       : null;
-    const changedSincePreviousScan = Boolean(fingerprint && lastSourceFingerprint && fingerprint !== lastSourceFingerprint);
+    const changedKeys = [];
+    for (const item of entries) {
+      if (item.status !== "included") continue;
+      const key = item.kind + "|" + item.key;
+      const previousHash = lastSourceResourceHashes.get(key);
+      if (previousHash && previousHash !== item.sha256) changedKeys.push(item.key);
+    }
+    const changedSincePreviousScan = changedKeys.length > 0;
     if (changedSincePreviousScan) sourceFingerprintChanged = true;
+    for (const item of entries) {
+      if (item.status === "included") lastSourceResourceHashes.set(item.kind + "|" + item.key, item.sha256);
+    }
     const scriptEntries = entries.filter(item => item.kind === "script");
     const mainEntry = scriptEntries.find(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath);
     const unknownScripts = scriptEntries.filter(item => !TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
@@ -371,8 +381,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScripts.length === 0 && mismatchedScripts.length === 0 &&
       !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged;
     const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
-      baselineVerified ? "baseline_verified" : !lastSourceFingerprint ? "baseline_unverified" : "unchanged_since_previous_scan";
-    if (fingerprint) lastSourceFingerprint = fingerprint;
+      baselineVerified ? "baseline_verified" : "baseline_unverified";
     const snapshot = {
       available: Boolean(fingerprint), status,
       compatibility: baselineVerified ? "verified" : "needs_revalidation",
@@ -381,7 +390,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       mainBundleMatches, baselineOriginMatches,
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       fingerprint, changedSincePreviousScan,
-      changeDetectedThisSession: sourceFingerprintChanged,
+      changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
       resourceCount: expectedCount, includedCount, failedCount: entries.length - includedCount,
       capturedAtMs,
