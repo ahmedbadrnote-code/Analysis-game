@@ -985,3 +985,10 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Exposed active/expired state, click/passive factors and remaining seconds with explicit provenance; invalid timestamps remain unknown.
 - [x] Added boundary and invalid-state regression tests and a read-only panel indicator.
 - [x] GitHub Actions run [#47453615956](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47453615956) passed all 128 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Timed game-effect observer integration
+- [x] Added strict read-only expiry readers for fever, penalty, bank freeze, quiz/VIP/call/wheel boosts and Whale Pass.
+- [x] Added vault-boost expiry/multiplier and active auction-relic expiry/passive/tax bonus validation.
+- [x] Missing and malformed fields remain unknown; no absent values are converted into inactive/zero states.
+- [x] Added regression tests for active, expired, missing, malformed and pre-start cases.
+- [ ] Verify the complete CI test and browser-bundle workflow before marking this integration complete.
