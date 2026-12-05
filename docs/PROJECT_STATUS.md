@@ -966,3 +966,9 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Added regression tests for valid, pre-start, missing, blank, boolean, negative and non-finite balance cases.
 - [x] GitHub Actions run [#47452896229](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47452896229) passed all 125/125 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - The validator proves local structure only; it does not prove account identity, cloud persistence or server authorization.
+
+## Observer economic collection provenance
+- [x] Added a pure reader that distinguishes a valid empty record collection from missing or malformed data.
+- [x] Updated observer output for projects, owned companies and company enhancements to preserve unknown as null and expose validity/count metadata.
+- [x] Added regression tests for empty, populated, missing and malformed collections.
+- [ ] Verify the complete CI test and browser-bundle workflow before marking this observer improvement fully validated.
