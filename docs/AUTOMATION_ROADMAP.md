@@ -263,3 +263,9 @@ The source scanner now supports a reviewed December 5 manifest of 24 scripts: th
 Current economic parser parameters are promoted to read-only trusted inputs only after exact manifest verification and successful parsing of all 11 mapped sections. The current adapter map can verify 7/11 adapters; four remain unmapped/blocked (effective passive income, external runtime, company cashflow, crisis solver). The old hook-index compatibility flag remains false.
 
 CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208 tests and bundle checks; artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774). Live page verification remains required before trusting the current manifest.
+
+## Effective passive income formula — Analysis 024
+
+The current-build passive model now includes the exact 5.5 combined-factor cap, the net-worth penalty `mp(netWorth)` (50B and 1T thresholds, 0.45/0.15 floors), and the 5.5 auto-clicker factor cap. Tax-profile gross income remains separately calculated before the effective passive cap, matching the source. Missing formula/cap/wealth evidence causes the effective model to fail closed.
+
+The current adapter map can verify 8/11 adapters once the exact 24-script manifest and all parser sections match. Three remain blocked: external runtime state, company cashflow ranking and crisis solver. CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212 tests and bundle checks; artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114). Live page validation remains required.
