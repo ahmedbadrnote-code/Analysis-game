@@ -4,7 +4,8 @@
  * It does not click, mutate game state, call RPCs, or spend currency.
  * Paste into the game's browser console / Eruda after the game loads.
  */
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -142,6 +143,7 @@ export function installObserver() {
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
     const projectsOwnedState = readRecordCollection(save.projectsOwned);
+    const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, Date.now());
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -170,6 +172,7 @@ export function installObserver() {
       financialPolicy: String(save.financialPolicy || "unknown"),
       projectsOwned: projectsOwnedState.value,
       projectsOwnedState: { valid: projectsOwnedState.valid, count: projectsOwnedState.count },
+      projectPurchasePreview: { ...projectPurchasePreview, catalogueSource: PROJECT_CATALOGUE_SOURCE },
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
       companyEnhancements: companyEnhancementsState.value,
