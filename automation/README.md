@@ -366,3 +366,6 @@ The operational `plan()` scheduler prioritizes caller-supplied actions; it is no
 The observer now exposes `passiveProjectCandidateAssembly` from one source-verified local snapshot. It values only currently eligible passive-project levels using incremental after-tax recurring cashflow, then sorts by net EGP/hour and payback. Missing inputs, locked/unaffordable projects, bank freeze and non-positive returns are rejected. Confidence is deliberately left null; local reserve is not inferred; execution remains disabled. Access it with `window.__EGP_AUTOMATION_V1__.collect().passiveProjectCandidateAssembly`. See [Analysis 073](../analyses/073-observer-driven-passive-project-candidate-assembly.md).
 
 CI run [#666](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561000755) passed **249/249 tests**, syntax checks, browser bundle and artifact upload. Artifact: [egp-empire-automation #15949732688](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561000755/artifacts/15949732688).
+
+
+Follow-up source-guard compatibility hardening was verified in CI run [#669](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561108756): 249/249 tests passed, with syntax, bundle and artifact checks successful.
