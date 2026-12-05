@@ -58,13 +58,16 @@ export function assemblePassiveProjectCandidates(snapshot, catalogue, options = 
   for (const preview of purchase.candidates) {
     if (preview?.category !== "project") continue;
     const item = byId.get(preview.id);
-    if (!item || !Number.isFinite(item.incomePerSec) || item.incomePerSec <= 0 ||
-        !Number.isFinite(preview.cost) || preview.cost <= 0) {
-      rejected.push({ id: preview.id ?? null, reason: "project_catalogue_or_cost_invalid" });
+    if (!item || !Number.isFinite(item.incomePerSec) || item.incomePerSec <= 0) {
+      rejected.push({ id: preview.id ?? null, reason: "project_catalogue_invalid" });
       continue;
     }
     if (preview.valid !== true || preview.canBuy !== true) {
       rejected.push({ id: preview.id, reason: preview.reason || "not_currently_purchase_eligible" });
+      continue;
+    }
+    if (!Number.isFinite(preview.cost) || preview.cost <= 0) {
+      rejected.push({ id: preview.id, reason: "project_cost_invalid" });
       continue;
     }
     const value = calculateProjectMarginalNetIncome({
