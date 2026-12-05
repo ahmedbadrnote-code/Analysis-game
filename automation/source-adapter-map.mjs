@@ -59,6 +59,14 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
+  },
+  {
+    id: "auction_relic_catalogue",
+    label: "Auction relic catalogue and ROI inputs",
+    requiredResources: ["/assets/index-BklVzDTD.js", "/assets/EmpireAuctionPanel-CES066ZY.js"],
+    relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+    requiresAuctionCatalogue: true,
+    evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   }
 ]);
 
@@ -69,7 +77,8 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
     sourceGuard?.economicParameters?.valid === true;
   const adapters = SOURCE_ADAPTER_MAP.map(adapter => {
     const missingResources = adapter.requiredResources.filter(path => !verified.has(path));
-    const ready = globallyVerified && missingResources.length === 0;
+    const ready = globallyVerified && missingResources.length === 0 &&
+      (!adapter.requiresAuctionCatalogue || sourceGuard?.auctionCatalogue?.valid === true);
     return {
       id: adapter.id,
       label: adapter.label,
@@ -77,7 +86,8 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
       requiredResources: [...adapter.requiredResources],
       missingResources,
       relatedUiResources: [...adapter.relatedUiResources],
-      evidence: [...adapter.evidence]
+      evidence: [...adapter.evidence],
+      ...(adapter.requiresAuctionCatalogue ? { catalogueValid: sourceGuard?.auctionCatalogue?.valid === true } : {})
     };
   });
   return {
