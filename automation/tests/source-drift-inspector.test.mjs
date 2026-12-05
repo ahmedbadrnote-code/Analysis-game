@@ -5,8 +5,8 @@ import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicP
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
-    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,w.clanIncomePct))/100 Math.min(1.85,r*i*a*o) ut?1.2:1 dt?1.35:1 ft?1.22:1 pt?1.3:1 st?.55:1",
-    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05 e.ownedShares*e.dividendPerSharePerSec Math.max(0,w.companyDividendPerSec)",
+    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.85,r*i*a*o) ut?1.2:1 dt?1.35:1 ft?1.22:1 pt?1.3:1 st?.55:1",
+    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05 e.ownedShares*e.dividendPerSharePerSec Math.max(0,T.companyDividendPerSec)",
     "yt=(0,R.useMemo)(()=> Math.min(120,e)/100 Math.min(140,n)/100 Math.min(75,r) Math.min(45,i) Math.max(.4,1-Math.min(60,a)/100)",
     "tn=(0,R.useMemo)(()=> Nt*Tt*_t*yt.passiveFactor*Kt.policyPassiveMult*e*Yt.passiveMultiplier*Qt+en",
     "en=(0,R.useMemo)(()=> He*.45*e if(He<=0||lt)return 0",
