@@ -1,4 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
+import { evaluateProjectPurchase } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -30,6 +31,41 @@ export function toFiniteNumber(value) {
  * Preserve the difference between an absent/malformed collection and a
  * genuinely empty collection. Consumers must not interpret unknown as zero.
  */
+/** Build an advisory-only purchase preview from one current local-save snapshot. */
+export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now()) {
+  const projects = readRecordCollection(save?.projectsOwned);
+  const capturedAt = toFiniteNumber(capturedAtMs);
+  const valid = !!save && typeof save === "object" && !Array.isArray(save) &&
+    save.hasStarted === true && Number.isFinite(save.balance) && save.balance >= 0 &&
+    Number.isFinite(save.totalEarned) && save.totalEarned >= 0 &&
+    Number.isInteger(save.prestigeCount) && save.prestigeCount >= 0 &&
+    projects.valid && Array.isArray(catalogue) && capturedAt !== null && capturedAt >= 0;
+  if (!valid) {
+    return { valid: false, source: "local_save", capturedAtMs: capturedAt,
+      actionMode: "advisory_only", reason: "incomplete_local_purchase_inputs", candidates: null };
+  }
+  return {
+    valid: true,
+    source: "local_save",
+    capturedAtMs: capturedAt,
+    actionMode: "advisory_only",
+    reason: null,
+    candidates: catalogue.map(item => ({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      ...evaluateProjectPurchase({
+        id: item.id,
+        balance: save.balance,
+        totalEarned: save.totalEarned,
+        prestigeCount: save.prestigeCount,
+        projectsOwned: projects.value,
+        catalogue
+      })
+    }))
+  };
+}
+
 export function readRecordCollection(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { valid: false, count: null, value: null };
