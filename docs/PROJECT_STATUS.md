@@ -1088,7 +1088,7 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Pin the verified 2026-12-04 source baseline: main bundle plus 22 lazy chunks.
 - [x] Verify exact origin, main bundle hash, and every discovered same-origin script against the pinned baseline.
 - [x] Make source compatibility fail closed by default; only a verified baseline may enable the fixed-index Flash adapter.
-- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI passed 145/145 tests, with the lazy-discovery regression added in this follow-up.
+- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI [#47458993758](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47458993758) passed **146/146 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Map each implemented observer/formula adapter to the exact source resources and evidence it depends on.
 - [ ] Add source-drift inspection that identifies changed formula/state regions and produces a focused re-analysis report before any stale adapter can be re-enabled.
 
