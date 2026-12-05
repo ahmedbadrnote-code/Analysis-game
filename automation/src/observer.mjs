@@ -156,11 +156,11 @@ export function installObserver() {
     const missionState = readDailyMissions();
     const behavior = save.behaviorState || {};
     const projectsOwnedState = readRecordCollection(save.projectsOwned);
-    const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, capturedAtMs);
+    const projectPurchasePreview = buildProjectPurchasePreview(save, PROJECT_CATALOGUE, capturedAtMs, runtimeSourceParameters);
     const starterBoost = buildStarterBoostSnapshot(save, capturedAtMs, runtimeSourceParameters);
     const timedGameEffects = buildTimedGameEffects(save, capturedAtMs);
-    const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs);
-    const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs);
+    const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs, runtimeSourceParameters);
+    const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime, runtimeSourceParameters);
     const basePassiveIncomeSnapshot = buildBasePassiveIncomeSnapshot(save, externalIncomeRuntime, PROJECT_CATALOGUE, runtimeSourceParameters);
