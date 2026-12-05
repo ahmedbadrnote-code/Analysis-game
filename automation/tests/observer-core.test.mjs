@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildEffectivePassiveIncomeSnapshot } from "../observer-core.mjs";
 
 test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
   const company = normalizeCompanyRecord({
