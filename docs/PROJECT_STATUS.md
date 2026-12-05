@@ -1183,5 +1183,5 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [ ] Verify the new export against a real Android game session and compare the visible in-game passive-income value with the observer's saved/base/effective values; this owner-side runtime check is not counted as implementation work.
 - CI [#47478187690](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690) passed **194/194 tests**, source syntax, browser bundle, bundled syntax and artifact upload after hardening the visible-text export to emit numeric values only.
 - Earlier complete CI run: [#47478053210](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478053210), 194/194 tests.
-- Browser artifact from the final verified run: [egp-empire-automation #15915543210](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690/artifacts/15915543210).
+- Browser artifact from the final verified run: [egp-empire-automation #15914726476](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690/artifacts/15915543210).
 - The report is evidence collection only. It does not change observer state, enable an action adapter, or authorize gameplay execution.
