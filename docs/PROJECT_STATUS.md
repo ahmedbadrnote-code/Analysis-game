@@ -1120,8 +1120,8 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Corrected source TXT export metadata: the raw fetched-source SHA-256 is now separate from the exported-text SHA-256 after redaction, so redaction does not destroy the ability to compare a captured source resource to the pinned baseline.
 - [x] Restricted the diagnostic-report button to export observer/source-guard readiness metadata and adapter statuses, not the full observer snapshot containing game balance, assets, holdings, and other save-derived values.
 - [x] Updated the dynamic adapter-count regression expectation to match the seven adapters explicitly marked as eligible for numeric-parameter revalidation; this was a stale test expectation, not a runtime formula change.
-- [ ] Verify the new 23-resource, source-export-hash and diagnostic-privacy tests in the final CI run for this commit.
+- [x] Final CI [#47476207083](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476207083) passed **170/170 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - Runtime TXT exports remain redacted; raw source hashes identify the fetched bytes but do not reveal or reconstruct the original source text.
 - Live Android browser / Eruda export behavior is still not verified and is excluded from the implementation counter.
 
-**Active source-evidence hardening progress: 5/6 complete; 1 remaining (final CI verification).**
+**Active source-evidence hardening progress: 6/6 complete; 0 remaining.**
