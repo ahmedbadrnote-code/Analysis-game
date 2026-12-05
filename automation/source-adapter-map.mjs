@@ -8,6 +8,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     id: "global_income_factor",
     label: "Global income factors",
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
@@ -15,6 +16,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     id: "passive_income_base",
     label: "Passive-income base",
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md"]
   },
@@ -29,6 +31,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     id: "financial_policy",
     label: "Financial policy and tax profile",
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
     relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
   },
@@ -36,6 +39,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     id: "luxury_auction_effects",
     label: "Luxury and auction effect inputs",
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
   },
@@ -64,6 +68,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     id: "auction_relic_catalogue",
     label: "Auction relic catalogue and ROI inputs",
     requiredResources: ["/assets/index-BklVzDTD.js"],
+    dynamicSourceCompatible: true,
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
@@ -71,28 +76,37 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
 ]);
 
 export function buildSourceAdapterCompatibility(sourceGuard) {
-  const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
-  const globallyVerified = sourceGuard?.compatibility === "verified" &&
-    sourceGuard?.baselineVerified === true && sourceGuard?.changeDetectedThisSession !== true &&
+  const exactBaseline = sourceGuard?.compatibility === "verified" &&
+    sourceGuard?.baselineVerified === true && sourceGuard?.changeDetectedThisSession !== true;
+  const dynamicBaseline = sourceGuard?.compatibility === "verified_dynamic" &&
+    sourceGuard?.baselineVerified === false && sourceGuard?.semanticRevalidation?.valid === true &&
     sourceGuard?.economicParameters?.valid === true;
+  const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
+  const present = new Set(Array.isArray(sourceGuard?.presentScriptPaths) ? sourceGuard.presentScriptPaths : []);
   const adapters = SOURCE_ADAPTER_MAP.map(adapter => {
-    const missingResources = adapter.requiredResources.filter(path => !verified.has(path));
-    const ready = globallyVerified && missingResources.length === 0 &&
-      (!adapter.requiresAuctionCatalogue || sourceGuard?.auctionCatalogue?.valid === true);
+    const paths = exactBaseline ? verified : present;
+    const missingResources = adapter.requiredResources.filter(path => !paths.has(path));
+    const dynamicAllowed = dynamicBaseline && adapter.dynamicSourceCompatible === true &&
+      adapter.requiresExactBaseline !== true;
+    const sourceReady = exactBaseline || dynamicAllowed;
+    const catalogueReady = !adapter.requiresAuctionCatalogue || sourceGuard?.auctionCatalogue?.valid === true;
+    const ready = sourceReady && missingResources.length === 0 && catalogueReady;
     return {
       id: adapter.id,
       label: adapter.label,
-      status: ready ? "verified" : "needs_revalidation",
+      status: ready ? (dynamicAllowed ? "verified_dynamic" : "verified") : "needs_revalidation",
       requiredResources: [...adapter.requiredResources],
       missingResources,
       relatedUiResources: [...adapter.relatedUiResources],
-      evidence: [...adapter.evidence],
       ...(adapter.requiresAuctionCatalogue ? { catalogueValid: sourceGuard?.auctionCatalogue?.valid === true } : {})
     };
   });
+  const verifiedCount = adapters.filter(item => item.status === "verified" || item.status === "verified_dynamic").length;
   return {
-    status: adapters.every(item => item.status === "verified") ? "verified" : "needs_revalidation",
-    verifiedCount: adapters.filter(item => item.status === "verified").length,
+    status: adapters.every(item => item.status === "verified" || item.status === "verified_dynamic")
+      ? dynamicBaseline ? "verified_dynamic" : "verified" : "needs_revalidation",
+    verifiedCount,
+    dynamicVerifiedCount: adapters.filter(item => item.status === "verified_dynamic").length,
     totalCount: adapters.length,
     adapters
   };
