@@ -567,3 +567,13 @@
 - Added a warning banner to the legacy standalone script.
 - CI run [#475](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976) passed 200/200 tests, source syntax, browser bundle and artifact checks; artifact [15918663090](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090).
 - No gameplay behavior or execution permissions changed.
+
+## 2026-12-05 — Analysis 020: live source diagnostic
+
+- Inspected the diagnostic from session `session-2026-12-05T06-09-32-633Z`.
+- Confirmed the current main bundle path is `/assets/index-DJJ2hNZz.js`; the old source guard still requires `index-BklVzDTD.js`.
+- Confirmed 16 old formula probes and 36 parameter extractions fail because the parser relies on old minified aliases/signatures; equivalent current formula expressions are visible under new aliases.
+- Recorded that the live scan saw 7 resources, while 22 lazy resources were not observed; the separately captured lazy export contains all 22.
+- Auction catalogue extraction succeeded with 10 relics; all 11 source adapters remain unverified.
+- Added `analyses/020-diagnostic-root-cause-december-5.md` and updated project status/roadmap.
+- No gameplay action or financial operation was executed or enabled.
