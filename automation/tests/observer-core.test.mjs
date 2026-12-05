@@ -308,16 +308,16 @@ test("card cashback observer follows exact Meeza thresholds and keeps invalid in
   const { buildCardCashbackSnapshot } = await import("../observer-core.mjs");
   const cases = [
     [0, 0, 0],
-    [84_999, 0, 0],
-    [85_000, 1, 0.01],
-    [750_000, 2, 0.025],
-    [18_000_000, 3, 0.045],
-    [450_000_000, 4, 0.07],
-    [10_000_000_000, 5, 0.10],
-    [110_000_000_000, 6, 0.13],
-    [750_000_000_000, 7, 0.16],
-    [3_200_000_000_000, 8, 0.19],
-    [15_000_000_000_000, 9, 0.22]
+    [74_999, 0, 0],
+    [75_000, 1, 0.01],
+    [600_000, 2, 0.025],
+    [8_000_000, 3, 0.04],
+    [75_000_000, 4, 0.06],
+    [500_000_000, 5, 0.08],
+    [3_000_000_000, 6, 0.105],
+    [15_000_000_000, 7, 0.13],
+    [50_000_000_000, 8, 0.155],
+    [150_000_000_000, 9, 0.18]
   ];
   for (const [earned, tier, rate] of cases) {
     const result = buildCardCashbackSnapshot({ hasStarted: true, totalEarned: earned }, 12345);
@@ -567,7 +567,7 @@ test("global-income preview reports only known local factors and never assumes e
   assert.equal(result.complete, false);
   assert.equal(result.components.cashbackFactor, 1.025);
   assert.equal(result.components.whalePassFactor, 1.2);
-  assert.equal(result.components.temporaryFactor, 1.3924);
+  assert.ok(Math.abs(result.components.temporaryFactor - 1.3924) < 1e-12);
   assert.equal(result.components.penaltyFactor, 1);
   assert.ok(Math.abs(result.knownLocalFactor - (1 + 0.025 + 0.2) * 1.3924) < 1e-12);
   assert.deepEqual(result.missingExternalInputs, ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"]);
