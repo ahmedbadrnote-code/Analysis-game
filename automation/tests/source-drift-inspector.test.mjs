@@ -251,9 +251,8 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
   assert.equal(parsed.parserVersion, 3);
-  assert.ok(Object.entries(parsed.sectionsValid).filter(([name]) => name !== "effectiveIncomeFormula")
-    .every(([, valid]) => valid === true), JSON.stringify(parsed.sectionsValid));
-  assert.equal(parsed.sectionsValid.effectiveIncomeFormula, false);
+  assert.ok(Object.values(parsed.sectionsValid).every(valid => valid === true), JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.sectionsValid.effectiveIncomeFormula, true);
   assert.equal(parsed.parameters.cashbackTiers.length, 10);
   assert.equal(parsed.parameters.taxBrackets.length, 10);
   assert.equal(parsed.parameters.financialPolicies.length, 3);
@@ -271,7 +270,7 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.parameters.passive.wealthPenalty.threshold1, 5e10);
   assert.equal(parsed.parameters.passive.wealthPenalty.threshold2, 1e12);
   assert.ok(parsed.parameters.effectiveIncomeFormula.shapeObserved);
-  assert.equal(parsed.parameters.effectiveIncomeFormula.valid, false);
-  assert.ok(parsed.missing.includes("effectiveIncomeFormula"));
+  assert.equal(parsed.parameters.effectiveIncomeFormula.valid, true);
+  assert.ok(!parsed.missing.includes("effectiveIncomeFormula"));
   assert.ok(!parsed.missing.includes("starterBoost"));
 });
