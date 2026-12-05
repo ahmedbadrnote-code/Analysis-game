@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { SOURCE_ADAPTER_MAP } from "../source-adapter-map.mjs";
 import { getSourceDriftProbeIds } from "../source-drift-inspector.mjs";
 import { buildSourceProbeImpactReport } from "../source-revalidation.mjs";
