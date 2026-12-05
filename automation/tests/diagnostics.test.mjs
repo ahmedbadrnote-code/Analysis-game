@@ -430,7 +430,8 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
 test("current source manifest verifies only adapters with explicit current-build resources and parsed sections", () => {
   const sectionNames = [
     "globalIncome", "passive", "cashbackTiers", "taxBrackets", "financialPolicies",
-    "projectCatalogue", "royalCatalogue", "royalLuxuryScaling", "luxuryCaps", "taxModel", "starterBoost"
+    "projectCatalogue", "royalCatalogue", "royalLuxuryScaling", "luxuryCaps", "taxModel",
+    "starterBoost", "effectiveIncomeFormula"
   ];
   const snapshot = {
     compatibility: "verified",
@@ -440,7 +441,7 @@ test("current source manifest verifies only adapters with explicit current-build
     presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     economicParameters: {
       valid: true,
-      sectionsValid: Object.fromEntries(sectionNames.map(name => [name, true]))
+      sectionsValid: Object.fromEntries(sectionNames.map(name => [name, name !== "effectiveIncomeFormula"]))
     },
     auctionCatalogue: { valid: true },
     changeDetectedThisSession: false
@@ -453,6 +454,12 @@ test("current source manifest verifies only adapters with explicit current-build
     "auction_relic_catalogue", "cashback_tiers", "financial_policy", "global_income_factor",
     "luxury_auction_effects", "passive_income_base", "project_upgrade_catalogue"
   ]);
-  assert.ok(result.adapters.filter(item => item.status === "needs_revalidation")
+  const blocked = result.adapters.filter(item => item.status === "needs_revalidation");
+  assert.deepEqual(blocked.map(item => item.id).sort(), [
+    "company_cashflow_ranking", "crisis_solver", "effective_passive_income", "external_income_runtime"
+  ]);
+  assert.ok(result.adapters.find(item => item.id === "effective_passive_income")
+    .missingEconomicSections.includes("effectiveIncomeFormula"));
+  assert.ok(blocked.filter(item => item.id !== "effective_passive_income")
     .every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
 });
