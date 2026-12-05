@@ -19,7 +19,10 @@ test("known source formula and state probes match the analyzed source signatures
     "xt=[{index:0,minNetWorth:0},{index:1,minNetWorth:35e4,idleCashAllowance:65e4,idleCashRatePerMin:8e-4,operatingOverheadRate:.04},{index:7,minNetWorth:0x38d7ea4c68000,idleCashAllowance:0xc816bdd9c000,idleCashRatePerMin:.007,operatingOverheadRate:.25},{index:9,minNetWorth:1e63,idleCashAllowance:15e61,idleCashRatePerMin:.0095,operatingOverheadRate:.29}]",
     "function Ct(e){let{balance:h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);Math.max(0,i)*.45;Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C);Math.min(.58,u.operatingOverheadRate*w)}",
     "Mt=[{level:0,englishLabel:`Classic Meeza`,threshold:0,cashbackRate:0},{level:5,englishLabel:`World Elite`,threshold:1e10,cashbackRate:.1},{level:8,englishLabel:`Nile Imperial`,threshold:32e11,cashbackRate:.19},{level:9,englishLabel:`Imperial Black 12T`,threshold:0xda475abf000,cashbackRate:.22}]",
-    "Ft=[{id:`click_boost`},{id:`special_passive_synergy`},{id:`cd_27`},{id:`green_hydrogen`},{id:`global_central_reserve`}]"
+    "Ft=[{id:`click_boost`},{id:`special_passive_synergy`},{id:`cd_27`},{id:`green_hydrogen`},{id:`global_central_reserve`}]",
+    "Ih=[{relicId:`relic_starter_kiosk_permit`,tier:`starter`,passiveBonusPct:18,taxDiscountPct:10,marketFeeDiscountPct:8},{relicId:`relic_mid_industrial_zone`},{relicId:`relic_central_bank_fee`},{relicId:`relic_sovereign_exchange`}]",
+    "p=Math.min(t_,Math.round(Math.max(u.netProfitPerSec,a.revenuePerSec*f*u.macro.revenueMult))) founderPayoutRate a.hostileShares||0)>=m Math.min(.4,c/Math.max(100,a.totalShares)) g&&(t+=p*.35*c_) return Math.min(n_,Math.floor(t))",
+    "actionMode:`timing_zone` timingHitsRequired:3 chargePerTap:Math.max(6.2,7.2-t*.1) chargeDrainPerTick:Math.min(2.15,1.45+t*.08) wireRule:t.rule mathSteps:up(2) virusWavesTotal:2 auditSteps:u"
   ].join(";");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match");
@@ -54,7 +57,7 @@ test("all source drift probes match the checked-in verified main bundle", async 
   const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
-  assert.equal(report.probes.length, 15);
+  assert.equal(report.probes.length, 18);
 });
 
 test("dynamic economy parameter parser extracts source values from the actual verified bundle", async () => {
