@@ -1,5 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
-import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES, calculateTaxProfile, calculateEffectivePassiveIncome, computeBaseClickPower, computeAutoClickerGrossPerSecond } from "./economy-core.mjs";
+import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES, calculateTaxProfile, calculateEffectivePassiveIncome, calculatePassiveWealthMultiplier, computeBaseClickPower, computeAutoClickerGrossPerSecond } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -479,9 +479,22 @@ export function buildEffectivePassiveIncomeSnapshot({
     return invalid("vault_boost_state_unknown");
   }
   const vaultMultiplier = vault.active ? vault.multiplier : 1;
-  const clickMultiplier = Math.max(1, baseClickPower * globalIncome.fullFactor *
-    luxury.clickFactor * flash.clickMultiplier * financialPolicy.clickMultiplier *
-    starterBoost.clickMultiplier * vaultMultiplier);
+  const passiveParameters = sourceParameters === undefined ? null : sourceParameters.parameters?.passive;
+  const globalPassiveMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+    toFiniteNumber(passiveParameters?.globalMultiplierCap);
+  const autoClickerMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+    toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
+  const passiveWealthMultiplier = sourceParameters === undefined ? 1 :
+    calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
+  if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 ||
+      autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 ||
+      passiveWealthMultiplier === null) {
+    return invalid("source_passive_cap_or_wealth_penalty_unavailable");
+  }
+  const rawAutoClickerFactor = globalIncome.fullFactor * flash.clickMultiplier *
+    luxury.clickFactor * financialPolicy.clickMultiplier * starterBoost.clickMultiplier * vaultMultiplier;
+  const autoClickerFactor = Math.min(autoClickerMultiplierCap, rawAutoClickerFactor);
+  const clickMultiplier = Math.max(1, baseClickPower * autoClickerFactor);
   const autoClickerGrossPerSec = bankFrozen ? 0 :
     computeAutoClickerGrossPerSecond(autoClickerLevel, clickMultiplier,
       sourceParameters === undefined ? 0.45 : sourceParameters.parameters.passive.autoClickerPerLevel);
@@ -508,6 +521,8 @@ export function buildEffectivePassiveIncomeSnapshot({
     activeInvestorBonusPct: taxProfile.activeInvestorBonusPct,
     starterPassiveMultiplier: starterBoost.passiveMultiplier,
     vaultBoostMultiplier: vaultMultiplier,
+    globalPassiveMultiplierCap,
+    passiveWealthMultiplier,
     autoClickerGrossPerSec,
     operatingCostPerSec: taxProfile.operatingCostPerSec,
     idleCashTaxPerSec: taxProfile.idleCashTaxPerSec,
@@ -524,6 +539,8 @@ export function buildEffectivePassiveIncomeSnapshot({
     investedRatioPct: taxProfile.investedRatioPct,
     investmentShieldDiscountPct: taxProfile.investmentShieldDiscountPct,
     extraTaxDiscountPct, globalIncomeMultiplier: globalIncome.fullFactor,
+    globalPassiveMultiplierCap, passiveWealthMultiplier, autoClickerMultiplierCap,
+    autoClickerClickMultiplier: clickMultiplier,
     flashPassiveMultiplier: flash.passiveMultiplier, flashClickMultiplier: flash.clickMultiplier,
     luxuryPassiveFactor: luxury.passiveFactor, luxuryClickFactor: luxury.clickFactor,
     policyPassiveMultiplier: financialPolicy.passiveMultiplier,
