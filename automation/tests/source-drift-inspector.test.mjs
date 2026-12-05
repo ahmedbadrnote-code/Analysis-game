@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -48,4 +48,23 @@ test("all source drift probes match the checked-in verified main bundle", async 
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
   assert.equal(report.probes.length, 8);
+});
+
+test("dynamic economy parameter parser extracts source values from the actual verified bundle", async () => {
+  const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
+  const result = extractSourceEconomicParameters(source);
+  assert.equal(result.valid, true, JSON.stringify(result.missing));
+  assert.deepEqual(result.parameters.globalIncome, {
+    blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2,
+    clanCapPct: 20, quizBoost: 1.2, vipBoost: 1.35, callBoost: 1.22,
+    wheelBoost: 1.3, temporaryBoostCap: 1.85, penaltyMultiplier: 0.55
+  });
+  assert.deepEqual(result.parameters.passive, { synergyPerLevel: 0.05, autoClickerPerLevel: 0.45 });
+  assert.deepEqual(result.parameters.luxuryCaps, {
+    clickPct: 120, passivePct: 140, defensePct: 75, taxPct: 45,
+    marketFeeFloor: 0.4, marketFeeDiscountPct: 60
+  });
+  assert.deepEqual(result.parameters.starterBoost, {
+    durationMs: 180000, clickMultiplier: 1.5, passiveMultiplier: 1.35
+  });
 });
