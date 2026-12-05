@@ -214,3 +214,19 @@ A read-only live snapshot from the verified December 5 build returned complete s
 This resolves the apparent `1.1664` versus `1.08` difference: they represent different stages of the game's formula, not an observed double-count. The live sample validates the passive/tax arithmetic for this captured state only. It does not validate idle-cash tax under a nonzero taxable balance, an active bank freeze, or an active loan; those remain untested. Loan drag being zero in this snapshot is not proof that the loan path is correct or that all loan states are covered.
 
 No gameplay action or financial transaction was executed. No merge to `main` was performed.
+
+
+## Scope adjustment — loans excluded by user decision
+
+The user confirmed that bank loans will not be used by the automation. Loan acquisition, repayment, interest modeling, and loan-drag live verification are therefore **out of scope**, not pending work. The observer may continue to expose a read-only loan field where required by its generic calculation contract, but the automation must not recommend or execute loans, and no loan scenario should be requested for testing.
+
+Tax coverage was also checked against the existing unit tests in `automation/tests/economy-core.test.mjs`:
+
+- A positive taxable-idle-cash case verifies the investment shield, gold allowance, effective tax multiplier, operating overhead, and idle-cash tax calculation.
+- Separate policy tests verify the aggressive and tax-shelter multipliers and their relative total drain.
+- The effective-income test verifies bank-freeze semantics: passive generation, Auto-Clicker generation, and operating overhead become zero while independently supplied idle-cash tax remains applied.
+- The live 19:29:53 snapshot verifies the normal, non-frozen case and confirms the operating-cost arithmetic, but has zero idle-cash tax.
+
+Accordingly, the remaining tax-focused live coverage is limited to observing an already-existing positive idle-cash tax state and, if it naturally occurs, an already-active bank freeze. Do not alter balances, buy/sell assets, activate boosts, freeze the bank, or take any other gameplay action merely to manufacture a test state. If these states are not naturally available, retain the unit/source verification and label the live state as unobserved.
+
+Loans are explicitly removed from the remaining-work checklist. No gameplay transaction or main-branch merge was performed.
