@@ -51,7 +51,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     const line = visibleIncomeLines.find(value => value.startsWith(prefix));
     if (!line) return null;
     const first = line.slice(prefix.length).split(" | ")[0];
-    const match = first.match(/[-+]?\\d[\\d,]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?/);
+    const match = first.match(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?/);
     if (!match) return null;
     const value = Number(match[0].replace(/,/g, ""));
     return Number.isFinite(value) ? value : null;
