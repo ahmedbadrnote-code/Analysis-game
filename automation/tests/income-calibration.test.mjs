@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildIncomeCalibrationReport } from "../income-calibration.mjs";
+
+test("income calibration keeps only whitelisted income fields and visible income labels", () => {
+  const report = buildIncomeCalibrationReport({
+    capturedAt: 1234,
+    localSaveVerified: true,
+    balance: 999999999,
+    gems: 777,
+    passivePerSec: 12.5,
+    accountUid: "private-user-id",
+    basePassiveIncomeSnapshot: {
+      valid: true, projectIncomePerSec: 10, synergyMultiplier: 1.2,
+      projectIncomeAfterSynergyPerSec: 12, companyStockDividendsPerSec: 0.5,
+      externalCompanyDividendsPerSec: 0, basePassivePerSec: 12.5,
+      hidden: "do-not-export"
+    },
+    globalIncomeFactorPreview: {
+      valid: true, complete: true, knownLocalFactor: 1.2, fullFactor: 1.3,
+      components: { cashbackFactor: 1.1, vipFactor: 1.05, private: "no" }
+    },
+    externalIncomeRuntime: {
+      valid: true, companyDividendPerSec: 0.5, clanIncomePct: 5,
+      activeFlashEvent: { valid: true, active: false, passiveMultiplier: 1 }
+    },
+    effectivePassiveIncomeSnapshot: {
+      valid: true, effectivePassivePerSec: 15, estimatedCashNetPerSec: 14,
+      grossPassivePerSec: 16, operatingCostPerSec: 1,
+      balance: 999999999, private: "no"
+    },
+    sourceGuard: { compatibility: "verified", status: "baseline_verified" }
+  }, "الرصيد 999999\nالدخل السلبي: 15 ج.م/ث\nاسم اللاعب: Ahmed\nPassive income 15/sec");
+
+  const serialized = JSON.stringify(report);
+  assert.equal(report.savedPassivePerSec, 12.5);
+  assert.equal(report.basePassive.basePassivePerSec, 12.5);
+  assert.equal(report.effectiveIncome.effectivePassivePerSec, 15);
+  assert.equal(report.visibleIncomeLines.length, 2);
+  assert.doesNotMatch(serialized, /999999999|private-user-id|do-not-export|اسم اللاعب|Ahmed|gems|balance/);
+  assert.match(report.privacy, /No balance/);
+});
+
+test("income calibration tolerates missing or malformed observer values without inventing zero", () => {
+  const report = buildIncomeCalibrationReport(null, "no relevant game text");
+  assert.equal(report.savedPassivePerSec, null);
+  assert.equal(report.basePassive.valid, false);
+  assert.equal(report.effectiveIncome.valid, false);
+  assert.deepEqual(report.visibleIncomeLines, []);
+  assert.equal(report.sourceCompatibility, "unknown");
+});
