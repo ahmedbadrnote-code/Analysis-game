@@ -131,7 +131,9 @@ test("effective passive income blocks missing inputs and models bank freeze as z
   assert.equal(frozen.valid, true);
   assert.equal(frozen.grossPassivePerSec, 0);
   assert.equal(frozen.effectivePassivePerSec, 0);
-  assert.equal(frozen.estimatedCashNetPerSec, 0);
+  assert.equal(frozen.idleCashTaxPerSec, 10);
+  assert.equal(frozen.loanDragPerSec, 5);
+  assert.equal(frozen.estimatedCashNetPerSec, -15);
 });
 
 test("effective passive income rejects invalid multipliers and costs", () => {
