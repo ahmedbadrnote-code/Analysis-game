@@ -28,4 +28,9 @@ This repository is the durable source of truth for reverse-engineering and docum
 - `analyses/` — detailed report for each supplied file/version.
 
 ## Current status
-Analyses 001–017 are documented. Analysis 015 verified the main bundle plus all 22 real lazy-loaded dependencies. The owner has authorized autonomous continuation. Work is isolated on `automation-v1`; `automation/dragon-engine.js` v0.1.0-dev is an observer-only bootstrap while the verified economic model and action adapters are being completed. See `docs/PROJECT_STATUS.md` and `automation/README.md`.
+Analyses 001–024 are documented. Analysis 015 verified the main bundle plus all 22 real lazy-loaded dependencies. The owner has authorized autonomous continuation. Work is isolated on `automation-v1`; `automation/dragon-engine.js` is the legacy standalone observer; use the generated Actions artifact for current testing. The current-build source manifest covers 24 scripts and the parser-backed adapter map can verify 8/11 adapters when live hashes match. Live page verification is still pending. See `docs/PROJECT_STATUS.md` and `automation/README.md`.
+
+
+## Latest browser artifact
+
+The latest CI-verified browser bundle is from [Automation run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013), artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114). It passed 212/212 tests, source syntax, browser bundle validation and artifact upload. Use this artifact rather than the legacy `automation/dragon-engine.js` file.
