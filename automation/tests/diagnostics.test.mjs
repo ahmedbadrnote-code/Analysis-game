@@ -186,9 +186,11 @@ test("newly discovered known lazy chunks do not look like a source change", asyn
 test("source adapter registry requires every declared resource and a verified unchanged baseline", async () => {
   const { buildSourceAdapterCompatibility, SOURCE_ADAPTER_MAP } = await import("../source-adapter-map.mjs");
   const main = "/assets/index-BklVzDTD.js";
+  const auction = "/assets/EmpireAuctionPanel-CES066ZY.js";
   const verified = buildSourceAdapterCompatibility({
     compatibility: "verified", baselineVerified: true, changeDetectedThisSession: false,
-    economicParameters: { valid: true }, verifiedScriptPaths: [main]
+    economicParameters: { valid: true }, auctionCatalogue: { valid: true },
+    verifiedScriptPaths: [main, auction]
   });
   assert.equal(verified.status, "verified");
   assert.equal(verified.verifiedCount, SOURCE_ADAPTER_MAP.length);
@@ -204,6 +206,14 @@ test("source adapter registry requires every declared resource and a verified un
   });
   assert.equal(missing.verifiedCount, 0);
   assert.ok(missing.adapters.every(adapter => adapter.missingResources.includes(main)));
+  const missingAuction = buildSourceAdapterCompatibility({
+    compatibility: "verified", baselineVerified: true, changeDetectedThisSession: false,
+    economicParameters: { valid: true }, auctionCatalogue: { valid: false },
+    verifiedScriptPaths: [main, auction]
+  });
+  assert.equal(missingAuction.adapters.find(adapter => adapter.id === "auction_relic_catalogue").status,
+    "needs_revalidation");
+  assert.equal(missingAuction.verifiedCount, SOURCE_ADAPTER_MAP.length - 1);
 });
 
 test("runtime source guard attaches focused formula drift when the pinned main bundle changes", async () => {
