@@ -315,8 +315,11 @@ The observer now reconstructs the source-defined passive-income chain from one c
 The result is advisory only. It is emitted only when every required local and runtime input is structurally valid. Unknown VIP/runtime state, unsupported luxury identifiers, changed React hook shape, incomplete portfolio values, or malformed loan fields keep the effective result unavailable rather than guessing. The React hook adapter is tied to the inspected game component structure and must be revalidated after source changes. No gameplay action or financial transaction is executed.
 
 
-## Guarded execution lifecycle — Analysis / implementation milestone
 
-The browser API now exposes `window.__EGP_AUTOMATION_V1__.execution.createExecutionController()`. This is a reusable, serialized execution boundary for future reviewed adapters. It requires explicit low-risk local-only intent, verified source compatibility, fresh trusted local state, visible/idle UI, reserve-safe spend, and a positive post-action verifier. Ambiguous outcomes are quarantined rather than retried.
+## Guarded execution lifecycle — verified in CI
 
-**Important:** this does not enable gameplay automation. No game-specific action adapter is installed; the observer remains read-only, `actionExecutionEnabled` remains false, and no clicks, purchases, RPCs, or game-state mutations are performed. Each future adapter must independently prove its exact target, persistence behavior, and before/after state.
+The browser API exposes `window.__EGP_AUTOMATION_V1__.execution.createExecutionController()`. This serialized, fail-closed lifecycle requires explicit low-risk local-only intent, verified source compatibility, fresh trusted local state, visible/idle UI, reserve-safe spend, and a positive post-action verifier. Ambiguous outcomes are quarantined rather than retried.
+
+CI run [#47477514110](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110) passed **192/192 tests** and all syntax, bundle, and artifact checks. Artifact: [egp-empire-automation #15913534560](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110/artifacts/15913534560).
+
+**Important:** this does not enable gameplay automation. No game-specific action adapter is installed; `actionExecutionEnabled` remains false, and no clicks, purchases, RPCs, or game-state mutations are performed. Each future adapter must independently prove its exact target, persistence behavior, and before/after state.
