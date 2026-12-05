@@ -309,41 +309,130 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       const match = region.match(pattern);
       return match ? Number(match[1]) : null;
     };
-    const dotted = (region, pattern) => capture(region, pattern);
     const globalIncome = {
-      blackVipBonus: dotted(globalRegion, /\(Ge\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
-      starterCrownBonus: dotted(globalRegion, /\(We\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
-      whalePassBonus: dotted(globalRegion, /\(mt\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
+      blackVipBonus: capture(globalRegion, /\(Ge\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
+      starterCrownBonus: capture(globalRegion, /\(We\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
+      whalePassBonus: capture(globalRegion, /\(mt\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       clanCapPct: capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,T\.clanIncomePct\)\)\/100/),
       quizBoost: capture(globalRegion, /t=lt\?([0-9.]+):1/),
       vipBoost: capture(globalRegion, /n=ut\?([0-9.]+):1/),
       callBoost: capture(globalRegion, /r=dt\?([0-9.]+):1/),
       wheelBoost: capture(globalRegion, /i=ft\?([0-9.]+):1/),
       temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
-      penaltyMultiplier: dotted(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
+      penaltyMultiplier: capture(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
     };
     const passive = {
-      synergyPerLevel: dotted(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/)
+      synergyPerLevel: capture(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/),
+      autoClickerPerLevel: capture(sourceText, /Ve\*([0-9]*\.[0-9]+)\*t/)
     };
-    const globalValid = Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0);
-    const passiveValid = Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
-      passiveRegion.includes("e.ownedShares*e.dividendPerSharePerSec") &&
-      passiveRegion.includes("Math.max(0,T.companyDividendPerSec)");
-    const missing = [];
-    if (!globalValid) missing.push("globalIncome");
-    if (!passiveValid) missing.push("passive");
-    missing.push("starterBoost", "luxuryCaps", "royalLuxuryScaling", "royalCatalogue",
-      "financialPolicies", "taxBrackets", "taxModel", "cashbackTiers", "projectCatalogue");
+    const arrayRegion = (startToken, endToken) => {
+      const startAt = sourceText.indexOf(startToken);
+      const endAt = startAt < 0 ? -1 : sourceText.indexOf(endToken, startAt);
+      return startAt < 0 || endAt < 0 ? "" : sourceText.slice(startAt, endAt + (endToken === "];" ? 2 : 0));
+    };
+    const cashbackRegion = arrayRegion("jt=[", "];function Mt");
+    const cashbackTiers = [...cashbackRegion.matchAll(/\{level:(\d+),name:[\x60]([^\x60]+)[\x60],englishLabel:[\x60]([^\x60]+)[\x60],threshold:([^,]+),cashbackRate:([^,]+),requiredGoldGrams:([^,]+)/g)]
+      .map(match => ({ level: Number(match[1]), name: match[2], englishLabel: match[3],
+        threshold: Number(match[4]), cashbackRate: Number(match[5]), requiredGoldGrams: Number(match[6]) }));
+    const taxRegion = arrayRegion("bt=[{index:", "],xt=[");
+    const taxBrackets = [...taxRegion.matchAll(/\{index:(\d+),name:[\x60]([^\x60]+)[\x60],minNetWorth:([^,]+),idleCashAllowance:([^,]+),idleCashRatePerMin:([^,]+),operatingOverheadRate:([^,]+),badge:/g)]
+      .map(match => ({ index: Number(match[1]), name: match[2], minNetWorth: Number(match[3]),
+        idleCashAllowance: Number(match[4]), idleCashRatePerMin: Number(match[5]), operatingOverheadRate: Number(match[6]) }));
+    const policyRegion = arrayRegion("xt=[{id:", "];function St");
+    const financialPolicies = [...policyRegion.matchAll(/\{id:[\x60]([^\x60]+)[\x60][^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)]
+      .map(match => ({ id: match[1], clickMult: Number(match[2]), passiveMult: Number(match[3]), taxMult: Number(match[4]) }));
+    const projectRegion = arrayRegion("Pt=[", "];");
+    const projectCatalogue = [...projectRegion.matchAll(/\{id:[\x60]([^\x60]+)[\x60],name:[\x60]([^\x60]+)[\x60],subtitle:[\x60]([^\x60]+)[\x60],category:[\x60]([^\x60]+)[\x60],([^}]+)\}/g)]
+      .map(match => {
+        const body = match[5];
+        const read = key => {
+          const found = body.match(new RegExp("(?:^|,)" + key + ":([^,]+)"));
+          return found ? Number(found[1]) : null;
+        };
+        const item = { id: match[1], name: match[2], subtitle: match[3], category: match[4],
+          baseCost: read("baseCost"), costMultiplier: read("costMultiplier"), unlockAtEarned: read("unlockAtEarned") };
+        const clickBonus = read("clickBonus"), incomePerSec = read("incomePerSec"), maxLevel = read("maxLevel");
+        if (clickBonus !== null) item.clickBonus = clickBonus;
+        if (incomePerSec !== null) item.incomePerSec = incomePerSec;
+        if (maxLevel !== null) item.maxLevel = maxLevel;
+        return item;
+      });
+    const royalRegion = arrayRegion("Cn=[", "];function wn");
+    const royalCatalogue = [...royalRegion.matchAll(/\{id:[\x60](royal_[^\x60]+)[\x60][^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)]
+      .map(match => ({ id: match[1], clickBoostPct: Number(match[2]), passiveBoostPct: Number(match[3]),
+        taxDiscountPct: Number(match[4]), defenseBonusPct: Number(match[5]) }));
+    const scalingMatch = sourceText.match(/function Tn\(e,t\)\{[\s\S]{0,220}?r=1\+\(n-1\)\*([0-9.]+)[\s\S]{0,260}?taxDiscountPct:Math\.min\(([0-9.]+),Math\.round\(e\.taxDiscountPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)\),defenseBonusPct:Math\.round\(e\.defenseBonusPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)/);
+    const luxuryStart = sourceText.indexOf("clickFactor:1+Math.min(75,e)/100");
+    const luxuryRegion = luxuryStart < 0 ? "" : sourceText.slice(luxuryStart, luxuryStart + 300);
+    const luxuryCaps = {
+      clickPct: capture(luxuryRegion, /clickFactor:1\+Math\.min\(([0-9.]+),e\)\/100/),
+      passivePct: capture(luxuryRegion, /passiveFactor:1\+Math\.min\(([0-9.]+),n\)\/100/),
+      defensePct: capture(luxuryRegion, /defenseBonusPct:Math\.min\(([0-9.]+),r\)/),
+      taxPct: capture(luxuryRegion, /taxDiscountPct:Math\.min\(([0-9.]+),i\)/),
+      marketFeeFloor: capture(luxuryRegion, /marketFeeFactor:Math\.max\(([0-9.]+),1-Math\.min\([0-9.]+,a\)\/100\)/),
+      marketFeeDiscountPct: capture(luxuryRegion, /marketFeeFactor:Math\.max\([0-9.]+,1-Math\.min\(([0-9.]+),a\)\/100\)/)
+    };
+    const taxStart = sourceText.indexOf("function St(e){");
+    const taxEnd = taxStart < 0 ? -1 : sourceText.indexOf("}var Ct=", taxStart);
+    const taxFunction = taxStart < 0 || taxEnd < 0 ? "" : sourceText.slice(taxStart, taxEnd + 1);
+    const shieldMatch = taxFunction.match(/h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)&&\(g=(\d+)\)/);
+    const investorMatch = taxFunction.match(/h>=(\d+)\?_=([0-9]+):h>=(\d+)\?_=([0-9]+):h>=(\d+)&&\(_=([0-9]+)\)/);
+    const taxModel = {
+      investmentShieldThresholds: shieldMatch ? [
+        { minPct: Number(shieldMatch[1]), discountPct: Number(shieldMatch[2]) },
+        { minPct: Number(shieldMatch[3]), discountPct: Number(shieldMatch[4]) },
+        { minPct: Number(shieldMatch[5]), discountPct: Number(shieldMatch[6]) },
+        { minPct: Number(shieldMatch[7]), discountPct: Number(shieldMatch[8]) }
+      ] : null,
+      activeInvestorThresholds: investorMatch ? [
+        { minPct: Number(investorMatch[1]), bonusPct: Number(investorMatch[2]) },
+        { minPct: Number(investorMatch[3]), bonusPct: Number(investorMatch[4]) },
+        { minPct: Number(investorMatch[5]), bonusPct: Number(investorMatch[6]) }
+      ] : null,
+      goldExemptionMultiplier: capture(taxFunction, /Math\.max\(0,i\)\*([0-9.]+)/),
+      extraTaxDiscountCapPct: capture(taxFunction, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
+      minimumTaxMultiplier: capture(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*C\)/),
+      secondsPerMinute: capture(taxFunction, /E=b\*T\/([0-9.]+)/),
+      operatingOverheadCap: capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/)
+    };
+    const sectionsValid = {
+      globalIncome: Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0),
+      passive: Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
+        passiveRegion.includes("e.ownedShares*e.dividendPerSharePerSec") &&
+        passiveRegion.includes("Math.max(0,T.companyDividendPerSec)"),
+      cashbackTiers: cashbackTiers.length === 10 && cashbackTiers.every(item =>
+        [item.threshold, item.cashbackRate, item.requiredGoldGrams].every(Number.isFinite)),
+      taxBrackets: taxBrackets.length === 10 && taxBrackets.every(item =>
+        [item.minNetWorth, item.idleCashAllowance, item.idleCashRatePerMin, item.operatingOverheadRate].every(Number.isFinite)),
+      financialPolicies: financialPolicies.length === 3 && financialPolicies.every(item =>
+        [item.clickMult, item.passiveMult, item.taxMult].every(Number.isFinite)),
+      projectCatalogue: projectCatalogue.length === 25 && projectCatalogue.every(item =>
+        item.id && item.name && item.category && [item.baseCost, item.costMultiplier, item.unlockAtEarned].every(Number.isFinite)),
+      royalCatalogue: royalCatalogue.length === 3,
+      royalLuxuryScaling: !!scalingMatch,
+      luxuryCaps: Object.values(luxuryCaps).every(value => Number.isFinite(value) && value >= 0),
+      taxModel: !!shieldMatch && !!investorMatch &&
+        [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier,
+          taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite)
+    };
+    const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
+    missing.push("starterBoost");
+    const allObservedSectionsValid = missing.length === 1;
+    const parameters = {
+      globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
+      royalCatalogue, luxuryCaps, taxModel,
+      royalLuxuryScaling: scalingMatch ? {
+        levelScalePerLevel: Number(scalingMatch[1]), taxDiscountCap: Number(scalingMatch[2]),
+        taxScalePerLevel: Number(scalingMatch[3]), defenseScalePerLevel: Number(scalingMatch[4]), maxLevel: 5
+      } : null
+    };
     return {
-      valid: false, partialValid: globalValid && passiveValid, sourcePath, parserVersion: 2,
-      profile: "vite-current-income-v2",
-      sectionsValid: { globalIncome: globalValid, passive: passiveValid },
-      missing, parameters: { globalIncome, passive },
-      extractedAtMs: Date.now(),
-      note: "Partial extraction only. It is diagnostic evidence and must not be consumed as a complete economic parameter set or authorize any adapter."
+      valid: false, partialValid: allObservedSectionsValid, sourcePath, parserVersion: 3,
+      profile: "vite-current-economy-v3", sectionsValid,
+      missing, parameters, extractedAtMs: Date.now(),
+      note: "Current-build economic sections were parsed independently. Starter-boost timing remains unverified, so this object is diagnostic-only and is not accepted as a complete runtime parameter set."
     };
   }
-
   if (typeof sourceText !== "string" || sourceText.length === 0) {
     return { valid: false, sourcePath, missing: ["source_text"], parameters: null };
   }
