@@ -413,6 +413,10 @@ export function buildEffectivePassiveIncomeSnapshot({
       sourceParameters?.sectionsValid?.effectiveIncomeFormula !== true) {
     return invalid("effective_income_formula_unverified");
   }
+  if (sourceParameters?.profile === "vite-current-economy-v3" &&
+      sourceParameters?.sectionsValid?.effectivePassiveCapAndWealthPenalty !== true) {
+    return invalid("effective_passive_cap_or_wealth_penalty_unverified");
+  }
   const luxury = buildLuxuryStrategicPerksSnapshot(save, timedEffects, sourceParameters);
   if (!luxury.valid) return invalid(luxury.reason);
   const bankFreeze = timedEffects.effects.bankFreezeUntil;
