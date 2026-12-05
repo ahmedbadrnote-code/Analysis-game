@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility, SOURCE_ADAPTER_MAP } from "../source-adapter-map.mjs";
 import { CURRENT_GAME_SOURCE_BASELINE } from "../current-game-source-baseline.mjs";
+import { buildSourceRevalidationReport } from "../source-revalidation.mjs";
 import { extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
 test("diagnostic redaction removes common credential values and JWTs", () => {
@@ -494,4 +495,22 @@ test("current-build adapter compatibility requires exact resources and verified 
   assert.equal(companyChunkMissing.verifiedCount, 10);
   assert.ok(companyChunkMissing.adapters.find(item => item.id === "company_cashflow_ranking")
     .missingResources.includes("/assets/PlayerCompaniesPanel-DOcoykhS.js"));
+});
+
+
+test("the complete current manifest revalidates all adapter resources without legacy-path false positives", () => {
+  const observedResources = Object.entries(CURRENT_GAME_SOURCE_BASELINE.resources).map(([key, sha256]) => ({
+    kind: "script", key, status: "included", sha256
+  }));
+  const report = buildSourceRevalidationReport({
+    baselineResources: CURRENT_GAME_SOURCE_BASELINE.resources,
+    observedResources,
+    adapters: SOURCE_ADAPTER_MAP,
+    currentBuild: true
+  });
+  assert.equal(report.status, "no_observed_drift");
+  assert.equal(report.counts.matched, Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources).length);
+  assert.equal(report.counts.requiredNotObserved, 0);
+  assert.equal(report.counts.missingCurrentBuildMappings, 0);
+  assert.ok(report.adapterImpacts.every(item => item.status === "no_observed_required_resource_change"));
 });
