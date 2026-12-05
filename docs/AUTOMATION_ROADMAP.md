@@ -285,7 +285,7 @@ This section supersedes the earlier December 5 notes above that still described 
 - [x] CI [#47526494641](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526494641) passed **221/221 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
 - [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526494641).
 
-Implementation substeps completed in this update: **10/10 code tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
+Implementation and verification substeps completed in this update: **9/9 listed tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
 
 ### Remaining operational gates (not counted as completed code tasks)
 
