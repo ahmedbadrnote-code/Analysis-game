@@ -67,4 +67,13 @@ test("dynamic economy parameter parser extracts source values from the actual ve
   assert.deepEqual(result.parameters.starterBoost, {
     durationMs: 180000, clickMultiplier: 1.5, passiveMultiplier: 1.35
   });
+  assert.deepEqual(result.parameters.royalLuxuryScaling, {
+    levelScalePerLevel: 0.45, taxDiscountCap: 18, taxScalePerLevel: 0.35,
+    defenseScalePerLevel: 0.25, maxLevel: 5
+  });
+  assert.deepEqual(result.parameters.royalCatalogue, [
+    { id: "royal_gold_jet", clickBoostPct: 15, passiveBoostPct: 12, taxDiscountPct: 3, defenseBonusPct: 6 },
+    { id: "royal_empire_yacht", clickBoostPct: 25, passiveBoostPct: 20, taxDiscountPct: 5, defenseBonusPct: 9 },
+    { id: "royal_billionaire_island", clickBoostPct: 40, passiveBoostPct: 32, taxDiscountPct: 8, defenseBonusPct: 12 }
+  ]);
 });
