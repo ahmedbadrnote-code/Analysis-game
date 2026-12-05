@@ -564,6 +564,92 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
   };
 }
 
+
+/**
+ * Inspect (but never activate) the first planned crisis control in the live dialog.
+ * The resolver is deliberately read-only and requires exactly one visible target.
+ */
+export function inspectCrisisUiTargets(documentRoot, plan) {
+  const blocked = status => ({ valid: false, status, matchedCount: 0,
+    executionAuthorized: false, source: "live_dom_crisis_dry_run" });
+  if (!documentRoot || typeof documentRoot.querySelectorAll !== "function") return blocked("document_unavailable");
+  if (!plan || plan.valid !== true || !Array.isArray(plan.actions) || !plan.actions.length ||
+      !plan.dialog || typeof plan.dialog.ariaLabel !== "string" || !plan.dialog.ariaLabel) {
+    return { valid: true, status: "no_planned_action", matchedCount: 0,
+      executionAuthorized: false, source: "live_dom_crisis_dry_run" };
+  }
+  try {
+    const dialogs = Array.from(documentRoot.querySelectorAll('[role="alertdialog"]'))
+      .filter(dialog => dialog && typeof dialog.getAttribute === "function" &&
+        dialog.getAttribute("aria-label") === plan.dialog.ariaLabel);
+    if (dialogs.length !== 1) return {
+      valid: false, status: dialogs.length ? "ambiguous_crisis_dialog" : "crisis_dialog_not_found",
+      dialogCount: dialogs.length, matchedCount: 0, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run"
+    };
+    const dialog = dialogs[0];
+    const action = plan.actions[0];
+    let target = null;
+    let matchedCount = 0;
+    if (action.target?.container === "virus-node-grid") {
+      const grids = Array.from(dialog.querySelectorAll("div.grid.grid-cols-3.gap-2"));
+      if (grids.length !== 1) return {
+        valid: false, status: grids.length ? "ambiguous_virus_grid" : "virus_grid_not_found",
+        dialogCount: 1, matchedCount: 0, executionAuthorized: false,
+        source: "live_dom_crisis_dry_run"
+      };
+      const buttons = Array.from(grids[0].querySelectorAll("button"));
+      const candidate = buttons[action.target.buttonIndex];
+      if (candidate && typeof candidate.textContent === "string" &&
+          candidate.textContent.includes("فيروس!")) {
+        target = candidate;
+        matchedCount = 1;
+      } else {
+        return { valid: false, status: "virus_target_not_currently_active",
+          dialogCount: 1, matchedCount: 0, executionAuthorized: false,
+          source: "live_dom_crisis_dry_run" };
+      }
+    } else {
+      const buttons = Array.from(dialog.querySelectorAll("button"));
+      const matches = buttons.filter(button => {
+        const text = typeof button?.textContent === "string" ? button.textContent.trim() : "";
+        if (typeof action.target?.exactText === "string") return text === action.target.exactText;
+        if (typeof action.target?.containsText === "string" && action.target.containsText) {
+          return text.includes(action.target.containsText);
+        }
+        return false;
+      });
+      matchedCount = matches.length;
+      if (matchedCount !== 1) return {
+        valid: false, status: matchedCount ? "ambiguous_crisis_button" : "crisis_button_not_found",
+        dialogCount: 1, matchedCount, executionAuthorized: false,
+        source: "live_dom_crisis_dry_run"
+      };
+      target = matches[0];
+    }
+    const disabled = target.disabled === true;
+    const visible = typeof target.getClientRects === "function"
+      ? target.getClientRects().length > 0 : null;
+    if (disabled) return { valid: false, status: "crisis_button_disabled",
+      dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run" };
+    if (visible === false) return { valid: false, status: "crisis_button_not_visible",
+      dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run" };
+    if (visible === null) return { valid: false, status: "crisis_button_visibility_unverified",
+      dialogCount: 1, matchedCount, disabled, visible, executionAuthorized: false,
+      source: "live_dom_crisis_dry_run" };
+    return {
+      valid: true, status: "unique_visible_target", dialogCount: 1, matchedCount,
+      disabled, visible, event: action.event, actionKind: action.kind,
+      targetText: String(target.textContent || "").trim().slice(0, 160),
+      executionAuthorized: false, source: "live_dom_crisis_dry_run"
+    };
+  } catch {
+    return blocked("crisis_dom_inspection_failed");
+  }
+}
+
 /**
  * Reconstruct the game's luxury strategic factors from the live local save.
  * Royal-luxury catalogue values are intentionally source-versioned; unknown IDs fail closed.
