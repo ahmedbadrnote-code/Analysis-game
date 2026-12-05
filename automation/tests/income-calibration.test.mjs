@@ -98,3 +98,29 @@ test("income calibration compares labeled visible values with saved, base and ef
     }
   });
 });
+
+test("income calibration exports auto-clicker drivers and normalizes compact per-second values", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true,
+      effectivePassivePerSec: 113267,
+      autoClickerGrossPerSec: 101940,
+      autoClickerLevel: 1200,
+      autoClickerClickMultiplier: 188.78,
+      autoClickerMultiplierCap: 4.5,
+      flashClickMultiplier: 1.05,
+      globalPassiveMultiplierCap: 5.5,
+      passiveWealthMultiplier: 0.92
+    }
+  }, [
+    "الدخل السلبي الفعلي: 113.267K/ث",
+    "دخل إضافي"
+  ].join("\n"));
+
+  assert.equal(report.effectiveIncome.autoClickerLevel, 1200);
+  assert.equal(report.effectiveIncome.autoClickerClickMultiplier, 188.78);
+  assert.equal(report.effectiveIncome.autoClickerMultiplierCap, 4.5);
+  assert.equal(report.effectiveIncome.flashClickMultiplier, 1.05);
+  assert.equal(report.visibleIncomeComparisons.effectivePassivePerSec.visibleValue, 113267);
+  assert.equal(report.visibleIncomeComparisons.effectivePassivePerSec.matches, true);
+});
