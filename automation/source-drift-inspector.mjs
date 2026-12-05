@@ -136,6 +136,30 @@ const PROBES = Object.freeze([
       "Math.max(.28,x*f.taxMult*S*C)",
       "Math.min(.58,u.operatingOverheadRate*w)"
     ]
+  },
+  {
+    id: "cashback_tier_table",
+    label: "Meeza cashback tier table",
+    anchor: "Mt=[{level:0",
+    windowChars: 3200,
+    required: [
+      "englishLabel:`Classic Meeza`,threshold:0,cashbackRate:0",
+      "englishLabel:`World Elite`,threshold:1e10,cashbackRate:.1",
+      "englishLabel:`Nile Imperial`,threshold:32e11,cashbackRate:.19",
+      "englishLabel:`Imperial Black 12T`,threshold:0xda475abf000,cashbackRate:.22"
+    ]
+  },
+  {
+    id: "upgrade_project_catalogue",
+    label: "Upgrade and passive-project catalogue",
+    anchor: "Ft=[{id:`click_boost`",
+    windowChars: 10000,
+    required: [
+      "id:`special_passive_synergy`",
+      "id:`cd_27`",
+      "id:`green_hydrogen`",
+      "id:`global_central_reserve`"
+    ]
   }
 ]);
 
