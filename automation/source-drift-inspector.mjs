@@ -677,7 +677,7 @@ export function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/
   const componentStart = sourceText.indexOf("function jp(){let e=(0,z.useRef)(null);");
   if (componentStart < 0) return invalid("game_component_anchor_missing");
   const boundary = sourceText.indexOf("M=(0,z.useRef)(t)", componentStart);
-  const target = sourceText.indexOf("let[_,v]=(0,z.useState)(null)", componentStart);
+  const target = sourceText.indexOf("[_,v]=(0,z.useState)(null)", componentStart);
   const exported = sourceText.indexOf("activeFlashEvent:_", componentStart);
   if (boundary < 0 || target < componentStart || target >= boundary || exported < 0) {
     return invalid("active_flash_state_or_export_missing");
