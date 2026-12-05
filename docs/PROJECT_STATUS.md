@@ -1093,3 +1093,21 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Add source-drift inspection for the global multiplier, passive base, luxury caps, effective passive income, auto-clicker, bank freeze, external runtime state and Flash export; changed regions and unknown resources are included in the diagnostic report while every changed source remains blocked pending re-analysis.
 
 **Active implementation progress: 6/6 complete; 0 remaining in this source-compatibility milestone.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
+
+
+## Runtime extraction of economic parameters from the game source — 2026-12-05
+- [x] Parse current global-income parameters from the loaded main bundle: VIP bonuses, clan cap, temporary boost factors/cap and penalty multiplier.
+- [x] Parse passive-synergy and auto-clicker per-level multipliers.
+- [x] Parse starter-boost duration and click/passive multipliers.
+- [x] Parse luxury caps, royal-luxury catalogue values and royal level-scaling factors.
+- [x] Feed parsed values into global-income, passive-base, starter-boost, luxury and auto-clicker observer calculations.
+- [x] Permit these source-derived calculations only when the exact pinned source baseline is verified; a changed or unknown bundle remains blocked.
+- [x] Gate project-purchase, cashback-tier and financial-policy previews when their static source-derived tables are not trusted; add regression tests for both dynamic values and fail-closed behavior.
+- [ ] Extract financial-policy multipliers and tax-bracket/overhead formulas dynamically from the current source, then wire them into the observer.
+- [ ] Extend dynamic extraction to remaining source-driven catalogues and economic formulas; require tests against the checked-in source bundle before enabling any new adapter.
+- CI [#47460326415](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460326415) passed **157/157 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- Browser artifact: [egp-empire-automation #15906689473](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47460326415/artifacts/15906689473).
+- Runtime parser values are not trusted merely because they can be extracted: the exact source hash baseline must also match. Parser success on a changed bundle is diagnostic only and cannot re-enable calculations.
+- Live Android/game-session verification remains separate and is not counted as an implementation task.
+
+**Active dynamic-parameter implementation progress: 7/9 complete; 2 executable engineering steps remain.**
