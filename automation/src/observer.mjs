@@ -6,7 +6,7 @@
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -157,6 +157,11 @@ export function installObserver() {
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime);
     const basePassiveIncomeSnapshot = buildBasePassiveIncomeSnapshot(save, externalIncomeRuntime, PROJECT_CATALOGUE);
+    const effectivePassiveIncomeSnapshot = buildEffectivePassiveIncomeSnapshot({
+      save, basePassive: basePassiveIncomeSnapshot, globalIncome: globalIncomeFactorPreview,
+      timedEffects: timedGameEffects, starterBoost, financialPolicy: financialPolicySnapshot,
+      externalRuntime: externalIncomeRuntime, catalogue: PROJECT_CATALOGUE, capturedAtMs
+    });
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -192,6 +197,7 @@ export function installObserver() {
       financialPolicySnapshot,
       globalIncomeFactorPreview,
       basePassiveIncomeSnapshot,
+      effectivePassiveIncomeSnapshot,
       externalIncomeRuntime,
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
@@ -286,6 +292,8 @@ export function installObserver() {
       "<div>الدخل السلبي المسجل/ث: <b>" + money(snapshot.passivePerSec) + "</b></div>" +
       "<div>قاعدة الدخل السلبي قبل المضاعفات/ث: <b>" + (snapshot.basePassiveIncomeSnapshot.valid ? money(snapshot.basePassiveIncomeSnapshot.basePassivePerSec) : "غير مكتملة — " + escapeHtml(snapshot.basePassiveIncomeSnapshot.reason)) + "</b></div>" +
       "<div>تفصيل القاعدة: مشاريع بعد التآزر " + (snapshot.basePassiveIncomeSnapshot.valid ? money(snapshot.basePassiveIncomeSnapshot.projectIncomeAfterSynergyPerSec) : "—") + " + توزيعات الأسهم " + (snapshot.basePassiveIncomeSnapshot.valid ? money(snapshot.basePassiveIncomeSnapshot.companyStockDividendsPerSec) : "—") + " + توزيعات الشركات " + (snapshot.basePassiveIncomeSnapshot.valid ? money(snapshot.basePassiveIncomeSnapshot.externalCompanyDividendsPerSec) : "—") + "</div>" +
+      "<div>الدخل السلبي الفعلي المحسوب/ث: <b>" + (snapshot.effectivePassiveIncomeSnapshot.valid ? money(snapshot.effectivePassiveIncomeSnapshot.effectivePassivePerSec) : "غير مكتمل — " + escapeHtml(snapshot.effectivePassiveIncomeSnapshot.reason)) + "</b> — صافي التدفق بعد الضريبة والتمويل: <b>" + (snapshot.effectivePassiveIncomeSnapshot.valid ? money(snapshot.effectivePassiveIncomeSnapshot.estimatedCashNetPerSec) : "—") + "</b></div>" +
+      "<div>تفصيل المضاعفات: " + (snapshot.effectivePassiveIncomeSnapshot.valid ? "عالمي ×" + snapshot.effectivePassiveIncomeSnapshot.globalIncomeMultiplier.toFixed(3) + " — فخامة ×" + snapshot.effectivePassiveIncomeSnapshot.luxuryPassiveFactor.toFixed(3) + " — مستثمر +" + snapshot.effectivePassiveIncomeSnapshot.activeInvestorBonusPct + "% — auto-clicker " + money(snapshot.effectivePassiveIncomeSnapshot.autoClickerGrossPerSec) + "/ث — ضريبة تشغيل " + money(snapshot.effectivePassiveIncomeSnapshot.operatingCostPerSec) + "/ث" : "بانتظار اكتمال مدخلات الحساب") + "</div>" +
       "<div>الضغطات: <b>" + money(snapshot.totalClicks) + "</b></div>" +
       "<div>الجواهر: <b>" + money(snapshot.gems) + "</b> — الذهب: <b>" + money(snapshot.goldGrams) + " جم</b></div>" +
       "<div>المهام اليومية: <b>" + missions + "</b></div>" +
