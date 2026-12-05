@@ -1267,3 +1267,15 @@ The run emitted two non-blocking esbuild warnings for duplicate keys in diagnost
 - [ ] Owner-side validation: run generated artifact [15918663090](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090) and confirm the calibration button appears in the game panel.
 
 No gameplay action is enabled. This corrects an installation-path ambiguity only; it does not complete live income calibration or company runtime validation. Report: `analyses/019-calibration-entrypoint-mismatch.md`.
+
+## Analysis 020 — diagnostic root cause (2026-12-05)
+
+- [x] Receive and inspect the full diagnostic report from session `session-2026-12-05T06-09-32-633Z`.
+- [x] Compare diagnostic evidence with the captured December 5 main bundle and 22-file lazy-source export.
+- [x] Confirm that the source parser is pinned to old minified hook aliases while the current bundle uses renamed aliases and changed formula layout.
+- [x] Confirm the source guard still requires the old main-bundle path and treats the new build's filenames as unknown.
+- [x] Record the diagnosis and safe remediation plan in `analyses/020-diagnostic-root-cause-december-5.md`.
+
+Evidence from the live diagnostic: 7/7 currently discoverable resources fetched, 22 lazy resources not observed in that page session, 3 newly named scripts classified as unknown, 16 formula probes changed/missing, 36 economic parameters unavailable, auction catalogue valid with 10 entries, and source adapters verified 0/11. The earlier 22-file lazy export is separate evidence and does not mean those chunks were loaded in this diagnostic session.
+
+Current source inspection confirms the new global multiplier and passive-base expressions exist under different minified aliases. This is a parser/source-manifest compatibility problem, not evidence that all 16 game features were removed. Next implementation work is to build a current-build dependency inventory, update semantic extraction and adapter-to-resource mapping, and add regression tests against the captured December 5 source. All source-dependent adapters remain blocked until their own required evidence passes. No gameplay actions were executed or enabled.
