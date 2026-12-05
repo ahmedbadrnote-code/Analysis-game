@@ -59,7 +59,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "company_cashflow_ranking",
     label: "Company founding and acquisition economics",
-    sourceProbeIds: [],
+    sourceProbeIds: ["company_cashflow_payout"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: ["/assets/PlayerCompaniesPanel-CHUmmaJG.js"],
     evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
@@ -67,7 +67,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "crisis_solver",
     label: "Crisis solver formulas",
-    sourceProbeIds: [],
+    sourceProbeIds: ["crisis_solver_generation"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
@@ -75,7 +75,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "auction_relic_catalogue",
     label: "Auction relic catalogue and ROI inputs",
-    sourceProbeIds: [],
+    sourceProbeIds: ["auction_relic_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
