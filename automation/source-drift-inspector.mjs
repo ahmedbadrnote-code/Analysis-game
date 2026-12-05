@@ -165,6 +165,23 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   const royalCatalogue = [...sourceText.matchAll(/\{id:`(royal_[^`]+)`[^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)]
     .map(match => ({ id: match[1], clickBoostPct: Number(match[2]), passiveBoostPct: Number(match[3]),
       taxDiscountPct: Number(match[4]), defenseBonusPct: Number(match[5]) }));
+  const taxStart = sourceText.indexOf("xt=[{index:");
+  const taxEnd = taxStart < 0 ? -1 : sourceText.indexOf("],St=[", taxStart);
+  const taxRegion = taxStart < 0 || taxEnd < 0 ? "" : sourceText.slice(taxStart, taxEnd + 1);
+  const taxBrackets = [...taxRegion.matchAll(/\{index:(\d+),name:`([^`]+)`,minNetWorth:([^,]+),idleCashAllowance:([^,]+),idleCashRatePerMin:([^,]+),operatingOverheadRate:([^,]+),badge:/g)]
+    .map(match => ({ index: Number(match[1]), name: match[2], minNetWorth: Number(match[3]),
+      idleCashAllowance: Number(match[4]), idleCashRatePerMin: Number(match[5]),
+      operatingOverheadRate: Number(match[6]) }));
+  const policyStart = sourceText.indexOf("St=[");
+  const policyEnd = policyStart < 0 ? -1 : sourceText.indexOf("];function Ct", policyStart);
+  const policyRegion = policyStart < 0 || policyEnd < 0 ? "" : sourceText.slice(policyStart, policyEnd);
+  const financialPolicies = [...policyRegion.matchAll(/\{id:`([^`]+)`[^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)]
+    .map(match => ({ id: match[1], clickMult: Number(match[2]), passiveMult: Number(match[3]), taxMult: Number(match[4]) }));
+  const taxFunctionStart = sourceText.indexOf("function Ct(e){let{balance:");
+  const taxFunctionEnd = taxFunctionStart < 0 ? -1 : sourceText.indexOf("}var wt=", taxFunctionStart);
+  const taxFunction = taxFunctionStart < 0 || taxFunctionEnd < 0 ? "" : sourceText.slice(taxFunctionStart, taxFunctionEnd + 1);
+  const shieldMatch = taxFunction.match(/h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)&&\(g=(\d+)\)/);
+  const investorMatch = taxFunction.match(/h>=(\d+)\?_=([0-9]+):h>=(\d+)\?_=([0-9]+):h>=(\d+)&&\(_=([0-9]+)\)/);
   const values = {
     globalIncome: {
       blackVipBonus: dottedDecimal(capture(globalRegion, /\(Ke\?\.([0-9.]+):0\)/)),
@@ -201,10 +218,34 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       taxScalePerLevel: royalScalingMatch ? decimal(royalScalingMatch[3]) : null,
       defenseScalePerLevel: royalScalingMatch ? decimal(royalScalingMatch[4]) : null,
       maxLevel: 5
+    },
+    taxModel: {
+      investmentShieldThresholds: shieldMatch ? [
+        { minPct: Number(shieldMatch[1]), discountPct: Number(shieldMatch[2]) },
+        { minPct: Number(shieldMatch[3]), discountPct: Number(shieldMatch[4]) },
+        { minPct: Number(shieldMatch[5]), discountPct: Number(shieldMatch[6]) },
+        { minPct: Number(shieldMatch[7]), discountPct: Number(shieldMatch[8]) }
+      ] : null,
+      activeInvestorThresholds: investorMatch ? [
+        { minPct: Number(investorMatch[1]), bonusPct: Number(investorMatch[2]) },
+        { minPct: Number(investorMatch[3]), bonusPct: Number(investorMatch[4]) },
+        { minPct: Number(investorMatch[5]), bonusPct: Number(investorMatch[6]) }
+      ] : null,
+      goldExemptionMultiplier: decimal(capture(taxFunction, /Math\\.max\\(0,i\\)\\*([0-9.]+)/)),
+      extraTaxDiscountCapPct: decimal(capture(taxFunction, /Math\\.min\\(([0-9.]+),Math\\.max\\(0,c\\)\\)/)),
+      minimumTaxMultiplier: decimal(capture(taxFunction, /Math\\.max\\(([0-9.]+),x\\*f\\.taxMult\\*S\\*C\\)/)),
+      secondsPerMinute: decimal(capture(taxFunction, /E=b\\*T\\/([0-9.]+)/)),
+      operatingOverheadCap: decimal(capture(taxFunction, /Math\\.min\\(([0-9.]+),u\\.operatingOverheadRate\\*w\\)/))
     }
   };
   const missing = [];
   if (royalCatalogue.length !== 3) missing.push("royalCatalogue");
+  if (taxBrackets.length !== 10 || taxBrackets.some(item =>
+      ![item.minNetWorth, item.idleCashAllowance, item.idleCashRatePerMin, item.operatingOverheadRate].every(Number.isFinite))) {
+    missing.push("taxBrackets");
+  }
+  if (financialPolicies.length !== 3 || financialPolicies.some(item =>
+      ![item.clickMult, item.passiveMult, item.taxMult].every(Number.isFinite))) missing.push("financialPolicies");
   for (const [group, fields] of Object.entries(values)) {
     for (const [key, value] of Object.entries(fields)) {
       if (!Number.isFinite(value) || value < 0) missing.push(group + "." + key);
@@ -215,7 +256,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     sourcePath,
     parserVersion: 1,
     missing,
-    parameters: missing.length === 0 ? { ...values, royalCatalogue } : null,
+    parameters: missing.length === 0 ? { ...values, royalCatalogue, taxBrackets, financialPolicies } : null,
     extractedAtMs: Date.now(),
     note: "Values parsed from the current main bundle. They may be consumed only when the pinned source baseline is verified; a changed bundle remains blocked."
   };
