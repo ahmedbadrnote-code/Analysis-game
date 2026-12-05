@@ -218,7 +218,11 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.valid, false);
   assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
   assert.equal(parsed.parserVersion, 3);
-  assert.ok(Object.values(parsed.sectionsValid).every(Boolean), JSON.stringify(parsed.sectionsValid));
+  assert.ok(Object.entries(parsed.sectionsValid).filter(([name]) => name !== "effectiveIncomeFormula")
+    .every(([, valid]) => valid === true), JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.sectionsValid.effectiveIncomeFormula, false);
+  assert.equal(parsed.parameters.effectiveIncomeFormula.valid, false);
+  assert.ok(parsed.missing.includes("effectiveIncomeFormula"));
   assert.equal(parsed.parameters.cashbackTiers.length, 10);
   assert.equal(parsed.parameters.cashbackTiers[9].englishLabel, "Tier 9");
   assert.equal(parsed.parameters.taxBrackets.length, 10);
@@ -233,6 +237,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.parameters.starterBoost.clickMultiplier, 1.5);
   assert.equal(parsed.parameters.starterBoost.passiveMultiplier, 1.35);
   assert.ok(!parsed.missing.includes("starterBoost"));
+  assert.ok(parsed.missing.includes("effectiveIncomeFormula"));
 });
 
 
