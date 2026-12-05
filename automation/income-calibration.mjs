@@ -61,7 +61,8 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     if (!match) return null;
     const scale = ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12, "ألف": 1e3, "مليون": 1e6, "مليار": 1e9, "تريليون": 1e12 })[String(match[2] || "").toUpperCase()] || 1;
     const normalized = match[1].replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[٬,]/g, "").replace("٫", ".");
-    const value = Number(normalized) * scale;
+    const parsed = Number(normalized) * scale;
+    const value = category === "operating_cost" ? Math.abs(parsed) : parsed;
     return Number.isFinite(value) ? value : null;
   };
   const compareVisible = (category, modelValue) => {
