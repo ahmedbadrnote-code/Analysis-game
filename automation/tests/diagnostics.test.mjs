@@ -96,12 +96,26 @@ test("source fingerprint detects a changed bundle but does not accept it as comp
 
 test("trusted extracted main bundle baseline verifies only exact known same-origin scripts", async () => {
   const sourceBundle = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
-  const expected = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
-  const crypto = { subtle: { digest: async () => Uint8Array.from(expected.match(/../g).map(x => parseInt(x, 16))).buffer } };
+  const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
+  const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
+  const start = extraction.indexOf(marker);
+  const separator = "\\n================================================================================\\n";
+  const headerEnd = extraction.indexOf(separator, start);
+  const contentStart = headerEnd + separator.length;
+  const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
+  const auctionChunk = extraction.slice(contentStart, nextFile);
+  const mainHash = "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4";
+  const auctionHash = "a8f57b21d788f19dd03953cfe0513aa62f5bdfd76a7d884744d939964ec9281e";
+  const crypto = { subtle: { digest: async (_algorithm, bytes) => {
+    const body = new TextDecoder().decode(bytes);
+    const hex = body.includes("relic_starter_kiosk_permit") ? auctionHash : mainHash;
+    return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
+  } } };
   const fakeWindow = {
     navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
     crypto, setTimeout, clearTimeout,
-    fetch: async url => ({ ok: true, status: 200, url, text: async () => sourceBundle }),
+    fetch: async url => ({ ok: true, status: 200, url,
+      text: async () => url.includes("EmpireAuctionPanel") ? auctionChunk : sourceBundle }),
     addEventListener() {}, removeEventListener() {}
   };
   const fakeDocument = {
@@ -117,6 +131,7 @@ test("trusted extracted main bundle baseline verifies only exact known same-orig
   assert.equal(snapshot.compatibility, "verified");
   assert.equal(snapshot.baselineVersion, "2026-12-04-main-and-22-lazy-chunks");
   assert.equal(snapshot.economicParameters.valid, true);
+  assert.equal(snapshot.auctionCatalogue.valid, true);
   diagnostics.stopSession();
 });
 
@@ -153,7 +168,8 @@ test("unknown or changed script resources block trusted source compatibility", a
 test("newly discovered known lazy chunks do not look like a source change", async () => {
   const hashes = {
     "known extracted bundle": "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4",
-    "known lazy chunk": "dbefb8fca0c61dbe51988264baa3af442ae7d918dd5602471c08c41440e68d92"
+    "known lazy chunk": "dbefb8fca0c61dbe51988264baa3af442ae7d918dd5602471c08c41440e68d92",
+    "known auction chunk": "a8f57b21d788f19dd03953cfe0513aa62f5bdfd76a7d884744d939964ec9281e"
   };
   const fakeWindow = {
     navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
@@ -163,7 +179,8 @@ test("newly discovered known lazy chunks do not look like a source change", asyn
       return Uint8Array.from(hex.match(/../g).map(x => parseInt(x, 16))).buffer;
     } } }, setTimeout, clearTimeout,
     fetch: async url => ({ ok: true, status: 200, url,
-      text: async () => url.endsWith("index-BklVzDTD.js") ? "known extracted bundle" : "known lazy chunk" }),
+      text: async () => url.includes("EmpireAuctionPanel") ? "known auction chunk" :
+        url.endsWith("index-BklVzDTD.js") ? "known extracted bundle" : "known lazy chunk" }),
     addEventListener() {}, removeEventListener() {}
   };
   const scripts = [{ src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" }];
