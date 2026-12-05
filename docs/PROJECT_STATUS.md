@@ -1088,8 +1088,8 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Pin the verified 2026-12-04 source baseline: main bundle plus 22 lazy chunks.
 - [x] Verify exact origin, main bundle hash, and every discovered same-origin script against the pinned baseline.
 - [x] Make source compatibility fail closed by default; only a verified baseline may enable the fixed-index Flash adapter.
-- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI [#47458993758](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47458993758) passed **146/146 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
-- [ ] Map each implemented observer/formula adapter to the exact source resources and evidence it depends on.
+- [x] Add tests for exact baseline acceptance, unknown scripts, mismatches, safe rejection, and lazy-chunk discovery; prior CI [#47459134226](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47459134226) passed **147/147 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- [x] Map each implemented observer/formula adapter to its exact required source resource and supporting analysis documents; expose per-adapter readiness in the observer panel.
 - [ ] Add source-drift inspection that identifies changed formula/state regions and produces a focused re-analysis report before any stale adapter can be re-enabled.
 
-**Active implementation progress: 4/6 complete; 2 executable engineering steps remain.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
+**Active implementation progress: 5/6 complete; 1 executable engineering step remains.** This is the only counter to use in user-facing progress updates. Manual Android/browser verification is reported separately and is not counted as an implementation step.
