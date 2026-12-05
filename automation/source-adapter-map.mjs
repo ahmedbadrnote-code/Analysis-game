@@ -10,7 +10,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["global_income_multiplier"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["globalIncome", "cashbackTiers"],
         relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -21,7 +21,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["passive_income_base"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["passive", "projectCatalogue"],
         relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md"]
@@ -31,7 +31,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Effective passive income and tax drains",
     sourceProbeIds: ["effective_passive_income", "auto_clicker_income", "operating_cost_and_bank_freeze", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["globalIncome", "passive", "financialPolicies", "taxBrackets", "taxModel", "luxuryCaps", "royalCatalogue", "royalLuxuryScaling", "starterBoost", "effectiveIncomeFormula", "effectivePassiveCapAndWealthPenalty"],
         relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -42,7 +42,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["financial_policy_table", "tax_bracket_table", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["financialPolicies", "taxBrackets", "taxModel"],
         relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
@@ -53,7 +53,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["luxury_effect_caps", "royal_luxury_scaling", "royal_luxury_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["luxuryCaps", "royalCatalogue", "royalLuxuryScaling"],
         relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
@@ -63,7 +63,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "VIP, clan and Flash runtime state",
     sourceProbeIds: ["external_income_state", "flash_event_export"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -73,7 +73,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Company founding and acquisition economics",
     sourceProbeIds: ["company_cashflow_payout"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js", "/assets/PlayerCompaniesPanel-DOcoykhS.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js", "/assets/PlayerCompaniesPanel-B_EqbQza.js"],
     currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
@@ -83,7 +83,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Crisis solver formulas",
     sourceProbeIds: ["crisis_solver_generation"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
@@ -94,7 +94,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["auction_relic_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: [],
         relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
     requiresAuctionCatalogue: true,
@@ -106,7 +106,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["cashback_tier_table"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["cashbackTiers"],
         relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
@@ -117,7 +117,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["upgrade_project_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-DJJ2hNZz.js"],
+    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
     currentBuildRequiredSections: ["projectCatalogue"],
         relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
