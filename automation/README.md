@@ -270,3 +270,7 @@ The observer now derives the game's 180-second starter boost from `save.stats.st
 ### Timed game-effect observer
 
 The observer now reads the explicit local expiry timestamps for fever, penalty, bank freeze, quiz/VIP/call/wheel boosts, Whale Pass, vault boost and the active auction relic. Each effect is reported as active, expired or unknown with its source timestamp; malformed or missing fields remain unknown rather than being silently treated as inactive. Vault boost multiplier and auction relic passive/tax bonuses are included only when validated. This is read-only local observation, not server-authoritative proof or permission to trigger any action.
+
+### Meeza card cashback observer
+
+The observer derives the current Meeza tier and cashback factor from the local save's `totalEarned` using the ten exact thresholds in the verified game bundle (0% through 22%). This exposes one verified input to the global income formula only; the full multiplier is intentionally not calculated yet because VIP entitlements and clan income percentage come from separate runtime state and must not be defaulted to zero. The preview is read-only and advisory.
