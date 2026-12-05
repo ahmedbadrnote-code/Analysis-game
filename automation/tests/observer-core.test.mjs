@@ -629,3 +629,23 @@ test("source-derived project, cashback and policy previews are disabled without 
   assert.equal(policy.clickMultiplier, null);
   assert.equal(policy.reason, "source_financial_policy_unverified");
 });
+
+test("financial policy observer uses the source-extracted policy table", async () => {
+  const { buildFinancialPolicySnapshot } = await import("../observer-core.mjs");
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      financialPolicies: [
+        { id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 1 },
+        { id: "aggressive", clickMult: 2, passiveMult: 3, taxMult: 4 }
+      ]
+    }
+  };
+  const snapshot = buildFinancialPolicySnapshot({
+    hasStarted: true, financialPolicy: "aggressive", policyCooldownUntilMs: 5000
+  }, 1000, sourceParameters);
+  assert.equal(snapshot.valid, true);
+  assert.equal(snapshot.clickMultiplier, 2);
+  assert.equal(snapshot.passiveMultiplier, 3);
+  assert.equal(snapshot.taxMultiplier, 4);
+});
