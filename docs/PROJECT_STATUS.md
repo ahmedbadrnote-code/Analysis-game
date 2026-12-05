@@ -1030,3 +1030,16 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Added regression tests for exact component composition and malformed/missing inputs.
 - [x] GitHub Actions run [#47455126144](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47455126144) passed all 134 tests, source syntax, browser bundle, bundled syntax and artifact upload.
 - [ ] Verify the observed base against a live loaded game session; no live session capture has been performed.
+
+
+## Runtime source export and diagnostics controls — 2026-12-05
+- [x] Added a read-only diagnostics module with a session ID, elapsed timestamps, structured events, bounded retention (3,000 events / approximately 2 MB), and browser-level uncaught-error / unhandled-rejection listeners.
+- [x] Added a panel button to export discoverable same-origin JavaScript/CSS resources and inline scripts into numbered TXT parts, with a resource manifest and SHA-256 fingerprints when Web Crypto is available.
+- [x] Added a panel button to export the retained session log as TXT and a separate button for a compact diagnostic report.
+- [x] Added credential hygiene: no localStorage save contents, cookies, credentials or authenticated request headers are read/exported; source URLs have query strings/fragments removed; common secret/token patterns and JWTs are redacted.
+- [x] Added automated tests for diagnostic lifecycle and redaction; CI [#47456828207](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47456828207) passed **137/137 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- [ ] Verify all three export buttons and TXT downloads in the actual Android browser / Eruda session; browser download behavior and real game's resource coverage remain unverified.
+- Source export is limited to resources exposed to the page and fetchable same-origin; it cannot include server-side code, inaccessible cross-origin resources or protected assets. The diagnostic log records the automation's structured events and browser uncaught errors, not every arbitrary console message.
+- Artifact: [egp-empire-automation #15905127345](https://github.com/ahmedbadrnote-code/actions/runs/47456828207/artifacts/15905127345).
+- Commit: `5333f09fb198a8801c42c52c43f43ee614895b96`.
+- All changes remain on `automation-v1`; no merge to `main`, no in-game financial action.
