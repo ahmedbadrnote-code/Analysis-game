@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
@@ -326,7 +326,14 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         reason: "same_origin_fetch_unavailable", capturedAtMs };
     }
     const origin = documentRef.location.origin;
-    const targets = collectSourceTargets();
+    const targets = collectSourceTargets().sort((a, b) => {
+      const ap = new URL(a.url).pathname, bp = new URL(b.url).pathname;
+      const am = /^\/assets\/index-[^/]+\.js$/.test(ap) ? 0 : 1;
+      const bm = /^\/assets\/index-[^/]+\.js$/.test(bp) ? 0 : 1;
+      return am - bm;
+    });
+    const targetUrls = new Set(targets.map(item => item.url));
+    const viteDependencyPaths = new Set();
     const entries = [];
     const sourceTexts = new Map();
     const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
@@ -336,7 +343,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       const digest = await sha256(sourceText);
       entries.push({ kind: "inline-script", key: "inline-" + index, status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
     }
-    for (const target of targets) {
+    for (let targetIndex = 0; targetIndex < targets.length && targetIndex < MAX_SOURCE_FILES; targetIndex++) {
+      const target = targets[targetIndex];
       try {
         const controller = new AbortController();
         const timeout = windowRef.setTimeout(() => controller.abort(), 12_000);
@@ -359,6 +367,17 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         const digest = await sha256(sourceText);
         entries.push({ kind: target.kind, key: sourcePath,
           status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
+        if (target.kind === "script" && /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
+          for (const dependencyPath of extractViteDependencyPaths(sourceText)) {
+            viteDependencyPaths.add(dependencyPath);
+            const dependencyUrl = new URL(dependencyPath, origin).href;
+            if (new URL(dependencyUrl).origin === origin && !targetUrls.has(dependencyUrl) &&
+                targets.length < MAX_SOURCE_FILES) {
+              targetUrls.add(dependencyUrl);
+              targets.push({ url: dependencyUrl, kind: "script" });
+            }
+          }
+        }
       } catch {
         entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "fetch_failed" });
       }
@@ -366,6 +385,16 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     entries.sort((a, b) => (a.kind + "|" + a.key).localeCompare(b.kind + "|" + b.key));
     const expectedCount = inlineScripts.length + targets.length;
     const includedCount = entries.filter(item => item.status === "included").length;
+    const dependencyEntries = [...viteDependencyPaths].map(path => ({
+      path, status: entries.some(item => item.kind === "script" && item.key === path && item.status === "included")
+        ? "downloaded" : "not_downloaded"
+    }));
+    const dependencyInventory = {
+      detectedCount: viteDependencyPaths.size,
+      downloadedCount: dependencyEntries.filter(item => item.status === "downloaded").length,
+      missingPaths: dependencyEntries.filter(item => item.status !== "downloaded").map(item => item.path),
+      paths: dependencyEntries
+    };
     const complete = expectedCount > 0 && entries.length === expectedCount && includedCount === expectedCount;
     const fingerprint = includedCount > 0 && entries.every(item => item.status === "included")
       ? await sha256(JSON.stringify(entries))
@@ -461,6 +490,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
+      dependencyInventory,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -479,6 +509,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       resourceRevalidationStatus: resourceRevalidation.status,
       resourceRevalidationCounts: resourceRevalidation.counts,
+      viteDependencyCount: dependencyInventory.detectedCount,
+      viteDependencyDownloaded: dependencyInventory.downloadedCount,
       changedFormulaProbeCount: formulaProbeImpacts.changedProbeIds.length,
       adaptersWithChangedFormulaProbes: formulaProbeImpacts.adapterImpacts
         .filter(item => item.status === "changed_probe_requires_revalidation").map(item => item.id),
