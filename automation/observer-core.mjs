@@ -251,7 +251,8 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
       const next = number("nextSequenceOrder");
       if (!items || items.length < 4 || next === null ||
           !items.every(item => item && typeof item.id === "string" && Number.isFinite(item.order))) return invalid("crisis_sequence_shape_invalid");
-      details.sequenceItems = items.map(item => ({ id: item.id, order: item.order }));
+      details.sequenceItems = items.map(item => ({ id: item.id, order: item.order,
+        label: typeof item.label === "string" ? item.label : "" }));
       details.nextSequenceOrder = next;
       break;
     }
@@ -285,7 +286,9 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
       const items = array("fakeItems");
       if (!items || items.length < 6 || !items.every(item => item && typeof item.id === "string" &&
           typeof item.isFake === "boolean" && typeof item.cleared === "boolean")) return invalid("crisis_fake_invoice_shape_invalid");
-      details.fakeItems = items.map(item => ({ id: item.id, isFake: item.isFake, cleared: item.cleared }));
+      details.fakeItems = items.map(item => ({ id: item.id, isFake: item.isFake, cleared: item.cleared,
+        label: typeof item.label === "string" ? item.label : "",
+        amountLabel: typeof item.amountLabel === "string" ? item.amountLabel : "" }));
       break;
     }
     case "wire_cut": {
@@ -294,15 +297,19 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
           typeof wire.id === "string" && typeof wire.shouldCut === "boolean" && typeof wire.isCut === "boolean")) return invalid("crisis_wire_shape_invalid");
       details.wireRule = raw.wireRule;
       details.wires = wires.map(wire => ({ id: wire.id, shouldCut: wire.shouldCut,
-        cutOrder: toFiniteNumber(wire.cutOrder), isCut: wire.isCut }));
+        cutOrder: toFiniteNumber(wire.cutOrder), isCut: wire.isCut,
+        label: typeof wire.label === "string" ? wire.label : "" }));
       details.nextWireOrder = number("nextWireOrder") ?? 1;
       break;
     }
     case "math_shield": {
       const steps = array("mathSteps");
-      if (!steps || steps.length < 2 || !steps.every(step => step && toFiniteNumber(step.correctValue) !== null)) return invalid("crisis_math_shape_invalid");
+      if (!steps || steps.length < 2 || !steps.every(step => step && toFiniteNumber(step.correctValue) !== null &&
+          Array.isArray(step.choices) && step.choices.some(choice => toFiniteNumber(choice) === toFiniteNumber(step.correctValue)))) return invalid("crisis_math_shape_invalid");
       details.mathSteps = steps.map(step => ({ correctValue: toFiniteNumber(step.correctValue),
-        equation: string(step.equation, true) ? step.equation ?? "" : "" }));
+        equation: string(step.equation, true) ? step.equation ?? "" : "",
+        prompt: string(step.prompt, true) ? step.prompt ?? "" : "",
+        choices: step.choices.map(choice => toFiniteNumber(choice)) }));
       details.mathStepIndex = number("mathStepIndex") ?? 0;
       details.mathMistakes = number("mathMistakes") ?? 0;
       break;
@@ -313,13 +320,16 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
       if (!nodes || nodes.length < 5 || !nodes.every(node => node && typeof node.id === "string" &&
           typeof node.isVirus === "boolean" && typeof node.purged === "boolean") ||
           wave === null || total === null || wave < 1 || total < wave) return invalid("crisis_virus_shape_invalid");
-      details.virusNodes = nodes.map(node => ({ id: node.id, isVirus: node.isVirus, purged: node.purged }));
+      details.virusNodes = nodes.map((node, index) => ({ id: node.id, isVirus: node.isVirus,
+        purged: node.purged, index }));
       Object.assign(details, { virusWave: wave, virusWavesTotal: total });
       break;
     }
     default: return invalid("crisis_action_mode_unsupported");
   }
   const crisis = { id: raw.id, type: raw.type, actionMode: raw.actionMode,
+    title: typeof raw.title === "string" ? raw.title : "",
+    description: typeof raw.description === "string" ? raw.description : "",
     startedAt, expiresAt, lossPercent, ...details };
   return { valid: true, active: expiresAt > capturedAtMs, crisis, reason: null,
     remainingMs: Math.max(0, expiresAt - capturedAtMs),
@@ -462,14 +472,16 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
   switch (crisis.actionMode) {
     case "code_entry":
       for (const digit of crisis.targetCode.slice(crisis.enteredCode.length)) {
-        actions.push({ kind: "enter_digit", digit });
+        actions.push({ kind: "enter_digit", digit, event: "pointerdown",
+          target: { role: "button", exactText: digit } });
       }
       break;
     case "sequence":
       for (let order = crisis.nextSequenceOrder; order <= 4; order++) {
         const item = crisis.sequenceItems.find(candidate => candidate.order === order);
         if (!item) return blocked("required_sequence_step_missing");
-        actions.push({ kind: "click_sequence_item", id: item.id, order });
+        actions.push({ kind: "click_sequence_item", id: item.id, order, event: "click",
+          target: { role: "button", containsText: item.label } });
       }
       break;
     case "timing_zone":
@@ -477,25 +489,29 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
       reason = "moving_timing_zone_requires_live_visual_position";
       actions.push({ kind: "wait_for_zone", zoneStart: crisis.zoneStart,
         zoneWidth: crisis.zoneWidth, timingSpeed: crisis.timingSpeed,
-        remainingHits: Math.max(0, crisis.timingHitsRequired - crisis.timingHits) });
+        remainingHits: Math.max(0, crisis.timingHitsRequired - crisis.timingHits),
+        event: "pointerdown", target: { role: "button", exactText: "تثبيت السوق الآن!" } });
       break;
     case "drain_charge":
       canAutoSolve = false;
       reason = "charge_drain_requires_live_pacing";
       actions.push({ kind: "charge_estimate", tapsNeeded: Math.ceil(
         Math.max(0, 100 - crisis.chargeLevel) / crisis.chargePerTap),
-        chargeLevel: crisis.chargeLevel, chargeDrainPerTick: crisis.chargeDrainPerTick });
+        chargeLevel: crisis.chargeLevel, chargeDrainPerTick: crisis.chargeDrainPerTick,
+        event: "click", target: { role: "button", exactText: "اضغط بسرعة لشحن المولّد إلى 100%!" } });
       break;
     case "multi_choice":
       for (let stepIndex = crisis.auditStepIndex; stepIndex < crisis.auditSteps.length; stepIndex++) {
         const choiceIndex = crisis.auditSteps[stepIndex].choices.findIndex(choice => choice.isCorrect);
         if (choiceIndex < 0) return blocked("correct_audit_choice_missing");
-        actions.push({ kind: "select_audit_choice", stepIndex, choiceIndex });
+        actions.push({ kind: "select_audit_choice", stepIndex, choiceIndex, event: "click",
+          target: { role: "button", container: "current-audit-step", buttonIndex: choiceIndex } });
       }
       break;
     case "spot_fake":
       for (const item of crisis.fakeItems.filter(item => item.isFake && !item.cleared)) {
-        actions.push({ kind: "click_fake_invoice", id: item.id });
+        actions.push({ kind: "click_fake_invoice", id: item.id, event: "click",
+          target: { role: "button", containsText: item.label } });
       }
       break;
     case "wire_cut": {
@@ -508,7 +524,8 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
       let expected = crisis.nextWireOrder;
       for (const wire of required) {
         if (hasExplicitOrder && wire.cutOrder !== expected) return blocked("wire_cut_order_gap");
-        actions.push({ kind: "cut_required_wire", id: wire.id, order: expected });
+        actions.push({ kind: "cut_required_wire", id: wire.id, order: expected, event: "click",
+          target: { role: "button", containsText: wire.label } });
         expected++;
       }
       break;
@@ -516,12 +533,16 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
     case "math_shield":
       for (let stepIndex = crisis.mathStepIndex; stepIndex < crisis.mathSteps.length; stepIndex++) {
         actions.push({ kind: "submit_math_answer", stepIndex,
-          answer: crisis.mathSteps[stepIndex].correctValue });
+          answer: crisis.mathSteps[stepIndex].correctValue, event: "click",
+          target: { role: "button", container: "current-math-choices",
+            exactText: String(crisis.mathSteps[stepIndex].correctValue) } });
       }
       break;
     case "spam_purge":
       for (const node of crisis.virusNodes.filter(node => node.isVirus && !node.purged)) {
-        actions.push({ kind: "click_virus_node", id: node.id, wave: crisis.virusWave });
+        actions.push({ kind: "click_virus_node", id: node.id, wave: crisis.virusWave,
+          event: "pointerdown", target: { role: "button", container: "virus-node-grid",
+            buttonIndex: node.index } });
       }
       break;
     default:
@@ -531,6 +552,7 @@ export function buildCrisisSolutionPlan(crisisSnapshot) {
     valid: true, ready: actions.length > 0, canAutoSolve, actions, reason,
     crisisId: crisis.id, crisisType: crisis.type, actionMode: crisis.actionMode,
     remainingMs: crisisSnapshot.remainingMs ?? null,
+    dialog: { role: "alertdialog", ariaLabel: crisis.title },
     source: "validated_active_crisis", actionModePolicy: "advisory_only",
     executionAuthorized: false, mustRevalidateAfterEachAction: true
   };
