@@ -46,3 +46,16 @@ Updated `automation/income-calibration.mjs` so its fallback classifier also labe
 3. Keep saved passive calibration marked unavailable until a genuinely labeled saved-passive value is found.
 4. Do not execute game actions or financial transactions for calibration.
 5. No merge to `main` is authorized or performed.
+
+
+## Second live calibration sample — 19:13:00
+
+A later report captured active flash with multiplier 1.05 (the prior 19:05 sample had 1.15). The global income factor remained 1.08; luxury click, policy, starter and vault factors remained 1.
+
+Using the same reconstructed base click power of 27,453.1:
+- `27,453.1 × 1.08 × 1.05 = 31,131.8154`, exactly matching reported `autoClickerClickMultiplier`.
+- `5 × 0.45 × 31,131.8154 = 70,046.58465`, exactly matching reported `autoClickerGrossPerSec`.
+
+The effective passive model value was 81,373.70754651549 per second; the visible header rounded to `+81.4 ألف ج.م/ث`. Operating cost was 931.668117 per second and the visible label rounded to `-931 ج.م/ث`, within the parser's tolerance.
+
+Together with the 19:05 sample, this is evidence that the calibration formula responds correctly across two observed active-flash multiplier values (1.15 and 1.05). It is not a same-instant observer-versus-calibration pair, so it does not close the separate temporal observer snapshot discrepancy. Saved passive income remains unavailable.
