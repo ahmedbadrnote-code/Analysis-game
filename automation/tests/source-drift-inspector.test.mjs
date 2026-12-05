@@ -182,7 +182,7 @@ test("current Vite income parser reports partial results when supporting section
 test("current Vite economy parser extracts cashback, tax, policy, luxury, royal and project sections", () => {
   const q = String.fromCharCode(96);
   const cashback = Array.from({ length: 10 }, (_, i) =>
-    "{level:" + i + ",name:" + q + "Tier " + i + q + ",englishLabel:" + q + "Tier " + i + q + ",threshold:" + (i * 100) + ",cashbackRate:" + (i / 100) + ",requiredGoldGrams:" + (i + 1) + "}").join(",");
+    "{level:" + i + ",name:" + q + "Tier " + i + q + ",englishLabel:" + q + "Tier " + i + q + ",threshold:" + (i * 100) + ",cashbackRate:" + (i / 100) + ",requiredGoldGrams:" + (i + 1) + ",gradientClass:" + q + "x" + q + "}").join(",");
   const tax = Array.from({ length: 10 }, (_, i) =>
     "{index:" + i + ",name:" + q + "Bracket " + i + q + ",minNetWorth:" + (i * 1000) + ",idleCashAllowance:" + (i * 2000) + ",idleCashRatePerMin:.001,operatingOverheadRate:.04,badge:" + q + "x" + q + "}").join(",");
   const policies = [
@@ -206,8 +206,7 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
     "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===" + q + "project" + q + "&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
     "Ve*.45*t",
     "jt=[" + cashback + "];function Mt",
-    "bt=[" + tax + "],",
-    "xt=[" + policies + "];function St",
+    "bt=[" + tax + "],xt=[" + policies + "];function St",
     "Pt=[" + projects + "];",
     "Cn=[" + royals + "];function wn",
     "function Tn(e,t){let n=Math.max(1,Math.min(5,Math.floor(t||1))),r=1+(n-1)*.45;return{level:n,clickBoostPct:Math.round(e.clickBoostPct*r),passiveBoostPct:Math.round(e.passiveBoostPct*r),taxDiscountPct:Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35))),defenseBonusPct:Math.round(e.defenseBonusPct*(1+(n-1)*.25))}}",
