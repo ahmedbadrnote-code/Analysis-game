@@ -1,0 +1,88 @@
+/**
+ * Evidence map for the observer's source-derived adapters.
+ * All current formula/state adapters depend on the verified main game bundle.
+ * Lazy UI chunks are recorded as related evidence, not required for formulas.
+ */
+export const SOURCE_ADAPTER_MAP = Object.freeze([
+  {
+    id: "global_income_factor",
+    label: "Global income factors",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
+  },
+  {
+    id: "passive_income_base",
+    label: "Passive-income base",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md"]
+  },
+  {
+    id: "effective_passive_income",
+    label: "Effective passive income and tax drains",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md", "analyses/039-global-income-and-starter-boost-audit.md"]
+  },
+  {
+    id: "financial_policy",
+    label: "Financial policy and tax profile",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
+  },
+  {
+    id: "luxury_auction_effects",
+    label: "Luxury and auction effect inputs",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
+  },
+  {
+    id: "external_income_runtime",
+    label: "VIP, clan and Flash runtime state",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [],
+    evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
+  },
+  {
+    id: "company_cashflow_ranking",
+    label: "Company founding and acquisition economics",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: ["/assets/PlayerCompaniesPanel-CHUmmaJG.js"],
+    evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
+  },
+  {
+    id: "crisis_solver",
+    label: "Crisis solver formulas",
+    requiredResources: ["/assets/index-BklVzDTD.js"],
+    relatedUiResources: [],
+    evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
+  }
+]);
+
+export function buildSourceAdapterCompatibility(sourceGuard) {
+  const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
+  const globallyVerified = sourceGuard?.compatibility === "verified" &&
+    sourceGuard?.baselineVerified === true && sourceGuard?.changeDetectedThisSession !== true;
+  const adapters = SOURCE_ADAPTER_MAP.map(adapter => {
+    const missingResources = adapter.requiredResources.filter(path => !verified.has(path));
+    const ready = globallyVerified && missingResources.length === 0;
+    return {
+      id: adapter.id,
+      label: adapter.label,
+      status: ready ? "verified" : "needs_revalidation",
+      requiredResources: [...adapter.requiredResources],
+      missingResources,
+      relatedUiResources: [...adapter.relatedUiResources],
+      evidence: [...adapter.evidence]
+    };
+  });
+  return {
+    status: adapters.every(item => item.status === "verified") ? "verified" : "needs_revalidation",
+    verifiedCount: adapters.filter(item => item.status === "verified").length,
+    totalCount: adapters.length,
+    adapters
+  };
+}
