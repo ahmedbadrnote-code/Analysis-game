@@ -959,3 +959,10 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 ## Final deferred roadmap item — game-change detection
 
 Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No code, prototype, or runtime detector is being implemented now. Begin only after all other planned capabilities, live-state integration, execution safeguards, and end-to-end operational validation are complete. Scope: detect deployed-game/UI/schema/formula changes; compare against archived baselines; identify affected modules; fail closed on uncertain changes; produce an evidence-based update and regression-test plan; preserve version history without collecting credentials or session secrets.
+
+## Local-save structural validation hardening
+- [x] Added a strict pure validator requiring hasStarted to be exactly true and an explicit finite non-negative balance.
+- [x] Updated the observer to use the strict validator instead of coercing missing/null values to zero or accepting hasStarted=false.
+- [x] Added regression tests for valid, pre-start, missing, blank, boolean, negative and non-finite balance cases.
+- [ ] Confirm the complete GitHub Actions test and browser-bundle run succeeds before treating this hardening as verified.
+- The validator proves local structure only; it does not prove account identity, cloud persistence or server authorization.
