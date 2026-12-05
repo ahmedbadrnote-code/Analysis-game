@@ -1043,3 +1043,17 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - Artifact: [egp-empire-automation #15905127345](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47456828207).
 - Commit: `5333f09fb198a8801c42c52c43f43ee614895b96`.
 - All changes remain on `automation-v1`; no merge to `main`, no in-game financial action.
+
+
+## Live effective passive-income reconstruction — 2026-12-05
+- [x] Extended the read-only React runtime adapter to expose live player-company dividends, company portfolio value, VIP entitlements, clan income/tax discounts, and the current flash-event multipliers.
+- [x] Added strict luxury-factor reconstruction for owned luxury assets, source-defined royal luxury level scaling, and active auction buffs; unknown royal IDs fail closed.
+- [x] Reconstructed the exact pre-policy passive base and global multiplier chain, including active flash event, luxury factor, policy, active-investor bonus, starter boost, vault boost and auto-clicker.
+- [x] Reconstructed portfolio/net-worth inputs and the source tax profile: investment ratio, active-investor bonus, tax bracket, gold allowance, idle-cash tax and operating overhead.
+- [x] Corrected bank-freeze handling: passive income and operating overhead stop, while idle-cash tax and active-loan interest remain cash drains, matching the game tick.
+- [x] Added regression coverage for React runtime state and flash events, luxury/royal/auction factors, complete effective-income composition, unknown-input fail-closed behavior and bank-freeze drains.
+- [x] GitHub Actions run [#47457693783](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47457693783) passed **140/140 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- [ ] Compare the observer's reconstructed effective income against a real loaded game session and confirm the current React hook layout after deployment; no live-session capture has been performed.
+- Browser artifact: [egp-empire-automation #15905371346](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47457693783/artifacts/15905371346).
+- The result remains advisory-only. Any missing or changed runtime field prevents a complete figure; no financial actions are executed.
+- All changes remain on `automation-v1`; no merge to `main`.
