@@ -46,7 +46,16 @@ export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now(), sourc
         ? "source_cashback_table_unverified" : "invalid_local_cashback_input",
       source: "local_save.totalEarned + verified_meeza_tier_table", capturedAtMs: now, actionMode: "advisory_only" };
   }
-  const tiers = [
+  const sourceTiers = sourceParameters === undefined ? null :
+    sourceParameters?.valid === true ? sourceParameters.parameters?.cashbackTiers : null;
+  if (sourceParameters !== undefined && !Array.isArray(sourceTiers)) {
+    return { valid: false, tier: null, label: null, cashbackRate: null, cashbackFactor: null,
+      totalEarned: earned, reason: "source_cashback_tiers_unavailable",
+      source: "verified_runtime_source_parameters", capturedAtMs: now, actionMode: "advisory_only" };
+  }
+  const tiers = sourceTiers ? sourceTiers.map(item => ({
+    tier: item.level, label: item.englishLabel, threshold: item.threshold, cashbackRate: item.cashbackRate
+  })) : [
     { tier: 0, label: "Classic Meeza", threshold: 0, cashbackRate: 0 },
     { tier: 1, label: "Bronze Plus", threshold: 85_000, cashbackRate: 0.01 },
     { tier: 2, label: "Gold", threshold: 750_000, cashbackRate: 0.025 },
@@ -661,11 +670,13 @@ export function buildTimedGameEffects(save, capturedAtMs = Date.now()) {
 export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now(), sourceParameters = undefined) {
   const projects = readRecordCollection(save?.projectsOwned);
   const capturedAt = toFiniteNumber(capturedAtMs);
+  const sourceCatalogue = sourceParameters === undefined ? catalogue :
+    sourceParameters?.valid === true ? sourceParameters.parameters?.projectCatalogue : null;
   const valid = !!save && typeof save === "object" && !Array.isArray(save) &&
     save.hasStarted === true && Number.isFinite(save.balance) && save.balance >= 0 &&
     Number.isFinite(save.totalEarned) && save.totalEarned >= 0 &&
     Number.isInteger(save.prestigeCount) && save.prestigeCount >= 0 &&
-    projects.valid && Array.isArray(catalogue) && capturedAt !== null && capturedAt >= 0;
+    projects.valid && Array.isArray(sourceCatalogue) && capturedAt !== null && capturedAt >= 0;
   if (!valid || (sourceParameters !== undefined && sourceParameters?.valid !== true)) {
     return { valid: false, source: "local_save + verified_source_catalogue", capturedAtMs: capturedAt,
       actionMode: "advisory_only",
@@ -679,7 +690,7 @@ export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date
     capturedAtMs: capturedAt,
     actionMode: "advisory_only",
     reason: null,
-    candidates: catalogue.map(item => ({
+    candidates: sourceCatalogue.map(item => ({
       id: item.id,
       name: item.name,
       category: item.category,
