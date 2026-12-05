@@ -28,9 +28,9 @@ This repository is the durable source of truth for reverse-engineering and docum
 - `analyses/` — detailed report for each supplied file/version.
 
 ## Current status
-Analyses 001–024 are documented. Analysis 015 verified the main bundle plus all 22 real lazy-loaded dependencies. The owner has authorized autonomous continuation. Work is isolated on `automation-v1`; `automation/dragon-engine.js` is the legacy standalone observer; use the generated Actions artifact for current testing. The current-build source manifest covers 24 scripts and the current adapter map covers all 11 adapters, with exact resource and React-hook checks; live page verification is still pending. See `docs/PROJECT_STATUS.md` and `automation/README.md`.
+Analysis reports through 063 are documented in `analyses/`. Analysis 015 verified the main bundle plus all 22 real lazy-loaded dependencies. The owner has authorized autonomous continuation. Work is isolated on `automation-v1`; `automation/dragon-engine.js` is the legacy standalone observer; use the generated Actions artifact for current testing. The current-build source manifest now pins 24 scripts for `index-BYe1eSQ7.js`; the current adapter map covers all 11 adapters with exact resource and React-hook checks. Live page verification is still pending. See `docs/PROJECT_STATUS.md` and `automation/README.md`.
 
 
 ## Latest browser artifact
 
-The latest CI-verified browser bundle is from [Automation run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003), artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15935733017). It passed 224/224 tests, source syntax, browser bundle validation and artifact upload. Use this artifact rather than the legacy `automation/dragon-engine.js` file.
+The latest CI-verified browser bundle is from [Automation run #592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546), artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15938133298). It passed 227/227 tests, source syntax, browser bundle validation and artifact upload. Use this artifact rather than the legacy `automation/dragon-engine.js` file.
