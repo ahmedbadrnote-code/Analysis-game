@@ -5,6 +5,7 @@
  * Paste into the game's browser console / Eruda after the game loads.
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
+import { createDiagnostics } from "../diagnostics.mjs";
 import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
 
 export function installObserver() {
@@ -26,6 +27,8 @@ export function installObserver() {
     intervalMs: 2000
   };
 
+  const diagnostics = createDiagnostics(window, document);
+  diagnostics.record("observer.installed", { version: VERSION, mode: "read-only" });
   const safeNumber = toFiniteNumber;
 
   function decodeSave(raw) {
@@ -42,6 +45,7 @@ export function installObserver() {
       return parsed;
     } catch (error) {
       state.lastError = "Save decode failed: " + String(error?.message || error);
+      diagnostics.record("save.decode_failed", { message: state.lastError }, "error");
       return null;
     }
   }
@@ -50,6 +54,7 @@ export function installObserver() {
     try { return decodeSave(localStorage.getItem(SAVE_KEY)); }
     catch (error) {
       state.lastError = "Save read failed: " + String(error?.message || error);
+      diagnostics.record("save.read_failed", { message: state.lastError }, "error");
       return null;
     }
   }
@@ -310,6 +315,13 @@ export function installObserver() {
     const runtimeSignals = collectBrowserRuntimeSignals(window, document, Date.now());
     const snapshot = normalizeSnapshot(readSave(), readCompanyCache(), runtimeSignals);
     state.lastSnapshot = snapshot;
+    diagnostics.record("observer.snapshot", {
+      valid: Boolean(snapshot?.localSaveVerified),
+      balanceAvailable: Number.isFinite(snapshot?.balance),
+      passiveIncomeAvailable: Number.isFinite(snapshot?.passivePerSec),
+      companyRows: snapshot?.companies?.length ?? null,
+      runtimeOnline: snapshot?.runtimeSignals?.online ?? null
+    });
     render(snapshot);
     return snapshot;
   }
@@ -340,6 +352,9 @@ export function installObserver() {
         <button data-start>بدء المراقبة</button>
         <button data-stop>إيقاف</button>
         <button data-refresh>تحديث الآن</button>
+        <button data-source-export>استخراج ملفات اللعبة TXT</button>
+        <button data-log-export>تصدير سجل التشغيل TXT</button>
+        <button data-report-export>تقرير التشخيص TXT</button>
         <button data-close>إغلاق اللوحة</button>
       </div>
       <div style="font-size:10px;color:#fbbf24;margin-top:8px">
@@ -350,7 +365,33 @@ export function installObserver() {
     }
     panel.querySelector("[data-start]").onclick = start;
     panel.querySelector("[data-stop]").onclick = stop;
-    panel.querySelector("[data-refresh]").onclick = collect;
+    panel.querySelector("[data-refresh]").onclick = () => {
+      diagnostics.record("observer.manual_refresh", {});
+      collect();
+    };
+    panel.querySelector("[data-source-export]").onclick = async () => {
+      const button = panel.querySelector("[data-source-export]");
+      button.disabled = true;
+      button.textContent = "جارٍ استخراج الملفات...";
+      try {
+        const result = await diagnostics.exportGameSources();
+        diagnostics.record("ui.source_export_button_completed", result);
+        button.textContent = "تم استخراج " + result.files.length + " ملف";
+      } catch (error) {
+        diagnostics.record("ui.source_export_button_failed", { message: error?.message || error }, "error");
+        button.textContent = "فشل الاستخراج — راجع اللوج";
+      } finally {
+        button.disabled = false;
+      }
+    };
+    panel.querySelector("[data-log-export]").onclick = () => {
+      try { diagnostics.exportLogs(); }
+      catch (error) { diagnostics.record("ui.log_export_failed", { message: error?.message || error }, "error"); }
+    };
+    panel.querySelector("[data-report-export]").onclick = () => {
+      try { diagnostics.exportReport({ observer: status(), crisis: window[KEY]?.crisis?.status?.() || null }); }
+      catch (error) { diagnostics.record("ui.report_export_failed", { message: error?.message || error }, "error"); }
+    };
     panel.querySelector("[data-close]").onclick = () => panel.remove();
     document.body.appendChild(panel);
     state.panel = panel;
@@ -360,12 +401,14 @@ export function installObserver() {
     if (state.running) return;
     state.running = true;
     state.startedAt = Date.now();
+    diagnostics.record("observer.monitoring_started", { intervalMs: state.intervalMs });
     collect();
     state.timer = window.setInterval(collect, state.intervalMs);
   }
 
   function stop() {
     state.running = false;
+    diagnostics.record("observer.monitoring_stopped", {});
     if (state.timer) window.clearInterval(state.timer);
     state.timer = null;
     render(state.lastSnapshot);
@@ -377,11 +420,12 @@ export function installObserver() {
       running: state.running,
       mode: "read-only",
       lastSnapshot: state.lastSnapshot,
-      lastError: state.lastError
+      lastError: state.lastError,
+      diagnostics: diagnostics.getStatus()
     };
   }
 
-  const api = { start, stop, collect, status };
+  const api = { start, stop, collect, status, diagnostics };
   window[KEY] = api;
   createPanel();
   collect();
