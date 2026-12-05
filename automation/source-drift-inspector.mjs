@@ -663,6 +663,40 @@ export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/
 }
 
 
+
+/**
+ * Verify the current build's React hook slot used for activeFlashEvent.
+ * The runtime reader depends on this exact source layout: one useRef followed
+ * by eight useState hooks, then activeFlashEvent as hook index 9 (zero-based).
+ * This is structural evidence only; it does not prove runtime values or persistence.
+ */
+export function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/index-DJJ2hNZz.js") {
+  const invalid = reason => ({ valid: false, status: "hook_layout_unverified", sourcePath,
+    hookIndex: null, reason, source: "current_build_static_hook_layout" });
+  if (typeof sourceText !== "string" || sourceText.length === 0) return invalid("source_unavailable");
+  const componentStart = sourceText.indexOf("function jp(){let e=(0,z.useRef)(null);");
+  if (componentStart < 0) return invalid("game_component_anchor_missing");
+  const boundary = sourceText.indexOf("M=(0,z.useRef)(t)", componentStart);
+  const target = sourceText.indexOf("let[_,v]=(0,z.useState)(null)", componentStart);
+  const exported = sourceText.indexOf("activeFlashEvent:_", componentStart);
+  if (boundary < 0 || target < componentStart || target >= boundary || exported < 0) {
+    return invalid("active_flash_state_or_export_missing");
+  }
+  const beforeTarget = sourceText.slice(componentStart, target);
+  const stateHookCount = (beforeTarget.match(/\(0,z\.useState\)/g) || []).length;
+  const refHookCount = (beforeTarget.match(/\(0,z\.useRef\)/g) || []).length;
+  if (stateHookCount !== 8 || refHookCount !== 1) {
+    return { ...invalid("hook_order_changed"), stateHooksBeforeTarget: stateHookCount,
+      refHooksBeforeTarget: refHookCount };
+  }
+  return {
+    valid: true, status: "hook_layout_matches", sourcePath, hookIndex: 9,
+    stateHooksBeforeTarget: stateHookCount, refHooksBeforeTarget: refHookCount,
+    exportFound: true, source: "current_build_static_hook_layout",
+    note: "Exact current source layout places activeFlashEvent at React hook index 9; runtime values still require a live capture."
+  };
+}
+
 function normalizeSourceNumbers(value) {
   return value.replace(/(?<![A-Za-z_$])(?:0x[0-9a-f]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?)(?![A-Za-z_$])/gi, "#");
 }
