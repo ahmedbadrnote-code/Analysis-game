@@ -313,3 +313,10 @@ The observer now reconstructs the source-defined passive-income chain from one c
 7. Bank freeze blocks passive generation and operating overhead; idle-cash tax and any active-loan interest continue to be represented as cash drains.
 
 The result is advisory only. It is emitted only when every required local and runtime input is structurally valid. Unknown VIP/runtime state, unsupported luxury identifiers, changed React hook shape, incomplete portfolio values, or malformed loan fields keep the effective result unavailable rather than guessing. The React hook adapter is tied to the inspected game component structure and must be revalidated after source changes. No gameplay action or financial transaction is executed.
+
+
+## Guarded execution lifecycle — Analysis / implementation milestone
+
+The browser API now exposes `window.__EGP_AUTOMATION_V1__.execution.createExecutionController()`. This is a reusable, serialized execution boundary for future reviewed adapters. It requires explicit low-risk local-only intent, verified source compatibility, fresh trusted local state, visible/idle UI, reserve-safe spend, and a positive post-action verifier. Ambiguous outcomes are quarantined rather than retried.
+
+**Important:** this does not enable gameplay automation. No game-specific action adapter is installed; the observer remains read-only, `actionExecutionEnabled` remains false, and no clicks, purchases, RPCs, or game-state mutations are performed. Each future adapter must independently prove its exact target, persistence behavior, and before/after state.
