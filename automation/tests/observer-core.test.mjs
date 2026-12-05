@@ -875,3 +875,69 @@ test("crisis solution planner fails closed for missing state and ambiguous wire 
   assert.equal(plan.valid, false);
   assert.equal(plan.reason, "wire_cut_order_ambiguous");
 });
+
+
+test("React crisis reader validates all nine current-build crisis shapes", async () => {
+  const { readReactExternalIncomeState } = await import("../observer-core.mjs");
+  const values = Array(14).fill(null);
+  const baseState = { vipItems: [], clanIncomePct: 0, clanTaxDiscountPct: 0,
+    companyDividendPerSec: 0, companyPortfolioValue: 0 };
+  const makeRoot = crisis => {
+    const hooks = [...values];
+    hooks[6] = crisis;
+    hooks[13] = baseState;
+    let first = null, previous = null;
+    for (const value of hooks) {
+      const hook = { memoizedState: value, next: null };
+      if (!first) first = hook;
+      if (previous) previous.next = hook;
+      previous = hook;
+    }
+    return { __reactContainer$allCrisisModes: { memoizedState: first, child: null, sibling: null } };
+  };
+  const fixtures = [
+    { type: "cyber_code_breach", actionMode: "code_entry", targetCode: "12345", enteredCode: "" },
+    { type: "liquidity_freeze", actionMode: "sequence", nextSequenceOrder: 1,
+      sequenceItems: [1, 2, 3, 4, 99, 99].map((order, index) => ({ id: "s" + index, order, label: "Step " + index })) },
+    { type: "market_flash_crash", actionMode: "timing_zone", timingHits: 0,
+      timingHitsRequired: 3, zoneStart: 25, zoneWidth: 15, timingSpeed: 1.1 },
+    { type: "server_blackout", actionMode: "drain_charge", chargeLevel: 10,
+      chargePerTap: 6, chargeDrainPerTick: 1.5 },
+    { type: "regulatory_audit", actionMode: "multi_choice", auditStepIndex: 0,
+      auditSteps: [0, 1].map(() => ({ prompt: "Question", choices: [
+        { label: "Wrong", isCorrect: false }, { label: "Right", isCorrect: true }
+      ] })) },
+    { type: "fake_invoice_hunt", actionMode: "spot_fake", fakeItems: Array.from({ length: 6 }, (_, index) => ({
+      id: "invoice" + index, label: "Invoice " + index, amountLabel: "EGP 100",
+      isFake: index < 3, cleared: false
+    })) },
+    { type: "vault_wire_defuse", actionMode: "wire_cut", wireRule: "Cut in order",
+      nextWireOrder: 1, wires: [
+        { id: "w1", label: "Wire 1", shouldCut: true, cutOrder: 1, isCut: false },
+        { id: "w2", label: "Wire 2", shouldCut: true, cutOrder: 2, isCut: false },
+        { id: "safe", label: "Safe", shouldCut: false, isCut: false }
+      ] },
+    { type: "quick_math_ledger", actionMode: "math_shield", mathStepIndex: 0, mathMistakes: 0,
+      mathSteps: [
+        { prompt: "Add", equation: "2 + 2", correctValue: 4, choices: [3, 4] },
+        { prompt: "Multiply", equation: "2 × 3", correctValue: 6, choices: [6, 7] }
+      ] },
+    { type: "virus_firewall_purge", actionMode: "spam_purge", virusWave: 1, virusWavesTotal: 2,
+      virusNodes: Array.from({ length: 9 }, (_, index) => ({ id: "node" + index,
+        isVirus: index < 3, purged: false })) }
+  ];
+  for (const fixture of fixtures) {
+    const crisis = { id: "crisis_" + fixture.type, title: "Test crisis", description: "Test",
+      startedAt: 10000, expiresAt: 20000, lossPercent: 0.12, ...fixture };
+    const runtime = readReactExternalIncomeState(makeRoot(crisis), 12345,
+      { compatibility: "verified", hookIndexCompatible: true });
+    assert.equal(runtime.activeCrisis.valid, true, fixture.type + ": " + runtime.activeCrisis.reason);
+    assert.equal(runtime.activeCrisis.active, true);
+    assert.equal(runtime.activeCrisis.crisis.actionMode, fixture.actionMode);
+    const plan = buildCrisisSolutionPlan(runtime.activeCrisis);
+    assert.equal(plan.valid, true, fixture.type + ": " + plan.reason);
+    assert.equal(plan.executionAuthorized, false);
+    assert.equal(plan.dialog.ariaLabel, "Test crisis");
+    assert.ok(plan.actions.every(action => action.target && action.event));
+  }
+});
