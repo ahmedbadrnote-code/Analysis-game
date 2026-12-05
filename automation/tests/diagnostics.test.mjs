@@ -353,7 +353,9 @@ test("source scan fetches same-origin lazy chunks declared by the Vite dependenc
   assert.deepEqual(snapshot.dependencyInventory.missingPaths, []);
   assert.equal(snapshot.coverage, "complete_for_discoverable_same_origin_resources");
   assert.equal(snapshot.compatibility, "needs_revalidation");
-  assert.equal(snapshot.economicParameters.partialValid, true);
+  assert.equal(snapshot.economicParameters.partialValid, false);
+  assert.equal(snapshot.economicParameters.sectionsValid.globalIncome, true);
+  assert.equal(snapshot.economicParameters.sectionsValid.passive, true);
   assert.equal(snapshot.economicParameters.valid, false);
   diagnostics.stopSession();
 });
