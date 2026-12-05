@@ -738,3 +738,24 @@ test("current-build effective passive model stays blocked until its cap and mult
   assert.equal(result.valid, false);
   assert.equal(result.reason, "effective_income_formula_unverified");
 });
+
+
+test("current-build effective passive model also blocks when wealth penalty inputs are unavailable", () => {
+  const result = buildEffectivePassiveIncomeSnapshot({
+    save: { hasStarted: true },
+    basePassive: { valid: true, basePassivePerSec: 100 },
+    globalIncome: { complete: true, fullFactor: 1 },
+    timedEffects: { valid: true, effects: { bankFreezeUntil: { valid: true, active: false } } },
+    starterBoost: { valid: true, clickMultiplier: 1, passiveMultiplier: 1 },
+    financialPolicy: { valid: true, policyId: "balanced", passiveMultiplier: 1, clickMultiplier: 1 },
+    externalRuntime: { valid: true, activeFlashEvent: { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1 } },
+    catalogue: [],
+    sourceParameters: {
+      valid: true,
+      profile: "vite-current-economy-v3",
+      sectionsValid: { effectiveIncomeFormula: true, effectivePassiveCapAndWealthPenalty: false }
+    }
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "effective_passive_cap_or_wealth_penalty_unverified");
+});
