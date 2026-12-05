@@ -153,15 +153,18 @@ test("Vite dependency extraction returns only safe same-origin asset module path
   ]);
 });
 
-test("current Vite income parser extracts only independently matched income sections", () => {
+test("current Vite income parser reports partial results when supporting sections are absent", () => {
   const source = [
     "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
     "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}"
   ].join(";");
   const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
   assert.equal(parsed.valid, false);
-  assert.equal(parsed.partialValid, true);
-  assert.deepEqual(parsed.sectionsValid, { globalIncome: true, passive: true });
+  assert.equal(parsed.partialValid, false);
+  assert.equal(parsed.parserVersion, 3);
+  assert.equal(parsed.sectionsValid.globalIncome, true);
+  assert.equal(parsed.sectionsValid.passive, true);
+  assert.equal(parsed.sectionsValid.cashbackTiers, false);
   assert.deepEqual(parsed.parameters.globalIncome, {
     blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
     quizBoost: 1.18, vipBoost: 1.28, callBoost: 1.18, wheelBoost: 1.24,
@@ -173,4 +176,57 @@ test("current Vite income parser extracts only independently matched income sect
   assert.equal(inspection.profile, "vite-current-income-v2");
   assert.equal(inspection.status, "known_income_signatures_match");
   assert.equal(inspection.changedRegions.length, 0);
+});
+
+
+test("current Vite economy parser extracts cashback, tax, policy, luxury, royal and project sections", () => {
+  const cashback = Array.from({ length: 10 }, (_, i) =>
+    `{level:${i},name:`Tier ${i}`,englishLabel:`Tier ${i}`,threshold:${i * 100},cashbackRate:${i / 100},requiredGoldGrams:${i + 1}}`).join(",");
+  const tax = Array.from({ length: 10 }, (_, i) =>
+    `{index:${i},name:`Bracket ${i}`,minNetWorth:${i * 1000},idleCashAllowance:${i * 2000},idleCashRatePerMin:.001,operatingOverheadRate:.04,badge:`x`}`).join(",");
+  const policies = [
+    "{id:`balanced`,clickMult:1,passiveMult:1,taxMult:1}",
+    "{id:`aggressive`,clickMult:1.15,passiveMult:1.12,taxMult:1.32}",
+    "{id:`tax_shelter`,clickMult:.85,passiveMult:.98,taxMult:.8}"
+  ].join(",");
+  const projects = Array.from({ length: 25 }, (_, i) => {
+    const id = i === 0 ? "special_passive_synergy" : i === 1 ? "cd_27" : "project_" + i;
+    const category = i === 0 ? "special" : "project";
+    const income = i === 1 ? ",incomePerSec:.75" : "";
+    return `{id:`${id}`,name:`Project ${i}`,subtitle:`Description ${i}`,category:`${category}`,baseCost:100,costMultiplier:1.5,unlockAtEarned:0${income}}`;
+  }).join(",");
+  const royals = [
+    "{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6}",
+    "{id:`royal_empire_yacht`,clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9}",
+    "{id:`royal_billionaire_island`,clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}"
+  ].join(",");
+  const source = [
+    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}",
+    "Ve*.45*t",
+    "jt=[" + cashback + "];function Mt",
+    "bt=[" + tax + "],xt=[{id:`balanced`}]",
+    "xt=[" + policies + "];function St",
+    "Pt=[" + projects + "];",
+    "Cn=[" + royals + "];function wn",
+    "function Tn(e,t){let n=Math.max(1,Math.min(5,Math.floor(t||1))),r=1+(n-1)*.45;return{level:n,clickBoostPct:Math.round(e.clickBoostPct*r),passiveBoostPct:Math.round(e.passiveBoostPct*r),taxDiscountPct:Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35))),defenseBonusPct:Math.round(e.defenseBonusPct*(1+(n-1)*.25))}}",
+    "clickFactor:1+Math.min(75,e)/100,passiveFactor:1+Math.min(65,n)/100,defenseBonusPct:Math.min(75,r),taxDiscountPct:Math.min(45,i),marketFeeFactor:Math.max(.4,1-Math.min(60,a)/100)",
+    "function St(e){let{balance:h}=e;h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);let v=Math.round(Math.max(0,i)*.45),w=Math.max(.28,x*f.taxMult*S*C),O=u.idleCashRatePerMin*w,k=b*O/60,E=T*.35,A=Math.max(0,Math.min(k,E,te)),D=T*E,ne=Math.max(0,T-D),re=A+D;Math.min(.55,u.operatingOverheadRate*w);Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C)}var Ct="
+  ].join(";");
+  const parsed = extractSourceEconomicParameters(source, "/assets/index-current.js");
+  assert.equal(parsed.valid, false);
+  assert.equal(parsed.partialValid, true, JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.parserVersion, 3);
+  assert.ok(Object.values(parsed.sectionsValid).every(Boolean), JSON.stringify(parsed.sectionsValid));
+  assert.equal(parsed.parameters.cashbackTiers.length, 10);
+  assert.equal(parsed.parameters.cashbackTiers[9].englishLabel, "Tier 9");
+  assert.equal(parsed.parameters.taxBrackets.length, 10);
+  assert.equal(parsed.parameters.financialPolicies.length, 3);
+  assert.equal(parsed.parameters.projectCatalogue.length, 25);
+  assert.equal(parsed.parameters.projectCatalogue.find(item => item.id === "cd_27").incomePerSec, 0.75);
+  assert.equal(parsed.parameters.royalCatalogue.length, 3);
+  assert.equal(parsed.parameters.royalLuxuryScaling.levelScalePerLevel, 0.45);
+  assert.equal(parsed.parameters.luxuryCaps.passivePct, 65);
+  assert.equal(parsed.parameters.taxModel.operatingOverheadCap, 0.55);
+  assert.ok(parsed.missing.includes("starterBoost"));
 });
