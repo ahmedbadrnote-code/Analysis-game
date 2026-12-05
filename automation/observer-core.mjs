@@ -1,5 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
-import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES, calculateTaxProfile, calculateEffectivePassiveIncome, calculatePassiveWealthMultiplier, computeBaseClickPower, computeAutoClickerGrossPerSecond } from "./economy-core.mjs";
+import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES, calculateTaxProfile, calculateEffectivePassiveIncome, calculatePassiveWealthMultiplier, computeBaseClickPower, computeAutoClickerGrossPerSecond, applyStockDividendDiminishingReturns } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -89,15 +89,15 @@ export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now(), sourc
     tier: item.level, label: item.englishLabel, threshold: item.threshold, cashbackRate: item.cashbackRate
   })) : [
     { tier: 0, label: "Classic Meeza", threshold: 0, cashbackRate: 0 },
-    { tier: 1, label: "Bronze Plus", threshold: 85_000, cashbackRate: 0.01 },
-    { tier: 2, label: "Gold", threshold: 750_000, cashbackRate: 0.025 },
-    { tier: 3, label: "Platinum", threshold: 18_000_000, cashbackRate: 0.045 },
-    { tier: 4, label: "Titanium", threshold: 450_000_000, cashbackRate: 0.07 },
-    { tier: 5, label: "World Elite", threshold: 10_000_000_000, cashbackRate: 0.10 },
-    { tier: 6, label: "Royal Diamond", threshold: 110_000_000_000, cashbackRate: 0.13 },
-    { tier: 7, label: "Sovereign Emerald", threshold: 750_000_000_000, cashbackRate: 0.16 },
-    { tier: 8, label: "Nile Imperial", threshold: 3_200_000_000_000, cashbackRate: 0.19 },
-    { tier: 9, label: "Imperial Black 12T", threshold: 15_000_000_000_000, cashbackRate: 0.22 }
+    { tier: 1, label: "Bronze Plus", threshold: 75_000, cashbackRate: 0.01 },
+    { tier: 2, label: "Gold", threshold: 600_000, cashbackRate: 0.025 },
+    { tier: 3, label: "Platinum", threshold: 8_000_000, cashbackRate: 0.04 },
+    { tier: 4, label: "Titanium", threshold: 75_000_000, cashbackRate: 0.06 },
+    { tier: 5, label: "World Elite", threshold: 500_000_000, cashbackRate: 0.08 },
+    { tier: 6, label: "Royal Diamond", threshold: 3_000_000_000, cashbackRate: 0.105 },
+    { tier: 7, label: "Sovereign Emerald", threshold: 15_000_000_000, cashbackRate: 0.13 },
+    { tier: 8, label: "Nile Imperial", threshold: 50_000_000_000, cashbackRate: 0.155 },
+    { tier: 9, label: "Imperial Black", threshold: 150_000_000_000, cashbackRate: 0.18 }
   ];
   let selected = tiers[0];
   for (const item of tiers) if (earned >= item.threshold) selected = item;
@@ -147,7 +147,8 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now(), so
 export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue, sourceParameters = undefined) {
   const invalid = reason => ({ valid: false, reason, projectIncomePerSec: null,
     synergyLevel: null, synergyMultiplier: null, projectIncomeAfterSynergyPerSec: null,
-    companyStockDividendsPerSec: null, externalCompanyDividendsPerSec: null,
+    rawCompanyStockDividendsPerSec: null, companyStockDividendsPerSec: null,
+    stockDividendDiminishingReturns: null, externalCompanyDividendsPerSec: null,
     basePassivePerSec: null, source: "local_save + react_runtime + verified_project_catalogue",
     actionMode: "advisory_only" });
   if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
@@ -172,7 +173,7 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue,
   if (!Number.isFinite(synergyLevel) || synergyLevel < 0 || !Number.isInteger(synergyLevel)) {
     return invalid("invalid_passive_synergy_level");
   }
-  let companyStockDividendsPerSec = 0;
+  let rawCompanyStockDividendsPerSec = 0;
   for (const [stockId, stock] of Object.entries(save.companyStocks)) {
     if (!stock || typeof stock !== "object" || Array.isArray(stock)) {
       return invalid("invalid_company_stock:" + stockId);
@@ -194,6 +195,15 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue,
   const synergyPerLevel = sourceParameters === undefined ? 0.05 :
     sourceParameters?.valid === true ? toFiniteNumber(sourceParameters.parameters?.passive?.synergyPerLevel) : null;
   if (synergyPerLevel === null || synergyPerLevel < 0) return invalid("source_passive_parameters_unavailable");
+  const stockDividendParameters = sourceParameters === undefined ? undefined :
+    sourceParameters?.valid === true ? sourceParameters.parameters?.stockDividendDiminishingReturns : null;
+  if (sourceParameters !== undefined && !stockDividendParameters) {
+    return invalid("source_stock_dividend_parameters_unavailable");
+  }
+  const companyStockDividendsPerSec = applyStockDividendDiminishingReturns(
+    rawCompanyStockDividendsPerSec, stockDividendParameters
+  );
+  if (companyStockDividendsPerSec === null) return invalid("source_stock_dividend_parameters_invalid");
   const synergyMultiplier = 1 + synergyLevel * synergyPerLevel;
   const projectIncomeAfterSynergyPerSec = projectIncomePerSec * synergyMultiplier;
   const externalCompanyDividendsPerSec = externalRuntime.companyDividendPerSec;
@@ -203,8 +213,10 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue,
     return invalid("base_income_overflow");
   }
   return { valid: true, reason: null, projectIncomePerSec, synergyLevel, synergyPerLevel, synergyMultiplier,
-    projectIncomeAfterSynergyPerSec, companyStockDividendsPerSec, externalCompanyDividendsPerSec,
-    basePassivePerSec, source: "local_save + react_runtime + verified_project_catalogue",
+    projectIncomeAfterSynergyPerSec, rawCompanyStockDividendsPerSec, companyStockDividendsPerSec,
+    stockDividendDiminishingReturns: stockDividendParameters ?? { linearThreshold: 200_000, cap: 2_500_000 },
+    externalCompanyDividendsPerSec, basePassivePerSec,
+    source: "local_save + react_runtime + verified_project_catalogue",
     actionMode: "advisory_only" };
 }
 
@@ -714,7 +726,7 @@ export function buildLuxuryStrategicPerksSnapshot(save, timedEffects, sourcePara
   const royalScaling = sourceValues?.royalLuxuryScaling || {
     levelScalePerLevel: 0.45, taxDiscountCap: 18, taxScalePerLevel: 0.35
   };
-  const caps = sourceValues?.luxuryCaps || { clickPct: 120, passivePct: 140, taxPct: 45 };
+  const caps = sourceValues?.luxuryCaps || { clickPct: 75, passivePct: 65, taxPct: 45 };
   for (const id of save.royalLuxuryIds) {
     const base = royalCatalogue[id];
     if (!base) return invalid("unknown_royal_luxury_id:" + id);
@@ -913,14 +925,24 @@ export function buildEffectivePassiveIncomeSnapshot({
  * VIP entitlements and clan income are supplied by separate authenticated runtime state,
  * which this read-only observer cannot currently access; they remain explicitly unknown.
  */
+function completeBaseFactor(cashbackRate, whalePassBonus, vipBonusPct, clanBonusPct) {
+  if ([cashbackRate, whalePassBonus, vipBonusPct, clanBonusPct].some(value =>
+      !Number.isFinite(value) || value < 0)) return null;
+  return 1 + cashbackRate + whalePassBonus + vipBonusPct + clanBonusPct;
+}
+
 export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now(), externalIncomeRuntime = null, sourceParameters = undefined) {
   const now = toFiniteNumber(capturedAtMs);
   const formula = sourceParameters === undefined ? {
+    baseFormulaAdditive: true,
     blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2, clanCapPct: 20,
-    quizBoost: 1.2, vipBoost: 1.35, callBoost: 1.22, wheelBoost: 1.3,
-    temporaryBoostCap: 1.85, penaltyMultiplier: 0.55
+    quizBoost: 1.18, vipBoost: 1.28, callBoost: 1.18, wheelBoost: 1.24,
+    temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
   } : sourceParameters?.valid === true ? sourceParameters.parameters?.globalIncome : null;
-  if (!formula || !Object.values(formula).every(value => Number.isFinite(value) && value >= 0)) {
+  const formulaNumbersValid = !!formula && formula.baseFormulaAdditive === true &&
+    Object.entries(formula).filter(([key]) => key !== "baseFormulaAdditive")
+      .every(([, value]) => Number.isFinite(value) && value >= 0);
+  if (!formulaNumbersValid) {
     return { valid: false, complete: false, knownLocalFactor: null, fullFactor: null,
       externalInputsValid: false, components: {}, temporaryStates: {}, whalePassActive: null,
       penalized: null, missingExternalInputs: ["verified source formula parameters"],
@@ -954,8 +976,11 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
   const cashbackFactor = cardCashback?.valid === true ? cardCashback.cashbackFactor : null;
   const whalePassFactor = whalePassActive === null ? null : (whalePassActive ? 1 + formula.whalePassBonus : 1);
   const penaltyFactor = penalized === null ? null : (penalized ? formula.penaltyMultiplier : 1);
+  const cashbackRate = cashbackFactor === null ? null : cashbackFactor - 1;
+  const whalePassBonus = whalePassActive ? formula.whalePassBonus : 0;
+  const knownLocalBaseFactor = cashbackRate === null ? null : 1 + cashbackRate + whalePassBonus;
   const knownLocalFactor = localInputsValid
-    ? cashbackFactor * whalePassFactor * temporaryFactor * penaltyFactor
+    ? knownLocalBaseFactor * temporaryFactor * penaltyFactor
     : null;
   const externalValid = externalIncomeRuntime?.valid === true &&
     Array.isArray(externalIncomeRuntime.vipItems) &&
@@ -966,18 +991,23 @@ export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects,
     ? 1 + (vipItems.includes("vip_black_card") ? formula.blackVipBonus : 0) +
       (vipItems.includes("vip_starter_crown") ? formula.starterCrownBonus : 0)
     : null;
-  const clanFactor = externalValid
-    ? 1 + Math.min(formula.clanCapPct, Math.max(0, externalIncomeRuntime.clanIncomePct)) / 100
+  const clanBonusPct = externalValid
+    ? Math.min(formula.clanCapPct, Math.max(0, externalIncomeRuntime.clanIncomePct))
     : null;
+  const clanFactor = clanBonusPct === null ? null : 1 + clanBonusPct / 100;
+  const vipBonusPct = vipFactor === null ? null : vipFactor - 1;
+  const baseFactor = completeBaseFactor(cashbackRate, whalePassBonus, vipBonusPct, clanBonusPct);
   const complete = localInputsValid && externalValid;
-  const fullFactor = complete ? knownLocalFactor * vipFactor * clanFactor : null;
+  const fullFactor = complete ? baseFactor * temporaryFactor * penaltyFactor : null;
   return {
     valid: localInputsValid,
     complete,
     knownLocalFactor,
     fullFactor,
     externalInputsValid: externalValid,
-    components: { cashbackFactor, whalePassFactor, temporaryFactor, penaltyFactor, vipFactor, clanFactor },
+    components: { cashbackFactor, cashbackRate, whalePassFactor, whalePassBonus,
+      temporaryFactor, penaltyFactor, vipFactor, vipBonusPct, clanFactor, clanBonusPct,
+      baseFactor: complete ? baseFactor : null },
     temporaryStates: timers,
     whalePassActive,
     penalized,
