@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 Branch: `automation-v1`
-Status: **three live flash-state calibration samples verified; same-snapshot observer comparison and saved-passive calibration remain pending**
+Status: **three flash-state calibration samples verified; one same-capture observer/runtime/calibration cross-check verified; saved-passive calibration remains pending**
 
 ## Evidence
 
@@ -77,6 +77,38 @@ Across the three calibration reports, the active-flash multipliers 1.15, 1.05 an
 
 The current bundle's public entry point is `window.__EGP_AUTOMATION_V1__`. The modular bootstrap spreads the observer API onto this object, including `collect()` and `status()`. The observer's `collect()` function creates one normalized snapshot and stores it as `lastSnapshot`; the exact income runtime read is performed from the game's `#root` React container by the source-guarded `readReactExternalIncomeState` adapter.
 
-A later generic traversal of enumerable `window` properties failed to find the observer object. That result is a failed heuristic lookup, not evidence that the observer is unavailable. The next live check must call the documented public `collect()` entry point once and emit a privacy-minimal subset of that single snapshot, preserving its capture timestamps. The cross-check remains pending until that paired live output is received.
+A later generic traversal of enumerable `window` properties failed to find the observer object. That result is a failed heuristic lookup, not evidence that the observer is unavailable. The next live check called the documented public `collect()` entry point once and emitted a privacy-minimal subset of that single snapshot, preserving its capture timestamps. The paired result is documented below.
 
 Saved passive income remains unavailable (`savedPassivePerSec: null` in all three reports). No gameplay action or financial transaction was used for these checks, and no merge to `main` was performed.
+
+
+## Fourth live sample — same-capture observer/runtime/calibration cross-check (19:21:01)
+
+The public observer API was successfully reached through `window.__EGP_AUTOMATION_V1__.collect()`. The returned report establishes:
+- observer available; version `0.1.0-dev`
+- source guard: `verified`, `baseline_verified`, and `hookIndexCompatible: true`
+- normalized snapshot capture time: `1796498461962`
+- external runtime capture time: `1796498461954`
+- calibration capture time: `1796498461954`
+
+The external runtime and income calibration timestamps match exactly (0 ms difference); the enclosing normalized snapshot was captured 8 ms later. The Flash state is valid and inactive, with click and passive multipliers both 1.
+
+All six click factors are present and valid:
+- global: 1.08
+- flash: 1
+- luxury: 1
+- policy: 1
+- starter: 1
+- vault: 1
+
+Their product is 1.08. With the 5.5 cap, the effective factor remains 1.08. Dividing the observed click multiplier (29,649.348) by 1.08 independently infers base click power 27,453.1.
+
+The source-formula check is exact:
+- `27,453.1 × 1.08 = 29,649.348`
+- `5 × 0.45 × 29,649.348 = 66,711.03300000001`, matching observed auto-clicker gross per second within floating-point precision.
+
+The same report records effective passive income 77,498.76909191953 per second and operating cost 887.3029685994408 per second, matching the 19:16:34 calibration values. All observer/runtime/calibration validity flags are true and both error reasons are null.
+
+This closes the same-capture comparison for the current inactive-Flash state and validates the current public observer access path. It does not retroactively explain the anomalous 18:58 report (43,149.348 with exposed factors of 1); that older snapshot remains an isolated, unresolved historical discrepancy and must not be mixed with this sample.
+
+Saved passive income is still not calibrated: the three earlier calibration reports had `savedPassivePerSec: null`, and this compact paired report does not expose a separately labeled saved-passive value. No gameplay action or financial transaction was executed. No merge to `main` was performed.
