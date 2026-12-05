@@ -255,3 +255,11 @@ Final verification for the Vite-aware scanner/export completed in CI run [#486](
 The current-build parser now extracts all 11 mapped sections from actual captured December 5 source fragments: income factors, passive base, auto-clicker and starter boost, cashback tiers, tax brackets/formula, financial policies, project catalogue, royal catalogue/scaling and luxury caps. Parser output deliberately remains diagnostic-only and does not authorize adapters.
 
 CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205 tests plus syntax, bundle and artifact checks; artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097). Next: review/pin exact current main and lazy resource hashes, then verify adapters individually against live runtime state.
+
+## Analysis 023 — exact current-build source manifest
+
+The source scanner now supports a reviewed December 5 manifest of 24 scripts: the current main bundle, all 22 Vite-declared lazy chunks and Workbox. All 24 hashes must match; missing/unknown/changed scripts keep the gate closed. JSON-LD data scripts are distinguished from executable inline scripts.
+
+Current economic parser parameters are promoted to read-only trusted inputs only after exact manifest verification and successful parsing of all 11 mapped sections. The current adapter map can verify 7/11 adapters; four remain unmapped/blocked (effective passive income, external runtime, company cashflow, crisis solver). The old hook-index compatibility flag remains false.
+
+CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208 tests and bundle checks; artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774). Live page verification remains required before trusting the current manifest.
