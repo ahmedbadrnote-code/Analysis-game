@@ -17,7 +17,9 @@ test("known source formula and state probes match the analyzed source signatures
     "wn=[{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6},{clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9},{clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}]",
     "St=[{id:`balanced`,clickMult:1,passiveMult:1,taxMult:1},{id:`aggressive`,clickMult:1.15,passiveMult:1.12,taxMult:1.32},{id:`tax_shelter`,clickMult:.85,passiveMult:.98,taxMult:.8}]",
     "xt=[{index:0,minNetWorth:0},{index:1,minNetWorth:35e4,idleCashAllowance:65e4,idleCashRatePerMin:8e-4,operatingOverheadRate:.04},{index:7,minNetWorth:0x38d7ea4c68000,idleCashAllowance:0xc816bdd9c000,idleCashRatePerMin:.007,operatingOverheadRate:.25},{index:9,minNetWorth:1e63,idleCashAllowance:15e61,idleCashRatePerMin:.0095,operatingOverheadRate:.29}]",
-    "function Ct(e){let{balance:h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);Math.max(0,i)*.45;Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C);Math.min(.58,u.operatingOverheadRate*w)}"
+    "function Ct(e){let{balance:h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);Math.max(0,i)*.45;Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C);Math.min(.58,u.operatingOverheadRate*w)}",
+    "Mt=[{level:0,englishLabel:`Classic Meeza`,threshold:0,cashbackRate:0},{level:5,englishLabel:`World Elite`,threshold:1e10,cashbackRate:.1},{level:8,englishLabel:`Nile Imperial`,threshold:32e11,cashbackRate:.19},{level:9,englishLabel:`Imperial Black 12T`,threshold:0xda475abf000,cashbackRate:.22}]",
+    "Ft=[{id:`click_boost`},{id:`special_passive_synergy`},{id:`cd_27`},{id:`green_hydrogen`},{id:`global_central_reserve`}]"
   ].join(";");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match");
@@ -52,7 +54,7 @@ test("all source drift probes match the checked-in verified main bundle", async 
   const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
-  assert.equal(report.probes.length, 13);
+  assert.equal(report.probes.length, 15);
 });
 
 test("dynamic economy parameter parser extracts source values from the actual verified bundle", async () => {
@@ -106,4 +108,13 @@ test("dynamic economy parameter parser extracts source values from the actual ve
     goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
     minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.58
   });
+  assert.equal(result.parameters.cashbackTiers.length, 10);
+  assert.deepEqual(result.parameters.cashbackTiers[9], {
+    level: 9, name: "الإمبراطورية السوداء", englishLabel: "Imperial Black 12T",
+    threshold: 15000000000000, cashbackRate: 0.22, requiredGoldGrams: 18000
+  });
+  assert.equal(result.parameters.projectCatalogue.length, 25);
+  assert.equal(result.parameters.projectCatalogue.find(item => item.id === "special_passive_synergy").maxLevel, 5);
+  assert.equal(result.parameters.projectCatalogue.find(item => item.id === "cd_27").incomePerSec, 0.75);
+  assert.equal(result.parameters.projectCatalogue.at(-1).id, "global_central_reserve");
 });
