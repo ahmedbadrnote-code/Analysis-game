@@ -1,5 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
-import { evaluateProjectPurchase } from "./economy-core.mjs";
+import { evaluateProjectPurchase, calculateStarterBoost } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -31,6 +31,21 @@ export function toFiniteNumber(value) {
  * Preserve the difference between an absent/malformed collection and a
  * genuinely empty collection. Consumers must not interpret unknown as zero.
  */
+/** Read the source-defined three-minute starter boost from the local save timestamp. */
+export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
+  const capturedAt = toFiniteNumber(capturedAtMs);
+  const startedAt = toFiniteNumber(save?.stats?.startedAt);
+  if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true ||
+      capturedAt === null || capturedAt < 0 || startedAt === null || startedAt <= 0) {
+    return { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null,
+      remainingSec: null, source: "local_save.stats.startedAt", capturedAtMs: capturedAt,
+      actionMode: "advisory_only" };
+  }
+  return { ...calculateStarterBoost(startedAt, capturedAt),
+    source: "local_save.stats.startedAt", capturedAtMs: capturedAt,
+    actionMode: "advisory_only" };
+}
+
 /** Build an advisory-only purchase preview from one current local-save snapshot. */
 export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now()) {
   const projects = readRecordCollection(save?.projectsOwned);
