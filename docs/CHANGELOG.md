@@ -605,3 +605,12 @@
 - Added per-adapter current-build resource and parser-section gates; 7/11 can pass, four remain blocked.
 - CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208/208 tests and built artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774).
 - No gameplay execution enabled; live validation remains pending.
+
+## 2026-12-05 — Analysis 024 effective passive model
+
+- Added source-defined 5.5 combined passive multiplier cap and 5.5 auto-clicker factor cap.
+- Added the net-worth wealth penalty with 50B/1T thresholds and logarithmic bands.
+- Updated effective passive income calculation and preserved the separate pre-policy tax gross input.
+- Added fail-closed checks and regression coverage; current adapter mapping reaches 8/11 verified when exact manifest and source sections match.
+- CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212/212 tests and built artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114).
+- No gameplay execution enabled; live source verification remains pending.
