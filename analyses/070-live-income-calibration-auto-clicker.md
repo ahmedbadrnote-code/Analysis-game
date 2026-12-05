@@ -142,3 +142,25 @@ A source-level comparison against the current `index-BklVzDTD.js` bundle found t
 A second source-audit note: the current bundle's temporary boost factors in the game tick are `quiz 1.20`, `VIP 1.35`, `call 1.22`, `wheel 1.30`, with a cap of `1.85`. The observer's source-parameter-driven global preview is designed to use verified dynamic parameters; its fallback constants and the pure helper defaults in `economy-core.mjs` are older values. Any path that runs without verified dynamic parameters must remain blocked/unknown rather than using those defaults as current-game truth.
 
 This audit is source inspection, not a live stress calibration. No code was changed in this addendum; no game action or financial transaction was executed; no merge to `main` was performed.
+
+## Correction — current-build stock-dividend rule confirmed
+
+The immediately preceding runtime-audit note compared the observer against the older pinned bundle `index-BklVzDTD.js`. That comparison was not the correct source version for the December 5 current-build manifest and must not be treated as evidence of a current-build defect.
+
+The current-build source fixture `automation/tests/fixtures/current-build-2026-12-05-income-fragments.txt`, captured from `index-BYe1eSQ7.js`, explicitly contains:
+
+```js
+function pp(e) {
+  if (!Number.isFinite(e) || e <= 0) return 0;
+  let t = 2e5;
+  if (e <= t) return e;
+  let n = t + Math.sqrt((e - t) * t);
+  return Math.min(25e5, n);
+}
+```
+
+The current build's `Mt` base-passive memo applies `pp(rawStockDividends)`, then adds project income after the 5%-per-level synergy and nonnegative external company dividends. This matches the observer's `applyStockDividendDiminishingReturns` behavior and the 200,000 linear threshold / 2,500,000 cap. The prior concern about the stock-dividend transform is therefore **closed for the December 5 current-build source**; no code change is warranted.
+
+The same current-build fixture records the temporary global boosts as 1.18 / 1.28 / 1.18 / 1.24 with a 1.65 cap, matching the current parser's source-derived parameters. The different values seen in the older bundle are source-version drift, not a current-build mismatch.
+
+This correction supersedes the potential-discrepancy interpretation in the preceding addendum. The remaining check is to confirm that the live source guard's verified manifest is specifically `2026-12-05-index-BYe1eSQ7` and that the runtime's economic parser sections are valid for that manifest. No code change or gameplay action was made.
