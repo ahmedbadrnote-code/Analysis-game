@@ -421,6 +421,7 @@ export function installObserver() {
         <button data-source-export>استخراج ملفات اللعبة TXT</button>
         <button data-log-export>تصدير سجل التشغيل TXT</button>
         <button data-report-export>تقرير التشخيص TXT</button>
+        <button data-income-export>تقرير معايرة الدخل TXT</button>
         <button data-close>إغلاق اللوحة</button>
       </div>
       <div style="font-size:10px;color:#fbbf24;margin-top:8px">
@@ -520,6 +521,17 @@ export function installObserver() {
         } }); 
       }
       catch (error) { diagnostics.record("ui.report_export_failed", { message: error?.message || error }, "error"); }
+    };
+    panel.querySelector("[data-income-export]").onclick = () => {
+      try {
+        const snapshot = state.lastSnapshot || collect();
+        const result = diagnostics.exportIncomeCalibration(snapshot, document.body?.innerText || "");
+        diagnostics.record("ui.income_calibration_export_completed", result);
+        const button = panel.querySelector("[data-income-export]");
+        button.textContent = "تم تصدير تقرير الدخل";
+      } catch (error) {
+        diagnostics.record("ui.income_calibration_export_failed", { message: error?.message || error }, "error");
+      }
     };
     panel.querySelector("[data-close]").onclick = () => panel.remove();
     document.body.appendChild(panel);
