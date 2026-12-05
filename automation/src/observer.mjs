@@ -316,6 +316,7 @@ export function installObserver() {
       "<div>كتالوج آثار المزادات: <b>" + (snapshot.sourceGuard?.auctionCatalogue?.valid === true ? snapshot.sourceGuard.auctionCatalogue.relicCount + "/10" : "غير متاح — يحتاج تحقق") + "</b></div>" +
       "<div>فحص اختلاف المعادلات: <b>" + (snapshot.sourceGuard?.sourceDrift ? escapeHtml(snapshot.sourceGuard.sourceDrift.status) + " — مناطق تحتاج مراجعة: " + (snapshot.sourceGuard.sourceDrift.formulaInspection?.changedRegions?.length ?? "غير متاح") : snapshot.sourceGuard?.baselineVerified ? "لا يوجد اختلاف عن خط الأساس" : "لم يحتج فحصًا أو لم يتوفر مصدر قابل للتحليل") + "</b></div>" +
       "<div>تقرير تغيّر الملفات: <b>" + (snapshot.sourceGuard?.resourceRevalidation ? "مطابق " + snapshot.sourceGuard.resourceRevalidation.counts.matched + " — متغير " + snapshot.sourceGuard.resourceRevalidation.counts.changed + " — غير متاح " + snapshot.sourceGuard.resourceRevalidation.counts.unavailable + " — لم يُحمّل " + snapshot.sourceGuard.resourceRevalidation.counts.notObserved + " — إضافي مجهول " + snapshot.sourceGuard.resourceRevalidation.counts.addedUnknown + " — مورد مطلوب غير مرصود " + snapshot.sourceGuard.resourceRevalidation.counts.requiredNotObserved : "غير متاح") + "</b></div>" +
+      "<div>ملفات Vite التابعة: <b>" + (snapshot.sourceGuard?.dependencyInventory ? snapshot.sourceGuard.dependencyInventory.downloadedCount + "/" + snapshot.sourceGuard.dependencyInventory.detectedCount + " — ناقص " + snapshot.sourceGuard.dependencyInventory.missingPaths.length : "غير مكتشفة") + "</b></div>" +
       "<div>مراجعة مناطق المعادلات: <b>" + (snapshot.sourceGuard?.formulaProbeImpacts ? "مناطق متغيرة " + snapshot.sourceGuard.formulaProbeImpacts.changedProbeIds.length + " — مناطق غير مرتبطة " + snapshot.sourceGuard.formulaProbeImpacts.unmappedChangedProbeIds.length + " — محولات بلا تغطية فحص " + snapshot.sourceGuard.formulaProbeImpacts.adaptersWithoutProbeCoverage.length : "غير متاحة") + "</b></div>" +
       "<div>بيانات VIP والكلان: <b>" + (snapshot.externalIncomeRuntime.valid ? "مقروءة من حالة React الحالية — الكلان +" + snapshot.externalIncomeRuntime.clanIncomePct + "% — Black VIP: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_black_card") ? "نعم" : "لا") + " — Starter Crown: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_starter_crown") ? "نعم" : "لا") : "غير متاحة (" + escapeHtml(snapshot.externalIncomeRuntime.reason || "unknown") + ")") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
@@ -462,6 +463,19 @@ export function installObserver() {
             resourceCount: sourceGuard.resourceCount,
             includedCount: sourceGuard.includedCount,
             failedCount: sourceGuard.failedCount,
+            dependencyInventory: sourceGuard.dependencyInventory ? {
+              detectedCount: sourceGuard.dependencyInventory.detectedCount,
+              downloadedCount: sourceGuard.dependencyInventory.downloadedCount,
+              missingPaths: sourceGuard.dependencyInventory.missingPaths
+            } : null,
+            economicParameters: sourceGuard.economicParameters ? {
+              valid: sourceGuard.economicParameters.valid,
+              partialValid: sourceGuard.economicParameters.partialValid === true,
+              parserVersion: sourceGuard.economicParameters.parserVersion ?? null,
+              profile: sourceGuard.economicParameters.profile ?? null,
+              missing: sourceGuard.economicParameters.missing ?? [],
+              sectionsValid: sourceGuard.economicParameters.sectionsValid ?? null
+            } : null,
             unknownScriptCount: sourceGuard.unknownScriptCount,
             mismatchedScriptCount: sourceGuard.mismatchedScriptCount,
             changedResourceKeys: sourceGuard.changedResourceKeys,
