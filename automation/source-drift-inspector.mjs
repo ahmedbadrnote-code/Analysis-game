@@ -407,9 +407,9 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       ] : null,
       goldExemptionMultiplier: capture(taxFunction, /Math\.max\(0,i\)\*([0-9.]+)/),
       extraTaxDiscountCapPct: capture(taxFunction, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
-      minimumTaxMultiplier: capture(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*C\)/),
-      secondsPerMinute: capture(taxFunction, /k=b\*O\/([0-9.]+)/),
-      operatingOverheadCap: capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/)
+      minimumTaxMultiplier: capture(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*ee\)/),
+      secondsPerMinute: capture(taxFunction, /O=b\*D\/([0-9.]+)/),
+      operatingOverheadCap: capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*C\)/)
     };
     const effectiveIncomeStart = sourceText.indexOf("en=(0,z.useMemo)(()=>");
     const effectiveIncomeRegion = effectiveIncomeStart < 0 ? "" : sourceText.slice(effectiveIncomeStart, effectiveIncomeStart + 900);
