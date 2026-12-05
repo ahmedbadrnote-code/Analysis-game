@@ -190,10 +190,12 @@ export function calculateEffectivePassiveIncome({
   };
 }
 
-export function computeAutoClickerGrossPerSecond(level, effectiveClickBase) {
+export function computeAutoClickerGrossPerSecond(level, effectiveClickBase, perLevelMultiplier = 0.45) {
   const safeLevel = Math.max(0, Math.floor(Number(level) || 0));
   const clickValue = Math.max(1, Number(effectiveClickBase) || 1);
-  return safeLevel * 0.45 * clickValue;
+  const multiplier = Number(perLevelMultiplier);
+  if (!Number.isFinite(multiplier) || multiplier < 0) return NaN;
+  return safeLevel * multiplier * clickValue;
 }
 
 export function paybackSeconds(cost, marginalNetPerSec) {
