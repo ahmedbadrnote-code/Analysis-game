@@ -228,3 +228,16 @@ The 22-file lazy export was reviewed and the company row contract is now normali
 
 ## Runtime packaging clarification — 2026-12-05
 The checked-in `automation/dragon-engine.js` is a legacy standalone observer and is not the current modular bundle. The current calibration export control exists in `automation/src/observer.mjs` and is included in the generated Actions artifact. README now identifies the correct artifact and the legacy file displays a warning. The owner-side check remains open: run generated artifact [15918663090](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090) from Actions run #475 and confirm the button is visible. CI passed 200/200 tests and all syntax/bundle/artifact steps. Do not count this as live calibration or company runtime validation.
+
+## December 5 source-diagnostic follow-up
+
+The live diagnostic confirms that the existing source guard/parser is not compatible with the current deployment. The new main bundle is `/assets/index-DJJ2hNZz.js`; the current page scan found only 7 discoverable resources while 22 known lazy resources were not observed in that session. Three new script paths were classified as unknown. The old parser's hook aliases no longer match the new minified aliases, even where equivalent formula expressions remain present.
+
+Next engineering sequence:
+1. Parse the current main bundle's same-origin lazy dependency map and fetch the referenced chunks without credentials.
+2. Review and pin a new resource manifest with exact paths and hashes; do not accept arbitrary unknown scripts.
+3. Rework formula extraction around semantic source properties and validate every extracted field against the captured December 5 bundle.
+4. Split source verification by adapter-owning resource; no main-bundle pass may implicitly verify lazy company, auction or crisis logic.
+5. Add mutation/failure tests and keep execution disabled until the necessary adapters independently pass.
+
+The earlier 22-file lazy export is useful source evidence, but it is not proof that the 22 chunks were loaded in the live diagnostic session. No source-dependent adapter is currently verified. Source-change adaptation remains deferred to the final roadmap phase.
