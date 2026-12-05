@@ -1242,3 +1242,16 @@ Current safety gate remains `needs_revalidation`. The 22-resource lazy-capture g
 
 ### Analysis 018 key finding
 The lazy chunks close the missing UI/source evidence gap for this capture. Company enhancement state is keyed by company ID in save.companyEnhancements and is already exposed in the observer snapshot; company row projection still omits productLv, marketingLv, efficiencyLv, legalLv, healthScore and lastMaintainedAtMs. The game caps net company profit at 1,500,000/sec, while the current automation helper caps at 25,000,000/sec. Company planning must remain advisory and execution-disabled until the cap and row projection are corrected and verified. The new report is analyses/018-lazy-company-financial-tax-source.md.
+
+
+## Analysis 018 implementation follow-up — 2026-12-05
+- [x] Correct company operating net-profit cap to the verified 1,500,000/sec.
+- [x] Add a high-revenue regression test proving the 1.5m/sec cap.
+- [x] Add source-aligned company row normalization for productLv, marketingLv, efficiencyLv, legalLv, healthScore, lastMaintainedAtMs and related fields.
+- [x] Connect normalized rows to the observer snapshot; existing companyEnhancements map remains present and validated separately.
+- [x] Add observer normalization tests; missing/invalid numeric fields remain null.
+- [x] GitHub Actions run #474: 200/200 tests passed, syntax checks passed, bundle built and bundle syntax passed.
+- [ ] Live runtime validation: run updated observer in the game and inspect one fresh owned-company snapshot.
+- [ ] Do not enable any gameplay action; all execution remains disabled pending source/runtime and safety gates.
+
+The run emitted two non-blocking esbuild warnings for duplicate keys in diagnostics.mjs (sourceDriftStatus and changedProbeCount). Track as cleanup; not a test or bundle failure.
