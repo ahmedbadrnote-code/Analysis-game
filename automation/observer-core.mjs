@@ -161,7 +161,7 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue)
  * This is a read-only, fail-closed adapter tied to the inspected app structure.
  * It is not a stable public API or proof of server persistence.
  */
-export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.now()) {
+export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.now(), sourceGuard = undefined) {
   const capturedAt = toFiniteNumber(capturedAtMs);
   const invalid = reason => ({ valid: false, vipItems: null, clanIncomePct: null,
     capturedAtMs: capturedAt, source: "react_fiber.game_external_boost_state", reason });
@@ -222,25 +222,31 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
       !Number.isFinite(state.companyPortfolioValue) || state.companyPortfolioValue < 0) {
     return invalid("external_state_malformed");
   }
-  // The inspected game component declares one useRef before its state hooks;
-  // activeFlashEvent is the tenth hook (zero-based index 9) in this source shape.
-  const flashRaw = hookCount > 9 ? hookValues[9] : undefined;
   let activeFlashEvent;
-  if (flashRaw === null) {
-    activeFlashEvent = { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1,
-      expiresAtMs: 0, source: "react_fiber.game_active_flash_event" };
-  } else if (flashRaw && typeof flashRaw === "object" && !Array.isArray(flashRaw) &&
-      typeof flashRaw.id === "string" && flashRaw.id.startsWith("flash_") &&
-      Number.isFinite(flashRaw.expiresAt) && Number.isFinite(flashRaw.clickMultiplier) &&
-      flashRaw.clickMultiplier > 0 && Number.isFinite(flashRaw.passiveMultiplier) &&
-      flashRaw.passiveMultiplier > 0) {
-    activeFlashEvent = { valid: true, active: flashRaw.expiresAt > capturedAt,
-      clickMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.clickMultiplier : 1,
-      passiveMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.passiveMultiplier : 1,
-      expiresAtMs: flashRaw.expiresAt, id: flashRaw.id,
+  if (sourceGuard !== undefined && sourceGuard?.compatibility !== "verified") {
+    activeFlashEvent = { valid: false, active: null, clickMultiplier: null, passiveMultiplier: null,
+      expiresAtMs: null, reason: "source_version_needs_revalidation",
       source: "react_fiber.game_active_flash_event" };
   } else {
-    return invalid("active_flash_hook_shape_unrecognized");
+    // The inspected game component declares one useRef before its state hooks;
+    // activeFlashEvent is the tenth hook (zero-based index 9) in this source shape.
+    const flashRaw = hookCount > 9 ? hookValues[9] : undefined;
+    if (flashRaw === null) {
+      activeFlashEvent = { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1,
+        expiresAtMs: 0, source: "react_fiber.game_active_flash_event" };
+    } else if (flashRaw && typeof flashRaw === "object" && !Array.isArray(flashRaw) &&
+        typeof flashRaw.id === "string" && flashRaw.id.startsWith("flash_") &&
+        Number.isFinite(flashRaw.expiresAt) && Number.isFinite(flashRaw.clickMultiplier) &&
+        flashRaw.clickMultiplier > 0 && Number.isFinite(flashRaw.passiveMultiplier) &&
+        flashRaw.passiveMultiplier > 0) {
+      activeFlashEvent = { valid: true, active: flashRaw.expiresAt > capturedAt,
+        clickMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.clickMultiplier : 1,
+        passiveMultiplier: flashRaw.expiresAt > capturedAt ? flashRaw.passiveMultiplier : 1,
+        expiresAtMs: flashRaw.expiresAt, id: flashRaw.id,
+        source: "react_fiber.game_active_flash_event" };
+    } else {
+      return invalid("active_flash_hook_shape_unrecognized");
+    }
   }
   return {
     valid: true,
