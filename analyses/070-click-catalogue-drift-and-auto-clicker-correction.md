@@ -47,13 +47,18 @@ Before catalogue correction, the observer produced `autoClickerClickMultiplier =
 
 ## Changes
 
-- Updated `click_ai_execution` clickBonus to 1600 and unlock threshold to 1.5m, matching archived source.
-- Updated `click_central_ops` clickBonus to 24000 and unlock threshold to 35m, matching archived source.
-- Added a regression test that asserts the two source-backed click bonuses and reproduces base click power 27453.1 for the observed levels.
+All three click-project entries that differed from the archived source were aligned:
+- `click_ai_execution`: base cost 3.5m, click bonus 1600, unlock threshold 1.5m.
+- `click_central_ops`: base cost 85m, click bonus 24000, unlock threshold 35m.
+- `click_imperial_desk`: base cost 2.5b, click bonus 420k, unlock threshold 1b.
+
+A regression test now asserts these source-backed catalogue values and reproduces base click power 27453.1 for the observed levels.
 
 Commits:
-- Catalogue: `6486fca6c47282b56b0933aff84604ba4ee32ccf`
-- Regression test: `6fc671583d70318c288e100a027824b93951bb58`
+- Initial catalogue correction: `6486fca6c47282b56b0933aff84604ba4ee32ccf`
+- Initial regression test: `6fc671583d70318c288e100a027824b93951bb58`
+- Full click-catalogue alignment: `4e635e9d2b11a7651b70127bf2ec61973cb09412`
+- Expanded regression coverage: `3ae16ab5b42d5f621b003a7124b5499b8386f390`
 
 ## Scope and safety
 
