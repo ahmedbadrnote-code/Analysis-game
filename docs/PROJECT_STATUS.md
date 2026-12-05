@@ -1263,6 +1263,7 @@ The run emitted two non-blocking esbuild warnings for duplicate keys in diagnost
 - [x] Confirmed `automation/src/observer.mjs` contains the calibration button and its export handler.
 - [x] Updated README with the exact current Actions artifact and a warning not to paste the legacy source file.
 - [x] Added a visible warning banner to the legacy standalone file so this mismatch is not silent.
-- [ ] Owner-side validation: run the generated artifact from Actions run #474 and confirm the calibration button appears in the game panel.
+- [x] CI verification: Actions run [#475](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976) passed 200/200 tests, source syntax, bundle build, bundled syntax and artifact upload.
+- [ ] Owner-side validation: run generated artifact [15918663090](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090) and confirm the calibration button appears in the game panel.
 
 No gameplay action is enabled. This corrects an installation-path ambiguity only; it does not complete live income calibration or company runtime validation. Report: `analyses/019-calibration-entrypoint-mismatch.md`.
