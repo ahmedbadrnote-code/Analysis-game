@@ -557,3 +557,33 @@ test("auto-clicker calculation accepts a source-extracted per-level multiplier",
   assert.equal(computeAutoClickerGrossPerSecond(2, 10, 0.45), 9);
   assert.ok(Number.isNaN(computeAutoClickerGrossPerSecond(2, 10, null)));
 });
+
+test("tax profile consumes extracted tax brackets, policy multipliers and tax-model constants", () => {
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      taxBrackets: [{ index: 0, name: "dynamic", minNetWorth: 0,
+        idleCashAllowance: 100, idleCashRatePerMin: 0.01, operatingOverheadRate: 0.2 }],
+      financialPolicies: [{ id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 2 }],
+      taxModel: {
+        investmentShieldThresholds: [{ minPct: 50, discountPct: 10 }],
+        activeInvestorThresholds: [{ minPct: 50, bonusPct: 7 }],
+        goldExemptionMultiplier: 0.5, extraTaxDiscountCapPct: 20,
+        minimumTaxMultiplier: 0.1, secondsPerMinute: 30, operatingOverheadCap: 0.3
+      }
+    }
+  };
+  const profile = calculateTaxProfile({
+    balance: 1000, netWorth: 1000, portfolioValue: 500, goldValueEgp: 100,
+    grossPassivePerSec: 10, policyId: "balanced", hasTycoonVip: false,
+    extraTaxDiscountPct: 50, sourceParameters
+  });
+  assert.equal(profile.valid, true);
+  assert.equal(profile.bracket.name, "dynamic");
+  assert.equal(profile.investmentShieldDiscountPct, 10);
+  assert.equal(profile.activeInvestorBonusPct, 7);
+  assert.equal(profile.goldExemptionBonus, 50);
+  assert.equal(profile.effectiveTaxMultiplier, 1.44);
+  assert.ok(Math.abs(profile.idleCashTaxPerSec - 0.408) < 1e-9);
+  assert.ok(Math.abs(profile.operatingCostPerSec - 2.88) < 1e-9);
+});
