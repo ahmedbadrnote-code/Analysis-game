@@ -448,13 +448,12 @@ test("current source manifest verifies only adapters with explicit current-build
   };
   const result = buildSourceAdapterCompatibility(snapshot);
   assert.equal(result.totalCount, 11);
-  assert.equal(result.verifiedCount, 10);
+  assert.equal(result.verifiedCount, 9);
   assert.equal(result.status, "needs_revalidation");
   assert.ok(result.adapters.some(item => item.id === "company_cashflow_ranking" && item.status === "verified"));
-  assert.ok(result.adapters.some(item => item.id === "crisis_solver" && item.status === "verified"));
   const blocked = result.adapters.filter(item => item.status === "needs_revalidation");
-  assert.deepEqual(blocked.map(item => item.id), ["external_income_runtime"]);
-  assert.ok(blocked[0].missingResources.includes("current_build_hook_layout_unverified"));
+  assert.deepEqual(blocked.map(item => item.id).sort(), ["crisis_solver", "external_income_runtime"]);
+  assert.ok(blocked.every(item => item.missingResources.includes("current_build_hook_layout_unverified")));
 });
 
 
@@ -481,8 +480,10 @@ test("current-build adapter compatibility requires exact resources and verified 
   assert.equal(ready.totalCount, 11);
 
   const hookBlocked = buildSourceAdapterCompatibility({ ...base, hookIndexCompatible: false });
-  assert.equal(hookBlocked.verifiedCount, 10);
+  assert.equal(hookBlocked.verifiedCount, 9);
   assert.ok(hookBlocked.adapters.find(item => item.id === "external_income_runtime")
+    .missingResources.includes("current_build_hook_layout_unverified"));
+  assert.ok(hookBlocked.adapters.find(item => item.id === "crisis_solver")
     .missingResources.includes("current_build_hook_layout_unverified"));
 
   const companyChunkMissing = buildSourceAdapterCompatibility({
