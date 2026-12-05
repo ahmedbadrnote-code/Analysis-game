@@ -1125,3 +1125,17 @@ Only executable engineering tasks that will actually be implemented are counted 
 - Live Android browser / Eruda export behavior is still not verified and is excluded from the implementation counter.
 
 **Active source-evidence hardening progress: 6/6 complete; 0 remaining.**
+
+
+## Resource-level source revalidation and adapter impact map — 2026-12-05
+- [x] Added a pure read-only classifier for baseline resources: matched, changed, unavailable, not observed, and newly added unknown scripts.
+- [x] Kept undiscovered lazy chunks distinct from missing required resources; a lazy chunk that was not loaded is not falsely reported as changed.
+- [x] Mapped changed required resources and changed related UI resources to the exact observer adapters declared in `SOURCE_ADAPTER_MAP`.
+- [x] Marked any required resource that is not observed as a revalidation blocker; unknown added scripts and unavailable resources remain explicit review blockers.
+- [x] Integrated resource counts and adapter impacts into the source-guard snapshot and diagnostic TXT report.
+- [x] Added regression tests for baseline matches, unloaded lazy chunks, changed core resources, changed related UI chunks, unknown additions, unavailable resources and missing required resources.
+- CI [#47476358444](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476358444) passed **174/174 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- This layer classifies impact only. It does not approve changed source, automatically rewrite formulas, or relax the existing fail-closed adapter gate.
+- Live Android browser / Eruda verification remains an owner-side check and is not counted as implementation work.
+
+**Active resource-revalidation implementation progress: 6/6 complete; 0 remaining.**
