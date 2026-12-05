@@ -78,6 +78,28 @@ const PROBES = Object.freeze([
     anchor: "activeFlashEvent:_",
     windowChars: 220,
     required: ["activeFlashEvent:_"]
+  },
+  {
+    id: "royal_luxury_scaling",
+    label: "Royal luxury level scaling",
+    anchor: "function En(e,t){",
+    windowChars: 700,
+    required: [
+      "r=1+(n-1)*.45",
+      "Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35)))",
+      "Math.round(e.defenseBonusPct*(1+(n-1)*.25))"
+    ]
+  },
+  {
+    id: "royal_luxury_catalogue",
+    label: "Royal luxury source catalogue",
+    anchor: "wn=[{id:`royal_gold_jet`",
+    windowChars: 1700,
+    required: [
+      "clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6",
+      "clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9",
+      "clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12"
+    ]
   }
 ]);
 
