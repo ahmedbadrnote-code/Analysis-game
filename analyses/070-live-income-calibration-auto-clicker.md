@@ -164,3 +164,22 @@ The current build's `Mt` base-passive memo applies `pp(rawStockDividends)`, then
 The same current-build fixture records the temporary global boosts as 1.18 / 1.28 / 1.18 / 1.24 with a 1.65 cap, matching the current parser's source-derived parameters. The different values seen in the older bundle are source-version drift, not a current-build mismatch.
 
 This correction supersedes the potential-discrepancy interpretation in the preceding addendum. The remaining check is to confirm that the live source guard's verified manifest is specifically `2026-12-05-index-BYe1eSQ7` and that the runtime's economic parser sections are valid for that manifest. No code change or gameplay action was made.
+
+
+## Fifth live verification — current-build manifest and income adapters (19:27:36)
+
+A read-only console probe called the public observer's current snapshot and returned the following source-integrity results:
+
+- Source guard status: `baseline_verified`; compatibility: `verified`.
+- Exact baseline version: `2026-12-05-index-BYe1eSQ7`; source profile: `2026-12-05-current-build`.
+- Baseline verified: `true`; 24 script paths verified; 0 unknown paths; 0 mismatched paths.
+- Economic parameters: `valid: true`, profile `vite-current-economy-v4`, and `trustedByManifest: true`.
+- No missing economic parameters; all 14 reported sections are valid: global income, passive income, stock-dividend diminishing returns, cashback tiers, tax brackets, financial policies, project catalogue, royal catalogue, royal luxury scaling, luxury caps, tax model, starter boost, effective-income formula, and effective-passive cap/wealth penalty.
+- Adapter registry: `verified`, 11 of 11 adapters verified.
+- All five income-related adapters are individually `verified` with empty `missingResources`: `global_income_factor`, `passive_income_base`, `effective_passive_income`, `financial_policy`, and `external_income_runtime`.
+
+This closes the pending manifest/parser/adapter verification for the December 5 current build. Combined with the 19:21 same-capture check and the three exact live Auto-Clicker calibration samples, the evidence now supports that the observer is attached to the intended current build, its economic parameters are trusted by that manifest, and the relevant income adapters are source-verified.
+
+Scope limitation: this does not prove every economic subsystem's live behavior under every possible state, nor does it complete the whole automation project. Remaining work is to audit and validate the other economic components (project income, stock dividends at higher values where safely observable, external company dividends, policy/investor effects, Flash and temporary boosts, vault effects, operating costs, idle-cash tax, and loan drag) without executing gameplay transactions. Saved-passive remains unavailable and must remain null until a separately labeled runtime/save value is evidenced.
+
+The probe was read-only. No game action or financial transaction was executed, and no merge to `main` was performed.
