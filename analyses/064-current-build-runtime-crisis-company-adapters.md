@@ -54,14 +54,14 @@ This verifies the current source location and payout relationship. Ranking all a
 
 ## 5. Verification and remaining limitations
 
-The GitHub Actions run for commit `0f6b790e1f9708e73ff78c07e29c0ea9814ffb89` passed:
+The GitHub Actions run for commit `05347979e0fdaad458f43a38ffefe5812d9106d0` passed:
 - source syntax checks;
-- all 223 unit tests (223 passed, 0 failed);
+- all 224 unit tests (224 passed, 0 failed);
 - single-file browser bundle generation;
 - bundled script syntax check;
 - browser artifact upload.
 
-The tests cover both current React hook indexes, read-only active-crisis extraction, all nine crisis snapshot shapes, advisory solution plans, timing/charge pacing limitations, fail-closed wire ordering, a complete current-manifest-to-adapter resource revalidation, all nine active-crisis state shapes, and source-backed dialog/button event descriptors. Every proposed crisis action requires a fresh state read before the next action.
+The tests cover both current React hook indexes, read-only active-crisis extraction, all nine crisis snapshot shapes, advisory solution plans, timing/charge pacing limitations, fail-closed wire ordering, a complete current-manifest-to-adapter resource revalidation, all nine active-crisis state shapes, and source-backed dialog/button event descriptors, and a read-only DOM resolver that requires one visible, enabled, interactive button inside the correct alert dialog. It rejects duplicate targets, hidden/disabled controls, pointer-events-blocked grace periods, and safe virus nodes. Every proposed crisis action requires a fresh state read before the next action.
 
 Still required before any automated crisis response:
 - capture a live session with an active crisis to verify the runtime hook snapshot against a real React tree;
