@@ -140,7 +140,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   const autoRegion = autoStart < 0 ? "" : sourceText.slice(autoStart, autoStart + 650);
   const starterMatch = sourceText.match(/function Od\(e,t\)\{[\s\S]{0,400}?n>=([0-9.]+e[0-9.]+|[0-9.]+)[\s\S]{0,300}?:\{active:!0,[\s\S]{0,250}?clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)/);
   const royalScalingMatch = sourceText.match(/function En\(e,t\)\{[\s\S]{0,180}?r=1\+\(n-1\)\*([0-9.]+)[\s\S]{0,260}?taxDiscountPct:Math\.min\(([0-9.]+),Math\.round\(e\.taxDiscountPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)\),defenseBonusPct:Math\.round\(e\.defenseBonusPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)/);
-  const royalCatalogue = [...sourceText.matchAll(/\\{id:`(royal_[^`]+)`[^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)]
+  const royalCatalogue = [...sourceText.matchAll(/\{id:`(royal_[^`]+)`[^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)]
     .map(match => ({ id: match[1], clickBoostPct: Number(match[2]), passiveBoostPct: Number(match[3]),
       taxDiscountPct: Number(match[4]), defenseBonusPct: Number(match[5]) }));
   const values = {
