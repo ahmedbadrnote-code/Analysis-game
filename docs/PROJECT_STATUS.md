@@ -1305,3 +1305,15 @@ Current-build captures independently matched: global timed multipliers 1.18/1.28
 - [x] CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205/205 tests, syntax, bundle and artifact checks; artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097).
 
 All 11 mapped parser sections passed against the captured source fixture. This is source parsing evidence only; current main/lazy resource manifest review and adapter-specific runtime verification remain open.
+
+## Analysis 023 — current-build manifest and adapter gates
+
+- [x] Pin the current main bundle, 22 Vite lazy chunks and Workbox script in a reviewed 24-script SHA-256 manifest.
+- [x] Require all 24 script resources to match before the current build is considered baseline-verified.
+- [x] Exclude JSON-LD/import-map data scripts from executable-inline blockers while retaining their count in diagnostics.
+- [x] Promote current economic parameters to trusted read-only inputs only after exact manifest match and all 11 mapped parser sections pass.
+- [x] Add current-build source-resource and parser-section requirements to the adapter map.
+- [x] Add tests for manifest coverage, exact hashes, JSON-LD handling and adapter-specific gates.
+- [x] CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208/208 tests and bundle checks; artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774).
+
+The current manifest can verify 7/11 adapters when live hashes match. Effective passive income, external runtime state, company cashflow and crisis solver remain blocked. Live owner-side diagnostic validation is still pending. No gameplay actions are enabled.
