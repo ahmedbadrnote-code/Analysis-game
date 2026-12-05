@@ -7,6 +7,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "global_income_factor",
     label: "Global income factors",
+    sourceProbeIds: ["global_income_multiplier"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: [],
@@ -15,6 +16,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "passive_income_base",
     label: "Passive-income base",
+    sourceProbeIds: ["passive_income_base"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: [],
@@ -23,6 +25,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "effective_passive_income",
     label: "Effective passive income and tax drains",
+    sourceProbeIds: ["effective_passive_income", "auto_clicker_income", "operating_cost_and_bank_freeze", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -30,6 +33,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "financial_policy",
     label: "Financial policy and tax profile",
+    sourceProbeIds: ["financial_policy_table", "tax_bracket_table", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: [" /assets/StagesAndTaxModal-CxPXVCK0.js".trim()],
@@ -38,6 +42,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "luxury_auction_effects",
     label: "Luxury and auction effect inputs",
+    sourceProbeIds: ["luxury_effect_caps", "royal_luxury_scaling", "royal_luxury_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
@@ -46,6 +51,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "external_income_runtime",
     label: "VIP, clan and Flash runtime state",
+    sourceProbeIds: ["external_income_state", "flash_event_export"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -53,6 +59,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "company_cashflow_ranking",
     label: "Company founding and acquisition economics",
+    sourceProbeIds: [],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: ["/assets/PlayerCompaniesPanel-CHUmmaJG.js"],
     evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
@@ -60,6 +67,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "crisis_solver",
     label: "Crisis solver formulas",
+    sourceProbeIds: [],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
@@ -67,6 +75,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "auction_relic_catalogue",
     label: "Auction relic catalogue and ROI inputs",
+    sourceProbeIds: [],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: ["/assets/EmpireAuctionPanel-CES066ZY.js"],
@@ -76,6 +85,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "cashback_tiers",
     label: "Meeza cashback thresholds",
+    sourceProbeIds: ["cashback_tier_table"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: [],
@@ -84,6 +94,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
   {
     id: "project_upgrade_catalogue",
     label: "Project and upgrade purchase catalogue",
+    sourceProbeIds: ["upgrade_project_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
     relatedUiResources: [],
