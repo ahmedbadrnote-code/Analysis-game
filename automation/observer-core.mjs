@@ -409,7 +409,7 @@ export function buildEffectivePassiveIncomeSnapshot({
     balance, netWorth, portfolioValue, goldValueEgp: goldOwned * goldPrice,
     grossPassivePerSec: grossForTax, policyId: financialPolicy.policyId,
     hasTycoonVip: externalRuntime.vipItems.includes("vip_tycoon_license"),
-    extraTaxDiscountPct
+    extraTaxDiscountPct, sourceParameters
   });
   const projects = readRecordCollection(save.projectsOwned);
   if (!projects.valid) return invalid("project_levels_unavailable");
