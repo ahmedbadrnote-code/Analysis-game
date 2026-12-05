@@ -998,3 +998,9 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Exposed the current card tier, cashback rate and factor in the read-only observer panel.
 - [x] Added boundary tests for every tier and invalid/missing save inputs.
 - [x] GitHub Actions run [#47454094259](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47454094259) passed all 130 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Financial policy observer integration
+- [x] Exposed the source-defined financial-policy multiplier table for shared observer use.
+- [x] Added strict local-save snapshot for click, passive and tax multipliers plus validated policy cooldown.
+- [x] Added regression tests for all three policies, unknown IDs, missing state and malformed cooldown.
+- [ ] Verify the complete CI test and browser-bundle workflow before marking this integration complete.
