@@ -532,3 +532,81 @@ test("React external income adapter blocks brittle flash hook when source compat
   assert.equal(snapshot.activeFlashEvent.valid, false);
   assert.equal(snapshot.activeFlashEvent.reason, "source_version_needs_revalidation");
 });
+
+test("observer formula adapters consume extracted source parameters instead of fixed constants", async () => {
+  const {
+    buildStarterBoostSnapshot, buildBasePassiveIncomeSnapshot,
+    buildGlobalIncomeFactorPreview, buildLuxuryStrategicPerksSnapshot
+  } = await import("../observer-core.mjs");
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      globalIncome: {
+        blackVipBonus: 0.4, starterCrownBonus: 0.2, whalePassBonus: 0.5,
+        clanCapPct: 10, quizBoost: 1.5, vipBoost: 2, callBoost: 1.25,
+        wheelBoost: 1.1, temporaryBoostCap: 2.5, penaltyMultiplier: 0.8
+      },
+      passive: { synergyPerLevel: 0.1, autoClickerPerLevel: 0.7 },
+      starterBoost: { durationMs: 1000, clickMultiplier: 2, passiveMultiplier: 3 },
+      luxuryCaps: { clickPct: 50, passivePct: 70, defensePct: 25, taxPct: 30 },
+      royalLuxuryScaling: { levelScalePerLevel: 0.5, taxDiscountCap: 12, taxScalePerLevel: 0.2 },
+      royalCatalogue: []
+    }
+  };
+  const starter = buildStarterBoostSnapshot({
+    hasStarted: true, stats: { startedAt: 10000 }
+  }, 10500, sourceParameters);
+  assert.equal(starter.active, true);
+  assert.equal(starter.clickMultiplier, 2);
+  assert.equal(starter.passiveMultiplier, 3);
+
+  const base = buildBasePassiveIncomeSnapshot({
+    hasStarted: true, projectsOwned: { p: 2, special_passive_synergy: 2 },
+    companyStocks: { stock: { ownedShares: 0 } }
+  }, { valid: true, companyDividendPerSec: 0 },
+  [{ id: "p", category: "project", incomePerSec: 10 }], sourceParameters);
+  assert.equal(base.valid, true);
+  assert.equal(base.synergyMultiplier, 1.2);
+  assert.equal(base.basePassivePerSec, 24);
+
+  const global = buildGlobalIncomeFactorPreview({
+    hasStarted: true, quizBoostUntil: 2000, vipBoostUntil: 2000, callBoostUntil: 2000,
+    wheelBoostUntil: 2000, whalePassExpiresAtMs: 2000, penaltyUntil: 2000
+  }, { valid: true, cashbackFactor: 1.1 }, null, 1000, {
+    valid: true, vipItems: ["vip_black_card", "vip_starter_crown"], clanIncomePct: 40
+  }, sourceParameters);
+  assert.equal(global.complete, true);
+  assert.equal(global.components.temporaryFactor, 2.5);
+  assert.equal(global.components.whalePassFactor, 1.5);
+  assert.equal(global.components.penaltyFactor, 0.8);
+  assert.equal(global.components.vipFactor, 1.6);
+  assert.equal(global.components.clanFactor, 1.1);
+  assert.ok(Math.abs(global.fullFactor - 5.808) < 1e-9);
+
+  const luxury = buildLuxuryStrategicPerksSnapshot({
+    hasStarted: true, luxuryAssets: { asset: { owned: 1, clickBoostPct: 100,
+      passiveBoostPct: 120, taxDiscountPct: 40 } },
+    royalLuxuryIds: [], royalLuxuryLevels: {}
+  }, { effects: { activeAuctionBuff: { valid: true, active: false } } }, sourceParameters);
+  assert.equal(luxury.valid, true);
+  assert.equal(luxury.clickFactor, 1.5);
+  assert.equal(luxury.passiveFactor, 1.7);
+  assert.equal(luxury.taxDiscountPct, 30);
+});
+
+test("source-dependent observer formula adapters fail closed when parsed parameters are unavailable", async () => {
+  const {
+    buildStarterBoostSnapshot, buildBasePassiveIncomeSnapshot,
+    buildGlobalIncomeFactorPreview, buildLuxuryStrategicPerksSnapshot
+  } = await import("../observer-core.mjs");
+  const unavailable = { valid: false };
+  assert.equal(buildStarterBoostSnapshot({ hasStarted: true, stats: { startedAt: 10 } }, 20, unavailable).valid, false);
+  assert.equal(buildBasePassiveIncomeSnapshot({
+    hasStarted: true, projectsOwned: {}, companyStocks: {}
+  }, { valid: true, companyDividendPerSec: 0 }, [], unavailable).valid, false);
+  assert.equal(buildGlobalIncomeFactorPreview({ hasStarted: true }, { valid: true, cashbackFactor: 1 },
+    null, 20, { valid: true, vipItems: [], clanIncomePct: 0 }, unavailable).valid, false);
+  assert.equal(buildLuxuryStrategicPerksSnapshot({
+    hasStarted: true, luxuryAssets: {}, royalLuxuryIds: [], royalLuxuryLevels: {}
+  }, { effects: { activeAuctionBuff: { valid: true, active: false } } }, unavailable).valid, false);
+});
