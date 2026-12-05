@@ -47,7 +47,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       // player names, balances, IDs, or unrelated numbers.
       const values = [...line.matchAll(/[-+]?\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
         .map(match => match[0].trim());
-      if (!values.length && category === "operating_cost" && /^مصاريف\s*0(?:\s|$)/.test(value)) values.push("0");
+      if (!values.length && category === "operating_cost" && /^مصاريف\s*0(?:\s|$)/.test(line)) values.push("0");
       return values.length ? "visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ") : null;
     })
     .filter(Boolean);
