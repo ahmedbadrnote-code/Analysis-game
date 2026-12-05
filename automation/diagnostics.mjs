@@ -411,6 +411,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       compatibility: "needs_revalidation",
       formulaInspection,
       extractedEconomicParameters: economicParameters,
+      extractedAuctionCatalogue: auctionCatalogue,
       unclassifiedResources: [
         ...unknownScripts.map(item => ({ path: item.key, reason: "unknown_script_not_in_baseline" })),
         ...mismatchedScripts.map(item => ({ path: item.key, reason: "script_hash_mismatch" })),
