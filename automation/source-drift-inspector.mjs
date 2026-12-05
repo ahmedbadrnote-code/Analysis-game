@@ -415,14 +415,15 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     const effectiveIncomeRegion = effectiveIncomeStart < 0 ? "" : sourceText.slice(effectiveIncomeStart, effectiveIncomeStart + 900);
     const effectiveNetStart = sourceText.indexOf("tn=(0,z.useMemo)(()=>", effectiveIncomeStart);
     const effectiveNetRegion = effectiveNetStart < 0 ? "" : sourceText.slice(effectiveNetStart, effectiveNetStart + 220);
+    const effectiveIncomeShapeObserved = effectiveIncomeRegion.includes("if(ct)return 0") &&
+      effectiveIncomeRegion.includes("let e=1+Gt.activeInvestorBonusPct/100") &&
+      effectiveIncomeRegion.includes("Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t") &&
+      effectiveIncomeRegion.includes("return Mt*n+$t") &&
+      effectiveNetRegion.includes("Math.max(0,en-Gt.operatingCostPerSec)");
     const effectiveIncomeFormula = {
-      shapeObserved: effectiveIncomeRegion.includes("if(ct)return 0") &&
-        effectiveIncomeRegion.includes("let e=1+Gt.activeInvestorBonusPct/100") &&
-        effectiveIncomeRegion.includes("Math.min(hp,wt*gt*vt.passiveFactor*Gt.policyPassiveMult*e*Jt.passiveMultiplier*Zt)*t") &&
-        effectiveIncomeRegion.includes("return Mt*n+$t") &&
-        effectiveNetRegion.includes("Math.max(0,en-Gt.operatingCostPerSec)"),
-      valid: effectiveIncomeFormula.shapeObserved && !!capMatch && !!wealthMatch,
-      reason: effectiveIncomeFormula.shapeObserved && !!capMatch && !!wealthMatch
+      shapeObserved: effectiveIncomeShapeObserved,
+      valid: effectiveIncomeShapeObserved && !!capMatch && !!wealthMatch,
+      reason: effectiveIncomeShapeObserved && !!capMatch && !!wealthMatch
         ? null : "global_passive_cap_and_mp_transform_not_yet_mapped"
     };
     const sectionsValid = {
