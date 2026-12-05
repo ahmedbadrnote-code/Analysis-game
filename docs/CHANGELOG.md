@@ -541,3 +541,12 @@
 - Added verified review of all 22 lazy game-source files.
 - Documented company row/enhancement schemas, source-aligned operating formulas, tax/financial UI contracts and auction UI behavior.
 - Flagged the company net-profit cap mismatch (25m in automation vs 1.5m in game) and observer snapshot omissions for correction before company planning is trusted.
+
+
+## Analysis 046 — Complete lazy-source capture and company schema
+
+- Verified the uploaded lazy-source export contains all 22 listed resources (22 downloaded, 0 failed).
+- Identified the four company enhancement keys and confirmed enhancement state is separate from company-management state.
+- Documented financial-summary and tax-modal data contracts without treating UI consumers as proof of underlying formulas.
+- Exact enhancement calculations and mutation handlers remain pending main-bundle tracing; gameplay execution remains disabled.
+- Report: `analyses/046-complete-lazy-source-and-company-schema.md`.
