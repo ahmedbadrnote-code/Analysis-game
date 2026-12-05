@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
+import { CURRENT_GAME_SOURCE_BASELINE } from "../current-game-source-baseline.mjs";
+import { extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
 test("diagnostic redaction removes common credential values and JWTs", () => {
   const input = 'Authorization: Bearer abc.def.ghi access_token="secret-value" api_key=topsecret eyJ123456789012345678901234567890.abcdefghijklmnopqrstuvwxyz123456.abcdefghijklmnopqrstuvwxyz123456';
@@ -354,5 +356,72 @@ test("source scan fetches same-origin lazy chunks declared by the Vite dependenc
   assert.equal(snapshot.coverage, "complete_for_discoverable_same_origin_resources");
   assert.equal(snapshot.compatibility, "needs_revalidation");
   assert.equal(snapshot.economicParameters.valid, false);
+  diagnostics.stopSession();
+});
+
+
+test("December 5 current source manifest matches the captured Vite dependency map", async () => {
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const dependencies = extractViteDependencyPaths(source);
+  const manifestDependencies = Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources)
+    .filter(path => path !== CURRENT_GAME_SOURCE_BASELINE.mainBundlePath &&
+      path !== "/assets/workbox-window.prod.es5-Bd17z0YL.js").sort();
+  assert.equal(Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources).length, 24);
+  assert.equal(dependencies.length, 22);
+  assert.deepEqual(dependencies, manifestDependencies);
+});
+
+test("exact current source manifest verifies all 24 scripts and permits mapped parser sections only", async () => {
+  const mainSource = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const origin = CURRENT_GAME_SOURCE_BASELINE.origin;
+  const mainUrl = origin + CURRENT_GAME_SOURCE_BASELINE.mainBundlePath;
+  const workboxPath = "/assets/workbox-window.prod.es5-Bd17z0YL.js";
+  const fetched = [];
+  const fakeWindow = {
+    navigator: {}, location: { href: origin + "/" },
+    performance: { getEntriesByType: () => [{ name: origin + workboxPath, initiatorType: "script" }] },
+    crypto: { subtle: { digest: async (_algorithm, bytes) => {
+      const value = new TextDecoder().decode(bytes);
+      const hash = value === mainSource ? CURRENT_GAME_SOURCE_BASELINE.resources[CURRENT_GAME_SOURCE_BASELINE.mainBundlePath]
+        : CURRENT_GAME_SOURCE_BASELINE.resources[value];
+      assert.ok(hash, "unexpected source text passed to manifest hash verifier");
+      return Uint8Array.from(hash.match(/../g).map(byte => parseInt(byte, 16))).buffer;
+    } } },
+    setTimeout, clearTimeout,
+    fetch: async url => {
+      fetched.push(url);
+      const path = new URL(url).pathname;
+      return { ok: true, status: 200, url, text: async () =>
+        path === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath ? mainSource : path };
+    },
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: origin + "/", origin },
+    scripts: [
+      { src: mainUrl },
+      { src: "", type: "application/ld+json", textContent: "{}" },
+      { src: "", type: "application/ld+json", textContent: "{}" }
+    ],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(fetched.length, 24);
+  assert.equal(snapshot.baselineVerified, true);
+  assert.equal(snapshot.compatibility, "verified");
+  assert.equal(snapshot.baselineVersion, CURRENT_GAME_SOURCE_BASELINE.version);
+  assert.equal(snapshot.sourceBaselineProfile, "2026-12-05-current-build");
+  assert.equal(snapshot.hookIndexCompatible, false);
+  assert.equal(snapshot.unknownScriptCount, 0);
+  assert.equal(snapshot.mismatchedScriptCount, 0);
+  assert.deepEqual(snapshot.missingBaselineResources, []);
+  assert.equal(snapshot.verifiedScriptPaths.length, 24);
+  assert.equal(snapshot.dependencyInventory.detectedCount, 22);
+  assert.equal(snapshot.dependencyInventory.downloadedCount, 22);
+  assert.equal(snapshot.ignoredInlineDataScriptCount, 2);
+  assert.equal(snapshot.economicParameters.valid, true);
+  assert.equal(snapshot.economicParameters.trustedByManifest, true);
+  assert.equal(snapshot.economicParameters.partialValid, true);
   diagnostics.stopSession();
 });
