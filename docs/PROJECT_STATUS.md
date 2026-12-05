@@ -1171,3 +1171,15 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] CI [#47477079836](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477079836) passed **184/184 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 
 **Active changed-source evidence export progress: 3/3 complete; 0 remaining.**
+
+
+## Income calibration evidence export — 2026-12-05
+
+- [x] Added a dedicated TXT export for passive-income calibration, separate from the privacy-restricted diagnostics report.
+- [x] Included only whitelisted income inputs/outputs: saved passive rate, base-income components, global multiplier completeness, observed external company dividend input, reconstructed gross/effective/net income, and source compatibility status.
+- [x] Included a small set of visible page-text lines that explicitly mention income/passive income, capped at 20 lines and 240 characters each.
+- [x] Explicitly excluded balance, net worth, gems, holdings, company names, account/player identifiers, local-save contents, cookies, tokens and credentials.
+- [x] Added regression tests for field allowlisting, visible-line filtering, missing data and privacy boundaries.
+- [ ] Verify the new export against a real Android game session and compare the visible in-game passive-income value with the observer's saved/base/effective values; this owner-side runtime check is not counted as implementation work.
+- CI run after this change is pending final verification; do not treat the calibration feature as validated until the run completes successfully.
+- The report is evidence collection only. It does not change observer state, enable an action adapter, or authorize gameplay execution.
