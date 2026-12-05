@@ -4,6 +4,13 @@
  */
 const RISK = { low: 0, medium: 1, high: 2 };
 
+function finiteNonNegative(value) {
+  if (value === null || value === undefined || typeof value === "boolean" ||
+      (typeof value === "string" && value.trim() === "")) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+}
+
 export function selectNextAction(candidates, context = {}) {
   // Explicit local-first mode: allow only actions whose effects are proven to
   // persist in the game's local save. It never admits online/social actions.
@@ -14,6 +21,12 @@ export function selectNextAction(candidates, context = {}) {
     if (context.stateVerified !== true) localBlocked.push("game_state_unverified");
     if (context.activeModal !== false) localBlocked.push("modal_active");
     if (context.localSaveVerified !== true) localBlocked.push("local_save_unverified");
+    const balance = finiteNonNegative(context.balance);
+    const reserve = finiteNonNegative(context.reserve);
+    const now = finiteNonNegative(context.now ?? Date.now());
+    const minimumNetValue = finiteNonNegative(context.minimumNetValue ?? 0);
+    if (balance === null || reserve === null || reserve > balance) localBlocked.push("balance_or_reserve_unverified");
+    if (now === null || minimumNetValue === null) localBlocked.push("planning_thresholds_unverified");
     if (localBlocked.length) return { action: null, blocked: localBlocked };
 
     const localCandidates = (Array.isArray(candidates) ? candidates : [])
@@ -21,19 +34,24 @@ export function selectNextAction(candidates, context = {}) {
       .filter(candidate => candidate.excluded !== true)
       .filter(candidate => candidate.verified === true)
       .filter(candidate => candidate.preconditionsMet === true)
-      .filter(candidate => candidate.requiresInternet !== true)
-      .filter(candidate => candidate.requiresAuth !== true)
-      .filter(candidate => candidate.requiresServerConfirm !== true)
-      .filter(candidate => (Number(candidate.cooldownUntil) || 0) <= (Number(context.now) || Date.now()))
+      .filter(candidate => candidate.requiresInternet === false)
+      .filter(candidate => candidate.requiresAuth === false)
+      .filter(candidate => candidate.requiresServerConfirm === false)
+      .filter(candidate => {
+        const cooldown = finiteNonNegative(candidate.cooldownUntil ?? 0);
+        return cooldown !== null && cooldown <= now;
+      })
       .filter(candidate => (RISK[candidate.risk || "high"] ?? RISK.high) <= (RISK[context.maxRisk || "low"] ?? RISK.low))
-      .map(candidate => ({
-        ...candidate,
-        spendAmount: Math.max(0, Number(candidate.spendAmount) || 0),
-        expectedNetValue: Number(candidate.expectedNetValue) || 0,
-        priority: Number(candidate.priority) || 0
-      }))
-      .filter(candidate => candidate.spendAmount <= Math.max(0, (Number(context.balance) || 0) - (Number(context.reserve) || 0)))
-      .filter(candidate => candidate.expectedNetValue > (Number(context.minimumNetValue) || 0))
+      .map(candidate => {
+        const spendAmount = finiteNonNegative(candidate.spendAmount);
+        const expectedNetValue = finiteNonNegative(candidate.expectedNetValue);
+        const priority = finiteNonNegative(candidate.priority ?? 0);
+        if (spendAmount === null || expectedNetValue === null || priority === null) return null;
+        return { ...candidate, spendAmount, expectedNetValue, priority };
+      })
+      .filter(Boolean)
+      .filter(candidate => candidate.spendAmount <= balance - reserve)
+      .filter(candidate => candidate.expectedNetValue > minimumNetValue)
       .sort((a, b) => b.priority - a.priority || b.expectedNetValue - a.expectedNetValue || a.spendAmount - b.spendAmount);
     return { action: localCandidates[0] || null, blocked: [] };
   }
