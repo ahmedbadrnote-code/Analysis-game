@@ -99,7 +99,7 @@ test("trusted extracted main bundle baseline verifies only exact known same-orig
   const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
   const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
   const start = extraction.indexOf(marker);
-  const separator = "\\n================================================================================\\n";
+  const separator = "\n================================================================================\n";
   const headerEnd = extraction.indexOf(separator, start);
   const contentStart = headerEnd + separator.length;
   const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
