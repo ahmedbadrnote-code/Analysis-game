@@ -78,4 +78,29 @@ test("dynamic economy parameter parser extracts source values from the actual ve
     { id: "royal_empire_yacht", clickBoostPct: 25, passiveBoostPct: 20, taxDiscountPct: 5, defenseBonusPct: 9 },
     { id: "royal_billionaire_island", clickBoostPct: 40, passiveBoostPct: 32, taxDiscountPct: 8, defenseBonusPct: 12 }
   ]);
+  assert.deepEqual(result.parameters.financialPolicies, [
+    { id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 1 },
+    { id: "aggressive", clickMult: 1.15, passiveMult: 1.12, taxMult: 1.32 },
+    { id: "tax_shelter", clickMult: 0.85, passiveMult: 0.98, taxMult: 0.8 }
+  ]);
+  assert.equal(result.parameters.taxBrackets.length, 10);
+  assert.deepEqual(result.parameters.taxBrackets[0], {
+    index: 0, name: "إعفاء روّاد البداية", minNetWorth: 0,
+    idleCashAllowance: 350000, idleCashRatePerMin: 0, operatingOverheadRate: 0
+  });
+  assert.deepEqual(result.parameters.taxBrackets[7], {
+    index: 7, name: "شريحة الكوادريليون السيادية", minNetWorth: 1e15,
+    idleCashAllowance: 220000000000000, idleCashRatePerMin: 0.007, operatingOverheadRate: 0.25
+  });
+  assert.deepEqual(result.parameters.taxModel, {
+    investmentShieldThresholds: [
+      { minPct: 75, discountPct: 38 }, { minPct: 55, discountPct: 28 },
+      { minPct: 35, discountPct: 18 }, { minPct: 18, discountPct: 8 }
+    ],
+    activeInvestorThresholds: [
+      { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
+    ],
+    goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.58
+  });
 });
