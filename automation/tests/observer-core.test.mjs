@@ -363,7 +363,7 @@ test("React runtime reader extracts one exact external income state and rejects 
   const state = { vipItems: ["vip_black_card", "vip_starter_crown"], clanIncomePct: 12,
     clanTaxDiscountPct: 4, companyDividendPerSec: 7, companyPortfolioValue: 250 };
   const root = { __reactContainer$test: makeFiber(state) };
-  const result = readReactExternalIncomeState(root, 12345, { compatibility: "verified" });
+  const result = readReactExternalIncomeState(root, 12345, { compatibility: "verified", hookIndexCompatible: true });
   assert.equal(result.valid, true, JSON.stringify(result));
   assert.deepEqual(result.vipItems, ["vip_black_card", "vip_starter_crown"]);
   assert.equal(result.clanIncomePct, 12);
