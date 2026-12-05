@@ -247,3 +247,15 @@ A further source-to-observer comparison was completed against the same December 
 This is a source-structure verification for the listed branches, not a live demonstration of every active effect. No active effect should be triggered solely for testing. If a relevant effect is naturally active during a later snapshot, its same-capture multiplier and remaining time can be compared without changing gameplay state.
 
 The user has explicitly excluded loans from automation scope; no loan workflow, loan action, or loan-specific validation is required.
+
+
+## Existing unit coverage reviewed — stock dividend threshold and global boost chain
+
+The current test suite already exercises the important stock-dividend curve boundaries:
+
+- At or below 200,000, the result remains linear.
+- At 300,000, the expected square-root diminishing-return expression is asserted.
+- At a very high raw dividend input, the 2,500,000 cap is asserted.
+- The global-income test exercises Black Card VIP, Starter Crown VIP, Whale Pass, clan cap, all four temporary boosts, the temporary cap, and the penalty factor in one deterministic case.
+
+The 19:29:53 live sample's raw stock dividends are below the threshold, so that live observation only verifies the linear branch. The nonlinear branch and cap are covered by deterministic unit tests and the current-build source helper; they are not claimed as live-observed behavior for this account state. No holdings need to be changed to manufacture a higher-value case.
