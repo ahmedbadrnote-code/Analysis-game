@@ -391,3 +391,30 @@ export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/
     note: "Parsed from the verified auction lazy chunk; never use when the source hash is not verified."
   };
 }
+
+
+function normalizeSourceNumbers(value) {
+  return value.replace(/(?<![A-Za-z_$])(?:0x[0-9a-f]+|(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:e[+-]?[0-9]+)?)(?![A-Za-z_$])/gi, "#");
+}
+
+export function inspectKnownSourceStructure(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
+  if (typeof sourceText !== "string" || sourceText.length === 0) {
+    return { valid: false, status: "source_unavailable", sourcePath, probes: [], failedProbeIds: [] };
+  }
+  const probes = PROBES.map(probe => {
+    const start = sourceText.indexOf(probe.anchor);
+    if (start < 0) return { id: probe.id, status: "anchor_missing", missingPatternCount: probe.required.length };
+    const region = normalizeSourceNumbers(sourceText.slice(start, start + probe.windowChars));
+    const missingPatternCount = probe.required.filter(pattern =>
+      !region.includes(normalizeSourceNumbers(pattern))).length;
+    return { id: probe.id, status: missingPatternCount === 0 ? "structure_matches" : "structure_changed",
+      missingPatternCount };
+  });
+  const failedProbeIds = probes.filter(item => item.status !== "structure_matches").map(item => item.id);
+  return {
+    valid: failedProbeIds.length === 0,
+    status: failedProbeIds.length === 0 ? "structure_matches" : "structure_changed",
+    sourcePath, probes, failedProbeIds,
+    note: "Numeric literals may differ; known formula/state anchors and required identifiers must remain recognizable. This does not approve changes to unprobed logic."
+  };
+}
