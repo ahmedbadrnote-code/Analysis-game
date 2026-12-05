@@ -298,3 +298,18 @@ Privacy and coverage boundaries:
 - Cross-origin resources, server-side code, protected resources, and assets not exposed to the page cannot be exported. A failed or skipped resource is listed in the manifest.
 - Source export is an explicit user action and can create multiple TXT downloads. Browser download restrictions may require allowing downloads.
 - Diagnostics are local to the current page session; no logs or source files are uploaded automatically.
+
+
+## Live effective passive-income observer
+
+The observer now reconstructs the source-defined passive-income chain from one captured local-save/runtime snapshot:
+
+1. Project income, passive synergy, owned stock dividends and the live player-company dividend flow form the base.
+2. The complete global multiplier uses Meeza cashback, observed VIP entitlements, Whale Pass, clan income, timed boosts and penalty state.
+3. The current flash event is read from the inspected React hook layout (hook index 9, zero-based, on the matched game component). The external boost hook supplies clan tax discount, company dividends and company portfolio value.
+4. Owned luxury assets, royal luxury levels and the active auction buff contribute click/passive factors and tax discounts.
+5. The game's tax profile derives the investment ratio, active-investor bonus, tax bracket, idle-cash tax and operating overhead from live balance and portfolio values.
+6. Policy, starter boost, vault boost and auto-clicker are applied in the same order as the inspected game formula.
+7. Bank freeze blocks passive generation and operating overhead; idle-cash tax and any active-loan interest continue to be represented as cash drains.
+
+The result is advisory only. It is emitted only when every required local and runtime input is structurally valid. Unknown VIP/runtime state, unsupported luxury identifiers, changed React hook shape, incomplete portfolio values, or malformed loan fields keep the effective result unavailable rather than guessing. The React hook adapter is tied to the inspected game component structure and must be revalidated after source changes. No gameplay action or financial transaction is executed.
