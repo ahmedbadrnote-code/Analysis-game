@@ -114,7 +114,8 @@ test("local-only mode fails closed without a valid local save and rejects online
   };
   const result = selectNextAction([local], {
     localOnlyMode: true, localSaveVerified: false,
-    busy: false, pageVisible: true, stateVerified: true, activeModal: false
+    busy: false, pageVisible: true, stateVerified: true, activeModal: false,
+    balance: 100, reserve: 20, now: 1000
   });
   assert.equal(result.action, null);
   assert.deepEqual(result.blocked, ["local_save_unverified"]);
