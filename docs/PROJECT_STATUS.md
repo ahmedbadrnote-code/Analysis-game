@@ -1181,5 +1181,6 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Explicitly excluded balance, net worth, gems, holdings, company names, account/player identifiers, local-save contents, cookies, tokens and credentials.
 - [x] Added regression tests for field allowlisting, visible-line filtering, missing data and privacy boundaries.
 - [ ] Verify the new export against a real Android game session and compare the visible in-game passive-income value with the observer's saved/base/effective values; this owner-side runtime check is not counted as implementation work.
-- CI run after this change is pending final verification; do not treat the calibration feature as validated until the run completes successfully.
+- CI [#47478053210](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478053210) passed **194/194 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- Browser artifact: [egp-empire-automation #15915490543](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478053210/artifacts/15915490543).
 - The report is evidence collection only. It does not change observer state, enable an action adapter, or authorize gameplay execution.
