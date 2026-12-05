@@ -1196,3 +1196,18 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Regression tests cover valid plans, missing VIP/reserve, untrusted source, invalid save, unknown ownership and the three-company normal slot cap.
 - CI [#47478853525](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478853525) passed **198/198 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - This does not authorize a founding operation. User's established same-sector / three-company strategy remains the ranking policy; no replacement or fallback sector is suggested.
+
+
+## Post-update game source review — 2026-12-05 (Analysis 017)
+
+- [x] Located the owner's uploaded post-update files on branch `New-data` (they were uploaded at the branch root, not under `incoming/`).
+- [x] Identified the current live main bundle as `/assets/index-DJJ2hNZz.js`, raw SHA-256 `b20d35343318afa7dc769197b42526578bb88f478317c60e065717df1b938938`; it differs from the previous `index-BklVzDTD.js` baseline.
+- [x] Compared the current and previous main bundles and recorded confirmed changes to temporary global boost factors/cap, all tax-bracket literals, tax-drain calculation and cashback-card tier thresholds/rates/gold requirements.
+- [x] Confirmed the visible company dividend policy table still has the same founder/public payout-rate literals; this does not validate lazy company handlers.
+- [x] Reviewed the income calibration, diagnostic and session log. Calibration is incomplete: saved passive income and reconstructed base/global/effective income are unavailable.
+- [x] Created `analyses/017-post-update-source-drift-and-income-calibration.md`.
+- [ ] Re-export source after visiting lazy-loaded game views; 22 feature chunks were not observed in the current capture.
+- [ ] Revalidate all 11 source-dependent adapters and rerun income calibration against the recognized new bundle.
+- [ ] Keep all gameplay execution disabled until source and economic models are revalidated.
+
+Current safety gate: `needs_revalidation`; 0/11 adapters verified. The diagnostic reports 16 changed formula probes, 22 unobserved lazy resources and 3 added-unknown scripts. The report's observed external company dividend/sec value of 15,575 is not the player's complete passive income. No old formula is accepted as current solely because it existed in the previous bundle.
