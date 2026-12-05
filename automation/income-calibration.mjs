@@ -46,9 +46,38 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     })
     .filter(Boolean);
 
+  const visibleValueFor = category => {
+    const prefix = "visible_income_value[" + category + "]: ";
+    const line = visibleIncomeLines.find(value => value.startsWith(prefix));
+    if (!line) return null;
+    const first = line.slice(prefix.length).split(" | ")[0];
+    const match = first.match(/[-+]?\\d[\\d,]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?/);
+    if (!match) return null;
+    const value = Number(match[0].replace(/,/g, ""));
+    return Number.isFinite(value) ? value : null;
+  };
+  const compareVisible = (category, modelValue) => {
+    const expected = finiteOrNull(modelValue);
+    const observed = visibleValueFor(category);
+    if (expected === null || observed === null) {
+      return { available: false, modelValue: expected, visibleValue: observed,
+        delta: null, tolerance: null, matches: null };
+    }
+    const delta = observed - expected;
+    const tolerance = Math.max(0.01, Math.abs(expected) * 0.005);
+    return { available: true, modelValue: expected, visibleValue: observed,
+      delta, tolerance, matches: Math.abs(delta) <= tolerance };
+  };
+
+  const visibleIncomeComparisons = {
+    savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
+    basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
+    effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec)
+  };
+
   return {
     reportType: "income-calibration",
-    schemaVersion: 1,
+    schemaVersion: 2,
     capturedAt: Number.isFinite(snapshot?.capturedAt) ? snapshot.capturedAt : null,
     localSaveStructurallyValid: snapshot?.localSaveVerified === true,
     sourceCompatibility: typeof source.compatibility === "string" ? source.compatibility : "unknown",
@@ -87,6 +116,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
         "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct"])
     },
     visibleIncomeLines,
+    visibleIncomeComparisons,
     privacy: "No balance, net worth, holdings, company names, player/account identifiers, local save, cookies, tokens or credentials are included."
   };
 }
