@@ -1,5 +1,5 @@
 /** Pure validation helpers for observer-collected game state. */
-import { evaluateProjectPurchase, calculateStarterBoost } from "./economy-core.mjs";
+import { evaluateProjectPurchase, calculateStarterBoost, FINANCIAL_POLICIES } from "./economy-core.mjs";
 export function isMissionStateForDay(value, expectedDayKey) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (typeof expectedDayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDayKey)) return false;
@@ -61,6 +61,33 @@ export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now()) {
   return { valid: true, ...selected, cashbackFactor: 1 + selected.cashbackRate,
     totalEarned: earned, source: "local_save.totalEarned + verified_meeza_tier_table",
     capturedAtMs: now, actionMode: "advisory_only" };
+}
+
+/**
+ * Read the active financial policy and its source-defined income/tax multipliers.
+ * Missing or unrecognized policy state stays unknown instead of defaulting to balanced.
+ */
+export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
+  const now = toFiniteNumber(capturedAtMs);
+  const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
+  const policyId = typeof save?.financialPolicy === "string" ? save.financialPolicy : null;
+  const policy = policyId ? FINANCIAL_POLICIES[policyId] : null;
+  const cooldown = save?.policyCooldownUntilMs;
+  const cooldownAt = cooldown === null || cooldown === undefined || cooldown === "" ? null : toFiniteNumber(cooldown);
+  const cooldownValid = cooldownAt !== null && cooldownAt >= 0 && now !== null && now >= 0;
+  return {
+    valid: validSave && now !== null && now >= 0 && !!policy,
+    policyId: validSave && policy ? policyId : null,
+    clickMultiplier: validSave && policy ? policy.clickMult : null,
+    passiveMultiplier: validSave && policy ? policy.passiveMult : null,
+    taxMultiplier: validSave && policy ? policy.taxMult : null,
+    cooldownValid: validSave && cooldownValid,
+    cooldownActive: validSave && cooldownValid ? cooldownAt > now : null,
+    cooldownRemainingSec: validSave && cooldownValid ? Math.max(0, Math.ceil((cooldownAt - now) / 1000)) : null,
+    source: "local_save.financialPolicy",
+    capturedAtMs: now,
+    actionMode: "advisory_only"
+  };
 }
 
 /** Read the source-defined three-minute starter boost from the local save timestamp. */
