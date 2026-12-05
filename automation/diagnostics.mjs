@@ -8,6 +8,38 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
+const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
+  origin: "https://egp-empire.pages.dev",
+  capturedAt: "2026-12-04T08:19:03.563Z",
+  evidence: "EGP_EMPIRE_VERIFIED_EXTRACTION.txt; Analysis 015; all 23 resources HTTP 200 and valid JavaScript",
+  mainBundlePath: "/assets/index-BklVzDTD.js",
+  resources: Object.freeze({
+  "/assets/index-BklVzDTD.js": "87f0749b4f41d0292cc44d71fe10e79f0e94e92520f5d9d3a862db1bfef2b9a4",
+  "/assets/AdminAnalyticsModal-CkNpUyVJ.js": "dbefb8fca0c61dbe51988264baa3af442ae7d918dd5602471c08c41440e68d92",
+  "/assets/jsx-runtime-d5rYQebX.js": "7d5c60690edff296686e6fe537eff4f2f9c3ecf40815dd4f6fba3e9338652417",
+  "/assets/activity-DKE-QuVC.js": "272047fa05122a286fac1e4862dee549acebec28d8eaf16e7d9a496b03d08cf6",
+  "/assets/award-C7K9Hdx3.js": "5689ac7052e1f01a3e7c1fb45972b9a1790ee654dd61a5fa6c7ed83ac74ad8e3",
+  "/assets/ClanSideDrawer-bJbnqsGs.js": "cc52e937f6655b45d2a566076b9d7d6c7dc286b45f34a0ef0a255ce12797c549",
+  "/assets/ClanEmblem-BuhiUnY-.js": "c0f7387e7dd8cae2201b2813d2fbe8a010eab719827736beba1ea5d2b0bd9a91",
+  "/assets/ClansPanel-CBySRFNG.js": "59ed17a86e4bbdd1f567a078b206d2ca7c2947e9cc558281f1499f4d0b093f41",
+  "/assets/circle-plus-DS-JiNzp.js": "9ca73c094fe482ebec6a3315b03b409f805b35b8ebf90888131ed8748081174e",
+  "/assets/DailyRewardsModal-DkXP8jdX.js": "0b964939f392848448a05ac0b33ab4f8918b6da1b598c09dd4cacdf287f36705",
+  "/assets/EmpireAuctionPanel-CES066ZY.js": "a8f57b21d788f19dd03953cfe0513aa62f5bdfd76a7d884744d939ec9281e",
+  "/assets/FinancialSummaryModal-BKksFdaa.js": "c32340f2eb5343e4c153e2e87c8cee1ffdf54f18d6e8d6033a782363863bbcf8",
+  "/assets/GlobalChatDrawer-CrU9ijyt.js": "f9f3de6dde2b7701aedb6804f4f7dc45f6ed708ee7dc4f1f838cebd34a007ded2",
+  "/assets/PlayerCompaniesPanel-CHUmmaJG.js": "7773863c15e12e6d91f8350241e48dea9e511584ea5809ba15495a8963daa996",
+  "/assets/PlayerProfileModal-Cz-qjecW.js": "597c42178b9378cbefe4d2040858de8b31af67e71f6a83c882df9759d16df3ab",
+  "/assets/image-B5FD_qxz.js": "179cef415d778e2ff0c255799d66421ab98b50a730679720b8729db99fc9db57",
+  "/assets/PrivateChatModal-DYZyJ9cG.js": "6f0e28f087f9bc87b9728ae7c62b9be6682285f00e79449662eebe85b837903c",
+  "/assets/ReferralInviteModal-Dz9RHdfd.js": "7053eed55571b2a57606b464f463f412bca94db9a0052c0601a8cb7055f3da87",
+  "/assets/SupportAndShareModals-Cmw-WaJz.js": "71e4bd5c83d24692b28abc7dc201b32e478166493abca2a625bede7e0694d169",
+  "/assets/phone-call-CBzGZADj.js": "870cff3db1aca377bd6c39c295a5eea0cdbbfe5e2b4bbe988b009b97b7431594",
+  "/assets/StagesAndTaxModal-CxPXVCK0.js": "d7e3f95ae3ac52cd9cf918e2ff2de088b892a8bbc0625d3ec411508ce4736a7a",
+  "/assets/VaultOpeningModal-vkPR9OOL.js": "5d706544ed00c24d0b3edf513fb7ea326582abdf516fd96eeb080a80357cbef5",
+  "/assets/VipStoreModal-C1R8W5vV.js": "3ced8ea22dacadfb524d159e9a82e32e7e98ca86b6276e07a2415c639d8c6682"
+})
+});
+
 export function redactDiagnosticText(value) {
   let text = String(value ?? "");
   text = text.replace(/(authorization\s*[:=]\s*bearer\s+)[^\s"'<>]+/gi, "$1[REDACTED]");
@@ -327,23 +359,40 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       : null;
     const changedSincePreviousScan = Boolean(fingerprint && lastSourceFingerprint && fingerprint !== lastSourceFingerprint);
     if (changedSincePreviousScan) sourceFingerprintChanged = true;
+    const scriptEntries = entries.filter(item => item.kind === "script");
+    const mainEntry = scriptEntries.find(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath);
+    const unknownScripts = scriptEntries.filter(item => !TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
+    const mismatchedScripts = scriptEntries.filter(item =>
+      TRUSTED_GAME_SOURCE_BASELINE.resources[item.key] && item.sha256 !== TRUSTED_GAME_SOURCE_BASELINE.resources[item.key]);
+    const baselineOriginMatches = origin === TRUSTED_GAME_SOURCE_BASELINE.origin;
+    const mainBundleMatches = Boolean(mainEntry && mainEntry.status === "included" &&
+      mainEntry.sha256 === TRUSTED_GAME_SOURCE_BASELINE.resources[TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath]);
+    const baselineVerified = baselineOriginMatches && mainBundleMatches &&
+      unknownScripts.length === 0 && mismatchedScripts.length === 0 &&
+      !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged;
     const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
-      !lastSourceFingerprint ? "baseline_unverified" : "unchanged_since_previous_scan";
+      baselineVerified ? "baseline_verified" : !lastSourceFingerprint ? "baseline_unverified" : "unchanged_since_previous_scan";
     if (fingerprint) lastSourceFingerprint = fingerprint;
     const snapshot = {
-      available: Boolean(fingerprint), status, compatibility: "needs_revalidation",
-      baselineVerified: false, fingerprint, changedSincePreviousScan,
+      available: Boolean(fingerprint), status,
+      compatibility: baselineVerified ? "verified" : "needs_revalidation",
+      baselineVerified, baselineVersion: "2026-12-04-main-and-22-lazy-chunks",
+      baselineEvidence: TRUSTED_GAME_SOURCE_BASELINE.evidence,
+      mainBundleMatches, baselineOriginMatches,
+      unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
+      fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
       resourceCount: expectedCount, includedCount, failedCount: entries.length - includedCount,
       capturedAtMs,
-      limitation: "No trusted deployed-build baseline is configured; matching consecutive scans do not prove formula compatibility."
+      limitation: "Compatibility is verified only when the exact known main bundle and every discovered same-origin script match the extracted baseline; undiscoverable or cross-origin resources remain outside coverage."
     };
     record("source_guard.scan", {
       status: snapshot.status, coverage: snapshot.coverage, resourceCount: expectedCount,
       includedCount, failedCount: snapshot.failedCount, fingerprintAvailable: Boolean(fingerprint),
-      changedSincePreviousScan
-    }, changedSincePreviousScan ? "warn" : "info");
+      changedSincePreviousScan, baselineVerified, mainBundleMatches,
+      unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length
+    }, changedSincePreviousScan || !baselineVerified ? "warn" : "info");
     return snapshot;
   }
 
