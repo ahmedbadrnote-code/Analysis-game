@@ -262,3 +262,7 @@ The observer now preserves `projectsOwned`, `companiesOwned`, and `companyEnhanc
 ### Read-only upgrade eligibility preview
 
 The observer now feeds the source-verified upgrade catalogue and explicit local-save inputs (`balance`, `totalEarned`, `prestigeCount`, and a valid `projectsOwned` record) into the existing purchase-eligibility calculator. It exposes per-upgrade cost/eligibility results and a small panel count only when every required input is present and valid. Missing or malformed inputs produce an unavailable preview, never a guessed zero/empty portfolio. This is a local client-side preview only: it does not verify server authorization, cloud persistence, or execute a purchase.
+
+### Starter-boost observer input
+
+The observer now derives the game's 180-second starter boost from `save.stats.startedAt` and the same timestamp used for the current snapshot. It reports the source-defined 1.5x click and 1.35x passive factors with remaining seconds, or marks the input unknown when the timestamp/save state is invalid. This is a read-only observation and does not trigger or extend the boost.
