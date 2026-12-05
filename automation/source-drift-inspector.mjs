@@ -321,9 +321,20 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
       penaltyMultiplier: capture(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
     };
+    const capMatch = sourceText.match(/var hp=([0-9.]+),gp=([0-9.]+)/);
+    const wealthMatch = sourceText.match(/function mp\(e\)\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\(!Number\.isFinite\(e\)\|\|e<=t\)return 1;if\(e<=n\)\{let n=Math\.log10\(e\/t\);return Math\.max\(([0-9.]+),1\/\(1\+n\*([0-9.]+)\)\)\}let r=Math\.log10\(e\/n\);return Math\.max\(([0-9.]+),([0-9.]+)\/\(1\+r\*([0-9.]+)\)\)\}/);
     const passive = {
       synergyPerLevel: capture(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/),
-      autoClickerPerLevel: capture(sourceText, /Ve\*([0-9]*\.[0-9]+)\*t/)
+      autoClickerPerLevel: capture(sourceText, /Ve\*([0-9]*\.[0-9]+)\*t/),
+      globalMultiplierCap: capMatch ? Number(capMatch[1]) : null,
+      autoClickerMultiplierCap: capMatch ? Number(capMatch[1]) : null,
+      clickMultiplierCap: capMatch ? Number(capMatch[2]) : null,
+      wealthPenalty: wealthMatch ? {
+        threshold1: Number(wealthMatch[1]), threshold2: Number(wealthMatch[2]),
+        firstFloor: Number(wealthMatch[3]), firstSlope: Number(wealthMatch[4]),
+        secondFloor: Number(wealthMatch[5]), secondBase: Number(wealthMatch[6]),
+        secondSlope: Number(wealthMatch[7])
+      } : null
     };
     const arrayRegion = (startToken, endToken) => {
       const startAt = sourceText.indexOf(startToken);
@@ -434,10 +445,17 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
           taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite),
       starterBoost: !!starterMatch && [starterBoost.durationMs, starterBoost.clickMultiplier,
         starterBoost.passiveMultiplier].every(Number.isFinite),
-      effectiveIncomeFormula: effectiveIncomeFormula.valid
+      effectiveIncomeFormula: effectiveIncomeFormula.valid,
+      effectivePassiveCapAndWealthPenalty: !!capMatch && !!wealthMatch &&
+        [passive.globalMultiplierCap, passive.autoClickerMultiplierCap, passive.clickMultiplierCap,
+          passive.wealthPenalty?.threshold1, passive.wealthPenalty?.threshold2,
+          passive.wealthPenalty?.firstFloor, passive.wealthPenalty?.firstSlope,
+          passive.wealthPenalty?.secondFloor, passive.wealthPenalty?.secondBase,
+          passive.wealthPenalty?.secondSlope].every(Number.isFinite)
     };
     const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
-    const coreSections = Object.keys(sectionsValid).filter(name => name !== "effectiveIncomeFormula");
+    const coreSections = Object.keys(sectionsValid).filter(name =>
+      name !== "effectiveIncomeFormula" && name !== "effectivePassiveCapAndWealthPenalty");
     const allObservedSectionsValid = coreSections.every(name => sectionsValid[name] === true);
     const parameters = {
       globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
