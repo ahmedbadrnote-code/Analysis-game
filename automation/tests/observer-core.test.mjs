@@ -1,6 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord } from "../observer-core.mjs";
+
+test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
+  const company = normalizeCompanyRecord({
+    companyId: "cmp-1",
+    founderId: "owner-1",
+    sectorId: "green_energy",
+    employees: 12,
+    productLv: 3,
+    marketingLv: 2,
+    efficiencyLv: 4,
+    legalLv: 1,
+    healthScore: 88,
+    lastMaintainedAtMs: 1_700_000_000_000,
+    revenuePerSec: 12345,
+    sharePrice: 250,
+    totalShares: 10000,
+    availableShares: 4000,
+    treasury: 50000,
+    dividendRate: 0.25,
+    isBankrupt: false,
+    updatedAtMs: 1_700_000_001_000
+  });
+  assert.equal(company.productLv, 3);
+  assert.equal(company.marketingLv, 2);
+  assert.equal(company.efficiencyLv, 4);
+  assert.equal(company.legalLv, 1);
+  assert.equal(company.healthScore, 88);
+  assert.equal(company.health, 88);
+  assert.equal(company.lastMaintainedAtMs, 1_700_000_000_000);
+  assert.equal(company.totalShares, 10000);
+
+  const incomplete = normalizeCompanyRecord({ companyId: "cmp-2", employees: "bad" });
+  assert.equal(incomplete.employees, null);
+  assert.equal(incomplete.productLv, null);
+  assert.equal(incomplete.healthScore, null);
+  assert.equal(normalizeCompanyRecord(null), null);
+});
 
 test("daily mission cache follows the game's local calendar day", () => {
   const state = { dayKey: "2026-12-04", completed: {}, claimed: {} };
