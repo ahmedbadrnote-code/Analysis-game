@@ -612,7 +612,7 @@ test("auction relic valuation uses source-extracted tax and market-fee caps", ()
     expectedBaseMarketFeesEgp: 200, durationDays: 1, bidAmount: 0,
     sourceParameters
   });
-  assert.equal(result.feeSavings, 40);
+  assert.ok(Math.abs(result.feeSavings - 40) < 1e-9);
   assert.equal(result.passiveBenefit, 86400);
   assert.equal(result.totalBenefit, 86440);
 });
