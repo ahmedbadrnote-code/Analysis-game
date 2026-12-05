@@ -12,14 +12,14 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 - Includes a strict common growth-ranking layer that accepts only verified, confidence-scored expected net EGP/hour candidates and never executes them.
 - The observer is read-only. No general purchase/trading/company action executor is enabled.
 - The scheduler exposes an explicit `localOnlyMode` for verified local-only dry-run candidates; it can plan offline from a structurally valid local save without cloud-save acknowledgement. Online/social candidates are rejected in this mode. This is not an action executor.
-- Crisis solver is included but disabled by default; live timing geometry/event behavior still needs verification before enabling it.
-- Does not call RPCs directly, write localStorage, or use React Fiber/private props.
+- Crisis solution plans and a live DOM target dry-run are included, but both are advisory/read-only. Timing-zone geometry and charge pacing still need live verification; no crisis click is executed.
+- Does not call RPCs directly or write localStorage. It reads a narrowly whitelisted React hook snapshot only after the current source guard verifies the exact hook layout; it does not call React private methods or mutate Fiber state.
 
 ## Get the browser-ready script
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest verified bundle: [Actions run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114). This run passed 212/212 tests, source syntax, browser bundle validation and artifact upload.
+Latest verified bundle: [Actions run #538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15935733017). This run passed 224/224 tests, source syntax, browser bundle validation and artifact upload.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
@@ -36,7 +36,7 @@ The current bundle exposes:
 - `window.__EGP_AUTOMATION_V1__.economy` — pure, tested calculators.
 - `window.__EGP_AUTOMATION_V1__.social` — pure, advisory calculators (`estimateStealOutcome`, `evaluateCashGift`, `summarizeIncomingSocialCash`); no social transaction is executed.
 - `window.__EGP_AUTOMATION_V1__.growthRanking` — strict normalized candidate ranking (`rankGrowthCandidates`); requires expected net EGP/hour and confidence, and is not an executor.
-- `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete.
+- `window.__EGP_AUTOMATION_V1__.enableCrisisSolver()` and `disableCrisisSolver()` — experimental; leave disabled until live-modal verification is complete. `collect()` includes `crisisSolutionPreview` and `crisisUiDryRun`; these do not execute actions.
 
 
 ## Current-build source verification — Analysis 024
@@ -46,7 +46,7 @@ The current bundle exposes:
 - The current parser covers the mapped income, passive, starter boost, cashback, tax, policy, project, royal and luxury sections.
 - The effective passive model includes the 5.5 multiplier cap and the net-worth penalty function. It fails closed if either formula section is missing.
 - The adapter map can verify 8/11 adapters once the live page matches the exact manifest. External runtime state, company cashflow ranking and crisis solver remain blocked.
-- The live game has not yet been checked with this latest artifact; a fresh diagnostic TXT is still required.
+- The live game has not yet been checked with this latest artifact; a fresh diagnostic TXT is still required. The report now includes current active-crisis state, advisory solution plan, and a unique-visible-button dry-run status when a crisis is open.
 - No gameplay action is enabled. Loans remain excluded.
 
 ## Runtime limitation
