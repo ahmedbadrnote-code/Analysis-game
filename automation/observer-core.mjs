@@ -46,6 +46,64 @@ export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
     actionMode: "advisory_only" };
 }
 
+/**
+ * Read explicit game-effect expiry timestamps without inventing missing defaults.
+ * The result is observational only and does not imply a server-authoritative state.
+ */
+export function buildTimedGameEffects(save, capturedAtMs = Date.now()) {
+  const now = toFiniteNumber(capturedAtMs);
+  const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
+  const readExpiry = (value, source) => {
+    if (!validSave || now === null || now < 0 || value === null || value === undefined ||
+        (typeof value === "string" && value.trim() === "")) {
+      return { valid: false, active: null, remainingSec: null, expiresAtMs: null, source };
+    }
+    const expiry = toFiniteNumber(value);
+    if (expiry === null || expiry < 0) {
+      return { valid: false, active: null, remainingSec: null, expiresAtMs: null, source };
+    }
+    return { valid: true, active: expiry > now, remainingSec: Math.max(0, Math.ceil((expiry - now) / 1000)),
+      expiresAtMs: expiry, source };
+  };
+  const effects = {};
+  for (const key of ["feverUntil", "penaltyUntil", "bankFreezeUntil", "quizBoostUntil",
+    "vipBoostUntil", "callBoostUntil", "wheelBoostUntil", "whalePassExpiresAtMs"]) {
+    effects[key] = readExpiry(save?.[key], "local_save." + key);
+  }
+  effects.vaultBoost = readExpiry(save?.behaviorState?.vaultBoostUntilMs, "local_save.behaviorState.vaultBoostUntilMs");
+  const auction = save?.activeAuctionBuff;
+  if (!validSave || now === null || now < 0) {
+    effects.activeAuctionBuff = { valid: false, active: null, remainingSec: null, expiresAtMs: null,
+      relicId: null, passiveBoostPct: null, taxDiscountPct: null, source: "local_save.activeAuctionBuff" };
+  } else if (auction === null) {
+    effects.activeAuctionBuff = { valid: true, active: false, remainingSec: 0, expiresAtMs: 0,
+      relicId: null, passiveBoostPct: 0, taxDiscountPct: 0, source: "local_save.activeAuctionBuff" };
+  } else if (typeof auction === "object" && !Array.isArray(auction) &&
+      typeof auction.relicId === "string" && auction.relicId.length > 0) {
+    const expiry = readExpiry(auction.expiresAtMs, "local_save.activeAuctionBuff.expiresAtMs");
+    const passive = toFiniteNumber(auction.passiveBoostPct);
+    const tax = toFiniteNumber(auction.taxDiscountPct);
+    const valid = expiry.valid && passive !== null && passive >= 0 && tax !== null && tax >= 0;
+    effects.activeAuctionBuff = { valid, active: valid ? expiry.active : null,
+      remainingSec: valid ? expiry.remainingSec : null, expiresAtMs: valid ? expiry.expiresAtMs : null,
+      relicId: valid ? auction.relicId : null, passiveBoostPct: valid ? passive : null,
+      taxDiscountPct: valid ? tax : null, source: "local_save.activeAuctionBuff" };
+  } else {
+    effects.activeAuctionBuff = { valid: false, active: null, remainingSec: null, expiresAtMs: null,
+      relicId: null, passiveBoostPct: null, taxDiscountPct: null, source: "local_save.activeAuctionBuff" };
+  }
+  const vaultMultiplier = toFiniteNumber(save?.behaviorState?.vaultBoostMultiplier);
+  effects.vaultBoost.multiplier = effects.vaultBoost.valid && vaultMultiplier !== null && vaultMultiplier >= 1
+    ? vaultMultiplier : null;
+  if (effects.vaultBoost.valid && effects.vaultBoost.multiplier === null) {
+    effects.vaultBoost.valid = false;
+    effects.vaultBoost.active = null;
+    effects.vaultBoost.remainingSec = null;
+  }
+  return { valid: validSave && now !== null && now >= 0, capturedAtMs: now,
+    source: "local_save_expiry_fields", actionMode: "advisory_only", effects };
+}
+
 /** Build an advisory-only purchase preview from one current local-save snapshot. */
 export function buildProjectPurchasePreview(save, catalogue, capturedAtMs = Date.now()) {
   const projects = readRecordCollection(save?.projectsOwned);
