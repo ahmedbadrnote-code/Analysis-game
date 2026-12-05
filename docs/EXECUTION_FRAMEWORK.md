@@ -24,12 +24,12 @@ Add a reusable execution boundary without enabling any game action. The previous
 
 ## Verification
 
-The new test suite covers preflight rejection, missing dependency declarations, stale snapshots, reserve violations, adapter non-invocation on blocked requests, positive post-action verification, ambiguous-outcome quarantine, duplicate-intent prevention, and concurrent-call serialization.
-
-CI is triggered by the `automation-v1` push that added this module. Do not mark the milestone verified until the Actions run is green.
+- New focused local test suite: 8/8 passed.
+- GitHub Actions run [#47477514110](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110) completed successfully: **192/192 tests passed**, source syntax, browser bundle, bundled syntax, and artifact upload.
+- Browser artifact: [egp-empire-automation #15913534560](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110/artifacts/15913534560).
 
 ## Active implementation counter
 
 - [x] Add the serialized fail-closed execution lifecycle, expose it as a library API without enabling it, and add regression tests / CI syntax coverage.
 
-**Implementation milestone: 1/1 complete (code committed; CI verification pending).**
+**Implementation milestone: 1/1 complete; CI verified.**
