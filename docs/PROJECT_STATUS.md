@@ -1317,3 +1317,16 @@ All 11 mapped parser sections passed against the captured source fixture. This i
 - [x] CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053) passed 208/208 tests and bundle checks; artifact [15920296774](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47490470053/artifacts/15920296774).
 
 The current manifest can verify 7/11 adapters when live hashes match. Effective passive income, external runtime state, company cashflow and crisis solver remain blocked. Live owner-side diagnostic validation is still pending. No gameplay actions are enabled.
+
+## Analysis 024 — effective passive formula (2026-12-05)
+
+- [x] Parse the current effective-passive formula shape, including the 5.5 multiplier cap and `mp(netWorth)`.
+- [x] Parse the two wealth-penalty bands (50 billion and 1 trillion EGP) and their floors/slopes.
+- [x] Implement the source-defined wealth penalty helper.
+- [x] Apply the 5.5 combined passive-factor cap and wealth penalty in the effective passive calculation.
+- [x] Apply the 5.5 auto-clicker factor cap before base click power.
+- [x] Keep tax-profile gross income separate, matching the current game formula.
+- [x] Add fail-closed checks and regression tests.
+- [x] CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212/212 tests and bundle checks; artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114).
+
+With all current source sections valid, the adapter map now supports 8/11 adapters. The remaining three are external runtime state, company cashflow ranking and crisis solver. Live verification of the 24-resource manifest remains pending. No gameplay actions are enabled.
