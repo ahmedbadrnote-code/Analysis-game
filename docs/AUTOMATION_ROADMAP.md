@@ -179,3 +179,17 @@ The acquisition ranker was hardened with a regression test where the highest inc
 ## Company founding strategy — bounded repeat-sector plan
 
 The user confirmed by live gameplay that the game permits three companies from the same sector when each has a unique name and ticker. `company.rankCompanyFoundingSectors(context)` now ranks all five source-defined sectors by initial founder cashflow per second, then payback and cost, at one shared timestamp. It proposes only the highest-yield sector. If the budget can fund one or two companies but not all three, it recommends only that affordable count in the top sector; if it cannot fund even one, it waits until the reserve-safe balance reaches that sector's unit cost. It never falls back to a cheaper sector, preserving scarce founding slots. The result remains advisory: names/tickers must be unique, macro results are current-phase-only, and no company is created.
+
+## Final deferred phase — game-change detection and adaptation (NOT STARTED)
+
+This is explicitly the final project phase. Do not implement it, prototype it, or spend current development time on it until every other planned capability is implemented, integrated, and operationally validated.
+
+When this final phase is authorized to begin, it should:
+1. Detect changes in the game's deployed build, relevant UI structure, exposed functions, state schemas and source-derived economic rules.
+2. Compare newly observed evidence with the archived extraction and analysis baselines; distinguish harmless changes from behavior-breaking changes.
+3. Identify the affected observers, adapters, calculators, decision rules and executor/verifier paths, with evidence and confidence for each finding.
+4. Fail closed: suspend only the affected automation paths (or all execution when impact is uncertain), preserve read-only diagnostics, and never continue financial actions against an unverified game version.
+5. Produce a change report and a bounded update/test plan; require source re-verification, regression tests and runtime checks before re-enabling affected actions.
+6. Preserve prior baselines and a versioned change history; never collect, export or store account credentials, cookies or session tokens as part of detection.
+
+Scheduling rule: this phase remains last, after feature implementation, live-state integration, execution safeguards, and end-to-end operational validation. Its presence in the roadmap is planning only and grants no implementation or execution authorization.
