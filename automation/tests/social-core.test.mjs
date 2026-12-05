@@ -6,7 +6,7 @@ import {
   summarizeIncomingSocialCash
 } from "../social-core.mjs";
 
-test("steal expected value reproduces source loot bounds and defense modifiers", () => {
+test("steal estimate matches current luxury, scout, clan and Royal Vault modifiers", () => {
   const result = estimateStealOutcome({
     ownNetWorth: 1_000_000,
     ownBalance: 50_000,
@@ -15,21 +15,31 @@ test("steal expected value reproduces source loot bounds and defense modifiers",
     ownLuxuryCount: 2,
     targetLuxuryCount: 4,
     targetHasRoyalVault: true,
-    targetHasActiveScout: true,
+    attackerHasScoutedTarget: true,
     targetClanDefensePct: 0.1,
     stealLosses: 1,
     nowMs: 1_000_000
   });
   assert.ok(result);
-  assert.equal(result.successChance, 0.2);
+  assert.equal(result.successChance, 0.17);
   assert.equal(result.minLoot, 5_250);
   assert.equal(result.maxLoot, 15_000);
+  assert.equal(result.ownLootCap, 120_000_000);
   assert.equal(result.failFine, 2_625);
-  assert.equal(result.expectedGrossLoot, 2_024.9);
-  assert.equal(result.expectedFailureFine, 2_100);
-  assert.ok(Math.abs(result.expectedNetCash - (-75.1)) < 1e-9);
+  assert.equal(result.cooldownMs, 600_000);
+  assert.equal(result.targetShieldAfterSuccessfulStealMs, 1_800_000);
   assert.equal(result.requiresInternet, true);
   assert.equal(result.automationEligible, false);
+});
+
+test("current target luxury defense scales at 2.5 percent and caps at 24 percent", () => {
+  const base = {
+    ownNetWorth: 1_000_000, ownBalance: 50_000,
+    targetNetWorth: 500_000, targetCashVisible: 100_000,
+    nowMs: 1_000_000
+  };
+  assert.equal(estimateStealOutcome({ ...base, targetLuxuryCount: 4 }).baseSuccessChance, 0.28);
+  assert.equal(estimateStealOutcome({ ...base, targetLuxuryCount: 20 }).baseSuccessChance, 0.14);
 });
 
 test("steal model blocks shield/cooldown targets and requires a priced revenge ticket", () => {
@@ -54,7 +64,7 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
   assert.equal(revenge.cooldownMs, 600_000);
 });
 
-test("cash gift is a cash outflow with a 20-minute protection effect, not direct income", () => {
+test("cash gift clamps at 500m, costs cash, and grants a 20-minute shield", () => {
   const result = evaluateCashGift({
     amount: 10_000, balance: 50_000, shieldUntilMs: 0, nowMs: 1_000_000
   });
@@ -62,35 +72,69 @@ test("cash gift is a cash outflow with a 20-minute protection effect, not direct
     directCashDelta: result.directCashDelta,
     directIncome: result.directIncome,
     shieldDurationMs: result.shieldDurationMs,
+    cooldownMs: result.cooldownMs,
     eligible: result.eligible
   }, {
     directCashDelta: -10_000,
     directIncome: 0,
     shieldDurationMs: 1_200_000,
+    cooldownMs: 600_000,
     eligible: true
   });
   assert.equal(evaluateCashGift({ amount: 999, balance: 50_000 }).eligible, false);
   assert.equal(evaluateCashGift({ amount: 10_000, balance: 9_999 }).eligible, false);
+  const capped = evaluateCashGift({ amount: 900_000_000, balance: 900_000_000 });
+  assert.equal(capped.amount, 500_000_000);
+  assert.equal(capped.wasClampedToMaximum, true);
+  assert.equal(evaluateCashGift({
+    amount: 1_000, balance: 1_000, targetCooldownUntilMs: 1_000_001, nowMs: 1_000_000
+  }).eligible, false);
 });
 
-test("incoming gifts and blocked-robbery compensation count once; successful robbery is a loss", () => {
+test("incoming gifts and blocked-steal compensation count once; theft loss is capped at 5% of balance", () => {
   const result = summarizeIncomingSocialCash([
     { interactionId: "g1", type: "gift", amount: 12_000 },
     { interactionId: "s1", type: "steal", success: false, amount: 4_000 },
     { interactionId: "s2", type: "steal", success: true, amount: 3_000 },
     { interactionId: "g0", type: "gift", amount: 90_000 }
-  ], ["g0"]);
-  assert.deepEqual(result, {
-    giftsReceived: 12_000,
+  ], ["g0"], { currentBalance: 50_000, nowMs: 1_000_000 });
+  assert.deepEqual({
+    giftsReceived: result.giftsReceived,
+    blockedStealCompensation: result.blockedStealCompensation,
+    successfulStealLosses: result.successfulStealLosses,
+    grossIncomingCash: result.grossIncomingCash,
+    netCashDelta: result.netCashDelta,
+    totalEarnedIncrease: result.totalEarnedIncrease,
+    endingBalance: result.endingBalance,
+    newlyProcessedInteractions: result.newlyProcessedInteractions,
+    processedIdWindow: result.processedIdWindow
+  }, {
+    giftsReceived: 1,
     blockedStealCompensation: 4_000,
-    successfulStealLosses: 3_000,
+    successfulStealLosses: 2_500,
     grossIncomingCash: 16_000,
-    netCashDelta: 13_000,
+    netCashDelta: 13_500,
+    totalEarnedIncrease: 16_000,
+    endingBalance: 63_500,
     newlyProcessedInteractions: 3,
     processedIdWindow: 60
   });
 });
 
+test("Royal Vault cuts received theft losses to 25 percent and extends protection to 45 minutes", () => {
+  const result = summarizeIncomingSocialCash([
+    { interactionId: "s1", type: "steal", success: true, amount: 20_000 }
+  ], [], { currentBalance: 100_000, hasRoyalVault: true, nowMs: 1_000_000 });
+  assert.equal(result.successfulStealLosses, 1_250);
+  assert.equal(result.shieldDurationMs, 2_700_000);
+  assert.equal(result.shieldUntilMs, 3_700_000);
+});
+
+test("incoming successful theft fails closed without a trusted current balance", () => {
+  assert.equal(summarizeIncomingSocialCash([
+    { interactionId: "s1", type: "steal", success: true, amount: 1_000 }
+  ]), null);
+});
 
 test("robbery DDA loss adjustment follows the game's exact 0/1/2/3/4+ loss tiers", () => {
   const base = {
