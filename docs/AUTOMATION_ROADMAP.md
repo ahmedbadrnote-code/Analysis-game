@@ -202,7 +202,8 @@ This is the current active milestone. It is not the deferred game-change adaptat
 1. [x] Build a privacy-minimal calibration payload from explicitly whitelisted income fields.
 2. [x] Add a dedicated TXT export API and observer-panel control.
 3. [x] Add regression tests for missing values, visible income-line filtering and excluded personal/save fields.
-4. [ ] Complete CI verification, then use the export in a real Android game session to compare the game's visible passive-income value with the observer model. The live-session comparison is an owner-side validation gate, not a code task and is not included in the implementation counter.
+4. [x] Complete CI verification: run [#47478187690](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690) passed 194/194 tests and all build checks.
+5. [ ] Use the export in a real Android game session to compare the game's visible passive-income value with the observer model. This live-session comparison is an owner-side validation gate, not a code task and is not included in the implementation counter.
 
 Current implementation substeps: **3/3 code changes complete; CI verified (194/194 tests, source syntax, browser bundle, bundled syntax and artifact upload; final hardened run [#47478187690](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478187690)).** The next operational gate is a live-session capture. No live-session values are available to the bot until the user runs it in the game page and shares the calibration TXT.
 
