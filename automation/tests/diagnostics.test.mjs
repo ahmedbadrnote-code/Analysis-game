@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
-import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
+import { buildSourceAdapterCompatibility, SOURCE_ADAPTER_MAP } from "../source-adapter-map.mjs";
 import { CURRENT_GAME_SOURCE_BASELINE } from "../current-game-source-baseline.mjs";
 import { extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
@@ -459,4 +459,42 @@ test("current source manifest verifies only adapters with explicit current-build
     "company_cashflow_ranking", "crisis_solver", "external_income_runtime"
   ]);
   assert.ok(blocked.every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
+});
+
+
+test("current-build adapter compatibility requires exact resources and verified Flash hook layout", () => {
+  const requiredSections = [...new Set(SOURCE_ADAPTER_MAP.flatMap(adapter =>
+    adapter.currentBuildRequiredSections || []))];
+  const base = {
+    compatibility: "verified",
+    baselineVerified: true,
+    changeDetectedThisSession: false,
+    sourceBaselineProfile: "2026-12-05-current-build",
+    verifiedScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
+    presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
+    economicParameters: {
+      valid: true,
+      sectionsValid: Object.fromEntries(requiredSections.map(section => [section, true]))
+    },
+    auctionCatalogue: { valid: true },
+    hookIndexCompatible: true
+  };
+  const ready = buildSourceAdapterCompatibility(base);
+  assert.equal(ready.status, "verified");
+  assert.equal(ready.verifiedCount, 11);
+  assert.equal(ready.totalCount, 11);
+
+  const hookBlocked = buildSourceAdapterCompatibility({ ...base, hookIndexCompatible: false });
+  assert.equal(hookBlocked.verifiedCount, 10);
+  assert.ok(hookBlocked.adapters.find(item => item.id === "external_income_runtime")
+    .missingResources.includes("current_build_hook_layout_unverified"));
+
+  const companyChunkMissing = buildSourceAdapterCompatibility({
+    ...base,
+    verifiedScriptPaths: base.verifiedScriptPaths.filter(path =>
+      path !== "/assets/PlayerCompaniesPanel-DOcoykhS.js")
+  });
+  assert.equal(companyChunkMissing.verifiedCount, 10);
+  assert.ok(companyChunkMissing.adapters.find(item => item.id === "company_cashflow_ranking")
+    .missingResources.includes("/assets/PlayerCompaniesPanel-DOcoykhS.js"));
 });
