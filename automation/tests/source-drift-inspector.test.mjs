@@ -236,6 +236,9 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   assert.equal(parsed.parameters.starterBoost.durationMs, 180000);
   assert.equal(parsed.parameters.starterBoost.clickMultiplier, 1.5);
   assert.equal(parsed.parameters.starterBoost.passiveMultiplier, 1.35);
+  assert.ok(parsed.parameters.effectiveIncomeFormula.shapeObserved);
+  assert.equal(parsed.parameters.effectiveIncomeFormula.valid, false);
+  assert.ok(parsed.missing.includes("effectiveIncomeFormula"));
   assert.ok(!parsed.missing.includes("starterBoost"));
   assert.ok(parsed.missing.includes("effectiveIncomeFormula"));
 });
