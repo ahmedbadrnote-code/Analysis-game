@@ -454,11 +454,25 @@ export function installObserver() {
           running: state.running,
           lastError: state.lastError,
           capturedAt: snapshot?.capturedAt ?? null,
+          sourceAdapterCompatibility: snapshot.sourceAdapterCompatibility ? {
+            status: snapshot.sourceAdapterCompatibility.status,
+            verifiedCount: snapshot.sourceAdapterCompatibility.verifiedCount,
+            totalCount: snapshot.sourceAdapterCompatibility.totalCount,
+            adapters: snapshot.sourceAdapterCompatibility.adapters.map(item => ({
+              id: item.id, status: item.status, missingResources: item.missingResources,
+              missingEconomicSections: item.missingEconomicSections
+            }))
+          } : null,
           sourceGuard: sourceGuard ? {
             status: sourceGuard.status,
             compatibility: sourceGuard.compatibility,
             baselineVersion: sourceGuard.baselineVersion,
+            sourceBaselineProfile: sourceGuard.sourceBaselineProfile ?? null,
             baselineVerified: sourceGuard.baselineVerified,
+            hookIndexCompatible: sourceGuard.hookIndexCompatible,
+            missingBaselineResources: sourceGuard.missingBaselineResources ?? [],
+            ignoredInlineDataScriptCount: sourceGuard.ignoredInlineDataScriptCount ?? 0,
+            verifiedScriptPathCount: sourceGuard.verifiedScriptPaths?.length ?? 0,
             coverage: sourceGuard.coverage,
             resourceCount: sourceGuard.resourceCount,
             includedCount: sourceGuard.includedCount,
@@ -473,6 +487,8 @@ export function installObserver() {
               partialValid: sourceGuard.economicParameters.partialValid === true,
               parserVersion: sourceGuard.economicParameters.parserVersion ?? null,
               profile: sourceGuard.economicParameters.profile ?? null,
+              trustedByManifest: sourceGuard.economicParameters.trustedByManifest === true,
+              sourceTrust: sourceGuard.economicParameters.sourceTrust ?? null,
               missing: sourceGuard.economicParameters.missing ?? [],
               sectionsValid: sourceGuard.economicParameters.sectionsValid ?? null
             } : null,
