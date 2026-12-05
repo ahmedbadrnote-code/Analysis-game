@@ -646,7 +646,7 @@ test("observer formula adapters consume extracted source parameters instead of f
   assert.equal(global.components.penaltyFactor, 0.8);
   assert.ok(Math.abs(global.components.vipFactor - 1.6) < 1e-9);
   assert.equal(global.components.clanFactor, 1.1);
-  assert.equal(global.components.baseFactor, 2.3);
+  assert.ok(Math.abs(global.components.baseFactor - 2.3) < 1e-12);
   assert.ok(Math.abs(global.knownLocalFactor - 3.2) < 1e-9);
   assert.ok(Math.abs(global.fullFactor - 4.6) < 1e-9);
 
