@@ -186,9 +186,9 @@ test("current Vite economy parser extracts cashback, tax, policy, luxury, royal 
   const tax = Array.from({ length: 10 }, (_, i) =>
     "{index:" + i + ",name:" + q + "Bracket " + i + q + ",minNetWorth:" + (i * 1000) + ",idleCashAllowance:" + (i * 2000) + ",idleCashRatePerMin:.001,operatingOverheadRate:.04,badge:" + q + "x" + q + "}").join(",");
   const policies = [
-    "{id:" + q + "balanced" + q + ",clickMult:1,passiveMult:1,taxMult:1}",
-    "{id:" + q + "aggressive" + q + ",clickMult:1.15,passiveMult:1.12,taxMult:1.32}",
-    "{id:" + q + "tax_shelter" + q + ",clickMult:.85,passiveMult:.98,taxMult:.8}"
+    "{id:" + q + "balanced" + q + ",clickMult:1,passiveMult:1,taxMult:1,perks:[]}",
+    "{id:" + q + "aggressive" + q + ",clickMult:1.15,passiveMult:1.12,taxMult:1.32,perks:[]}",
+    "{id:" + q + "tax_shelter" + q + ",clickMult:.85,passiveMult:.98,taxMult:.8,perks:[]}"
   ].join(",");
   const projects = Array.from({ length: 25 }, (_, i) => {
     const id = i === 0 ? "special_passive_synergy" : i === 1 ? "cd_27" : "project_" + i;
