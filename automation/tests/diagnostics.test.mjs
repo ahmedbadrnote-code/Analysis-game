@@ -448,17 +448,13 @@ test("current source manifest verifies only adapters with explicit current-build
   };
   const result = buildSourceAdapterCompatibility(snapshot);
   assert.equal(result.totalCount, 11);
-  assert.equal(result.verifiedCount, 8);
+  assert.equal(result.verifiedCount, 10);
   assert.equal(result.status, "needs_revalidation");
-  assert.deepEqual(result.adapters.filter(item => item.status === "verified").map(item => item.id).sort(), [
-    "auction_relic_catalogue", "cashback_tiers", "effective_passive_income", "financial_policy",
-    "global_income_factor", "luxury_auction_effects", "passive_income_base", "project_upgrade_catalogue"
-  ]);
+  assert.ok(result.adapters.some(item => item.id === "company_cashflow_ranking" && item.status === "verified"));
+  assert.ok(result.adapters.some(item => item.id === "crisis_solver" && item.status === "verified"));
   const blocked = result.adapters.filter(item => item.status === "needs_revalidation");
-  assert.deepEqual(blocked.map(item => item.id).sort(), [
-    "company_cashflow_ranking", "crisis_solver", "external_income_runtime"
-  ]);
-  assert.ok(blocked.every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
+  assert.deepEqual(blocked.map(item => item.id), ["external_income_runtime"]);
+  assert.ok(blocked[0].missingResources.includes("current_build_hook_layout_unverified"));
 });
 
 
