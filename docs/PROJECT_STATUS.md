@@ -1156,10 +1156,18 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Added regression checks that every configured probe ID exists, changed probes map only to declared dependent adapters, and unknown probe changes remain unmapped review blockers.
 - [x] Exposed changed-probe counts and adapter coverage in the observer panel and diagnostic TXT report.
 - [x] Updated the synthetic inspector fixture to cover all 18 source probes and the real-bundle test to require all 18 signatures.
-- CI [#47476998312](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476998312) passed **183/183 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- CI [#47477079836](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477079836) passed **184/184 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
 - Probe matches are limited evidence, not proof of complete source equivalence. The exact source baseline remains the authority; changed or unknown source stays fail-closed.
 
 
 - [x] Final coverage assertion verifies that every one of the 18 inspector probes is assigned to at least one adapter and that auction/company/crisis probe changes map to their dedicated adapters.
 
 **Active formula-probe coverage progress: 6/6 complete; 0 remaining.**
+
+
+### Changed-source excerpt export addendum — 2026-12-05
+- [x] Diagnostic TXT now includes changed formula-probe excerpts, missing patterns, failed structural probe IDs and semantic revalidation status, so a changed bundle produces actionable evidence for re-analysis.
+- [x] Sensitive-looking source values remain subject to diagnostic redaction; the report includes only source regions selected by the probe inspector, not the full local game save.
+- [x] CI [#47477079836](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477079836) passed **184/184 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+
+**Active changed-source evidence export progress: 3/3 complete; 0 remaining.**
