@@ -50,3 +50,10 @@ test("probe impact report explicitly distinguishes an inspection that was not ru
   assert.equal(report.status, "not_run");
   assert.deepEqual(report.changedProbeIds, []);
 });
+
+test("observer panel and diagnostic export expose formula-probe coverage", async () => {
+  const observer = await readFile(new URL("../src/observer.mjs", import.meta.url), "utf8");
+  assert.ok(observer.includes("مراجعة مناطق المعادلات"));
+  assert.ok(observer.includes("formulaProbeImpacts.adaptersWithoutProbeCoverage"));
+  assert.ok(observer.includes("formulaProbeImpacts.changedProbeIds"));
+});
