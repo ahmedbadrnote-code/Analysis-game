@@ -269,3 +269,31 @@ CI run [#506](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/4
 The current-build passive model now includes the exact 5.5 combined-factor cap, the net-worth penalty `mp(netWorth)` (50B and 1T thresholds, 0.45/0.15 floors), and the 5.5 auto-clicker factor cap. Tax-profile gross income remains separately calculated before the effective passive cap, matching the source. Missing formula/cap/wealth evidence causes the effective model to fail closed.
 
 The current adapter map can verify 8/11 adapters once the exact 24-script manifest and all parser sections match. Three remain blocked: external runtime state, company cashflow ranking and crisis solver. CI run [#538](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013) passed 212 tests and bundle checks; artifact [15920578114](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47491549013/artifacts/15920578114). Live page validation remains required.
+
+
+## Analysis 063–064 — current-build gate, runtime and crisis planning (2026-12-05)
+
+This section supersedes the earlier December 5 notes above that still described the three current adapters as unmapped and the old revalidation path as active.
+
+- [x] Correct current-build revalidation to use explicit current-build resource paths while preserving legacy mappings for the legacy profile.
+- [x] Add current resource mappings for VIP/Clan/Flash runtime, company cashflow and crisis logic.
+- [x] Require the current PlayerCompaniesPanel lazy chunk for company cashflow evidence.
+- [x] Verify the current React hook layout against the actual December 5 source export: `activeCrisis` index 6 and `activeFlashEvent` index 9.
+- [x] Add a fail-closed runtime reader for validated active crisis state.
+- [x] Add read-only solution planning for all nine crisis modes; timing-zone and charge-drain remain pacing-dependent.
+- [x] Expose the crisis plan in observer snapshots and diagnostic exports; execution remains disabled.
+- [x] CI [#47526494641](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526494641) passed **221/221 tests**, source syntax, browser bundling, bundled syntax and artifact upload.
+- [x] Publish current browser artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47526494641).
+
+Implementation substeps completed in this update: **10/10 code tasks**. The current adapter compatibility tests prove 11/11 when the exact current manifest, required resources, parsed sections and hook-layout gate all pass. The user's earlier live session report has not yet been regenerated with this build, so real-session adapter status is still pending.
+
+### Remaining operational gates (not counted as completed code tasks)
+
+1. Run the generated artifact in the actual game tab and export a fresh diagnostic/calibration TXT.
+2. Confirm the live source guard reports all 11 adapters compatible and that the runtime reader sees actual VIP/Clan/Flash state.
+3. Capture at least one active crisis and compare the read-only crisis snapshot with the visible puzzle.
+4. Validate selectors and safe click targets in dry-run for all nine crisis modes; do not enable live solver actions until each mode is proven.
+5. Refresh the bounded company-market snapshot and verify target cashflow, hostile-holder effects, acquisition price and reserve gates.
+6. Integrate the verified income, company, robbery, gifts and player-interaction opportunities into one priority scheduler, then complete an end-to-end safe operational cycle.
+
+No loans. No financial or gameplay action has been executed. No merge to `main` has been made. The final game-change detection/adaptation phase remains deferred until all other capabilities are operationally validated.
