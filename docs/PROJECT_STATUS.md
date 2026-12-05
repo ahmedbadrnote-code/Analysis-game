@@ -1292,3 +1292,6 @@ Current source inspection confirms the new global multiplier and passive-base ex
 - [ ] Verify final CI run #486 for the export traversal addition.
 
 Current-build captures independently matched: global timed multipliers 1.18/1.28/1.18/1.24, cap 1.65, penalty 0.55, VIP/Whale factors 0.30/0.15/0.20, clan cap 20%, and passive synergy 5% per level. These are partial source observations only; they are not yet consumed by the bot. Overall source compatibility and all source-dependent adapters remain blocked.
+
+- [x] Final CI verification: run [#486](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855) passed all 203 tests, source syntax, browser bundle and artifact upload. Artifact [15919333699](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855/artifacts/15919333699).
+- [ ] Owner-side live validation of the new observer: confirm the dependency inventory detects/downloads the 22 Vite lazy chunks and export the resulting diagnostic TXT. This is runtime validation, not a completed code task.
