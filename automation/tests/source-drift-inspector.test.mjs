@@ -119,19 +119,9 @@ test("dynamic economy parameter parser extracts source values from the actual ve
   assert.equal(result.parameters.projectCatalogue.at(-1).id, "global_central_reserve");
 });
 
-test("auction relic parser extracts the 10 relics from the verified lazy chunk", async () => {
-  const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
-  const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
-  const start = extraction.indexOf(marker);
-  assert.ok(start >= 0);
-  const separator = "\n================================================================================\n";
-  const headerEnd = extraction.indexOf(separator, start);
-  assert.ok(headerEnd > start);
-  const contentStart = headerEnd + separator.length;
-  const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
-  assert.ok(nextFile > contentStart);
-  const chunk = extraction.slice(contentStart, nextFile);
-  const result = extractSourceAuctionCatalogue(chunk);
+test("auction relic parser extracts the 10 relics from the verified main bundle", async () => {
+  const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
+  const result = extractSourceAuctionCatalogue(source);
   assert.equal(result.valid, true, JSON.stringify(result.missing));
   assert.equal(result.relicCount, 10);
   assert.deepEqual(result.tierCounts, { starter: 3, middle: 3, elite: 4 });
