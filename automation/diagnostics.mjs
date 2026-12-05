@@ -322,11 +322,6 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     }
     const origin = documentRef.location.origin;
     const targets = collectSourceTargets();
-    const auctionChunkPath = "/assets/EmpireAuctionPanel-CES066ZY.js";
-    if (origin === TRUSTED_GAME_SOURCE_BASELINE.origin &&
-        !targets.some(target => target.url.slice(origin.length) === auctionChunkPath)) {
-      targets.push({ url: origin + auctionChunkPath, kind: "script" });
-    }
     const entries = [];
     const sourceTexts = new Map();
     const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
@@ -402,10 +397,9 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const economicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
-    const auctionChunkEntry = scriptEntries.find(item => item.key === auctionChunkPath);
-    const auctionCatalogue = auctionChunkEntry && sourceTexts.has(auctionChunkPath)
-      ? extractSourceAuctionCatalogue(sourceTexts.get(auctionChunkPath), auctionChunkPath)
-      : { valid: false, sourcePath: auctionChunkPath, relics: [], missing: ["auction_chunk_unavailable"] };
+    const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+      : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
     const sourceDrift = !baselineVerified ? {
       status: formulaInspection?.status || "resource_change_requires_reanalysis",
       compatibility: "needs_revalidation",
