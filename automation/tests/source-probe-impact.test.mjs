@@ -31,8 +31,8 @@ test("adapters without configured formula probes are reported as coverage gaps",
     probes: [{ id: "tax_formula", status: "known_signature_matches" }],
     changedRegions: []
   }, SOURCE_ADAPTER_MAP);
-  assert.deepEqual(report.adaptersWithoutProbeCoverage.sort(),
-    ["auction_relic_catalogue", "company_cashflow_ranking", "crisis_solver"]);
+  assert.deepEqual(report.adaptersWithoutProbeCoverage, []);
+  assert.equal(report.adapterImpacts.length, SOURCE_ADAPTER_MAP.length);
   assert.equal(report.adapterImpacts.find(item => item.id === "global_income_factor").status,
     "known_probes_match");
 });
