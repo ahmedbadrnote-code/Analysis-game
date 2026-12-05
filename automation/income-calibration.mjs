@@ -47,7 +47,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)(?:\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE))?\s*\/(?:ث|sec|s)/gi)];
       if (compactRates.length) {
         return compactRates.slice(0, 5).map(match => {
-          const category = match[1] === "-" ? "operating_cost" : "saved_passive";
+          const category = match[1] === "-" ? "operating_cost" : "header_passive_rate";
           return "visible_income_value[" + category + "]: " + match[0].trim();
         });
       }
@@ -89,6 +89,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
 
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
+    headerPassiveRatePerSec: compareVisible("header_passive_rate", null),
     basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
     effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec),
     operatingCostPerSec: compareVisible("operating_cost", effective.operatingCostPerSec)
