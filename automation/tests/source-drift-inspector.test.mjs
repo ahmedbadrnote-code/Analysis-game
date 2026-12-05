@@ -14,7 +14,10 @@ test("known source formula and state probes match the analyzed source signatures
     "vipItems:[],clanIncomePct:0,companyDividendPerSec:0,companyPortfolioValue:0",
     "activeFlashEvent:_",
     "function En(e,t){r=1+(n-1)*.45;Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35)));Math.round(e.defenseBonusPct*(1+(n-1)*.25))}",
-    "wn=[{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6},{clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9},{clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}]"
+    "wn=[{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6},{clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9},{clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}]",
+    "St=[{id:`balanced`,clickMult:1,passiveMult:1,taxMult:1},{id:`aggressive`,clickMult:1.15,passiveMult:1.12,taxMult:1.32},{id:`tax_shelter`,clickMult:.85,passiveMult:.98,taxMult:.8}]",
+    "xt=[{index:0,minNetWorth:0},{index:1,minNetWorth:35e4,idleCashAllowance:65e4,idleCashRatePerMin:8e-4,operatingOverheadRate:.04},{index:7,minNetWorth:0x38d7ea4c68000,idleCashAllowance:0xc816bdd9c000,idleCashRatePerMin:.007,operatingOverheadRate:.25},{index:9,minNetWorth:1e63,idleCashAllowance:15e61,idleCashRatePerMin:.0095,operatingOverheadRate:.29}]",
+    "function Ct(e){let{balance:h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8);h>=70?_=12:h>=50?_=8:h>=30&&(_=4);Math.max(0,i)*.45;Math.min(45,Math.max(0,c));Math.max(.28,x*f.taxMult*S*C);Math.min(.58,u.operatingOverheadRate*w)}"
   ].join(";");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match");
@@ -49,7 +52,7 @@ test("all source drift probes match the checked-in verified main bundle", async 
   const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
-  assert.equal(report.probes.length, 10);
+  assert.equal(report.probes.length, 13);
 });
 
 test("dynamic economy parameter parser extracts source values from the actual verified bundle", async () => {
