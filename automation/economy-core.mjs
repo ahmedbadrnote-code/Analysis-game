@@ -266,59 +266,65 @@ export function calculateTaxProfile({
   grossPassivePerSec = 0,
   policyId = "balanced",
   hasTycoonVip = false,
-  extraTaxDiscountPct = 0
+  extraTaxDiscountPct = 0,
+  sourceParameters = undefined
 } = {}) {
+  const source = sourceParameters === undefined ? null :
+    sourceParameters?.valid === true ? sourceParameters.parameters : null;
+  if (sourceParameters !== undefined && (!source?.taxBrackets?.length ||
+      !source?.financialPolicies?.length || !source?.taxModel)) {
+    return { valid: false, reason: "source_tax_parameters_unavailable" };
+  }
+  const brackets = source?.taxBrackets || TAX_BRACKETS;
+  const policies = source?.financialPolicies
+    ? Object.fromEntries(source.financialPolicies.map(item => [item.id, item]))
+    : FINANCIAL_POLICIES;
+  const model = source?.taxModel || {
+    investmentShieldThresholds: [
+      { minPct: 75, discountPct: 38 }, { minPct: 55, discountPct: 28 },
+      { minPct: 35, discountPct: 18 }, { minPct: 18, discountPct: 8 }
+    ],
+    activeInvestorThresholds: [
+      { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
+    ],
+    goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.58
+  };
   const worth = Math.max(1, Number(netWorth) || 0);
   const investedValue = Math.max(0, Number(portfolioValue) || 0);
   const investedRatioPct = Math.min(100, Math.max(0, Math.round(investedValue / worth * 100)));
-  let bracket = TAX_BRACKETS[0];
-  for (let i = TAX_BRACKETS.length - 1; i >= 0; i--) {
-    if (worth >= TAX_BRACKETS[i].minNetWorth) {
-      bracket = TAX_BRACKETS[i];
+  let bracket = brackets[0];
+  for (let i = brackets.length - 1; i >= 0; i--) {
+    if (worth >= brackets[i].minNetWorth) {
+      bracket = brackets[i];
       break;
     }
   }
-  let investmentShieldDiscountPct = 0;
-  if (investedRatioPct >= 75) investmentShieldDiscountPct = 38;
-  else if (investedRatioPct >= 55) investmentShieldDiscountPct = 28;
-  else if (investedRatioPct >= 35) investmentShieldDiscountPct = 18;
-  else if (investedRatioPct >= 18) investmentShieldDiscountPct = 8;
-
-  let activeInvestorBonusPct = 0;
-  if (investedRatioPct >= 70) activeInvestorBonusPct = 12;
-  else if (investedRatioPct >= 50) activeInvestorBonusPct = 8;
-  else if (investedRatioPct >= 30) activeInvestorBonusPct = 4;
-
-  const goldExemptionBonus = Math.round(Math.max(0, Number(goldValueEgp) || 0) * 0.45);
+  const investmentShieldDiscountPct = model.investmentShieldThresholds
+    .find(item => investedRatioPct >= item.minPct)?.discountPct ?? 0;
+  const activeInvestorBonusPct = model.activeInvestorThresholds
+    .find(item => investedRatioPct >= item.minPct)?.bonusPct ?? 0;
+  const goldExemptionBonus = Math.round(Math.max(0, Number(goldValueEgp) || 0) * model.goldExemptionMultiplier);
   const idleCashAllowance = bracket.idleCashAllowance + goldExemptionBonus;
   const taxableIdleCash = Math.max(0, (Number(balance) || 0) - idleCashAllowance);
-  const policy = FINANCIAL_POLICIES[policyId] || FINANCIAL_POLICIES.balanced;
-  const extraDiscount = Math.min(45, Math.max(0, Number(extraTaxDiscountPct) || 0));
+  const policy = policies[policyId] || policies.balanced;
+  const extraDiscount = Math.min(model.extraTaxDiscountCapPct, Math.max(0, Number(extraTaxDiscountPct) || 0));
   const effectiveTaxMultiplier = Math.max(
-    0.28,
+    model.minimumTaxMultiplier,
     (1 - investmentShieldDiscountPct / 100) *
     policy.taxMult *
     (hasTycoonVip ? 0.85 : 1) *
     (1 - extraDiscount / 100)
   );
   const effectiveIdleRatePerMin = bracket.idleCashRatePerMin * effectiveTaxMultiplier;
-  const idleCashTaxPerSec = taxableIdleCash * effectiveIdleRatePerMin / 60;
-  const effectiveOverheadRate = Math.min(0.58, bracket.operatingOverheadRate * effectiveTaxMultiplier);
+  const idleCashTaxPerSec = taxableIdleCash * effectiveIdleRatePerMin / model.secondsPerMinute;
+  const effectiveOverheadRate = Math.min(model.operatingOverheadCap, bracket.operatingOverheadRate * effectiveTaxMultiplier);
   const operatingCostPerSec = Math.max(0, Number(grossPassivePerSec) || 0) * effectiveOverheadRate;
   return {
-    bracket,
-    policy,
-    investedRatioPct,
-    investmentShieldDiscountPct,
-    activeInvestorBonusPct,
-    goldExemptionBonus,
-    idleCashAllowance,
-    taxableIdleCash,
-    effectiveTaxMultiplier,
-    effectiveIdleRatePerMin,
-    idleCashTaxPerSec,
-    effectiveOverheadRate,
-    operatingCostPerSec,
+    valid: true, bracket, policy, investedRatioPct, investmentShieldDiscountPct,
+    activeInvestorBonusPct, goldExemptionBonus, idleCashAllowance, taxableIdleCash,
+    effectiveTaxMultiplier, effectiveIdleRatePerMin, idleCashTaxPerSec,
+    effectiveOverheadRate, operatingCostPerSec,
     totalDrainPerSec: idleCashTaxPerSec + operatingCostPerSec
   };
 }
