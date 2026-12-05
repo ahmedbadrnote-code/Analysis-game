@@ -1011,3 +1011,11 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Explicitly retained authenticated VIP entitlement flags and clan income percentage as missing external inputs.
 - [x] Added tests for factor composition, timer validation and unknown external inputs.
 - [x] GitHub Actions run [#47454416761](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47454416761) passed all 132 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+
+## Live external income-state observer adapter
+- [x] Traced the game's external income state to the React hook state populated by the source `syncExternalBoosts` path (`vipItems` and `clanIncomePct`).
+- [x] Added a read-only, fail-closed React-fiber reader that requires one unambiguous matching state object and validates all VIP identifiers and the clan percentage.
+- [x] Connected observed VIP and clan values to the source-aligned multiplier formula; full factor is shown only when both local and external inputs are valid.
+- [x] Kept runtime observation distinct from server-persistence proof; no clicks, writes, RPCs or financial actions were added.
+- [x] Added regression tests for missing, malformed, unknown, duplicate and valid runtime states, plus complete-factor composition.
