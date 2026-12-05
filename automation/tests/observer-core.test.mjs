@@ -511,3 +511,24 @@ test("global-income preview reports only known local factors and never assumes e
   assert.equal(buildGlobalIncomeFactorPreview(save, { valid: false }, timers, now).knownLocalFactor, null);
   assert.equal(buildGlobalIncomeFactorPreview({ ...save, hasStarted: false }, card, timers, now).valid, false);
 });
+
+test("React external income adapter blocks brittle flash hook when source compatibility is unverified", () => {
+  const hook = value => ({ memoizedState: value, next: null });
+  const flash = { id: "flash_test", expiresAt: 5000, clickMultiplier: 2, passiveMultiplier: 1.5 };
+  const state = { vipItems: [], clanIncomePct: 0, companyDividendPerSec: 0, companyPortfolioValue: 0 };
+  let head = null, tail = null;
+  for (const value of [null, null, null, null, null, null, null, null, null, flash, state]) {
+    const item = hook(value);
+    if (!head) head = item; else tail.next = item;
+    tail = item;
+  }
+  const component = { memoizedState: head, child: null, sibling: null };
+  const root = { "__reactContainer$test": { current: { child: component, sibling: null } } };
+  const snapshot = readReactExternalIncomeState(root, 1000, {
+    available: true, status: "baseline_unverified", compatibility: "needs_revalidation",
+    baselineVerified: false
+  });
+  assert.equal(snapshot.valid, true);
+  assert.equal(snapshot.activeFlashEvent.valid, false);
+  assert.equal(snapshot.activeFlashEvent.reason, "source_version_needs_revalidation");
+});
