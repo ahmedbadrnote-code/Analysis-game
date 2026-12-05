@@ -31,6 +31,38 @@ export function toFiniteNumber(value) {
  * Preserve the difference between an absent/malformed collection and a
  * genuinely empty collection. Consumers must not interpret unknown as zero.
  */
+/**
+ * Derive the Meeza cashback tier from totalEarned using the game's verified thresholds.
+ * This is one known input to global income; it is not the complete global multiplier.
+ */
+export function buildCardCashbackSnapshot(save, capturedAtMs = Date.now()) {
+  const now = toFiniteNumber(capturedAtMs);
+  const earned = toFiniteNumber(save?.totalEarned);
+  const valid = !!save && typeof save === "object" && !Array.isArray(save) &&
+    save.hasStarted === true && now !== null && now >= 0 && earned !== null && earned >= 0;
+  if (!valid) {
+    return { valid: false, tier: null, label: null, cashbackRate: null, cashbackFactor: null,
+      totalEarned: null, source: "local_save.totalEarned", capturedAtMs: now, actionMode: "advisory_only" };
+  }
+  const tiers = [
+    { tier: 0, label: "Classic Meeza", threshold: 0, cashbackRate: 0 },
+    { tier: 1, label: "Bronze Plus", threshold: 85_000, cashbackRate: 0.01 },
+    { tier: 2, label: "Gold", threshold: 750_000, cashbackRate: 0.025 },
+    { tier: 3, label: "Platinum", threshold: 18_000_000, cashbackRate: 0.045 },
+    { tier: 4, label: "Titanium", threshold: 450_000_000, cashbackRate: 0.07 },
+    { tier: 5, label: "World Elite", threshold: 10_000_000_000, cashbackRate: 0.10 },
+    { tier: 6, label: "Royal Diamond", threshold: 110_000_000_000, cashbackRate: 0.13 },
+    { tier: 7, label: "Sovereign Emerald", threshold: 750_000_000_000, cashbackRate: 0.16 },
+    { tier: 8, label: "Nile Imperial", threshold: 3_200_000_000_000, cashbackRate: 0.19 },
+    { tier: 9, label: "Imperial Black 12T", threshold: 15_000_000_000_000, cashbackRate: 0.22 }
+  ];
+  let selected = tiers[0];
+  for (const item of tiers) if (earned >= item.threshold) selected = item;
+  return { valid: true, ...selected, cashbackFactor: 1 + selected.cashbackRate,
+    totalEarned: earned, source: "local_save.totalEarned + verified_meeza_tier_table",
+    capturedAtMs: now, actionMode: "advisory_only" };
+}
+
 /** Read the source-defined three-minute starter boost from the local save timestamp. */
 export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
   const capturedAt = toFiniteNumber(capturedAtMs);
