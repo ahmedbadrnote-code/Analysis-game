@@ -202,3 +202,29 @@ test("source adapter registry requires every declared resource and a verified un
   assert.equal(missing.verifiedCount, 0);
   assert.ok(missing.adapters.every(adapter => adapter.missingResources.includes(main)));
 });
+
+test("runtime source guard attaches focused formula drift when the pinned main bundle changes", async () => {
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto: { subtle: { digest: async () => new Uint8Array(32).buffer } },
+    setTimeout, clearTimeout,
+    fetch: async url => ({
+      ok: true, status: 200, url,
+      text: async () => "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.9,r*i*a*o); activeFlashEvent:_"
+    }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts: [{ src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" }],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(snapshot.baselineVerified, false);
+  assert.equal(snapshot.compatibility, "needs_revalidation");
+  assert.equal(snapshot.sourceDrift.status, "formula_or_state_drift_detected");
+  assert.ok(snapshot.sourceDrift.formulaInspection.changedRegions.some(region =>
+    region.id === "global_income_multiplier"));
+  diagnostics.stopSession();
+});
