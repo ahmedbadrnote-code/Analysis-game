@@ -1,0 +1,74 @@
+# Analysis 064 — current-build runtime, company and crisis adapters
+
+Date: 2026-12-05
+Branch: `automation-v1`
+Scope: current-build source mapping, React runtime hook verification, read-only crisis-state extraction, and company source coverage.
+
+## 1. Current-build source mapping
+
+The December 5 manifest pins the current main bundle at `/assets/index-DJJ2hNZz.js`. The company panel's current lazy resource is `/assets/PlayerCompaniesPanel-DOcoykhS.js`.
+
+Current adapter mappings now explicitly require:
+- `external_income_runtime`: current main bundle, plus a verified current React hook layout.
+- `company_cashflow_ranking`: current main bundle and current PlayerCompaniesPanel lazy chunk.
+- `crisis_solver`: current main bundle, plus the verified current React hook layout.
+
+The legacy `requiredResources` paths remain unchanged for the legacy source profile. Current-build mappings are not inferred from legacy paths.
+
+## 2. React runtime hook layout
+
+The actual current source export was inspected at `function jp(){`:
+- one `useRef` precedes the component state hooks;
+- `activeCrisis` is the sixth `useState` value, at React hook index 6;
+- `activeFlashEvent` is the ninth `useState` value, at React hook index 9;
+- the component's returned state object exports both `activeCrisis:d` and `activeFlashEvent:_`.
+
+A static source inspector now verifies these exact anchors and hook counts before setting `hookIndexCompatible`. A changed or missing hook layout fails closed. The actual source export count is 5 state hooks before `activeCrisis`, 8 before `activeFlashEvent`, and one earlier ref hook in both cases.
+
+## 3. Read-only crisis snapshot
+
+The observer's React runtime reader now extracts `activeCrisis` from hook index 6 only when the current source layout is verified. The normalized snapshot is advisory/read-only and validates the crisis type, action mode, timing, loss value, and puzzle-specific state before exposing it.
+
+Supported source-backed modes:
+1. `code_entry` — five-digit code; incorrect digits reset the entered code.
+2. `sequence` — four ordered rescue steps; trap options are present.
+3. `timing_zone` — three successful stops in the moving zone; a miss reduces progress.
+4. `drain_charge` — charge the emergency generator to 100 while it drains.
+5. `multi_choice` — two audit questions; a wrong answer triggers failure.
+6. `spot_fake` — identify three fake invoices among six; clicking a legitimate invoice shortens the timer.
+7. `wire_cut` — cut only required wires in the required order; a wrong cut triggers failure.
+8. `math_shield` — solve two equations; the second mistake triggers failure.
+9. `spam_purge` — clear two virus waves while avoiding safe nodes; clicking a safe node converts it into a virus node and flags an error.
+
+All crisis callbacks reject input during the first second after creation. The failure path applies a loss based on the generated `lossPercent`, marks a temporary penalty and increments the failure statistic. The success path grants a cash reward calculated as 2% of balance, bounded between EGP 2,500 and EGP 30,000,000. These are game-source rules, not permission for the automation to trigger any action.
+
+The runtime reader exposes puzzle inputs only after structural validation. It does not click buttons, submit answers, change game state, or claim cloud persistence.
+
+## 4. Company cashflow evidence
+
+The current lazy company panel is now a required current-build resource rather than an obsolete related-UI path. The source shows founder payout is derived from `netProfitPerSec * founderPayoutRate`. When a hostile holder is active, the displayed founder payout is reduced to 70% of that amount, matching the 30% hostile-holder drain described in the panel.
+
+This verifies the current source location and payout relationship. Ranking all available companies still requires complete current company records and comparable source-backed cashflow inputs; no company has been created, acquired, bought or sold by the automation.
+
+## 5. Verification and remaining limitations
+
+The GitHub Actions run for commit `264e1318699f31e1e606b78556ff4fe5c5c10ba6` passed:
+- source syntax checks;
+- complete unit test suite;
+- single-file browser bundle generation;
+- bundled script syntax check;
+- browser artifact upload.
+
+The next build adds active-crisis extraction tests and requires both hook slots to pass before the runtime and crisis adapters can be considered compatible.
+
+Still required before any automated crisis response:
+- capture a live session with an active crisis to verify the runtime hook snapshot against a real React tree;
+- validate the nine mode-specific UI selectors and safe click targets;
+- test each solver in advisory/dry-run mode before allowing any game-state interaction.
+
+Still required before company selection:
+- refresh the live company market cache and verify complete, fresh records;
+- compare founder net payout after hostile-holder effects, treasury/operating costs and acquisition price;
+- preserve the user's rule to prefer the highest-value eligible company and not use loans.
+
+No financial action was executed. No game action was executed. No merge to `main` was made.
