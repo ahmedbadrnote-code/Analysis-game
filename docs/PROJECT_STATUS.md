@@ -1139,3 +1139,12 @@ Only executable engineering tasks that will actually be implemented are counted 
 - Live Android browser / Eruda verification remains an owner-side check and is not counted as implementation work.
 
 **Active resource-revalidation implementation progress: 6/6 complete; 0 remaining.**
+
+
+### Resource revalidation visibility addendum — 2026-12-05
+- [x] Added resource-level counts to the live observer panel: matched, changed, unavailable, not loaded, unknown additions and required resources not observed.
+- [x] Added a regression assertion that the panel exposes the required-resource and unknown-addition counts.
+- CI [#47476446199](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47476446199) passed **176/176 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- The panel remains read-only; these counts do not authorize execution or change any adapter's fail-closed status.
+
+**Active resource-revalidation visibility progress: 2/2 complete; 0 remaining.**
