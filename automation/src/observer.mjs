@@ -7,7 +7,7 @@
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -120,18 +120,7 @@ export function installObserver() {
     const companyRows = companyCache.list || [];
     const companyMarketCache = splitCompanyMarketCache(companyCache, Date.now());
     const holdings = save.playerCompanyHoldings;
-    const companies = companyRows.map(company => ({
-      companyId: String(company.companyId || ""),
-      name: String(company.name || ""),
-      ticker: String(company.ticker || ""),
-      sectorId: String(company.sectorId || ""),
-      employees: safeNumber(company.employees),
-      health: safeNumber(company.healthScore),
-      revenuePerSec: safeNumber(company.revenuePerSec),
-      sharePrice: safeNumber(company.sharePrice),
-      isBankrupt: Boolean(company.isBankrupt),
-      updatedAtMs: safeNumber(company.updatedAtMs)
-    }));
+    const companies = companyRows.map(normalizeCompanyRecord).filter(Boolean);
     const assetValuation = sumOwnedMarketValue(assets);
     const stockCollection = save.companyStocks && typeof save.companyStocks === "object" && !Array.isArray(save.companyStocks)
       ? Object.fromEntries(Object.entries(save.companyStocks).map(([key, item]) => [key, {
