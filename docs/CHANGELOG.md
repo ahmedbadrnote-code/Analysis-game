@@ -588,3 +588,11 @@
 - Partial parser values remain diagnostic-only; no adapters or gameplay actions were authorized.
 
 - Final CI run [#486](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855) passed 203/203 tests, source syntax, browser bundle and artifact upload; artifact [15919333699](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855/artifacts/15919333699).
+
+## 2026-12-05 — Analysis 022 current-build parser
+
+- Added actual December 5 source fragments as a parser regression fixture.
+- Expanded the parser to cover all 11 mapped income/tax/catalogue sections, including the 3-minute starter boost.
+- Confirmed all mapped sections parse from the captured source fixture; overall parser remains `valid:false` pending trusted manifest and adapter-specific verification.
+- CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205/205 tests and built the browser artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097).
+- No gameplay actions enabled.
