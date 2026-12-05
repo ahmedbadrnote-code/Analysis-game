@@ -535,3 +535,9 @@
 - Confirmed the visible company dividend policy rates remain unchanged, without treating that as proof that company action handlers are unchanged.
 - Calibration remains incomplete; 22 lazy-loaded feature chunks were not observed and all 11 source-dependent adapters require revalidation.
 - Report: `analyses/017-post-update-source-drift-and-income-calibration.md`.
+
+
+## 2026-12-05 — Analysis 018
+- Added verified review of all 22 lazy game-source files.
+- Documented company row/enhancement schemas, source-aligned operating formulas, tax/financial UI contracts and auction UI behavior.
+- Flagged the company net-profit cap mismatch (25m in automation vs 1.5m in game) and observer snapshot omissions for correction before company planning is trusted.
