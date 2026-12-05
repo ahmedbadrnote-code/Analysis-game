@@ -1295,3 +1295,13 @@ Current-build captures independently matched: global timed multipliers 1.18/1.28
 
 - [x] Final CI verification: run [#486](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855) passed all 203 tests, source syntax, browser bundle and artifact upload. Artifact [15919333699](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47488976855/artifacts/15919333699).
 - [ ] Owner-side live validation of the new observer: confirm the dependency inventory detects/downloads the 22 Vite lazy chunks and export the resulting diagnostic TXT. This is runtime validation, not a completed code task.
+
+## Analysis 022 — current-build parser coverage
+
+- [x] Add actual December 5 main-bundle source fragments as a regression fixture.
+- [x] Extend the current-build parser to parse all mapped income, cashback, tax, policy, project, royal-luxury, luxury-cap and starter-boost sections.
+- [x] Verify extracted values against the exact captured source fragments.
+- [x] Keep parser output diagnostic-only: `valid:false`, no source adapter authorization.
+- [x] CI run [#500](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386) passed 205/205 tests, syntax, bundle and artifact checks; artifact [15919074097](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47489743386/artifacts/15919074097).
+
+All 11 mapped parser sections passed against the captured source fixture. This is source parsing evidence only; current main/lazy resource manifest review and adapter-specific runtime verification remain open.
