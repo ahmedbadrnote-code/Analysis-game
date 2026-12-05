@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SOURCE_ADAPTER_MAP } from "../source-adapter-map.mjs";
+import { getSourceDriftProbeIds } from "../source-drift-inspector.mjs";
+import { buildSourceProbeImpactReport } from "../source-revalidation.mjs";
+
+test("every configured adapter probe ID exists in the source drift inspector", () => {
+  const known = new Set(getSourceDriftProbeIds());
+  for (const adapter of SOURCE_ADAPTER_MAP) {
+    for (const id of adapter.sourceProbeIds || []) {
+      assert.ok(known.has(id), adapter.id + " references unknown source probe " + id);
+    }
+  }
+});
+
+test("changed formula probes map to only the adapters that declare the dependency", () => {
+  const report = buildSourceProbeImpactReport({
+    probes: [{ id: "tax_formula", status: "signature_changed" }],
+    changedRegions: [{ id: "tax_formula" }]
+  }, SOURCE_ADAPTER_MAP);
+  const affected = report.adapterImpacts
+    .filter(item => item.status === "changed_probe_requires_revalidation")
+    .map(item => item.id);
+  assert.deepEqual(affected.sort(), ["effective_passive_income", "financial_policy"]);
+  assert.deepEqual(report.unmappedChangedProbeIds, []);
+});
+
+test("adapters without configured formula probes are reported as coverage gaps", () => {
+  const report = buildSourceProbeImpactReport({
+    probes: [{ id: "tax_formula", status: "known_signature_matches" }],
+    changedRegions: []
+  }, SOURCE_ADAPTER_MAP);
+  assert.deepEqual(report.adaptersWithoutProbeCoverage.sort(),
+    ["auction_relic_catalogue", "company_cashflow_ranking", "crisis_solver"]);
+  assert.equal(report.adapterImpacts.find(item => item.id === "global_income_factor").status,
+    "known_probes_match");
+});
+
+test("unknown changed probes are not silently assigned to unrelated adapters", () => {
+  const report = buildSourceProbeImpactReport({
+    probes: [{ id: "new_unmapped_formula", status: "signature_changed" }],
+    changedRegions: [{ id: "new_unmapped_formula" }]
+  }, SOURCE_ADAPTER_MAP);
+  assert.deepEqual(report.unmappedChangedProbeIds, ["new_unmapped_formula"]);
+  assert.equal(report.status, "review_required");
+});
+
+test("probe impact report explicitly distinguishes an inspection that was not run", () => {
+  const report = buildSourceProbeImpactReport(null, SOURCE_ADAPTER_MAP);
+  assert.equal(report.status, "not_run");
+  assert.deepEqual(report.changedProbeIds, []);
+});
