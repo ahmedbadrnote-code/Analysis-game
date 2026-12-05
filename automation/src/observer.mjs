@@ -7,7 +7,7 @@
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -154,6 +154,7 @@ export function installObserver() {
     const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs, runtimeSourceParameters);
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
+    const crisisSolutionPreview = buildCrisisSolutionPlan(externalIncomeRuntime.activeCrisis);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime, runtimeSourceParameters);
     const basePassiveIncomeSnapshot = buildBasePassiveIncomeSnapshot(save, externalIncomeRuntime, PROJECT_CATALOGUE, runtimeSourceParameters);
     const effectivePassiveIncomeSnapshot = buildEffectivePassiveIncomeSnapshot({
@@ -199,6 +200,7 @@ export function installObserver() {
       basePassiveIncomeSnapshot,
       effectivePassiveIncomeSnapshot,
       externalIncomeRuntime,
+      crisisSolutionPreview,
       sourceGuard: state.sourceGuardSnapshot,
       sourceAdapterCompatibility: buildSourceAdapterCompatibility(state.sourceGuardSnapshot),
       companiesOwned: companiesOwnedState.value,
@@ -319,6 +321,13 @@ export function installObserver() {
       "<div>ملفات Vite التابعة: <b>" + (snapshot.sourceGuard?.dependencyInventory ? snapshot.sourceGuard.dependencyInventory.downloadedCount + "/" + snapshot.sourceGuard.dependencyInventory.detectedCount + " — ناقص " + snapshot.sourceGuard.dependencyInventory.missingPaths.length : "غير مكتشفة") + "</b></div>" +
       "<div>مراجعة مناطق المعادلات: <b>" + (snapshot.sourceGuard?.formulaProbeImpacts ? "مناطق متغيرة " + snapshot.sourceGuard.formulaProbeImpacts.changedProbeIds.length + " — مناطق غير مرتبطة " + snapshot.sourceGuard.formulaProbeImpacts.unmappedChangedProbeIds.length + " — محولات بلا تغطية فحص " + snapshot.sourceGuard.formulaProbeImpacts.adaptersWithoutProbeCoverage.length : "غير متاحة") + "</b></div>" +
       "<div>بيانات VIP والكلان: <b>" + (snapshot.externalIncomeRuntime.valid ? "مقروءة من حالة React الحالية — الكلان +" + snapshot.externalIncomeRuntime.clanIncomePct + "% — Black VIP: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_black_card") ? "نعم" : "لا") + " — Starter Crown: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_starter_crown") ? "نعم" : "لا") : "غير متاحة (" + escapeHtml(snapshot.externalIncomeRuntime.reason || "unknown") + ")") + "</b></div>" +
+      "<div>الأزمة النشطة: <b>" + (snapshot.externalIncomeRuntime.activeCrisis?.valid
+        ? snapshot.externalIncomeRuntime.activeCrisis.active
+          ? escapeHtml(snapshot.externalIncomeRuntime.activeCrisis.crisis.type) + " — خطة إرشادية " +
+            snapshot.crisisSolutionPreview.actions.length + " خطوة" +
+            (snapshot.crisisSolutionPreview.canAutoSolve ? " — قابلة للتحويل لاحقاً إلى تنفيذ" : " — تحتاج توقيتاً بصرياً")
+          : "لا توجد أزمة نشطة"
+        : "قراءة غير متاحة — " + escapeHtml(snapshot.externalIncomeRuntime.activeCrisis?.reason || "unknown")) + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>مضاعفات السياسة: <b>" + (snapshot.financialPolicySnapshot.valid ? "ضغط ×" + snapshot.financialPolicySnapshot.clickMultiplier + " — سلبي ×" + snapshot.financialPolicySnapshot.passiveMultiplier + " — ضريبة ×" + snapshot.financialPolicySnapshot.taxMultiplier + (snapshot.financialPolicySnapshot.cooldownValid ? " — تبريد " + (snapshot.financialPolicySnapshot.cooldownActive ? snapshot.financialPolicySnapshot.cooldownRemainingSec + "ث" : "منتهٍ") : " — التبريد غير معروف") : "غير متاحة — السياسة غير موثوقة") + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
@@ -367,6 +376,10 @@ export function installObserver() {
       effectivePassiveReason: snapshot?.effectivePassiveIncomeSnapshot?.reason || null,
       globalIncomeComplete: snapshot?.globalIncomeFactorPreview?.complete === true,
       externalRuntimeValid: snapshot?.externalIncomeRuntime?.valid === true,
+      activeCrisisValid: snapshot?.externalIncomeRuntime?.activeCrisis?.valid === true,
+      activeCrisisType: snapshot?.externalIncomeRuntime?.activeCrisis?.crisis?.type || null,
+      crisisPlanReady: snapshot?.crisisSolutionPreview?.ready === true,
+      crisisPlanActionCount: snapshot?.crisisSolutionPreview?.actions?.length ?? 0,
       sourceGuardStatus: snapshot?.sourceGuard?.status || "not_scanned",
       sourceGuardCompatibility: snapshot?.sourceGuard?.compatibility || "needs_revalidation",
       sourceAdaptersVerified: snapshot?.sourceAdapterCompatibility?.verifiedCount ?? 0,
