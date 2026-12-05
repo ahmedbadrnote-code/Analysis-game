@@ -583,7 +583,7 @@ test("tax profile consumes extracted tax brackets, policy multipliers and tax-mo
   assert.equal(profile.investmentShieldDiscountPct, 10);
   assert.equal(profile.activeInvestorBonusPct, 7);
   assert.equal(profile.goldExemptionBonus, 50);
-  assert.equal(profile.effectiveTaxMultiplier, 1.44);
+  assert.ok(Math.abs(profile.effectiveTaxMultiplier - 1.44) < 1e-9);
   assert.ok(Math.abs(profile.idleCashTaxPerSec - 0.408) < 1e-9);
   assert.ok(Math.abs(profile.operatingCostPerSec - 2.88) < 1e-9);
 });
