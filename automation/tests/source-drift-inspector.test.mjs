@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { inspectKnownSourceDrift, getSourceDriftProbeIds } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
@@ -40,4 +41,11 @@ test("source drift inspector fails closed when source text is unavailable", () =
   const report = inspectKnownSourceDrift(null);
   assert.equal(report.status, "source_unavailable");
   assert.equal(report.compatibility, "needs_revalidation");
+});
+
+test("all source drift probes match the checked-in verified main bundle", async () => {
+  const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
+  const report = inspectKnownSourceDrift(source);
+  assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
+  assert.equal(report.probes.length, 8);
 });
