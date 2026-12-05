@@ -170,3 +170,19 @@ test("income calibration captures zero operating cost and Arabic compact units",
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 0);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
 });
+
+test("income calibration separates adjacent signed rates from a single compact header text line", () => {
+  const report = buildIncomeCalibrationReport({
+    passivePerSec: 12000,
+    effectivePassiveIncomeSnapshot: { operatingCostPerSec: 1000 }
+  }, "+12K/ث-1K/ث");
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[saved_passive]: +12K/ث",
+    "visible_income_value[operating_cost]: -1K/ث"
+  ]);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.visibleValue, 12000);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 1000);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+});
