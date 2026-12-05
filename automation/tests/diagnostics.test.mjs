@@ -218,6 +218,15 @@ test("source adapter registry requires every declared resource and a verified un
   assert.equal(missingAuction.adapters.find(adapter => adapter.id === "auction_relic_catalogue").status,
     "needs_revalidation");
   assert.equal(missingAuction.verifiedCount, SOURCE_ADAPTER_MAP.length - 1);
+  const dynamic = buildSourceAdapterCompatibility({
+    compatibility: "verified_dynamic", baselineVerified: false,
+    semanticRevalidation: { valid: true }, economicParameters: { valid: true },
+    auctionCatalogue: { valid: true }, presentScriptPaths: [main]
+  });
+  assert.equal(dynamic.dynamicVerifiedCount, 5);
+  assert.equal(dynamic.adapters.find(adapter => adapter.id === "global_income_factor").status, "verified_dynamic");
+  assert.equal(dynamic.adapters.find(adapter => adapter.id === "effective_passive_income").status, "needs_revalidation");
+  assert.equal(dynamic.adapters.find(adapter => adapter.id === "external_income_runtime").status, "needs_revalidation");
 });
 
 test("runtime source guard attaches focused formula drift when the pinned main bundle changes", async () => {
