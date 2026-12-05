@@ -347,14 +347,30 @@ test("base passive income snapshot follows project synergy, stock dividends and 
 
 test("React runtime reader extracts one exact external income state and rejects ambiguity or malformed values", async () => {
   const { readReactExternalIncomeState } = await import("../observer-core.mjs");
-  const makeFiber = state => ({ memoizedState: { memoizedState: state, next: null }, child: null, sibling: null });
+  const makeFiber = (state, flash = null) => {
+    const values = Array(14).fill(null);
+    values[9] = flash;
+    values[13] = state;
+    let first = null, previous = null;
+    for (const value of values) {
+      const hook = { memoizedState: value, next: null };
+      if (!first) first = hook;
+      if (previous) previous.next = hook;
+      previous = hook;
+    }
+    return { memoizedState: first, child: null, sibling: null };
+  };
   const state = { vipItems: ["vip_black_card", "vip_starter_crown"], clanIncomePct: 12,
-    companyDividendPerSec: 0, companyPortfolioValue: 0 };
+    clanTaxDiscountPct: 4, companyDividendPerSec: 7, companyPortfolioValue: 250 };
   const root = { __reactContainer$test: makeFiber(state) };
   const result = readReactExternalIncomeState(root, 12345);
   assert.equal(result.valid, true);
   assert.deepEqual(result.vipItems, ["vip_black_card", "vip_starter_crown"]);
   assert.equal(result.clanIncomePct, 12);
+  assert.equal(result.clanTaxDiscountPct, 4);
+  assert.equal(result.companyDividendPerSec, 7);
+  assert.equal(result.companyPortfolioValue, 250);
+  assert.deepEqual(result.activeFlashEvent, { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1, expiresAtMs: 0, source: "react_fiber.game_active_flash_event" });
   assert.equal(result.capturedAtMs, 12345);
   assert.equal(readReactExternalIncomeState({}, 12345).valid, false);
   const malformed = { __reactContainer$test: makeFiber({ ...state, clanIncomePct: "12" }) };
@@ -363,6 +379,68 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(readReactExternalIncomeState(unknownVip, 12345).valid, false);
   const duplicate = { __reactContainer$test: { ...makeFiber(state), child: makeFiber({ ...state }) } };
   assert.equal(readReactExternalIncomeState(duplicate, 12345).reason, "ambiguous_external_state");
+});
+
+test("effective passive income reproduces global, luxury, policy, investor, starter, vault and auto-clicker layers", async () => {
+  const {
+    buildBasePassiveIncomeSnapshot, buildCardCashbackSnapshot, buildTimedGameEffects,
+    buildStarterBoostSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview,
+    buildEffectivePassiveIncomeSnapshot
+  } = await import("../observer-core.mjs");
+  const now = 200000;
+  const catalogue = [
+    { id: "project_a", category: "project", incomePerSec: 10 },
+    { id: "click_a", category: "click", clickBonus: 2 }
+  ];
+  const save = {
+    hasStarted: true, balance: 1000, totalEarned: 0, financialPolicy: "balanced",
+    stats: { startedAt: 1000 }, projectsOwned: {
+      project_a: 2, click_a: 1, special_passive_synergy: 0,
+      special_tax_accountant: 0, special_auto_clicker: 2
+    },
+    companyStocks: {}, assets: { GOLD24: { owned: 0, price: 1 } },
+    luxuryAssets: {}, royalLuxuryIds: [], royalLuxuryLevels: {},
+    activeLoan: null, whalePassExpiresAtMs: 0, penaltyUntil: 0,
+    quizBoostUntil: 0, vipBoostUntil: 0, callBoostUntil: 0, wheelBoostUntil: 0,
+    bankFreezeUntil: 0, behaviorState: { vaultBoostUntilMs: 0, vaultBoostMultiplier: 1 }
+  };
+  const external = { valid: true, vipItems: [], clanIncomePct: 0, clanTaxDiscountPct: 0,
+    companyDividendPerSec: 0, companyPortfolioValue: 0,
+    activeFlashEvent: { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1 } };
+  const base = buildBasePassiveIncomeSnapshot(save, external, catalogue);
+  const card = buildCardCashbackSnapshot(save, now);
+  const timed = buildTimedGameEffects(save, now);
+  const starter = buildStarterBoostSnapshot(save, now);
+  const policy = buildFinancialPolicySnapshot(save, now);
+  const global = buildGlobalIncomeFactorPreview(save, card, timed, now, external);
+  const result = buildEffectivePassiveIncomeSnapshot({
+    save, basePassive: base, globalIncome: global, timedEffects: timed,
+    starterBoost: starter, financialPolicy: policy, externalRuntime: external,
+    catalogue, capturedAtMs: now
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.grossForTaxPerSec, 20);
+  assert.equal(result.autoClickerGrossPerSec, 2.7);
+  assert.equal(result.grossPassivePerSec, 22.7);
+  assert.equal(result.effectivePassivePerSec, 22.7);
+  assert.equal(result.estimatedCashNetPerSec, 22.7);
+  assert.equal(result.taxBracket, "Starter exemption");
+  assert.equal(result.activeInvestorBonusPct, 0);
+  assert.equal(result.vaultMultiplier, 1);
+});
+
+test("effective passive income fails closed when active flash or required portfolio inputs are unknown", async () => {
+  const { buildEffectivePassiveIncomeSnapshot } = await import("../observer-core.mjs");
+  const result = buildEffectivePassiveIncomeSnapshot({
+    save: { hasStarted: true }, basePassive: { valid: true, basePassivePerSec: 10 },
+    globalIncome: { complete: true, fullFactor: 1 }, timedEffects: { valid: true, effects: {} },
+    starterBoost: { valid: true, passiveMultiplier: 1, clickMultiplier: 1 },
+    financialPolicy: { valid: true, policyId: "balanced", passiveMultiplier: 1, clickMultiplier: 1 },
+    externalRuntime: { valid: true, activeFlashEvent: { valid: false } },
+    catalogue: [], capturedAtMs: 1000
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "active_flash_event_unavailable");
 });
 
 test("global-income preview completes only with a valid observed external runtime state", async () => {
