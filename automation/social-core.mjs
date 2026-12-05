@@ -223,7 +223,7 @@ export function summarizeIncomingSocialCash(
     shieldDurationMs,
     shieldUntilMs,
     newlyProcessedInteractions: newlyProcessed,
-    newProcessedIds: newProcessedIds.slice(-60),
+    newProcessedIds: fresh.map(item => item.interactionId).slice(-60),
     processedIdWindow: 60
   };
 }
