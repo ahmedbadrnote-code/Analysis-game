@@ -22,7 +22,7 @@ Use the generated single-file bundle from GitHub Actions, not the checked-in leg
 
 ## Validation and limits
 - Source inspection confirms the calibration button and handler exist in the modular observer.
-- CI run #474 previously passed 200/200 tests and built/syntax-checked the browser bundle.
+- CI run [#475](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976) passed 200/200 tests, source syntax, bundle creation, bundled syntax and artifact upload. The resulting artifact is [15918663090](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47487067976/artifacts/15918663090).
 - The user must still run the generated artifact and confirm the button appears. No live calibration values have been captured by this correction.
 - This does not validate owned-company rows in a live session.
 - No gameplay actions, purchases, RPCs or financial operations were enabled.
