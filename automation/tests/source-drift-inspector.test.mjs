@@ -12,7 +12,9 @@ test("known source formula and state probes match the analyzed source signatures
     "en=(0,R.useMemo)(()=> He*.45*e if(He<=0||lt)return 0",
     "nn=(0,R.useMemo)(()=> lt?0:Math.max(0,tn-Kt.operatingCostPerSec)",
     "vipItems:[],clanIncomePct:0,companyDividendPerSec:0,companyPortfolioValue:0",
-    "activeFlashEvent:_"
+    "activeFlashEvent:_",
+    "function En(e,t){r=1+(n-1)*.45;Math.min(18,Math.round(e.taxDiscountPct*(1+(n-1)*.35)));Math.round(e.defenseBonusPct*(1+(n-1)*.25))}",
+    "wn=[{id:`royal_gold_jet`,clickBoostPct:15,passiveBoostPct:12,taxDiscountPct:3,defenseBonusPct:6},{clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9},{clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12}]"
   ].join(";");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match");
@@ -47,7 +49,7 @@ test("all source drift probes match the checked-in verified main bundle", async 
   const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
   const report = inspectKnownSourceDrift(source);
   assert.equal(report.status, "known_probes_match", JSON.stringify(report.changedRegions));
-  assert.equal(report.probes.length, 8);
+  assert.equal(report.probes.length, 10);
 });
 
 test("dynamic economy parameter parser extracts source values from the actual verified bundle", async () => {
