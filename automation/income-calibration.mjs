@@ -45,8 +45,9 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       if (!category) return null;
       // Keep only currency/per-second measurements. Never export the raw page line,
       // player names, balances, IDs, or unrelated numbers.
-      const values = [...line.matchAll(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?\s*[KMBT]?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
+      const values = [...line.matchAll(/[-+]?\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
         .map(match => match[0].trim());
+      if (!values.length && category === "operating_cost" && /^مصاريف\s*0(?:\s|$)/.test(value)) values.push("0");
       return values.length ? "visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ") : null;
     })
     .filter(Boolean);
@@ -56,10 +57,11 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     const line = visibleIncomeLines.find(value => value.startsWith(prefix));
     if (!line) return null;
     const first = line.slice(prefix.length).split(" | ")[0];
-    const match = first.match(/([-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:\s*([KMBT]))?/i);
+    const match = first.match(/([-+]?\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?)(?:\s*(K|M|B|T|ألف|مليون|مليار|تريليون))?/i);
     if (!match) return null;
-    const scale = ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12 })[String(match[2] || "").toUpperCase()] || 1;
-    const value = Number(match[1].replace(/,/g, "")) * scale;
+    const scale = ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12, "ألف": 1e3, "مليون": 1e6, "مليار": 1e9, "تريليون": 1e12 })[String(match[2] || "").toUpperCase()] || 1;
+    const normalized = match[1].replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[٬,]/g, "").replace("٫", ".");
+    const value = Number(normalized) * scale;
     return Number.isFinite(value) ? value : null;
   };
   const compareVisible = (category, modelValue) => {
