@@ -558,3 +558,11 @@
 - Added cap and observer-schema regression tests.
 - CI run #474 passed 200/200 tests and built the browser bundle.
 - Live in-game observer validation remains pending; execution remains disabled.
+
+
+## 2026-12-05 — Calibration export entrypoint clarification
+- Confirmed the repository's standalone `automation/dragon-engine.js` is an older observer without the calibration export button.
+- Confirmed the modular observer source includes the button and handler; the current generated bundle is the correct runtime file.
+- Updated installation documentation with Actions run #474 / artifact 15916792773.
+- Added a warning banner to the legacy standalone script.
+- No gameplay behavior or execution permissions changed.
