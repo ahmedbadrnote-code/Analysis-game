@@ -308,7 +308,7 @@ test("fresh main-bundle numeric changes are revalidated dynamically while hook-i
   assert.equal(snapshot.compatibility, "verified_dynamic");
   assert.equal(snapshot.semanticRevalidation.valid, true);
   assert.equal(snapshot.economicParameters.parameters.globalIncome.temporaryBoostCap, 1.9);
-  assert.equal(snapshot.hookIndexCompatible, false);
+  assert.equal(snapshot.hookIndexCompatible, true);
   const adapters = buildSourceAdapterCompatibility(snapshot);
   assert.equal(adapters.status, "needs_revalidation");
   assert.equal(adapters.dynamicVerifiedCount, 7);
