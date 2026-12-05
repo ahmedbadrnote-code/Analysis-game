@@ -23,6 +23,38 @@ export function toFiniteNumber(value) {
 }
 
 /**
+ * Normalize the company-cache row to the source-backed operating fields.
+ * Missing values remain null; callers must not silently treat them as zero.
+ */
+export function normalizeCompanyRecord(company) {
+  if (!company || typeof company !== "object" || Array.isArray(company)) return null;
+  return {
+    companyId: typeof company.companyId === "string" ? company.companyId : "",
+    founderId: typeof company.founderId === "string" ? company.founderId : "",
+    name: typeof company.name === "string" ? company.name : "",
+    ticker: typeof company.ticker === "string" ? company.ticker : "",
+    sectorId: typeof company.sectorId === "string" ? company.sectorId : "",
+    employees: toFiniteNumber(company.employees),
+    productLv: toFiniteNumber(company.productLv),
+    marketingLv: toFiniteNumber(company.marketingLv),
+    efficiencyLv: toFiniteNumber(company.efficiencyLv),
+    legalLv: toFiniteNumber(company.legalLv),
+    healthScore: toFiniteNumber(company.healthScore),
+    health: toFiniteNumber(company.healthScore),
+    lastMaintainedAtMs: toFiniteNumber(company.lastMaintainedAtMs),
+    revenuePerSec: toFiniteNumber(company.revenuePerSec),
+    sharePrice: toFiniteNumber(company.sharePrice),
+    totalShares: toFiniteNumber(company.totalShares),
+    availableShares: toFiniteNumber(company.availableShares),
+    treasury: toFiniteNumber(company.treasury),
+    dividendRate: toFiniteNumber(company.dividendRate),
+    isBankrupt: company.isBankrupt === true,
+    featuredUntilMs: toFiniteNumber(company.featuredUntilMs),
+    updatedAtMs: toFiniteNumber(company.updatedAtMs)
+  };
+}
+
+/**
  * A local save is structurally usable only after the game has started and its
  * balance is explicitly present, finite and non-negative. This is not proof
  * of account identity, cloud hydration or server persistence.
