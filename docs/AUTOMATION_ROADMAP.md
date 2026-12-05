@@ -204,6 +204,6 @@ This is the current active milestone. It is not the deferred game-change adaptat
 3. [x] Add regression tests for missing values, visible income-line filtering and excluded personal/save fields.
 4. [ ] Complete CI verification, then use the export in a real Android game session to compare the game's visible passive-income value with the observer model. The live-session comparison is an owner-side validation gate, not a code task and is not included in the implementation counter.
 
-Current implementation substeps: **3/3 code changes complete; CI verification pending.** After CI, the next operational gate is a live-session capture. No live-session values are available to the bot until the user runs it in the game page and shares the calibration TXT.
+Current implementation substeps: **3/3 code changes complete; CI verified (194/194 tests, source syntax, browser bundle, bundled syntax and artifact upload; run [#47478053210](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478053210)).** The next operational gate is a live-session capture. No live-session values are available to the bot until the user runs it in the game page and shares the calibration TXT.
 
 The export does not include balance, net worth, gems, holdings, company names, player/account identifiers, local save contents, cookies, tokens or credentials. It remains read-only and cannot execute gameplay actions.
