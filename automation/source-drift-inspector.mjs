@@ -206,6 +206,56 @@ const PROBES = Object.freeze([
   }
 ]);
 
+export function extractViteDependencyPaths(sourceText) {
+  if (typeof sourceText !== "string" || sourceText.length === 0) return [];
+  const paths = new Set();
+  const add = raw => {
+    if (typeof raw !== "string" || !raw || raw.startsWith("/") || raw.includes("..") ||
+        !/^assets\/[A-Za-z0-9._-]+\.m?js$/.test(raw)) return;
+    paths.add("/" + raw);
+  };
+  const mapMatch = sourceText.match(/m\.f\|\|\(m\.f=\[([\s\S]*?)\]\)/);
+  if (mapMatch) {
+    for (const match of mapMatch[1].matchAll(/["']([^"']+)["']/g)) add(match[1]);
+  }
+  for (const match of sourceText.matchAll(/(?:from|import)\s*["'](\.\/[^"']+\.m?js)["']/g)) {
+    try { add(new URL(match[1], "https://local.invalid/assets/index.js").pathname.replace(/^\//, "")); }
+    catch { /* Ignore malformed module specifiers. */ }
+  }
+  return [...paths].sort();
+}
+
+function inspectCurrentBuildIncome(sourceText, sourcePath) {
+  const globalStart = sourceText.indexOf("wt=(0,z.useMemo)(()=>");
+  const passiveStart = sourceText.indexOf("Mt=(0,z.useMemo)(()=>");
+  if (globalStart < 0 || passiveStart < 0) return null;
+  const globalRegion = sourceText.slice(globalStart, globalStart + 900);
+  const passiveRegion = sourceText.slice(passiveStart, passiveStart + 900);
+  const checks = [
+    ["global_income_multiplier", globalRegion, [
+      "Math.min(20,Math.max(0,T.clanIncomePct))/100", "Math.min(1.65,t*n*r*i)",
+      "t=lt?1.18:1", "n=ut?1.28:1", "r=dt?1.18:1", "i=ft?1.24:1", "o=ot?.55:1"
+    ]],
+    ["passive_income_base", passiveRegion, [
+      "t.projectsOwned.special_passive_synergy??0)*.05",
+      "e.ownedShares*e.dividendPerSharePerSec", "Math.max(0,T.companyDividendPerSec)"
+    ]]
+  ];
+  const probes = checks.map(([id, region, required]) => {
+    const missingPatterns = required.filter(pattern => !region.includes(pattern));
+    return { id, label: id === "global_income_multiplier" ? "Global income multiplier" : "Passive-income base",
+      status: missingPatterns.length ? "signature_changed" : "known_signature_matches",
+      missingPatterns, excerpt: missingPatterns.length ? region.slice(0, 500) : "" };
+  });
+  const changedRegions = probes.filter(item => item.status !== "known_signature_matches");
+  return {
+    sourcePath, status: changedRegions.length ? "formula_or_state_drift_detected" : "known_income_signatures_match",
+    compatibility: "needs_revalidation", profile: "vite-current-income-v2",
+    coverage: "2_income_regions_only", probes, changedRegions,
+    note: "Only global multiplier and passive-base expressions were inspected. Other adapters and lazy-resource logic remain unverified."
+  };
+}
+
 export function inspectKnownSourceDrift(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
   if (typeof sourceText !== "string" || sourceText.length === 0) {
     return {
@@ -213,6 +263,8 @@ export function inspectKnownSourceDrift(sourceText, sourcePath = "/assets/index-
       probes: [], changedRegions: [], note: "A source hash mismatch cannot be semantically checked without readable source text."
     };
   }
+  const currentBuildInspection = inspectCurrentBuildIncome(sourceText, sourcePath);
+  if (currentBuildInspection) return currentBuildInspection;
   const probes = PROBES.map(probe => {
     const anchorIndex = sourceText.indexOf(probe.anchor);
     if (anchorIndex < 0) {
@@ -246,6 +298,55 @@ export function getSourceDriftProbeIds() {
 }
 
 export function extractSourceEconomicParameters(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
+  if (typeof sourceText === "string" &&
+      sourceText.includes("wt=(0,z.useMemo)(()=>") &&
+      sourceText.includes("Mt=(0,z.useMemo)(()=>")) {
+    const globalStart = sourceText.indexOf("wt=(0,z.useMemo)(()=>");
+    const passiveStart = sourceText.indexOf("Mt=(0,z.useMemo)(()=>");
+    const globalRegion = sourceText.slice(globalStart, globalStart + 900);
+    const passiveRegion = sourceText.slice(passiveStart, passiveStart + 900);
+    const capture = (region, pattern) => {
+      const match = region.match(pattern);
+      return match ? Number(match[1]) : null;
+    };
+    const dotted = (region, pattern) => {
+      const value = capture(region, pattern);
+      return value === null ? null : value / 100;
+    };
+    const globalIncome = {
+      blackVipBonus: dotted(globalRegion, /\(Ge\?\.([0-9.]+):0\)/),
+      starterCrownBonus: dotted(globalRegion, /\(We\?\.([0-9.]+):0\)/),
+      whalePassBonus: dotted(globalRegion, /\(mt\?\.([0-9.]+):0\)/),
+      clanCapPct: capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,T\.clanIncomePct\)\)\/100/),
+      quizBoost: capture(globalRegion, /t=lt\?([0-9.]+):1/),
+      vipBoost: capture(globalRegion, /n=ut\?([0-9.]+):1/),
+      callBoost: capture(globalRegion, /r=dt\?([0-9.]+):1/),
+      wheelBoost: capture(globalRegion, /i=ft\?([0-9.]+):1/),
+      temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
+      penaltyMultiplier: dotted(globalRegion, /o=ot\?\.([0-9.]+):1/)
+    };
+    const passive = {
+      synergyPerLevel: dotted(passiveRegion, /special_passive_synergy\?\?0\)\*\.([0-9.]+)/)
+    };
+    const globalValid = Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0);
+    const passiveValid = Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
+      passiveRegion.includes("e.ownedShares*e.dividendPerSharePerSec") &&
+      passiveRegion.includes("Math.max(0,T.companyDividendPerSec)");
+    const missing = [];
+    if (!globalValid) missing.push("globalIncome");
+    if (!passiveValid) missing.push("passive");
+    missing.push("starterBoost", "luxuryCaps", "royalLuxuryScaling", "royalCatalogue",
+      "financialPolicies", "taxBrackets", "taxModel", "cashbackTiers", "projectCatalogue");
+    return {
+      valid: false, partialValid: globalValid && passiveValid, sourcePath, parserVersion: 2,
+      profile: "vite-current-income-v2",
+      sectionsValid: { globalIncome: globalValid, passive: passiveValid },
+      missing, parameters: { globalIncome, passive },
+      extractedAtMs: Date.now(),
+      note: "Partial extraction only. It is diagnostic evidence and must not be consumed as a complete economic parameter set or authorize any adapter."
+    };
+  }
+
   if (typeof sourceText !== "string" || sourceText.length === 0) {
     return { valid: false, sourcePath, missing: ["source_text"], parameters: null };
   }
