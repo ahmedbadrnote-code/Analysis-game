@@ -363,3 +363,31 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     note: "Values parsed from the current main bundle. They may be consumed only when the pinned source baseline is verified; a changed bundle remains blocked."
   };
 }
+
+export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/EmpireAuctionPanel-CES066ZY.js") {
+  if (typeof sourceText !== "string" || sourceText.length === 0) {
+    return { valid: false, sourcePath, relics: [], missing: ["auction_source_text"] };
+  }
+  const relics = [...sourceText.matchAll(/\{relicId:`([^`]+)`,tier:`([^`]+)`,title:`([^`]+)`,emoji:`([^`]+)`,perkSummary:`([^`]+)`,durationDays:([^,]+),minBid:([^,]+),passiveBonusPct:([^,]+),taxDiscountPct:([^,]+),marketFeeDiscountPct:([^}]+)\}/g)]
+    .map(match => ({
+      relicId: match[1], tier: match[2], title: match[3], emoji: match[4], perkSummary: match[5],
+      durationDays: Number(match[6]), minBid: Number(match[7]), passiveBonusPct: Number(match[8]),
+      taxDiscountPct: Number(match[9]), marketFeeDiscountPct: Number(match[10])
+    }));
+  const ids = new Set(relics.map(item => item.relicId));
+  const valid = relics.length === 10 && ids.size === relics.length && relics.every(item =>
+    ["starter", "middle", "elite"].includes(item.tier) &&
+    [item.durationDays, item.minBid, item.passiveBonusPct, item.taxDiscountPct, item.marketFeeDiscountPct]
+      .every(value => Number.isFinite(value) && value >= 0));
+  return {
+    valid, sourcePath, relicCount: relics.length,
+    tierCounts: {
+      starter: relics.filter(item => item.tier === "starter").length,
+      middle: relics.filter(item => item.tier === "middle").length,
+      elite: relics.filter(item => item.tier === "elite").length
+    },
+    relics: valid ? relics : [],
+    missing: valid ? [] : ["expected_10_unique_valid_relics"],
+    note: "Parsed from the verified auction lazy chunk; never use when the source hash is not verified."
+  };
+}
