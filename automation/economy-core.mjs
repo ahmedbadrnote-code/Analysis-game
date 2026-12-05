@@ -25,12 +25,25 @@ export function computeBaseClickPower(projectsOwned = {}, catalogue = []) {
   return value;
 }
 
+export function applyStockDividendDiminishingReturns(value, parameters = undefined) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  const threshold = Number(parameters?.linearThreshold ?? 200_000);
+  const cap = Number(parameters?.cap ?? 2_500_000);
+  if (!Number.isFinite(threshold) || threshold <= 0 ||
+      !Number.isFinite(cap) || cap <= 0) return null;
+  if (amount <= threshold) return amount;
+  return Math.min(cap, threshold + Math.sqrt((amount - threshold) * threshold));
+}
+
 export function computeBasePassiveIncome({
   projectsOwned = {},
   catalogue = [],
   companyStockDividends = 0,
   companyDividends = 0,
-  passiveSynergyLevel = 0
+  passiveSynergyLevel = 0,
+  stockDividendParameters = undefined,
+  sourceParameters = undefined
 } = {}) {
   let projectIncome = 0;
   for (const item of catalogue) {
@@ -39,8 +52,16 @@ export function computeBasePassiveIncome({
     projectIncome += level * item.incomePerSec;
   }
   const synergy = 1 + 0.05 * Math.max(0, Number(passiveSynergyLevel) || 0);
+  const sourceStockDividendParameters = stockDividendParameters ??
+    (sourceParameters?.valid === true
+      ? sourceParameters.parameters?.stockDividendDiminishingReturns
+      : undefined);
+  const cappedStockDividends = applyStockDividendDiminishingReturns(
+    companyStockDividends, sourceStockDividendParameters
+  );
+  if (cappedStockDividends === null) return null;
   return projectIncome * synergy
-    + Math.max(0, Number(companyStockDividends) || 0)
+    + cappedStockDividends
     + Math.max(0, Number(companyDividends) || 0);
 }
 
@@ -71,16 +92,18 @@ export function calculateGlobalIncomeMultiplier({
   const vipFactor = 1 + (hasBlackCardVip ? 0.3 : 0) +
     (hasStarterCrownVip ? 0.15 : 0) + (hasWhalePass ? 0.2 : 0);
   const clanFactor = 1 + Math.min(20, Math.max(0, clan)) / 100;
-  const temporaryFactor = Math.min(1.85,
-    (quizBoostActive ? 1.2 : 1) *
-    (vipBoostActive ? 1.35 : 1) *
-    (callBoostActive ? 1.22 : 1) *
-    (wheelBoostActive ? 1.3 : 1)
+  const temporaryFactor = Math.min(1.65,
+    (quizBoostActive ? 1.18 : 1) *
+    (vipBoostActive ? 1.28 : 1) *
+    (callBoostActive ? 1.18 : 1) *
+    (wheelBoostActive ? 1.24 : 1)
   );
   const penaltyFactor = penalized ? 0.55 : 1;
-  const multiplier = (1 + cashback) * vipFactor * clanFactor * temporaryFactor * penaltyFactor;
+  // Current source adds cashback, VIP bonuses and clan bonus into one base factor.
+  const baseFactor = 1 + cashback + (vipFactor - 1) + (clanFactor - 1);
+  const multiplier = baseFactor * temporaryFactor * penaltyFactor;
   return Number.isFinite(multiplier)
-    ? { valid: true, multiplier, vipFactor, clanFactor, temporaryFactor, penaltyFactor }
+    ? { valid: true, multiplier, vipFactor, clanFactor, baseFactor, temporaryFactor, penaltyFactor }
     : { valid: false, reason: "multiplier_overflow" };
 }
 
@@ -269,16 +292,16 @@ export function rankInvestmentCandidates(candidates, {
 }
 
 const TAX_BRACKETS = [
-  { index: 0, name: "Starter exemption", minNetWorth: 0, idleCashAllowance: 350000, idleCashRatePerMin: 0, operatingOverheadRate: 0 },
-  { index: 1, name: "Rising trader", minNetWorth: 350000, idleCashAllowance: 650000, idleCashRatePerMin: 0.0008, operatingOverheadRate: 0.04 },
-  { index: 2, name: "Investor", minNetWorth: 3500000, idleCashAllowance: 3500000, idleCashRatePerMin: 0.0014, operatingOverheadRate: 0.07 },
-  { index: 3, name: "Market whale", minNetWorth: 50000000, idleCashAllowance: 30000000, idleCashRatePerMin: 0.0022, operatingOverheadRate: 0.11 },
-  { index: 4, name: "Billionaire", minNetWorth: 900000000, idleCashAllowance: 450000000, idleCashRatePerMin: 0.0032, operatingOverheadRate: 0.15 },
-  { index: 5, name: "Emperor", minNetWorth: 25000000000, idleCashAllowance: 8000000000, idleCashRatePerMin: 0.0045, operatingOverheadRate: 0.19 },
-  { index: 6, name: "Trillionaire", minNetWorth: 400000000000, idleCashAllowance: 90000000000, idleCashRatePerMin: 0.0058, operatingOverheadRate: 0.22 },
-  { index: 7, name: "Quadrillion sovereign", minNetWorth: 0x38d7ea4c68000, idleCashAllowance: 0xc816bdd9c000, idleCashRatePerMin: 0.007, operatingOverheadRate: 0.25 },
-  { index: 8, name: "Octillion galaxy", minNetWorth: 1e27, idleCashAllowance: 18e25, idleCashRatePerMin: 0.0082, operatingOverheadRate: 0.27 },
-  { index: 9, name: "Vigintillion", minNetWorth: 1e63, idleCashAllowance: 15e61, idleCashRatePerMin: 0.0095, operatingOverheadRate: 0.29 }
+  { index: 0, name: "إعفاء روّاد البداية", minNetWorth: 0, idleCashAllowance: 500_000, idleCashRatePerMin: 0, operatingOverheadRate: 0 },
+  { index: 1, name: "الشريحة الأولى (تاجر صاعد)", minNetWorth: 350_000, idleCashAllowance: 1_000_000, idleCashRatePerMin: 0.0003, operatingOverheadRate: 0.04 },
+  { index: 2, name: "الشريحة الثانية (مستثمر)", minNetWorth: 3_500_000, idleCashAllowance: 4_000_000, idleCashRatePerMin: 0.0005, operatingOverheadRate: 0.07 },
+  { index: 3, name: "الشريحة الثالثة (حوت سوق)", minNetWorth: 35_000_000, idleCashAllowance: 20_000_000, idleCashRatePerMin: 0.0008, operatingOverheadRate: 0.11 },
+  { index: 4, name: "الشريحة الرابعة (قطب أعمال)", minNetWorth: 250_000_000, idleCashAllowance: 80_000_000, idleCashRatePerMin: 0.0012, operatingOverheadRate: 0.15 },
+  { index: 5, name: "الشريحة الخامسة (ملياردير)", minNetWorth: 1_500_000_000, idleCashAllowance: 350_000_000, idleCashRatePerMin: 0.0016, operatingOverheadRate: 0.19 },
+  { index: 6, name: "الشريحة السادسة (قطب إقليمي)", minNetWorth: 8_000_000_000, idleCashAllowance: 1_500_000_000, idleCashRatePerMin: 0.002, operatingOverheadRate: 0.23 },
+  { index: 7, name: "الشريحة السابعة (إمبراطور الجنيه)", minNetWorth: 35_000_000_000, idleCashAllowance: 5_000_000_000, idleCashRatePerMin: 0.0025, operatingOverheadRate: 0.27 },
+  { index: 8, name: "شريحة النخبة (نادي الـ 100 مليار)", minNetWorth: 100_000_000_000, idleCashAllowance: 15_000_000_000, idleCashRatePerMin: 0.003, operatingOverheadRate: 0.31 },
+  { index: 9, name: "الشريحة السيادية العليا", minNetWorth: 250_000_000_000, idleCashAllowance: 30_000_000_000, idleCashRatePerMin: 0.0036, operatingOverheadRate: 0.35 }
 ];
 
 export const FINANCIAL_POLICIES = {
@@ -317,7 +340,7 @@ export function calculateTaxProfile({
       { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
     ],
     goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
-    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.58
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.55
   };
   const worth = Math.max(1, Number(netWorth) || 0);
   const investedValue = Math.max(0, Number(portfolioValue) || 0);
@@ -346,13 +369,19 @@ export function calculateTaxProfile({
     (1 - extraDiscount / 100)
   );
   const effectiveIdleRatePerMin = bracket.idleCashRatePerMin * effectiveTaxMultiplier;
-  const idleCashTaxPerSec = taxableIdleCash * effectiveIdleRatePerMin / model.secondsPerMinute;
+  const rawIdleCashTaxPerSec = taxableIdleCash * effectiveIdleRatePerMin / model.secondsPerMinute;
+  const grossPassive = Math.max(0, Number(grossPassivePerSec) || 0);
   const effectiveOverheadRate = Math.min(model.operatingOverheadCap, bracket.operatingOverheadRate * effectiveTaxMultiplier);
-  const operatingCostPerSec = Math.max(0, Number(grossPassivePerSec) || 0) * effectiveOverheadRate;
+  const operatingCostPerSec = grossPassive * effectiveOverheadRate;
+  const idleCashTaxPerSec = Math.max(0, Math.min(
+    rawIdleCashTaxPerSec,
+    grossPassive * 0.35,
+    Math.max(0, grossPassive - operatingCostPerSec)
+  ));
   return {
     valid: true, bracket, policy, investedRatioPct, investmentShieldDiscountPct,
     activeInvestorBonusPct, goldExemptionBonus, idleCashAllowance, taxableIdleCash,
-    effectiveTaxMultiplier, effectiveIdleRatePerMin, idleCashTaxPerSec,
+    effectiveTaxMultiplier, effectiveIdleRatePerMin, rawIdleCashTaxPerSec, idleCashTaxPerSec,
     effectiveOverheadRate, operatingCostPerSec,
     totalDrainPerSec: idleCashTaxPerSec + operatingCostPerSec
   };
