@@ -124,3 +124,45 @@ test("income calibration exports auto-clicker drivers and normalizes compact per
   assert.equal(report.visibleIncomeComparisons.effectivePassivePerSec.visibleValue, 113267);
   assert.equal(report.visibleIncomeComparisons.effectivePassivePerSec.matches, true);
 });
+
+
+test("income calibration recognizes the game's unlabeled compact financial header", () => {
+  const report = buildIncomeCalibrationReport({
+    passivePerSec: 113267,
+    effectivePassiveIncomeSnapshot: {
+      valid: true,
+      effectivePassivePerSec: 107873.77,
+      operatingCostPerSec: 887.3
+    }
+  }, [
+    "+113.267K/ث",
+    "-887.3/ث"
+  ].join("\n"));
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[saved_passive]: +113.267K/ث",
+    "visible_income_value[operating_cost]: -887.3/ث"
+  ]);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.visibleValue, 113267);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, -887.3);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, false);
+});
+
+test("income calibration captures zero operating cost and Arabic compact units", () => {
+  const report = buildIncomeCalibrationReport({
+    passivePerSec: 12000,
+    effectivePassiveIncomeSnapshot: { operatingCostPerSec: 0 }
+  }, [
+    "+12 ألف/ث",
+    "مصاريف 0"
+  ].join("\n"));
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[saved_passive]: +12 ألف/ث",
+    "visible_income_value[operating_cost]: 0"
+  ]);
+  assert.equal(report.visibleIncomeComparisons.savedPassivePerSec.visibleValue, 12000);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 0);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+});
