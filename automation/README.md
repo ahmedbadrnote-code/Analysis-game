@@ -349,3 +349,8 @@ The current passive base includes project income, +5% per passive-synergy level,
 The social advisory model now mirrors the current source: target luxury defense scales at 2.5% each to 24%; the steal loot ceiling resolves to 120m; gifts are capped at 500m; incoming successful theft is limited to 5% of current cash, with Royal Vault reducing the actual loss to 25% and extending protection to 45 minutes. Social actions remain online/authenticated and are not automation-eligible.
 
 Static source hook positions remain crisis index 6 and Flash index 9. The latest browser artifact is from [Actions run #592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546), artifact [egp-empire-automation #15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298). CI passed 227/227 tests and all source/bundle checks. Live page diagnostics are still required; no gameplay actions are enabled.
+
+
+### Strict local planning inputs — Analysis 071
+
+The local-only scheduler now requires explicit finite balance/reserve values, valid planning thresholds, explicit nonnegative candidate cost and expected net value, and explicit false declarations for internet/auth/server dependencies. Missing or malformed inputs are rejected rather than coerced to zero. This is advisory planning only; it does not enable execution. See [Analysis 071](../analyses/071-strict-local-planning-input-validation.md).
