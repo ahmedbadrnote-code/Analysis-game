@@ -22,6 +22,19 @@ export function toFiniteNumber(value) {
 }
 
 /**
+ * A local save is structurally usable only after the game has started and its
+ * balance is explicitly present, finite and non-negative. This is not proof
+ * of account identity, cloud hydration or server persistence.
+ */
+export function isLocalSaveStructurallyValid(save) {
+  if (!save || typeof save !== "object" || Array.isArray(save) || save.hasStarted !== true) {
+    return false;
+  }
+  const balance = toFiniteNumber(save.balance);
+  return balance !== null && balance >= 0;
+}
+
+/**
  * Sum market value only for records with explicitly valid quantity and price.
  * Invalid records are excluded from the subtotal and counted as incomplete.
  */
