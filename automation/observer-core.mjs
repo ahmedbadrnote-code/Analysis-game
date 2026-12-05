@@ -189,7 +189,7 @@ export function buildBasePassiveIncomeSnapshot(save, externalRuntime, catalogue,
           !Number.isFinite(dividend) || dividend < 0) {
         return invalid("invalid_company_stock_dividend:" + stockId);
       }
-      companyStockDividendsPerSec += shares * dividend;
+      rawCompanyStockDividendsPerSec += shares * dividend;
     }
   }
   const synergyPerLevel = sourceParameters === undefined ? 0.05 :
