@@ -540,7 +540,7 @@
 ## 2026-12-05 — Analysis 018
 - Added verified review of all 22 lazy game-source files.
 - Documented company row/enhancement schemas, source-aligned operating formulas, tax/financial UI contracts and auction UI behavior.
-- Flagged the company net-profit cap mismatch (25m in automation vs 1.5m in game) and observer snapshot omissions for correction before company planning is trusted.
+- Flagged the company net-profit cap mismatch (25m in automation vs 1.5m in game) and observer company-row field omissions (the enhancements map is already exposed) for correction before company planning is trusted.
 
 
 ## Analysis 046 — Complete lazy-source capture and company schema
