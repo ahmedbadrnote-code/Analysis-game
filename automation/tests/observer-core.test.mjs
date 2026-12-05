@@ -418,7 +418,7 @@ test("effective passive income reproduces global, luxury, policy, investor, star
     starterBoost: starter, financialPolicy: policy, externalRuntime: external,
     catalogue, capturedAtMs: now
   });
-  assert.equal(result.valid, true);
+  assert.equal(result.valid, true, JSON.stringify(result));
   assert.equal(result.grossForTaxPerSec, 20);
   assert.equal(result.autoClickerGrossPerSec, 2.7);
   assert.equal(result.grossPassivePerSec, 22.7);
