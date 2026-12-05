@@ -16,7 +16,7 @@ test("pinned game bundle bytes match the independently recorded SHA-256 baseline
 test("trusted extraction manifest and runtime guard refer to the same source identity", async () => {
   const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
   const diagnostics = await readFile(new URL("../diagnostics.mjs", import.meta.url), "utf8");
-  assert.match(extraction, /Date: 2026-12-04T08:19:03\.563Z/);
+  assert.ok(extraction.includes("Date: 2026-12-04T08:19:03.563Z"));
   assert.ok(extraction.includes("Main URL: https://egp-empire.pages.dev" + expectedMainBundlePath));
   assert.ok(extraction.includes("SHA256: " + expectedMainBundleSha256));
   assert.ok(diagnostics.includes('origin: "https://egp-empire.pages.dev"'));
@@ -27,31 +27,42 @@ test("trusted extraction manifest and runtime guard refer to the same source ide
 test("all 23 pinned runtime resource hashes match the verified extraction manifest", async () => {
   const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
   const diagnostics = await readFile(new URL("../diagnostics.mjs", import.meta.url), "utf8");
-  const manifest = [...extraction.matchAll(/^FILE: (.+)\\nURL: https:\\/\\/egp-empire\\.pages\\.dev(.+)\\nHTTP: (\\d+)\\nVALID_JS: (true|false)\\nCONTENT_TYPE: (.+)\\nSIZE: (\\d+)\\nSHA256: ([a-f0-9]{64})/gm)];
-  const resourcesBlock = diagnostics.match(/resources: Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\)\\n\\}\\);/);
-  assert.ok(resourcesBlock, "The runtime guard must retain its pinned resource map.");
-  const pinned = [...resourcesBlock[1].matchAll(/"([^"]+)": "([a-f0-9]{64})"/g)];
+  const manifest = extraction.split("\n================================================================================").map(block => {
+    const lines = block.split("\n");
+    const value = prefix => lines.find(line => line.startsWith(prefix))?.slice(prefix.length) ?? null;
+    const url = value("URL: ");
+    return {
+      path: url?.replace("https://egp-empire.pages.dev", "") ?? null,
+      http: value("HTTP: "),
+      valid: value("VALID_JS: "),
+      hash: value("SHA256: ")
+    };
+  }).filter(item => item.path);
+  const start = diagnostics.indexOf("resources: Object.freeze({");
+  const end = diagnostics.indexOf("\n})\n});", start);
+  assert.ok(start >= 0 && end > start, "The runtime guard must retain its pinned resource map.");
+  const resourcesText = diagnostics.slice(start, end);
+  const pinned = [...resourcesText.matchAll(/"([^"]+)": "([a-f0-9]{64})"/g)];
   assert.equal(manifest.length, 23, "The extraction evidence must contain the main bundle and 22 lazy chunks.");
   assert.equal(pinned.length, 23, "The runtime baseline must pin all 23 extracted resources.");
   for (const entry of manifest) {
-    const [, , path, http, valid, , , hash] = entry;
-    assert.equal(http, "200");
-    assert.equal(valid, "true");
-    assert.ok(pinned.some(([, pinnedPath, pinnedHash]) => pinnedPath === path && pinnedHash === hash),
-      "Runtime baseline mismatch for " + path);
+    assert.equal(entry.http, "200");
+    assert.equal(entry.valid, "true");
+    assert.ok(pinned.some(([, path, hash]) => path === entry.path && hash === entry.hash),
+      "Runtime baseline mismatch for " + entry.path);
   }
 });
 
 test("source exports retain raw-source hashes while reporting redacted-text hashes separately", async () => {
   const diagnostics = await readFile(new URL("../diagnostics.mjs", import.meta.url), "utf8");
-  assert.match(diagnostics, /SOURCE SHA-256 \\(raw fetched bytes\\)/);
-  assert.match(diagnostics, /EXPORTED TEXT SHA-256 \\(after redaction\\)/);
-  assert.match(diagnostics, /sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: source !== raw/);
+  assert.ok(diagnostics.includes("SOURCE SHA-256 (raw fetched bytes): "));
+  assert.ok(diagnostics.includes("EXPORTED TEXT SHA-256 (after redaction): "));
+  assert.ok(diagnostics.includes("sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: source !== raw"));
 });
 
 test("diagnostic export does not serialize the complete observer status or game snapshot", async () => {
   const observer = await readFile(new URL("../src/observer.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(observer, /exportReport\\(\\{ observer: status\\(\\)/);
-  assert.match(observer, /sourceAdapterCompatibility: snapshot\\?\\.sourceAdapterCompatibility/);
-  assert.match(observer, /sourceGuard: sourceGuard \\?/);
+  assert.ok(!observer.includes("exportReport({ observer: status()"));
+  assert.ok(observer.includes("sourceAdapterCompatibility: snapshot?.sourceAdapterCompatibility"));
+  assert.ok(observer.includes("sourceGuard: sourceGuard ?"));
 });
