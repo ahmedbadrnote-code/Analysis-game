@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
+import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
 
 test("diagnostic redaction removes common credential values and JWTs", () => {
   const input = 'Authorization: Bearer abc.def.ghi access_token="secret-value" api_key=topsecret eyJ123456789012345678901234567890.abcdefghijklmnopqrstuvwxyz123456.abcdefghijklmnopqrstuvwxyz123456';
