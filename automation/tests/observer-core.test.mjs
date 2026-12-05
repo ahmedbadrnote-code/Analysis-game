@@ -649,3 +649,34 @@ test("financial policy observer uses the source-extracted policy table", async (
   assert.equal(snapshot.passiveMultiplier, 3);
   assert.equal(snapshot.taxMultiplier, 4);
 });
+
+test("cashback and project previews consume source-extracted tables", async () => {
+  const { buildCardCashbackSnapshot, buildProjectPurchasePreview } = await import("../observer-core.mjs");
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      cashbackTiers: [
+        { level: 0, englishLabel: "Classic", threshold: 0, cashbackRate: 0, requiredGoldGrams: 1 },
+        { level: 1, englishLabel: "Dynamic Tier", threshold: 100, cashbackRate: 0.2, requiredGoldGrams: 2 }
+      ],
+      projectCatalogue: [{
+        id: "dynamic_project", name: "Dynamic Project", subtitle: "From source",
+        category: "project", baseCost: 100, costMultiplier: 1.5,
+        incomePerSec: 10, unlockAtEarned: 0
+      }]
+    }
+  };
+  const save = {
+    hasStarted: true, totalEarned: 500, balance: 1000, prestigeCount: 0,
+    projectsOwned: {}
+  };
+  const cashback = buildCardCashbackSnapshot(save, 1000, sourceParameters);
+  assert.equal(cashback.valid, true);
+  assert.equal(cashback.tier, 1);
+  assert.equal(cashback.label, "Dynamic Tier");
+  assert.equal(cashback.cashbackRate, 0.2);
+  const projects = buildProjectPurchasePreview(save, [], 1000, sourceParameters);
+  assert.equal(projects.valid, true);
+  assert.equal(projects.candidates.length, 1);
+  assert.equal(projects.candidates[0].id, "dynamic_project");
+});
