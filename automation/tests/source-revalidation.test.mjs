@@ -63,3 +63,15 @@ test("unknown scripts and unavailable required resources remain explicit review 
   assert.equal(report.globalReviewRequired, true);
   assert.ok(report.addedUnknownResources.some(item => item.path === "/new.js"));
 });
+
+test("an unobserved required resource blocks its adapter even when lazy chunks are optional", () => {
+  const report = buildSourceRevalidationReport({
+    baselineResources: { "/main.js": "main-hash", "/lazy.js": "lazy-hash" },
+    observedResources: [{ kind: "script", key: "/lazy.js", status: "included", sha256: "lazy-hash" }],
+    adapters
+  });
+  assert.equal(report.globalReviewRequired, true);
+  assert.equal(report.counts.requiredNotObserved, 1);
+  assert.equal(report.adapterImpacts.find(item => item.id === "income").status,
+    "required_resource_needs_revalidation");
+});
