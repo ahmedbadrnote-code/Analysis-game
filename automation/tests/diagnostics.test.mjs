@@ -5,7 +5,7 @@ import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
 test("diagnostic redaction removes common credential values and JWTs", () => {
   const input = 'Authorization: Bearer abc.def.ghi access_token="secret-value" api_key=topsecret eyJ123456789012345678901234567890.abcdefghijklmnopqrstuvwxyz123456.abcdefghijklmnopqrstuvwxyz123456';
   const output = redactDiagnosticText(input);
-  assert.doesNotMatch(output, /abc\.def\.ghi|secret-value|topsecret|eyJabcdefgh/);
+  assert.doesNotMatch(output, /abc\.def\.ghi|secret-value|topsecret|eyJ123456789012345678901234567890/);
   assert.match(output, /\[REDACTED\]/);
   assert.match(output, /\[REDACTED_JWT\]/);
 });
