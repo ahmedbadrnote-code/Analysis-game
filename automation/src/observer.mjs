@@ -320,6 +320,7 @@ export function installObserver() {
       "<div>بصمة مصدر اللعبة: <b>" + (snapshot.sourceGuard ? escapeHtml(snapshot.sourceGuard.status) + " — " + (snapshot.sourceGuard.compatibility === "verified" ? "توافق النسخة مثبت" : "يحتاج إعادة تحقق") + " — " + escapeHtml(snapshot.sourceGuard.coverage || "تغطية غير مكتملة") : "لم يتم الفحص بعد") + "</b></div>" +
       "<div>توافق قواعد البوت مع المصدر: <b>" + snapshot.sourceAdapterCompatibility.verifiedCount + "/" + snapshot.sourceAdapterCompatibility.totalCount + "</b></div>" +
       "<div>معاملات الاقتصاد المقروءة من ملفات اللعبة: <b>" + (snapshot.sourceGuard?.economicParameters?.valid === true ? "مقروءة (" + snapshot.sourceGuard.economicParameters.parserVersion + ")" : "غير متاحة — الحسابات المرتبطة بها متوقفة") + "</b></div>" +
+      "<div>كتالوج آثار المزادات: <b>" + (snapshot.sourceGuard?.auctionCatalogue?.valid === true ? snapshot.sourceGuard.auctionCatalogue.relicCount + "/10" : "غير متاح — يحتاج تحقق") + "</b></div>" +
       "<div>فحص اختلاف المعادلات: <b>" + (snapshot.sourceGuard?.sourceDrift ? escapeHtml(snapshot.sourceGuard.sourceDrift.status) + " — مناطق تحتاج مراجعة: " + (snapshot.sourceGuard.sourceDrift.formulaInspection?.changedRegions?.length ?? "غير متاح") : snapshot.sourceGuard?.baselineVerified ? "لا يوجد اختلاف عن خط الأساس" : "لم يحتج فحصًا أو لم يتوفر مصدر قابل للتحليل") + "</b></div>" +
       "<div>بيانات VIP والكلان: <b>" + (snapshot.externalIncomeRuntime.valid ? "مقروءة من حالة React الحالية — الكلان +" + snapshot.externalIncomeRuntime.clanIncomePct + "% — Black VIP: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_black_card") ? "نعم" : "لا") + " — Starter Crown: " + (snapshot.externalIncomeRuntime.vipItems.includes("vip_starter_crown") ? "نعم" : "لا") : "غير متاحة (" + escapeHtml(snapshot.externalIncomeRuntime.reason || "unknown") + ")") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
@@ -376,6 +377,7 @@ export function installObserver() {
       sourceAdaptersTotal: snapshot?.sourceAdapterCompatibility?.totalCount ?? 0,
       sourceDriftStatus: snapshot?.sourceGuard?.sourceDrift?.status || null,
       economicParametersValid: snapshot?.sourceGuard?.economicParameters?.valid === true,
+      auctionCatalogueValid: snapshot?.sourceGuard?.auctionCatalogue?.valid === true,
       sourceDriftChangedRegions: snapshot?.sourceGuard?.sourceDrift?.formulaInspection?.changedRegions?.length ?? 0,
       companyRows: snapshot?.companies?.length ?? null,
       runtimeOnline: snapshot?.runtimeSignals?.online ?? null
