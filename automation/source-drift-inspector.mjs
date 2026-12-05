@@ -309,10 +309,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       const match = region.match(pattern);
       return match ? Number(match[1]) : null;
     };
-    const dotted = (region, pattern) => {
-      const value = capture(region, pattern);
-      return value === null ? null : value / 100;
-    };
+    const dotted = (region, pattern) => capture(region, pattern);
     const globalIncome = {
       blackVipBonus: dotted(globalRegion, /\(Ge\?\.([0-9.]+):0\)/),
       starterCrownBonus: dotted(globalRegion, /\(We\?\.([0-9.]+):0\)/),
