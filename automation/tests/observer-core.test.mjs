@@ -266,3 +266,32 @@ test("timed game effects preserve active, expired, missing and malformed expiry 
   assert.equal(buildTimedGameEffects({ ...save, activeAuctionBuff: {} }, 10000).effects.activeAuctionBuff.valid, false);
   assert.equal(buildTimedGameEffects({ ...save, behaviorState: { vaultBoostUntilMs: 30000, vaultBoostMultiplier: 0 } }, 10000).effects.vaultBoost.valid, false);
 });
+
+test("card cashback observer follows exact Meeza thresholds and keeps invalid inputs unknown", async () => {
+  const { buildCardCashbackSnapshot } = await import("../observer-core.mjs");
+  const cases = [
+    [0, 0, 0],
+    [84_999, 0, 0],
+    [85_000, 1, 0.01],
+    [750_000, 2, 0.025],
+    [18_000_000, 3, 0.045],
+    [450_000_000, 4, 0.07],
+    [10_000_000_000, 5, 0.10],
+    [110_000_000_000, 6, 0.13],
+    [750_000_000_000, 7, 0.16],
+    [3_200_000_000_000, 8, 0.19],
+    [15_000_000_000_000, 9, 0.22]
+  ];
+  for (const [earned, tier, rate] of cases) {
+    const result = buildCardCashbackSnapshot({ hasStarted: true, totalEarned: earned }, 12345);
+    assert.equal(result.valid, true);
+    assert.equal(result.tier, tier);
+    assert.equal(result.cashbackRate, rate);
+    assert.equal(result.cashbackFactor, 1 + rate);
+    assert.equal(result.actionMode, "advisory_only");
+  }
+  assert.equal(buildCardCashbackSnapshot({ hasStarted: false, totalEarned: 1e12 }, 12345).valid, false);
+  assert.equal(buildCardCashbackSnapshot({ hasStarted: true, totalEarned: null }, 12345).cashbackRate, null);
+  assert.equal(buildCardCashbackSnapshot({ hasStarted: true, totalEarned: -1 }, 12345).valid, false);
+  assert.equal(buildCardCashbackSnapshot({ hasStarted: true, totalEarned: 1 }, -1).valid, false);
+});
