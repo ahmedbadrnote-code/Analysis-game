@@ -24,7 +24,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     .filter(line => line && /(?:passive|income|دخل|سلبي|\b\/sec\b|\bper second\b)/i.test(line))
     .slice(0, 20)
     .map(line => {
-      const values = line.match(/[-+]?\\d[\\d,]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?(?:\\s*(?:ج\\.م|EGP|LE|\\/ث|\\/sec|per sec|\\/s))?/gi) || [];
+      const values = line.match(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?(?:\s*(?:ج\.م|EGP|LE|\/ث|\/sec|per sec|\/s))?/gi) || [];
       return values.length ? "visible_income_value: " + values.slice(0, 5).join(" | ") : null;
     })
     .filter(Boolean);
