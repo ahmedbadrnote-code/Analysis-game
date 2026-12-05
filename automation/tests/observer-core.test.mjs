@@ -417,7 +417,7 @@ test("React runtime reader extracts one exact external income state and rejects 
   assert.equal(activeFlash.activeFlashEvent.active, true);
   assert.equal(activeFlash.activeFlashEvent.passiveMultiplier, 1.6);
   const crisis = {
-    id: "crisis_test", type: "cyber_code_breach", actionMode: "code_entry",
+    id: "crisis_test", title: "Test crisis", type: "cyber_code_breach", actionMode: "code_entry",
     startedAt: 10000, expiresAt: 20000, lossPercent: 0.12,
     targetCode: "12345", enteredCode: "12"
   };
