@@ -472,7 +472,13 @@ export function installObserver() {
             failedCount: sourceGuard.failedCount,
             unknownScriptCount: sourceGuard.unknownScriptCount,
             mismatchedScriptCount: sourceGuard.mismatchedScriptCount,
-            changedResourceKeys: sourceGuard.changedResourceKeys
+            changedResourceKeys: sourceGuard.changedResourceKeys,
+            resourceRevalidation: sourceGuard.resourceRevalidation ? {
+              status: sourceGuard.resourceRevalidation.status,
+              counts: sourceGuard.resourceRevalidation.counts,
+              addedUnknownResources: sourceGuard.resourceRevalidation.addedUnknownResources,
+              adapterImpacts: sourceGuard.resourceRevalidation.adapterImpacts
+            } : null
           } : null,
           sourceAdapterCompatibility: snapshot?.sourceAdapterCompatibility ? {
             status: snapshot.sourceAdapterCompatibility.status,
