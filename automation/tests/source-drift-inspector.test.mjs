@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure, extractViteDependencyPaths } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -273,4 +273,29 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.parameters.effectiveIncomeFormula.valid, true);
   assert.ok(!parsed.missing.includes("effectiveIncomeFormula"));
   assert.ok(!parsed.missing.includes("starterBoost"));
+});
+
+
+test("current-build Flash hook layout resolves activeFlashEvent to index 9", () => {
+  const before = Array.from({ length: 8 }, (_, i) =>
+    "[state" + i + ",set" + i + "]=(0,z.useState)(null)"
+  ).join(",");
+  const source = "function jp(){let e=(0,z.useRef)(null);e.current||=xp();let" +
+    before + ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeFlashEvent:_";
+  const result = inspectCurrentBuildHookLayout(source);
+  assert.equal(result.valid, true);
+  assert.equal(result.hookIndex, 9);
+  assert.equal(result.stateHooksBeforeTarget, 8);
+  assert.equal(result.refHooksBeforeTarget, 1);
+});
+
+test("current-build Flash hook inspection fails closed when hook order changes", () => {
+  const before = Array.from({ length: 7 }, (_, i) =>
+    "[state" + i + ",set" + i + "]=(0,z.useState)(null)"
+  ).join(",");
+  const source = "function jp(){let e=(0,z.useRef)(null);e.current||=xp();let" +
+    before + ",[_,v]=(0,z.useState)(null);M=(0,z.useRef)(t);activeFlashEvent:_";
+  const result = inspectCurrentBuildHookLayout(source);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "hook_order_changed");
 });
