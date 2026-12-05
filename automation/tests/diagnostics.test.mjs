@@ -223,7 +223,7 @@ test("source adapter registry requires every declared resource and a verified un
     semanticRevalidation: { valid: true }, economicParameters: { valid: true },
     auctionCatalogue: { valid: true }, presentScriptPaths: [main]
   });
-  assert.equal(dynamic.dynamicVerifiedCount, 5);
+  assert.equal(dynamic.dynamicVerifiedCount, 7);
   assert.equal(dynamic.adapters.find(adapter => adapter.id === "global_income_factor").status, "verified_dynamic");
   assert.equal(dynamic.adapters.find(adapter => adapter.id === "effective_passive_income").status, "needs_revalidation");
   assert.equal(dynamic.adapters.find(adapter => adapter.id === "external_income_runtime").status, "needs_revalidation");
