@@ -972,3 +972,10 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Updated observer output for projects, owned companies and company enhancements to preserve unknown as null and expose validity/count metadata.
 - [x] Added regression tests for empty, populated, missing and malformed collections.
 - [x] GitHub Actions run [#47453316515](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47453316515) passed all 126 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Read-only upgrade eligibility preview
+- [x] Connected the verified upgrade catalogue and strict local-save purchase inputs to the existing eligibility calculator.
+- [x] Exposed per-upgrade advisory results with capture timestamp and catalogue provenance; incomplete inputs block the preview.
+- [x] Added a panel summary without enabling purchase clicks or RPCs.
+- [x] Added regression tests for eligible, locked, missing, malformed and pre-start states.
+- [ ] Verify the full CI test and browser-bundle workflow before marking this integration complete.
