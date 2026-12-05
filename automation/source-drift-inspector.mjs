@@ -314,7 +314,9 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       const match = region.match(pattern);
       return match ? Number(match[1]) : null;
     };
+    const globalBaseFormulaObserved = globalRegion.includes("e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100)");
     const globalIncome = {
+      baseFormulaAdditive: globalBaseFormulaObserved,
       blackVipBonus: capture(globalRegion, /\(Ge\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       starterCrownBonus: capture(globalRegion, /\(We\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       whalePassBonus: capture(globalRegion, /\(mt\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
@@ -326,6 +328,11 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
       penaltyMultiplier: capture(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
     };
+    const stockDividendMatch = sourceText.match(/function pp\\(e\\)\\{if\\(!Number\\.isFinite\\(e\\)\\|\\|e<=0\\)return 0;let t=([0-9.e+-]+);if\\(e<=t\\)return e;let n=t\\+Math\\.sqrt\\(\\(e-t\\)\\*t\\);return Math\\.min\\(([0-9.e+-]+),n\\)\\}/);
+    const stockDividendDiminishingReturns = stockDividendMatch ? {
+      linearThreshold: Number(stockDividendMatch[1]),
+      cap: Number(stockDividendMatch[2])
+    } : null;
     const capMatch = sourceText.match(/var hp=([0-9.]+),gp=([0-9.]+)/);
     const wealthMatch = sourceText.match(/function mp\(e\)\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\(!Number\.isFinite\(e\)\|\|e<=t\)return 1;if\(e<=n\)\{let n=Math\.log10\(e\/t\);return Math\.max\(([0-9.]+),1\/\(1\+n\*([0-9.]+)\)\)\}let r=Math\.log10\(e\/n\);return Math\.max\(([0-9.]+),([0-9.]+)\/\(1\+r\*([0-9.]+)\)\)\}/);
     const passive = {
@@ -432,10 +439,15 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
         ? null : "global_passive_cap_and_mp_transform_not_yet_mapped"
     };
     const sectionsValid = {
-      globalIncome: Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0),
+      globalIncome: globalIncome.baseFormulaAdditive === true &&
+        Object.entries(globalIncome).filter(([key]) => key !== "baseFormulaAdditive")
+          .every(([, value]) => Number.isFinite(value) && value >= 0),
       passive: Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
         passiveRegion.includes("e.ownedShares*e.dividendPerSharePerSec") &&
+        passiveRegion.includes("let i=pp(r)") &&
         (passiveRegion.includes("Math.max(0,w.companyDividendPerSec)") || passiveRegion.includes("Math.max(0,T.companyDividendPerSec)")),
+      stockDividendDiminishingReturns: !!stockDividendMatch &&
+        [stockDividendDiminishingReturns.linearThreshold, stockDividendDiminishingReturns.cap].every(Number.isFinite),
       cashbackTiers: cashbackTiers.length === 10 && cashbackTiers.every(item =>
         [item.threshold, item.cashbackRate, item.requiredGoldGrams].every(Number.isFinite)),
       taxBrackets: taxBrackets.length === 10 && taxBrackets.every(item =>
@@ -464,7 +476,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     const coreSections = Object.keys(sectionsValid);
     const allObservedSectionsValid = coreSections.every(name => sectionsValid[name] === true);
     const parameters = {
-      globalIncome, passive, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
+      globalIncome, passive, stockDividendDiminishingReturns, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
       royalCatalogue, luxuryCaps, taxModel, starterBoost, effectiveIncomeFormula,
       royalLuxuryScaling: scalingMatch ? {
         levelScalePerLevel: Number(scalingMatch[1]), taxDiscountCap: Number(scalingMatch[2]),
@@ -472,7 +484,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       } : null
     };
     return {
-      valid: false, partialValid: allObservedSectionsValid, sourcePath, parserVersion: 3,
+      valid: false, partialValid: allObservedSectionsValid, sourcePath, parserVersion: 4,
       profile: "vite-current-economy-v3", sectionsValid,
       missing, parameters, extractedAtMs: Date.now(),
       note: "All currently mapped current-build economic sections are parsed independently. The result remains diagnostic-only until the exact source manifest and each consuming adapter are separately verified."
