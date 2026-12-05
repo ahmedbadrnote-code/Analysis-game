@@ -295,3 +295,28 @@ test("card cashback observer follows exact Meeza thresholds and keeps invalid in
   assert.equal(buildCardCashbackSnapshot({ hasStarted: true, totalEarned: -1 }, 12345).valid, false);
   assert.equal(buildCardCashbackSnapshot({ hasStarted: true, totalEarned: 1 }, -1).valid, false);
 });
+
+test("financial policy observer exposes source multipliers and preserves unknown policy state", async () => {
+  const { buildFinancialPolicySnapshot } = await import("../observer-core.mjs");
+  const balanced = buildFinancialPolicySnapshot({
+    hasStarted: true, financialPolicy: "balanced", policyCooldownUntilMs: 15000
+  }, 10000);
+  assert.equal(balanced.valid, true);
+  assert.equal(balanced.clickMultiplier, 1);
+  assert.equal(balanced.passiveMultiplier, 1);
+  assert.equal(balanced.taxMultiplier, 1);
+  assert.equal(balanced.cooldownActive, true);
+  assert.equal(balanced.cooldownRemainingSec, 5);
+  const aggressive = buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "aggressive" }, 10000);
+  assert.equal(aggressive.clickMultiplier, 1.15);
+  assert.equal(aggressive.passiveMultiplier, 1.12);
+  assert.equal(aggressive.taxMultiplier, 1.32);
+  const shelter = buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "tax_shelter" }, 10000);
+  assert.equal(shelter.clickMultiplier, 0.85);
+  assert.equal(shelter.passiveMultiplier, 0.98);
+  assert.equal(shelter.taxMultiplier, 0.8);
+  assert.equal(buildFinancialPolicySnapshot({ hasStarted: true }, 10000).valid, false);
+  assert.equal(buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "unknown" }, 10000).passiveMultiplier, null);
+  assert.equal(buildFinancialPolicySnapshot({ hasStarted: false, financialPolicy: "balanced" }, 10000).valid, false);
+  assert.equal(buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "balanced", policyCooldownUntilMs: "bad" }, 10000).cooldownActive, null);
+});
