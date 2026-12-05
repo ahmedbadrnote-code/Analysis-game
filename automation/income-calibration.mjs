@@ -18,14 +18,31 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
   const external = snapshot?.externalIncomeRuntime || {};
   const source = snapshot?.sourceGuard || {};
 
+  const classifyVisibleIncomeLine = line => {
+    const value = line.toLowerCase();
+    if (/الدخل السلبي المسجل|saved passive/.test(value)) return "saved_passive";
+    if (/قاعدة الدخل السلبي|base passive/.test(value)) return "base_passive";
+    if (/الدخل السلبي الفعلي|effective passive/.test(value)) return "effective_passive";
+    if (/gross passive|إجمالي الدخل السلبي/.test(value)) return "gross_passive";
+    if (/ضريبة التشغيل|مصاريف التشغيل|operating cost|operating overhead/.test(value)) return "operating_cost";
+    if (/ضريبة الكاش العاطل|idle.cash tax/.test(value)) return "idle_cash_tax";
+    if (/الدخل السلبي|passive income|passive per second/.test(value)) return "passive_income";
+    return null;
+  };
+
   const visibleIncomeLines = String(visiblePageText)
     .split(/\r?\n/)
     .map(line => line.trim())
-    .filter(line => line && /(?:passive|income|دخل|سلبي|\b\/sec\b|\bper second\b)/i.test(line))
-    .slice(0, 20)
+    .filter(Boolean)
+    .slice(0, 80)
     .map(line => {
-      const values = line.match(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?(?:\s*(?:ج\.م|EGP|LE|\/ث|\/sec|per sec|\/s))?/gi) || [];
-      return values.length ? "visible_income_value: " + values.slice(0, 5).join(" | ") : null;
+      const category = classifyVisibleIncomeLine(line);
+      if (!category) return null;
+      // Keep only currency/per-second measurements. Never export the raw page line,
+      // player names, balances, IDs, or unrelated numbers.
+      const values = [...line.matchAll(/[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
+        .map(match => match[0].trim());
+      return values.length ? "visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ") : null;
     })
     .filter(Boolean);
 
