@@ -425,3 +425,34 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
   assert.equal(snapshot.economicParameters.partialValid, true);
   diagnostics.stopSession();
 });
+
+
+test("current source manifest verifies only adapters with explicit current-build resources and parsed sections", () => {
+  const sectionNames = [
+    "globalIncome", "passive", "cashbackTiers", "taxBrackets", "financialPolicies",
+    "projectCatalogue", "royalCatalogue", "royalLuxuryScaling", "luxuryCaps", "taxModel", "starterBoost"
+  ];
+  const snapshot = {
+    compatibility: "verified",
+    baselineVerified: true,
+    sourceBaselineProfile: "2026-12-05-current-build",
+    verifiedScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
+    presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
+    economicParameters: {
+      valid: true,
+      sectionsValid: Object.fromEntries(sectionNames.map(name => [name, true]))
+    },
+    auctionCatalogue: { valid: true },
+    changeDetectedThisSession: false
+  };
+  const result = buildSourceAdapterCompatibility(snapshot);
+  assert.equal(result.totalCount, 11);
+  assert.equal(result.verifiedCount, 7);
+  assert.equal(result.status, "needs_revalidation");
+  assert.deepEqual(result.adapters.filter(item => item.status === "verified").map(item => item.id).sort(), [
+    "auction_relic_catalogue", "cashback_tiers", "financial_policy", "global_income_factor",
+    "luxury_auction_effects", "passive_income_base", "project_upgrade_catalogue"
+  ]);
+  assert.ok(result.adapters.filter(item => item.status === "needs_revalidation")
+    .every(item => item.missingResources.includes("current_build_resource_mapping_missing")));
+});
