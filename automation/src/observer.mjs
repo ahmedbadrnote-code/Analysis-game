@@ -276,6 +276,7 @@ export function installObserver() {
       "<div>الشركات في الكاش: <b>" + snapshot.companies.length + "</b> — أهداف غير مملوكة مرصودة: <b>" + snapshot.companyMarketCache.marketCandidateCount + "</b> (عينة غير كاملة) — عمر الكاش: " + age + " — " + (snapshot.companyCacheFresh ? "حديث" : "قديم/غير متاح") + "</div>" +
       "<div style=\"color:#fbbf24\">تقدير الثروة جزئي؛ لا يُستخدم وحده لاتخاذ قرار مالي.</div>" +
       "<div>معاينة أهلية الترقيات: <b>" + (snapshot.projectPurchasePreview.valid ? snapshot.projectPurchasePreview.candidates.filter(item => item.valid && item.canBuy).length + "/" + snapshot.projectPurchasePreview.candidates.length + " قابلة للشراء حسب الحفظ المحلي" : "غير متاحة — مدخلات غير مكتملة") + "</b> — لا يتم الشراء</div>" +
+      "<div>دفعة البداية: <b>" + (snapshot.starterBoost.valid ? (snapshot.starterBoost.active ? "نشطة — ضغط ×" + snapshot.starterBoost.clickMultiplier + " / سلبي ×" + snapshot.starterBoost.passiveMultiplier + " (" + snapshot.starterBoost.remainingSec + "ث)" : "انتهت") : "غير متاحة — وقت البداية غير موثوق") + "</b></div>" +
       "<div>السياسة المالية: <b>" + escapeHtml(snapshot.financialPolicy) + "</b></div>" +
       "<div>آخر قراءة: " + new Date(snapshot.capturedAt).toLocaleTimeString() + "</div>";
     const list = el.querySelector("[data-companies]");
