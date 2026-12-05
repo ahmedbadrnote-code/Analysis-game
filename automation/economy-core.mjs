@@ -246,7 +246,7 @@ const TAX_BRACKETS = [
   { index: 9, name: "Vigintillion", minNetWorth: 1e63, idleCashAllowance: 15e61, idleCashRatePerMin: 0.0095, operatingOverheadRate: 0.29 }
 ];
 
-const FINANCIAL_POLICIES = {
+export const FINANCIAL_POLICIES = {
   balanced: { clickMult: 1, passiveMult: 1, taxMult: 1 },
   aggressive: { clickMult: 1.15, passiveMult: 1.12, taxMult: 1.32 },
   tax_shelter: { clickMult: 0.85, passiveMult: 0.98, taxMult: 0.8 }
