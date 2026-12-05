@@ -308,7 +308,7 @@ test("fresh main-bundle numeric changes are revalidated dynamically while hook-i
   assert.equal(snapshot.hookIndexCompatible, false);
   const adapters = buildSourceAdapterCompatibility(snapshot);
   assert.equal(adapters.status, "needs_revalidation");
-  assert.equal(adapters.dynamicVerifiedCount, 5);
+  assert.equal(adapters.dynamicVerifiedCount, 7);
   assert.equal(adapters.adapters.find(adapter => adapter.id === "effective_passive_income").status,
     "needs_revalidation");
   assert.equal(adapters.adapters.find(adapter => adapter.id === "auction_relic_catalogue").status,
