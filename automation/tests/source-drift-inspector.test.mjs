@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds } from "../source-drift-inspector.mjs";
+
+test("known source formula and state probes match the analyzed source signatures", () => {
+  const source = [
+    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.85,r*i*a*o) ut?1.2:1 dt?1.35:1 ft?1.22:1 pt?1.3:1 st?.55:1",
+    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05 e.ownedShares*e.dividendPerSharePerSec Math.max(0,T.companyDividendPerSec)",
+    "yt=(0,R.useMemo)(()=> Math.min(120,e)/100 Math.min(140,n)/100 Math.min(75,r) Math.min(45,i) Math.max(.4,1-Math.min(60,a)/100)",
+    "tn=(0,R.useMemo)(()=> Nt*Tt*_t*yt.passiveFactor*Kt.policyPassiveMult*e*Yt.passiveMultiplier*Qt+en",
+    "en=(0,R.useMemo)(()=> He*.45*e if(He<=0||lt)return 0",
+    "nn=(0,R.useMemo)(()=> lt?0:Math.max(0,tn-Kt.operatingCostPerSec)",
+    "vipItems:[],clanIncomePct:0,companyDividendPerSec:0,companyPortfolioValue:0",
+    "activeFlashEvent:_"
+  ].join(";");
+  const report = inspectKnownSourceDrift(source);
+  assert.equal(report.status, "known_probes_match");
+  assert.equal(report.compatibility, "needs_revalidation");
+  assert.equal(report.changedRegions.length, 0);
+  assert.equal(report.probes.length, getSourceDriftProbeIds().length);
+});
+
+test("changed or missing source formula anchors produce focused re-analysis regions", () => {
+  const source = [
+    "Tt=(0,R.useMemo)(()=> Math.min(20,Math.max(0,T.clanIncomePct))/100 Math.min(1.9,r*i*a*o)",
+    "Nt=(0,R.useMemo)(()=> (t.projectsOwned.special_passive_synergy??0)*.05",
+    "activeFlashEvent:_"
+  ].join(";");
+  const report = inspectKnownSourceDrift(source, "/assets/index-new.js");
+  assert.equal(report.status, "formula_or_state_drift_detected");
+  assert.equal(report.compatibility, "needs_revalidation");
+  assert.ok(report.changedRegions.some(item => item.id === "global_income_multiplier" &&
+    item.missingPatterns.includes("Math.min(1.85,r*i*a*o)")));
+  assert.ok(report.changedRegions.some(item => item.id === "effective_passive_income" &&
+    item.status === "anchor_missing"));
+  assert.equal(report.sourcePath, "/assets/index-new.js");
+});
+
+test("source drift inspector fails closed when source text is unavailable", () => {
+  const report = inspectKnownSourceDrift(null);
+  assert.equal(report.status, "source_unavailable");
+  assert.equal(report.compatibility, "needs_revalidation");
+});
