@@ -389,11 +389,21 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScripts.length === 0 && mismatchedScripts.length === 0 &&
       !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged;
     const mainCandidates = scriptEntries.filter(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath ||
-      /^\\/assets\\/index-[^/]+\\.js$/.test(item.key));
+      /^\/assets\/index-[^/]+\.js$/.test(item.key));
     const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
-    const sourceDrift = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
+    const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
+    const sourceDrift = !baselineVerified ? {
+      status: formulaInspection?.status || "resource_change_requires_reanalysis",
+      compatibility: "needs_revalidation",
+      formulaInspection,
+      unclassifiedResources: [
+        ...unknownScripts.map(item => ({ path: item.key, reason: "unknown_script_not_in_baseline" })),
+        ...mismatchedScripts.map(item => ({ path: item.key, reason: "script_hash_mismatch" })),
+        ...changedKeys.map(key => ({ path: key, reason: "resource_changed_during_session" }))
+      ]
+    } : null;
     const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
       baselineVerified ? "baseline_verified" : "baseline_unverified";
     const snapshot = {
