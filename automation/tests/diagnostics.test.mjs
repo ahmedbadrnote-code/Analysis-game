@@ -451,8 +451,8 @@ test("current source manifest verifies only adapters with explicit current-build
   assert.equal(result.verifiedCount, 8);
   assert.equal(result.status, "needs_revalidation");
   assert.deepEqual(result.adapters.filter(item => item.status === "verified").map(item => item.id).sort(), [
-    "auction_relic_catalogue", "cashback_tiers", "financial_policy", "global_income_factor",
-    "luxury_auction_effects", "passive_income_base", "project_upgrade_catalogue"
+    "auction_relic_catalogue", "cashback_tiers", "effective_passive_income", "financial_policy",
+    "global_income_factor", "luxury_auction_effects", "passive_income_base", "project_upgrade_catalogue"
   ]);
   const blocked = result.adapters.filter(item => item.status === "needs_revalidation");
   assert.deepEqual(blocked.map(item => item.id).sort(), [
