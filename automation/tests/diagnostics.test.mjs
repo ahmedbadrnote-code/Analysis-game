@@ -58,7 +58,7 @@ test("source fingerprint scan is same-origin and never claims an unverified base
   assert.equal(calls.length, 1);
   assert.equal(calls[0], "https://game.example/assets/game.js");
   const second = await diagnostics.scanSourceFingerprint();
-  assert.equal(second.status, "unchanged_since_previous_scan");
+  assert.equal(second.status, "baseline_unverified");
   assert.equal(second.changedSincePreviousScan, false);
   assert.equal(second.compatibility, "needs_revalidation");
   diagnostics.stopSession();
