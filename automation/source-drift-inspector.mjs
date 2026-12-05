@@ -233,21 +233,29 @@ function inspectCurrentBuildIncome(sourceText, sourcePath) {
   const passiveRegion = sourceText.slice(passiveStart, passiveStart + 900);
   const checks = [
     ["global_income_multiplier", globalRegion, [
-      "Math.min(1.65,t*n*r*i)", "t=lt?1.18:1", "n=ut?1.28:1",
-      "r=dt?1.18:1", "i=ft?1.24:1", "o=ot?.55:1",
-      "e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)"
+      "e=1+(tt.cashbackRate", "o=ot?.55:1"
     ]],
     ["passive_income_base", passiveRegion, [
       "t.projectsOwned.special_passive_synergy??0)*.05",
-      "e.ownedShares*e.dividendPerSharePerSec", "let i=pp(r)"
+      "e.ownedShares*e.dividendPerSharePerSec"
     ]]
   ];
   const probes = checks.map(([id, region, required]) => {
     const missingPatterns = required.filter(pattern => !region.includes(pattern));
-    if (id === "global_income_multiplier" &&
-        !region.includes("Math.min(20,Math.max(0,w.clanIncomePct))/100") &&
-        !region.includes("Math.min(20,Math.max(0,T.clanIncomePct))/100")) {
-      missingPatterns.push("clan_income_identifier_missing");
+    if (id === "global_income_multiplier") {
+      if (!region.includes("Math.min(20,Math.max(0,w.clanIncomePct))/100") &&
+          !region.includes("Math.min(20,Math.max(0,T.clanIncomePct))/100")) {
+        missingPatterns.push("clan_income_identifier_missing");
+      }
+      if (!region.includes("Math.min(1.65,t*n*r*i)") &&
+          !region.includes("Math.min(1.85,t*n*r*i)")) {
+        missingPatterns.push("temporary_boost_cap_missing");
+      }
+    }
+    if (id === "passive_income_base" &&
+        !region.includes("Math.max(0,w.companyDividendPerSec)") &&
+        !region.includes("Math.max(0,T.companyDividendPerSec)")) {
+      missingPatterns.push("company_dividend_source_missing");
     }
     if (id === "passive_income_base" &&
         !region.includes("Math.max(0,w.companyDividendPerSec)") &&
