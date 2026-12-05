@@ -359,3 +359,10 @@ Both local-only and online scheduler paths now require explicit finite balance/r
 ### Economic decision pipeline boundaries — Analysis 072
 
 The operational `plan()` scheduler prioritizes caller-supplied actions; it is not the ROI ranker. The common growth ranker accepts only precomputed confidence-scored net EGP/hour candidates. Founding, acquisition, company-enhancement, social-event and active-click metrics remain separate until their units and observation horizons can be normalized without assumptions. An observer-driven unified candidate generator is the next implementation stage; it is not yet claimed complete. See [Analysis 072](../analyses/072-economic-decision-pipeline-boundaries.md).
+
+
+### Observer-driven passive-project candidate assembly — Analysis 073
+
+The observer now exposes `passiveProjectCandidateAssembly` from one source-verified local snapshot. It values only currently eligible passive-project levels using incremental after-tax recurring cashflow, then sorts by net EGP/hour and payback. Missing inputs, locked/unaffordable projects, bank freeze and non-positive returns are rejected. Confidence is deliberately left null; local reserve is not inferred; execution remains disabled. Access it with `window.__EGP_AUTOMATION_V1__.collect().passiveProjectCandidateAssembly`. See [Analysis 073](../analyses/073-observer-driven-passive-project-candidate-assembly.md).
+
+CI run [#665](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561000755) passed **249/249 tests**, syntax checks, browser bundle and artifact upload. Artifact: [egp-empire-automation #15949732688](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561000755/artifacts/15949732688).
