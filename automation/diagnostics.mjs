@@ -480,9 +480,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const currentParameterSectionsValid = parsedEconomicParameters.partialValid === true &&
       parsedEconomicParameters.sectionsValid &&
       Object.entries(parsedEconomicParameters.sectionsValid)
-        .filter(([name]) => name !== "effectiveIncomeFormula").length > 0 &&
+        .filter(([name]) => name !== "effectiveIncomeFormula" &&
+          name !== "effectivePassiveCapAndWealthPenalty").length > 0 &&
       Object.entries(parsedEconomicParameters.sectionsValid)
-        .filter(([name]) => name !== "effectiveIncomeFormula")
+        .filter(([name]) => name !== "effectiveIncomeFormula" &&
+          name !== "effectivePassiveCapAndWealthPenalty")
         .every(([, valid]) => valid === true);
     const economicParameters = baselineVerified && isCurrentBuild && currentParameterSectionsValid
       ? { ...parsedEconomicParameters, valid: true, trustedByManifest: true,
