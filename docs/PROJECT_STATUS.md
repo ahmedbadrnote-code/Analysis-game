@@ -1255,3 +1255,14 @@ The lazy chunks close the missing UI/source evidence gap for this capture. Compa
 - [ ] Do not enable any gameplay action; all execution remains disabled pending source/runtime and safety gates.
 
 The run emitted two non-blocking esbuild warnings for duplicate keys in diagnostics.mjs (sourceDriftStatus and changedProbeCount). Track as cleanup; not a test or bundle failure.
+
+
+## Analysis 019 — calibration button entrypoint mismatch — 2026-12-05
+- [x] Compared the repository's standalone `automation/dragon-engine.js` with the modular observer source.
+- [x] Confirmed the standalone file only exposes Start/Stop/Refresh/Close and has no income-calibration export control.
+- [x] Confirmed `automation/src/observer.mjs` contains the calibration button and its export handler.
+- [x] Updated README with the exact current Actions artifact and a warning not to paste the legacy source file.
+- [x] Added a visible warning banner to the legacy standalone file so this mismatch is not silent.
+- [ ] Owner-side validation: run the generated artifact from Actions run #474 and confirm the calibration button appears in the game panel.
+
+No gameplay action is enabled. This corrects an installation-path ambiguity only; it does not complete live income calibration or company runtime validation. Report: `analyses/019-calibration-entrypoint-mismatch.md`.
