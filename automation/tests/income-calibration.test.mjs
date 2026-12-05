@@ -71,3 +71,30 @@ test("income calibration preserves safe metric labels without exporting raw page
   const serialized = JSON.stringify(report);
   assert.doesNotMatch(serialized, /999999999|Ahmed|123456|اسم اللاعب/);
 });
+
+test("income calibration compares labeled visible values with saved, base and effective model outputs", () => {
+  const report = buildIncomeCalibrationReport({
+    passivePerSec: 12.5,
+    basePassiveIncomeSnapshot: { valid: true, basePassivePerSec: 20 },
+    effectivePassiveIncomeSnapshot: { valid: true, effectivePassivePerSec: 30 }
+  }, [
+    "الدخل السلبي المسجل/ث: 12.5 ج.م/ث",
+    "قاعدة الدخل السلبي قبل المضاعفات/ث: 20 EGP/sec",
+    "الدخل السلبي الفعلي المحسوب/ث: 29 ج.م/ث"
+  ].join("\n"));
+
+  assert.deepEqual(report.visibleIncomeComparisons, {
+    savedPassivePerSec: {
+      available: true, modelValue: 12.5, visibleValue: 12.5,
+      delta: 0, tolerance: 0.0625, matches: true
+    },
+    basePassivePerSec: {
+      available: true, modelValue: 20, visibleValue: 20,
+      delta: 0, tolerance: 0.1, matches: true
+    },
+    effectivePassivePerSec: {
+      available: true, modelValue: 30, visibleValue: 29,
+      delta: -1, tolerance: 0.15, matches: false
+    }
+  });
+});
