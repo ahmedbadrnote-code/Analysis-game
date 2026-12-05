@@ -1105,10 +1105,10 @@ Only executable engineering tasks that will actually be implemented are counted 
 - [x] Gate project-purchase, cashback-tier and financial-policy previews when their static source-derived tables are not trusted; add regression tests for both dynamic values and fail-closed behavior.
 - [x] Extract financial-policy multipliers, all 10 tax brackets, investment-shield/investor thresholds, gold exemption, tax discount floor/cap, idle-cash divisor and operating-overhead cap; wire them into financial-policy snapshots and effective-income tax calculations.
 - [x] Extract all 10 Meeza cashback tiers and all 25 upgrade/project catalogue entries dynamically; the observer now uses those live parsed tables instead of the static snapshots.
-- [ ] Extend dynamic extraction to remaining source-driven catalogues and economic formulas; require tests against the checked-in source bundle before enabling any new adapter.
-- CI [#47461001972](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47461001972) passed **160/160 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
-- Browser artifact: [egp-empire-automation #15907146266](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47461001972/artifacts/15907146266).
+- [x] Extract and validate the 10-item auction relic catalogue from the main bundle, register it as a source-backed adapter, and make auction relic valuation consume the parsed tax and market-fee parameters.
+- CI [#47461651356](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47461651356) passed **163/163 tests**, source syntax, browser bundle, bundled syntax and artifact upload.
+- Browser artifact: [egp-empire-automation #15907495906](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47461651356/artifacts/15907495906).
 - Runtime parser values are not trusted merely because they can be extracted: the exact source hash baseline must also match. Parser success on a changed bundle is diagnostic only and cannot re-enable calculations.
 - Live Android/game-session verification remains separate and is not counted as an implementation task.
 
-**Active dynamic-parameter implementation progress: 9/10 complete; 1 executable engineering step remains.**
+**Active dynamic-parameter implementation progress: 10/10 complete; 0 remaining in this implementation phase.**
