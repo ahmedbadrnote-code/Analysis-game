@@ -786,10 +786,14 @@ test("crisis solution planner remains advisory and derives safe steps for all st
   const code = buildCrisisSolutionPlan(snapshot({ ...base, type: "cyber_code_breach",
     actionMode: "code_entry", targetCode: "12345", enteredCode: "12" }));
   assert.deepEqual(code.actions, [
-    { kind: "enter_digit", digit: "3" },
-    { kind: "enter_digit", digit: "4" },
-    { kind: "enter_digit", digit: "5" }
+    { kind: "enter_digit", digit: "3", event: "pointerdown",
+      target: { role: "button", exactText: "3" } },
+    { kind: "enter_digit", digit: "4", event: "pointerdown",
+      target: { role: "button", exactText: "4" } },
+    { kind: "enter_digit", digit: "5", event: "pointerdown",
+      target: { role: "button", exactText: "5" } }
   ]);
+  assert.deepEqual(code.dialog, { role: "alertdialog", ariaLabel: undefined });
 
   const sequence = buildCrisisSolutionPlan(snapshot({ ...base, type: "liquidity_freeze",
     actionMode: "sequence", nextSequenceOrder: 2,
