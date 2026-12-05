@@ -233,7 +233,13 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     }
     record("diagnostics.source_export_started", {});
     const origin = documentRef.location.origin;
-    const targets = collectSourceTargets();
+    const targets = collectSourceTargets().sort((a, b) => {
+      const am = /^\/assets\/index-[^/]+\.js$/.test(new URL(a.url).pathname) ? 0 : 1;
+      const bm = /^\/assets\/index-[^/]+\.js$/.test(new URL(b.url).pathname) ? 0 : 1;
+      return am - bm;
+    });
+    const targetUrls = new Set(targets.map(item => item.url));
+    const dependencyPaths = new Set();
     const sections = [];
     const manifest = [];
     let total = 0;
@@ -247,7 +253,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       manifest.push({ kind: "inline-script", status: "included", chars: source.length });
     }
 
-    for (const target of targets) {
+    for (let targetIndex = 0; targetIndex < targets.length && targetIndex < MAX_SOURCE_FILES; targetIndex++) {
+      const target = targets[targetIndex];
       if (total >= MAX_SOURCE_CHARS) {
         manifest.push({ url: target.url, kind: target.kind, status: "skipped_size_limit" });
         continue;
@@ -274,6 +281,18 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         const raw = await response.text();
         const source = redactDiagnosticText(raw);
         const sourceDigest = await sha256(raw);
+        const sourcePath = target.url.slice(origin.length);
+        if (target.kind === "script" && /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
+          for (const dependencyPath of extractViteDependencyPaths(raw)) {
+            dependencyPaths.add(dependencyPath);
+            const dependencyUrl = new URL(dependencyPath, origin).href;
+            if (new URL(dependencyUrl).origin === origin && !targetUrls.has(dependencyUrl) &&
+                targets.length < MAX_SOURCE_FILES) {
+              targetUrls.add(dependencyUrl);
+              targets.push({ url: dependencyUrl, kind: "script" });
+            }
+          }
+        }
         const exportedDigest = await sha256(source);
         const label = target.url.slice(origin.length);
         const section = "===== " + target.kind.toUpperCase() + " " + label + " =====\n" +
@@ -299,7 +318,9 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       "Same-origin resources only. Cross-origin resources and server-side code are not exported.",
       "No localStorage, cookies, credentials, authenticated headers or account save data are exported.",
       "URL query strings and fragments are omitted; sensitive-looking values are redacted.",
-      "Some dynamically generated, protected, cross-origin or non-fetchable resources may be missing.",
+      "Vite-declared same-origin lazy JavaScript chunks are added from the main bundle dependency map when safely resolvable.",
+      "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
+      "Vite dependency paths detected: " + dependencyPaths.size,
       "Manifest:",
       ...manifest.map(item => JSON.stringify(item)),
       ""
