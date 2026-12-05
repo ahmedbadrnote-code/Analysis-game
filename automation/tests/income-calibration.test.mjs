@@ -37,7 +37,7 @@ test("income calibration keeps only whitelisted income fields and visible income
   assert.equal(report.basePassive.basePassivePerSec, 12.5);
   assert.equal(report.effectiveIncome.effectivePassivePerSec, 15);
   assert.equal(report.visibleIncomeLines.length, 2);
-  assert.ok(report.visibleIncomeLines.every(line => line.startsWith("visible_income_value:")));
+  assert.ok(report.visibleIncomeLines.every(line => line.startsWith("visible_income_value[")));
   assert.doesNotMatch(serialized, /999999999|private-user-id|do-not-export|اسم اللاعب|Ahmed|"gems"\\s*:|"balance"\\s*:/);
   assert.match(report.privacy, /No balance/);
 });
@@ -60,7 +60,7 @@ test("income calibration preserves safe metric labels without exporting raw page
     "الدخل السلبي الفعلي المحسوب/ث: 30 ج.م/ث",
     "اسم اللاعب: Ahmed 123456",
     "Passive income Ahmed 40/sec"
-  ].join("\\n"));
+  ].join("\n"));
 
   assert.deepEqual(report.visibleIncomeLines, [
     "visible_income_value[saved_passive]: 12.5 ج.م/ث",
