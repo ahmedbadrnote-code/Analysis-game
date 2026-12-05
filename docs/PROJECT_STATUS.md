@@ -1062,7 +1062,7 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 ## Automatic game-source fingerprint guard — 2026-12-05
 - [x] Added a same-origin runtime source scanner for discoverable JavaScript, CSS and inline scripts; resource URLs are normalized without query strings or fragments.
 - [x] Added deterministic SHA-256 resource/aggregate fingerprints, partial-coverage reporting, fetch-failure reporting and session-only change detection; source contents and local save data are not persisted or exported by this scan.
-- [x] Added automatic initial scan and a 60-second rescan while monitoring; a changed fingerprint is logged and shown in the observer panel.
+- [x] Added automatic initial scan and a 60-second rescan while monitoring; a detected source change remains flagged for the entire observer session and is logged.
 - [x] Guarded the brittle React hook-index Flash adapter: unless a trusted source compatibility state is explicitly verified, Flash values are marked unavailable and effective-income reconstruction fails closed rather than trusting a stale hook index.
 - [x] Added regression tests for same-origin filtering, URL query removal, stable/changed fingerprints, unverified-baseline handling and Flash-adapter blocking.
 - [ ] Configure and verify a trusted baseline against a real deployed game build; consecutive equal scans only prove no observed change during this session, not compatibility with the analyzed source.
