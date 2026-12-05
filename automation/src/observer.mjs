@@ -5,6 +5,7 @@
  * Paste into the game's browser console / Eruda after the game loads.
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
+import { assemblePassiveProjectCandidates } from "../candidate-assembly-core.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
 import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
@@ -164,6 +165,21 @@ export function installObserver() {
       externalRuntime: externalIncomeRuntime, catalogue: PROJECT_CATALOGUE,
       sourceParameters: runtimeSourceParameters, capturedAtMs
     });
+    const passiveProjectCandidateAssembly = assemblePassiveProjectCandidates({
+      capturedAt: capturedAtMs,
+      localSaveVerified: isLocalSaveStructurallyValid(save),
+      balance,
+      goldGrams: safeNumber(gold.owned),
+      goldPrice: safeNumber(gold.price),
+      sourceGuard: state.sourceGuardSnapshot,
+      projectPurchasePreview: { ...projectPurchasePreview, catalogueSource: PROJECT_CATALOGUE_SOURCE },
+      basePassiveIncomeSnapshot,
+      effectivePassiveIncomeSnapshot,
+      externalIncomeRuntime,
+      financialPolicySnapshot,
+      timedGameEffects,
+      projectsOwned: projectsOwnedState.value
+    }, PROJECT_CATALOGUE, { nowMs: capturedAtMs });
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
@@ -200,6 +216,7 @@ export function installObserver() {
       globalIncomeFactorPreview,
       basePassiveIncomeSnapshot,
       effectivePassiveIncomeSnapshot,
+      passiveProjectCandidateAssembly,
       externalIncomeRuntime,
       crisisSolutionPreview,
       crisisUiDryRun,
