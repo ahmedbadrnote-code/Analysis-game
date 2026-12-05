@@ -1,3 +1,5 @@
+> **Historical notice — superseded.** This analysis describes the earlier `index-DJJ2hNZz.js` / `PlayerCompaniesPanel-DOcoykhS.js` build. The owner-provided 2026-12-05 14:38 UTC export superseded those paths with `index-BYe1eSQ7.js` and `PlayerCompaniesPanel-B_EqbQza.js`. Use [Analysis 063 — current game source update](063-current-game-source-2026-12-05-1438.md), the current baseline manifest, and Analysis 065 for current-build facts. The hook indexes were rechecked against the newer export; do not treat the old resource paths below as current.
+
 # Analysis 064 — current-build runtime, company and crisis adapters
 
 Date: 2026-12-05
