@@ -1233,7 +1233,7 @@ Current safety gate remains `needs_revalidation`. The 22-resource lazy-capture g
 - [x] Confirm exact player-company field schema and companyEnhancements map shape.
 - [x] Cross-check company operating, macro, enhancement and dividend formulas against the new main bundle.
 - [x] Identify company-profit cap mismatch in automation/company-core.mjs (bot 25,000,000 vs game 1,500,000 per second).
-- [x] Identify observer snapshot contract gaps: missing division levels, healthScore/maintenance timestamp and companyEnhancements map.
+- [x] Identify observer snapshot contract gaps: missing division levels, healthScore and maintenance timestamp (companyEnhancements map already present).
 - [x] Record financial/tax UI data contracts and auction UI behavior without overclaiming server settlement.
 - [x] Create analyses/018-lazy-company-financial-tax-source.md.
 - [ ] Correct company-core profit cap and add regression tests.
@@ -1241,4 +1241,4 @@ Current safety gate remains `needs_revalidation`. The 22-resource lazy-capture g
 - [ ] Run CI and inspect output before marking the company data integration complete.
 
 ### Analysis 018 key finding
-The lazy chunks close the missing UI/source evidence gap for this capture. Company enhancement state is keyed by company ID in save.companyEnhancements; company rows expose productLv, marketingLv, efficiencyLv, legalLv, healthScore and lastMaintainedAtMs. The game caps net company profit at 1,500,000/sec, while the current automation helper caps at 25,000,000/sec. Company planning must remain advisory and execution-disabled until the cap and observer contract are corrected and verified. The new report is analyses/018-lazy-company-financial-tax-source.md.
+The lazy chunks close the missing UI/source evidence gap for this capture. Company enhancement state is keyed by company ID in save.companyEnhancements and is already exposed in the observer snapshot; company row projection still omits productLv, marketingLv, efficiencyLv, legalLv, healthScore and lastMaintainedAtMs. The game caps net company profit at 1,500,000/sec, while the current automation helper caps at 25,000,000/sec. Company planning must remain advisory and execution-disabled until the cap and row projection are corrected and verified. The new report is analyses/018-lazy-company-financial-tax-source.md.
