@@ -31,6 +31,7 @@ jobs:
           node --check automation/src/main.mjs
           node --check automation/crisis-adapter.mjs
           node --check automation/decision-core.mjs
+          node --check automation/execution-core.mjs
       - name: Run unit tests
         run: node --test automation/tests/*.test.mjs
       - name: Bundle single-file browser script
