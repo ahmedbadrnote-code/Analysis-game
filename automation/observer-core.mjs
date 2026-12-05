@@ -90,6 +90,59 @@ export function buildFinancialPolicySnapshot(save, capturedAtMs = Date.now()) {
   };
 }
 
+/**
+ * Compute only the locally provable portion of the game's global-income multiplier.
+ * VIP entitlements and clan income are supplied by separate authenticated runtime state,
+ * which this read-only observer cannot currently access; they remain explicitly unknown.
+ */
+export function buildGlobalIncomeFactorPreview(save, cardCashback, timedEffects, capturedAtMs = Date.now()) {
+  const now = toFiniteNumber(capturedAtMs);
+  const validSave = !!save && typeof save === "object" && !Array.isArray(save) && save.hasStarted === true;
+  const expiry = key => {
+    const raw = save?.[key];
+    if (!validSave || raw === null || raw === undefined || (typeof raw === "string" && raw.trim() === "")) return null;
+    const value = toFiniteNumber(raw);
+    return value !== null && value >= 0 ? value : null;
+  };
+  const timerKeys = ["quizBoostUntil", "vipBoostUntil", "callBoostUntil", "wheelBoostUntil"];
+  const timers = Object.fromEntries(timerKeys.map(key => {
+    const at = expiry(key);
+    return [key, at === null || now === null || now < 0 ? null : at > now];
+  }));
+  const timersValid = Object.values(timers).every(value => typeof value === "boolean");
+  const whaleExpiry = expiry("whalePassExpiresAtMs");
+  const penaltyExpiry = expiry("penaltyUntil");
+  const localInputsValid = validSave && now !== null && now >= 0 &&
+    cardCashback?.valid === true && whaleExpiry !== null && penaltyExpiry !== null && timersValid;
+  const whalePassActive = whaleExpiry === null || now === null ? null : whaleExpiry > now;
+  const penalized = penaltyExpiry === null || now === null ? null : penaltyExpiry > now;
+  const temporaryFactor = timersValid
+    ? Math.min(1.85, (timers.quizBoostUntil ? 1.2 : 1) *
+      (timers.vipBoostUntil ? 1.35 : 1) * (timers.callBoostUntil ? 1.22 : 1) *
+      (timers.wheelBoostUntil ? 1.3 : 1))
+    : null;
+  const cashbackFactor = cardCashback?.valid === true ? cardCashback.cashbackFactor : null;
+  const whalePassFactor = whalePassActive === null ? null : (whalePassActive ? 1.2 : 1);
+  const penaltyFactor = penalized === null ? null : (penalized ? 0.55 : 1);
+  const knownLocalFactor = localInputsValid
+    ? cashbackFactor * whalePassFactor * temporaryFactor * penaltyFactor
+    : null;
+  return {
+    valid: localInputsValid,
+    complete: false,
+    knownLocalFactor,
+    components: { cashbackFactor, whalePassFactor, temporaryFactor, penaltyFactor },
+    temporaryStates: timers,
+    whalePassActive,
+    penalized,
+    missingExternalInputs: ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"],
+    source: "local_save + verified_global_multiplier_formula",
+    capturedAtMs: now,
+    actionMode: "advisory_only",
+    note: "Known local subtotal only; not the full global income multiplier."
+  };
+}
+
 /** Read the source-defined three-minute starter boost from the local save timestamp. */
 export function buildStarterBoostSnapshot(save, capturedAtMs = Date.now()) {
   const capturedAt = toFiniteNumber(capturedAtMs);
