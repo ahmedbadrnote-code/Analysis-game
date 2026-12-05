@@ -50,3 +50,24 @@ test("income calibration tolerates missing or malformed observer values without 
   assert.deepEqual(report.visibleIncomeLines, []);
   assert.equal(report.sourceCompatibility, "unknown");
 });
+
+
+test("income calibration preserves safe metric labels without exporting raw page text", () => {
+  const report = buildIncomeCalibrationReport({}, [
+    "الرصيد: 999999999 ج.م",
+    "الدخل السلبي المسجل/ث: 12.5 ج.م/ث",
+    "قاعدة الدخل السلبي قبل المضاعفات/ث: 20 EGP/sec",
+    "الدخل السلبي الفعلي المحسوب/ث: 30 ج.م/ث",
+    "اسم اللاعب: Ahmed 123456",
+    "Passive income Ahmed 40/sec"
+  ].join("\\n"));
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[saved_passive]: 12.5 ج.م/ث",
+    "visible_income_value[base_passive]: 20 EGP/sec",
+    "visible_income_value[effective_passive]: 30 ج.م/ث",
+    "visible_income_value[passive_income]: 40/sec"
+  ]);
+  const serialized = JSON.stringify(report);
+  assert.doesNotMatch(serialized, /999999999|Ahmed|123456|اسم اللاعب/);
+});
