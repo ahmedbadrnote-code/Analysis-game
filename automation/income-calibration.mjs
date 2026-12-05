@@ -40,17 +40,26 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     .map(line => line.trim())
     .filter(Boolean)
     .slice(0, 80)
-    .map(line => {
+    .flatMap(line => {
+      // React renders the two financial-header spans as adjacent flex children.
+      // innerText may concatenate them into one line (for example +12K/ث-1K/ث),
+      // so extract each signed per-second token independently before label parsing.
+      const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)\s*\/(?:ث|sec|s)/gi)];
+      if (compactRates.length) {
+        return compactRates.slice(0, 5).map(match => {
+          const category = match[1] === "-" ? "operating_cost" : "saved_passive";
+          return "visible_income_value[" + category + "]: " + match[0].trim();
+        });
+      }
       const category = classifyVisibleIncomeLine(line);
-      if (!category) return null;
+      if (!category) return [];
       // Keep only currency/per-second measurements. Never export the raw page line,
       // player names, balances, IDs, or unrelated numbers.
       const values = [...line.matchAll(/[-+]?\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE|\/ث|\/sec|per\s*sec|\/s)(?:\s*\/\s*(?:ث|sec|s))?/gi)]
         .map(match => match[0].trim());
       if (!values.length && category === "operating_cost" && /^مصاريف\s*0(?:\s|$)/.test(line)) values.push("0");
-      return values.length ? "visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ") : null;
-    })
-    .filter(Boolean);
+      return values.length ? ["visible_income_value[" + category + "]: " + values.slice(0, 5).join(" | ")] : [];
+    });
 
   const visibleValueFor = category => {
     const prefix = "visible_income_value[" + category + "]: ";
