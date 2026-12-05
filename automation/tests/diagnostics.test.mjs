@@ -272,3 +272,36 @@ test("source guard parses auction relics from the main bundle without forcing th
   assert.equal(snapshot.auctionCatalogue.relicCount, 10);
   diagnostics.stopSession();
 });
+
+test("fresh main-bundle numeric changes are revalidated dynamically while hook-index adapters stay pinned", async () => {
+  const sourceBundle = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
+  const changedBundle = sourceBundle.replace("Math.min(1.85,r*i*a*o)", "Math.min(1.9,r*i*a*o)");
+  assert.notEqual(changedBundle, sourceBundle);
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto: { subtle: { digest: async () => new Uint8Array(32).fill(171).buffer } },
+    setTimeout, clearTimeout,
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => changedBundle }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts: [{ src: "https://egp-empire.pages.dev/assets/index-BklVzDTD.js" }],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(snapshot.baselineVerified, false);
+  assert.equal(snapshot.compatibility, "verified_dynamic");
+  assert.equal(snapshot.semanticRevalidation.valid, true);
+  assert.equal(snapshot.economicParameters.parameters.globalIncome.temporaryBoostCap, 1.9);
+  assert.equal(snapshot.hookIndexCompatible, false);
+  const adapters = buildSourceAdapterCompatibility(snapshot);
+  assert.equal(adapters.status, "needs_revalidation");
+  assert.equal(adapters.dynamicVerifiedCount, 5);
+  assert.equal(adapters.adapters.find(adapter => adapter.id === "effective_passive_income").status,
+    "needs_revalidation");
+  assert.equal(adapters.adapters.find(adapter => adapter.id === "auction_relic_catalogue").status,
+    "verified_dynamic");
+  diagnostics.stopSession();
+});
