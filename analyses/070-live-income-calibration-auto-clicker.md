@@ -197,3 +197,20 @@ The current-build fixture `current-build-2026-12-05-income-fragments.txt` was re
 **Still requiring live evidence:** the captured income fixture contains the source helper definitions and passive memo, but does not establish the exact call-site value passed into `St` for every runtime state. It also does not contain the loan-interest tick path. Therefore the tax-input boundary and loan-drag formula are not marked live-verified from this source fragment alone. Bank-freeze behavior, idle-cash tax, and active-loan interest need a privacy-minimal same-capture runtime comparison before being declared operationally verified.
 
 No implementation change was made during this audit. The earlier 19:27:36 manifest result establishes current-build source trust and all income adapters as verified; it does not replace live validation of each tax/loan state. No gameplay action or financial transaction was executed; no merge to `main` was performed.
+
+
+## Sixth live verification — passive, tax, and timed-effect cross-check (19:29:53)
+
+A read-only live snapshot from the verified December 5 build returned complete source trust and valid passive/effective-income inputs. The captured values reconcile as follows:
+
+- Base passive: project income is 0 in this sample; synergy level 3 gives a 1.15 project multiplier but therefore contributes 0; raw and adjusted stock dividends are equal because the raw value is below the source diminishing-return threshold; external-company dividends are included. The reported base is exactly the sum of adjusted stock dividends and external-company dividends (within floating-point precision).
+- Global income factor is complete at 1.08, with the cashback factor as the only non-neutral component.
+- The effective passive raw multiplier is 1.1664 = 1.08 global factor × 1.08 active-investor factor (the tax profile independently reports an 8% active-investor bonus). It is not a duplicated cashback factor. Policy, Flash, luxury, starter, and vault factors are neutral in this sample; passive wealth multiplier is 1.
+- The tax input is intentionally a different stage of the source formula: the game's tax/overhead helper receives the pre-policy/pre-investor passive amount after global and luxury factors. The observer's `grossForTaxPerSec` is therefore base passive × 1.08, while the final passive generation additionally applies the active-investor factor and the other passive-only factors. The current source's main passive formula independently confirms the investor multiplier is applied in the generation path.
+- Auto-Clicker gross matches the previously calibrated value. Gross passive equals boosted passive plus Auto-Clicker gross. Operating cost and estimated cash net reconcile exactly: gross passive less operating cost equals the reported estimated cash net, with idle-cash tax and loan drag both zero in this sample.
+- Tax profile values are internally consistent with the previously inspected source tax helper: bracket and investment-shield/active-investor outputs are present; the effective overhead rate multiplied by the tax-input gross reproduces the operating cost within floating-point precision. Idle-cash tax is zero for this snapshot.
+- Flash and bank freeze are inactive. Vault effect is valid but inactive; its configured multiplier is not applied while remaining time is zero.
+
+This resolves the apparent `1.1664` versus `1.08` difference: they represent different stages of the game's formula, not an observed double-count. The live sample validates the passive/tax arithmetic for this captured state only. It does not validate idle-cash tax under a nonzero taxable balance, an active bank freeze, or an active loan; those remain untested. Loan drag being zero in this snapshot is not proof that the loan path is correct or that all loan states are covered.
+
+No gameplay action or financial transaction was executed. No merge to `main` was performed.
