@@ -26,7 +26,7 @@ const PROBES = Object.freeze([
     required: [
       "(t.projectsOwned.special_passive_synergy??0)*.05",
       "e.ownedShares*e.dividendPerSharePerSec",
-      "Math.max(0,w.companyDividendPerSec)"
+      "Math.max(0,T.companyDividendPerSec)"
     ]
   },
   {
@@ -238,7 +238,7 @@ function inspectCurrentBuildIncome(sourceText, sourcePath) {
     ]],
     ["passive_income_base", passiveRegion, [
       "t.projectsOwned.special_passive_synergy??0)*.05",
-      "e.ownedShares*e.dividendPerSharePerSec", "Math.max(0,T.companyDividendPerSec)"
+      "e.ownedShares*e.dividendPerSharePerSec", "Math.max(0,w.companyDividendPerSec)"
     ]]
   ];
   const probes = checks.map(([id, region, required]) => {
@@ -430,7 +430,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       globalIncome: Object.values(globalIncome).every(value => Number.isFinite(value) && value >= 0),
       passive: Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 &&
         passiveRegion.includes("e.ownedShares*e.dividendPerSharePerSec") &&
-        passiveRegion.includes("Math.max(0,T.companyDividendPerSec)"),
+        (passiveRegion.includes("Math.max(0,w.companyDividendPerSec)") || passiveRegion.includes("Math.max(0,T.companyDividendPerSec)")),
       cashbackTiers: cashbackTiers.length === 10 && cashbackTiers.every(item =>
         [item.threshold, item.cashbackRate, item.requiredGoldGrams].every(Number.isFinite)),
       taxBrackets: taxBrackets.length === 10 && taxBrackets.every(item =>
