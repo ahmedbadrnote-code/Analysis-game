@@ -320,3 +320,27 @@ test("financial policy observer exposes source multipliers and preserves unknown
   assert.equal(buildFinancialPolicySnapshot({ hasStarted: false, financialPolicy: "balanced" }, 10000).valid, false);
   assert.equal(buildFinancialPolicySnapshot({ hasStarted: true, financialPolicy: "balanced", policyCooldownUntilMs: "bad" }, 10000).cooldownActive, null);
 });
+
+test("global-income preview reports only known local factors and never assumes external VIP or clan inputs", async () => {
+  const { buildGlobalIncomeFactorPreview, buildCardCashbackSnapshot, buildTimedGameEffects } = await import("../observer-core.mjs");
+  const save = {
+    hasStarted: true, totalEarned: 750000, whalePassExpiresAtMs: 20000,
+    penaltyUntil: 0, quizBoostUntil: 20000, vipBoostUntil: 0,
+    callBoostUntil: 20000, wheelBoostUntil: 0
+  };
+  const now = 10000;
+  const card = buildCardCashbackSnapshot(save, now);
+  const timers = buildTimedGameEffects(save, now);
+  const result = buildGlobalIncomeFactorPreview(save, card, timers, now);
+  assert.equal(result.valid, true);
+  assert.equal(result.complete, false);
+  assert.equal(result.components.cashbackFactor, 1.025);
+  assert.equal(result.components.whalePassFactor, 1.2);
+  assert.equal(result.components.temporaryFactor, 1.464);
+  assert.equal(result.components.penaltyFactor, 1);
+  assert.equal(result.knownLocalFactor, 1.025 * 1.2 * 1.464);
+  assert.deepEqual(result.missingExternalInputs, ["vipItems (vip_black_card, vip_starter_crown)", "clanIncomePct"]);
+  assert.equal(buildGlobalIncomeFactorPreview({ ...save, quizBoostUntil: undefined }, card, timers, now).valid, false);
+  assert.equal(buildGlobalIncomeFactorPreview(save, { valid: false }, timers, now).knownLocalFactor, null);
+  assert.equal(buildGlobalIncomeFactorPreview({ ...save, hasStarted: false }, card, timers, now).valid, false);
+});
