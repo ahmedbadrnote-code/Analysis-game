@@ -315,3 +315,45 @@ test("fresh main-bundle numeric changes are revalidated dynamically while hook-i
     "verified_dynamic");
   diagnostics.stopSession();
 });
+
+
+test("source scan fetches same-origin lazy chunks declared by the Vite dependency map", async () => {
+  const fetched = [];
+  const mainPath = "https://egp-empire.pages.dev/assets/index-current.js";
+  const mainSource = [
+    'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PlayerCompaniesPanel-current.js","assets/FinancialSummaryModal-current.js"])))=>i.map(i=>d[i]);',
+    'import{a as e}from"./jsx-runtime-current.js";',
+    "wt=(0,z.useMemo)(()=>{let e=1+(tt.cashbackRate+(Ge?.3:0)+(We?.15:0)+(mt?.2:0)+Math.min(20,Math.max(0,T.clanIncomePct))/100),t=lt?1.18:1,n=ut?1.28:1,r=dt?1.18:1,i=ft?1.24:1,a=Math.min(1.65,t*n*r*i),o=ot?.55:1;return e*a*o}",
+    "Mt=(0,z.useMemo)(()=>{let e=0;Pt.forEach(n=>{n.category===`project`&&n.incomePerSec&&(e+=(t.projectsOwned[n.id]??0)*n.incomePerSec)});let n=1+(t.projectsOwned.special_passive_synergy??0)*.05,r=0;Object.values(t.companyStocks).forEach(e=>{e.ownedShares>0&&(r+=e.ownedShares*e.dividendPerSharePerSec)});let i=pp(r);return e*n+i+Math.max(0,T.companyDividendPerSec)}"
+  ].join(";");
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://egp-empire.pages.dev/" },
+    crypto: { subtle: { digest: async () => new Uint8Array(32).buffer } },
+    setTimeout, clearTimeout,
+    fetch: async url => {
+      fetched.push(url);
+      return { ok: true, status: 200, url, text: async () =>
+        url === mainPath ? mainSource : "export const lazyChunk = true;" };
+    },
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://egp-empire.pages.dev/", origin: "https://egp-empire.pages.dev" },
+    scripts: [{ src: mainPath }],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(fetched.length, 4);
+  assert.ok(fetched.includes("https://egp-empire.pages.dev/assets/PlayerCompaniesPanel-current.js"));
+  assert.ok(fetched.includes("https://egp-empire.pages.dev/assets/FinancialSummaryModal-current.js"));
+  assert.ok(fetched.includes("https://egp-empire.pages.dev/assets/jsx-runtime-current.js"));
+  assert.equal(snapshot.dependencyInventory.detectedCount, 3);
+  assert.equal(snapshot.dependencyInventory.downloadedCount, 3);
+  assert.deepEqual(snapshot.dependencyInventory.missingPaths, []);
+  assert.equal(snapshot.coverage, "complete_for_discoverable_same_origin_resources");
+  assert.equal(snapshot.compatibility, "needs_revalidation");
+  assert.equal(snapshot.economicParameters.partialValid, true);
+  assert.equal(snapshot.economicParameters.valid, false);
+  diagnostics.stopSession();
+});
