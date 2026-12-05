@@ -7,11 +7,15 @@ import { buildSourceProbeImpactReport } from "../source-revalidation.mjs";
 
 test("every configured adapter probe ID exists in the source drift inspector", () => {
   const known = new Set(getSourceDriftProbeIds());
+  const configured = new Set();
   for (const adapter of SOURCE_ADAPTER_MAP) {
     for (const id of adapter.sourceProbeIds || []) {
       assert.ok(known.has(id), adapter.id + " references unknown source probe " + id);
+      configured.add(id);
     }
   }
+  assert.deepEqual([...configured].sort(), [...known].sort(),
+    "Every inspector probe must be assigned to at least one adapter.");
 });
 
 test("changed formula probes map to only the adapters that declare the dependency", () => {
@@ -57,4 +61,24 @@ test("observer panel and diagnostic export expose formula-probe coverage", async
   assert.ok(observer.includes("مراجعة مناطق المعادلات"));
   assert.ok(observer.includes("formulaProbeImpacts.adaptersWithoutProbeCoverage"));
   assert.ok(observer.includes("formulaProbeImpacts.changedProbeIds"));
+});
+
+test("auction, company cashflow and crisis probes map to their dedicated adapters", () => {
+  const report = buildSourceProbeImpactReport({
+    probes: [
+      { id: "auction_relic_catalogue", status: "signature_changed" },
+      { id: "company_cashflow_payout", status: "signature_changed" },
+      { id: "crisis_solver_generation", status: "signature_changed" }
+    ],
+    changedRegions: [
+      { id: "auction_relic_catalogue" },
+      { id: "company_cashflow_payout" },
+      { id: "crisis_solver_generation" }
+    ]
+  }, SOURCE_ADAPTER_MAP);
+  const affected = report.adapterImpacts
+    .filter(item => item.status === "changed_probe_requires_revalidation")
+    .map(item => item.id).sort();
+  assert.deepEqual(affected, ["auction_relic_catalogue", "company_cashflow_ranking", "crisis_solver"]);
+  assert.deepEqual(report.unmappedChangedProbeIds, []);
 });
