@@ -32,3 +32,58 @@ test("diagnostics create bounded structured session events without exporting sav
   assert.equal(diagnostics.getStatus().started, false);
   assert.equal(listeners.size, 0);
 });
+
+test("source fingerprint scan is same-origin and never claims an unverified baseline", async () => {
+  const calls = [];
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://game.example/play" },
+    crypto: globalThis.crypto, setTimeout, clearTimeout,
+    fetch: async url => {
+      calls.push(url);
+      return { ok: true, status: 200, url, text: async () => "const gameVersion = 1;" };
+    },
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://game.example/play", origin: "https://game.example" },
+    scripts: [{ src: "https://game.example/assets/game.js?token=private#section" }],
+    querySelectorAll: () => [{ href: "https://evil.example/style.css" }]
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const first = await diagnostics.scanSourceFingerprint();
+  assert.equal(first.status, "baseline_unverified");
+  assert.equal(first.compatibility, "needs_revalidation");
+  assert.equal(first.baselineVerified, false);
+  assert.equal(first.coverage, "complete_for_discoverable_same_origin_resources");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0], "https://game.example/assets/game.js");
+  const second = await diagnostics.scanSourceFingerprint();
+  assert.equal(second.status, "unchanged_since_previous_scan");
+  assert.equal(second.changedSincePreviousScan, false);
+  assert.equal(second.compatibility, "needs_revalidation");
+  diagnostics.stopSession();
+});
+
+test("source fingerprint detects a changed bundle but does not accept it as compatible", async () => {
+  let version = 1;
+  const fakeWindow = {
+    navigator: {}, location: { href: "https://game.example/play" },
+    crypto: globalThis.crypto, setTimeout, clearTimeout,
+    fetch: async url => ({ ok: true, status: 200, url, text: async () => "const gameVersion = " + version + ";" }),
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: "https://game.example/play", origin: "https://game.example" },
+    scripts: [{ src: "https://game.example/assets/game.js" }],
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const first = await diagnostics.scanSourceFingerprint();
+  version = 2;
+  const second = await diagnostics.scanSourceFingerprint();
+  assert.equal(second.status, "changed_since_previous_scan");
+  assert.equal(second.changedSincePreviousScan, true);
+  assert.equal(second.compatibility, "needs_revalidation");
+  assert.notEqual(first.fingerprint, second.fingerprint);
+  diagnostics.stopSession();
+});
