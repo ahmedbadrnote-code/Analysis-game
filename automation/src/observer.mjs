@@ -563,7 +563,8 @@ export function installObserver() {
     panel.querySelector("[data-income-export]").onclick = () => {
       try {
         const snapshot = collect();
-        const result = diagnostics.exportIncomeCalibration(snapshot, document.body?.innerText || "");
+        const gameText = document.getElementById("root")?.innerText || "";
+        const result = diagnostics.exportIncomeCalibration(snapshot, gameText);
         diagnostics.record("ui.income_calibration_export_completed", result);
         const button = panel.querySelector("[data-income-export]");
         button.textContent = "تم تصدير تقرير الدخل";
