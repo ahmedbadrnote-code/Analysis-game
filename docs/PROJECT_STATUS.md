@@ -979,3 +979,9 @@ Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No c
 - [x] Added a panel summary without enabling purchase clicks or RPCs.
 - [x] Added regression tests for eligible, locked, missing, malformed and pre-start states.
 - [x] GitHub Actions run [#47453464092](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47453464092) passed all 127 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Starter-boost observer integration
+- [x] Connected the source-defined starter boost to the local save startedAt timestamp and current snapshot time.
+- [x] Exposed active/expired state, click/passive factors and remaining seconds with explicit provenance; invalid timestamps remain unknown.
+- [x] Added boundary and invalid-state regression tests and a read-only panel indicator.
+- [ ] Verify the full CI test and browser-bundle workflow before marking this integration complete.
