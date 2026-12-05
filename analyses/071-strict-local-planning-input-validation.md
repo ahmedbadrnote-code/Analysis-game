@@ -30,3 +30,14 @@ Added tests for missing/invalid balance and reserve, missing/negative cost, miss
 ## Safety boundary
 
 This is a planning-only hardening. It does not enable an executor, perform transactions, or establish cloud persistence. Loans remain excluded. No merge to `main`.
+
+
+## Follow-up hardening — shared and online planning
+
+The same review found that the general scheduler and common growth ranker also accepted omitted online-dependency declarations, and the general scheduler could coerce missing spend/balance values to zero. The hardening was extended consistently:
+
+- Both local-only and online scheduler paths now require explicit, finite balance and reserve, valid planning thresholds, and explicit nonnegative spend/expected-return values.
+- All scheduler candidates must explicitly declare internet, authentication and server-confirmation dependencies as booleans. The relevant runtime proof is still required whenever a dependency is true.
+- The common growth ranker applies the same explicit dependency-declaration rule before admitting a candidate.
+
+These changes only affect advisory selection/ranking. The executor remains separately gated and disabled.
