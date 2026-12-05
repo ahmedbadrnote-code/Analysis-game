@@ -66,11 +66,13 @@ Implemented on `automation-v1`:
 - The calibration export now reads visible game text from the game root element, not the whole document, so it does not accidentally compare the observer panel against itself.
 - Visible lines are classified into safe metric labels: saved passive, base passive, effective passive, gross passive, operating cost, idle-cash tax, or generic passive income.
 - The export retains only currency/per-second measurements and the safe category label. It never exports the raw visible line, player name, account identifier, balance-only line, or unrelated numbers.
-- Added a privacy regression test covering Arabic and English labels, multiple income layers, and player-name/balance redaction.
+- The export compares visible saved/base/effective values with their corresponding model outputs, reports deltas and a 0.5% (minimum 0.01 EGP/sec) tolerance, and leaves comparisons unavailable when the game does not expose a matching labeled value.
+- The browser UI extracts visible text from `#root`, excluding the observer panel itself to prevent self-comparison.
+- Added regression tests for Arabic/English labels, multiple income layers, redaction, and matching/mismatching values.
 
-Commit: `5d1f4929cd94ac0b0022b85262188f0b1ec29d5f`
+Latest code commit: `adc1ad5b9def9962c1796303458f7855f6a94604`
 
-GitHub Actions run [#625](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47549514493) completed successfully. All syntax checks, all 232 unit tests, browser bundling, bundle syntax validation, and artifact upload passed. Artifact: `egp-empire-automation` (83,175 bytes).
+GitHub Actions run [#628](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47549687684) completed successfully. Syntax checks, the full unit-test suite, browser bundling, bundle syntax validation, and artifact upload all passed. Artifact: `egp-empire-automation` (83,560 bytes).
 
 ## 7. Remaining verification gates and next work
 
