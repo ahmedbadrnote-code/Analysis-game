@@ -278,3 +278,7 @@ The observer derives the current Meeza tier and cashback factor from the local s
 ### Financial policy observer
 
 The observer reads the current local-save policy (`balanced`, `aggressive`, or `tax_shelter`) and displays the exact source-defined click, passive-income and tax multipliers. It also reports the policy-change cooldown only when its timestamp is valid. Unknown or unrecognized policy IDs do not silently fall back to `balanced`; the snapshot is advisory and does not change policy.
+
+### Partial global-income factor preview
+
+The observer now multiplies only the verified local components of the game's global-income formula: Meeza cashback, active Whale Pass, the four local timed boosts (quiz/VIP/call/wheel), and the local penalty state. It labels this as a **known local subtotal**, never as the full global multiplier. The source shows that `vip_black_card`, `vip_starter_crown`, and `clanIncomePct` are supplied through separate authenticated/runtime state (`syncExternalBoosts`); the current read-only observer cannot access that private component state reliably, so these inputs remain explicitly missing and the overall factor remains incomplete.
