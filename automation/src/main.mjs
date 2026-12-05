@@ -6,6 +6,7 @@ import * as company from "../company-core.mjs";
 import * as social from "../social-core.mjs";
 import * as growthRanking from "../growth-ranking-core.mjs";
 import * as companyAcquisition from "../company-acquisition-core.mjs";
+import * as execution from "../execution-core.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -22,6 +23,7 @@ const api = {
   social,
   growthRanking,
   companyAcquisition,
+  execution,
   enableCrisisSolver() {
     crisis.start();
     return crisis.status();
@@ -42,17 +44,20 @@ const api = {
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
       founding: "company.rankCompanyFoundingSectors(context) ranks the five founding sectors by initial founder cashflow and returns a reserve-safe repeat-sector plan for up to three remaining slots; never creates companies",
       acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
-      safety: "No general action executor is enabled in this build."
+      execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
+      safety: "No game action adapter or live action execution is enabled in this build."
     };
   },
   status() {
     return {
       ...observer.status(),
       crisis: crisis.status(),
-      actionExecutionEnabled: false
+      actionExecutionEnabled: false,
+      executionFrameworkAvailable: true,
+      gameActionAdaptersInstalled: false
     };
   }
 };
 
 window[KEY] = api;
-console.info("[EGP Automation] Modular build loaded. Observer is read-only; crisis solver is disabled until explicitly enabled.", api);
+console.info("[EGP Automation] Modular build loaded. Observer is read-only; no game action adapter is installed.", api);
