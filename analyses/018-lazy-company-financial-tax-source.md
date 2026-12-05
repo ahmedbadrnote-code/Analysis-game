@@ -78,9 +78,9 @@ This is a material 16.67x overstatement risk in the bot's company-profit model a
 
 ## 6. Observer integration gap
 
-Existing `automation/src/observer.mjs` currently maps company-cache rows to a reduced object with `health`, but omits the exact fields required by `company-core.mjs`, including `productLv`, `marketingLv`, `efficiencyLv`, `legalLv`, `healthScore`, and `lastMaintainedAtMs`. It also does not yet attach the sanitized `save.companyEnhancements` map to the company snapshot.
+Existing `automation/src/observer.mjs` already reads `save.companyEnhancements` through `readRecordCollection` and exposes the resulting map as `snapshot.companyEnhancements`, with a separate validity/count state. That part of the connection is present.
 
-Therefore the company operating model cannot yet be considered connected to fresh observer data. This is a data-contract gap, not evidence that the game itself lacks the fields.
+The remaining observer gap is the company-row projection: it currently emits `health` instead of the source-aligned `healthScore`, and omits `productLv`, `marketingLv`, `efficiencyLv`, `legalLv`, and `lastMaintainedAtMs`. The row projection therefore still prevents `company-core.mjs` from receiving a complete source-aligned company record. This is a data-contract gap, not evidence that the game lacks the fields.
 
 ## 7. Financial/tax UI cross-check
 
@@ -93,7 +93,7 @@ Therefore the company operating model cannot yet be considered connected to fres
 
 1. Keep all game execution disabled.
 2. Correct the company net-profit cap from 25,000,000 to 1,500,000 and add regression coverage.
-3. Extend observer company normalization with the source-backed fields and the per-company enhancement map; preserve strict validation and do not expose names/IDs in exported diagnostics.
+3. Extend observer company normalization with the source-backed row fields; the `companyEnhancements` map is already present in the snapshot. Preserve strict validation and do not expose names/IDs in exported diagnostics.
 4. Add tests for missing/invalid company fields, enhancement defaults, active/expired decisions, and source formula parity.
 5. Re-run CI and inspect the generated snapshot/plan output.
 6. Only after observer integration and runtime evidence, use this model for advisory company hiring/upgrade planning.
