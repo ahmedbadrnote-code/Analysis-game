@@ -138,31 +138,31 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   const luxuryRegion = luxuryStart < 0 ? "" : sourceText.slice(luxuryStart, luxuryStart + 1900);
   const autoStart = sourceText.indexOf("en=(0,R.useMemo)(()=>");
   const autoRegion = autoStart < 0 ? "" : sourceText.slice(autoStart, autoStart + 650);
-  const starterMatch = sourceText.match(/function Od\\(e,t\\)\\{[\\s\\S]{0,400}?n>=([0-9.]+e[0-9.]+|[0-9.]+)[\\s\\S]{0,300}?:\\{active:!0,[\\s\\S]{0,250}?clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)/);
+  const starterMatch = sourceText.match(/function Od\(e,t\)\{[\s\S]{0,400}?n>=([0-9.]+e[0-9.]+|[0-9.]+)[\s\S]{0,300}?:\{active:!0,[\s\S]{0,250}?clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)/);
   const values = {
     globalIncome: {
-      blackVipBonus: dottedDecimal(capture(globalRegion, /\\(Ke\\?\\.([0-9.]+):0\\)/)),
-      starterCrownBonus: dottedDecimal(capture(globalRegion, /\\(Ge\\?\\.([0-9.]+):0\\)/)),
-      whalePassBonus: dottedDecimal(capture(globalRegion, /\\(ht\\?\\.([0-9.]+):0\\)/)),
-      clanCapPct: decimal(capture(globalRegion, /Math\\.min\\(([0-9.]+),Math\\.max\\(0,T\\.clanIncomePct\\)\\)\\/100/)),
-      quizBoost: decimal(capture(globalRegion, /ut\\?([0-9.]+):1/)),
-      vipBoost: decimal(capture(globalRegion, /dt\\?([0-9.]+):1/)),
-      callBoost: decimal(capture(globalRegion, /ft\\?([0-9.]+):1/)),
-      wheelBoost: decimal(capture(globalRegion, /pt\\?([0-9.]+):1/)),
-      temporaryBoostCap: decimal(capture(globalRegion, /Math\\.min\\(([0-9.]+),r\\*i\\*a\\*o\\)/)),
-      penaltyMultiplier: dottedDecimal(capture(globalRegion, /st\\?\\.([0-9.]+):1/))
+      blackVipBonus: dottedDecimal(capture(globalRegion, /\(Ke\?\.([0-9.]+):0\)/)),
+      starterCrownBonus: dottedDecimal(capture(globalRegion, /\(Ge\?\.([0-9.]+):0\)/)),
+      whalePassBonus: dottedDecimal(capture(globalRegion, /\(ht\?\.([0-9.]+):0\)/)),
+      clanCapPct: decimal(capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,T\.clanIncomePct\)\)\/100/)),
+      quizBoost: decimal(capture(globalRegion, /ut\?([0-9.]+):1/)),
+      vipBoost: decimal(capture(globalRegion, /dt\?([0-9.]+):1/)),
+      callBoost: decimal(capture(globalRegion, /ft\?([0-9.]+):1/)),
+      wheelBoost: decimal(capture(globalRegion, /pt\?([0-9.]+):1/)),
+      temporaryBoostCap: decimal(capture(globalRegion, /Math\.min\(([0-9.]+),r\*i\*a\*o\)/)),
+      penaltyMultiplier: dottedDecimal(capture(globalRegion, /st\?\.([0-9.]+):1/))
     },
     passive: {
-      synergyPerLevel: dottedDecimal(capture(passiveRegion, /special_passive_synergy\\?\\?0\\)\\*\\.([0-9.]+)/)),
-      autoClickerPerLevel: dottedDecimal(capture(autoRegion, /He\\*\\.([0-9.]+)\\*e/))
+      synergyPerLevel: dottedDecimal(capture(passiveRegion, /special_passive_synergy\?\?0\)\*\.([0-9.]+)/)),
+      autoClickerPerLevel: dottedDecimal(capture(autoRegion, /He\*\.([0-9.]+)\*e/))
     },
     luxuryCaps: {
-      clickPct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),e\\)\\/100/)),
-      passivePct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),n\\)\\/100/)),
-      defensePct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),r\\)/)),
-      taxPct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),i\\)/)),
-      marketFeeFloor: decimal(capture(luxuryRegion, /Math\\.max\\(([0-9.]+),1-Math\\.min\\(([0-9.]+),a\\)\\/100\\)/)),
-      marketFeeDiscountPct: decimal(capture(luxuryRegion, /Math\\.max\\([0-9.]+,1-Math\\.min\\(([0-9.]+),a\\)\\/100\\)/, 1))
+      clickPct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),e\)\/100/)),
+      passivePct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),n\)\/100/)),
+      defensePct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),r\)/)),
+      taxPct: decimal(capture(luxuryRegion, /Math\.min\(([0-9.]+),i\)/)),
+      marketFeeFloor: decimal(capture(luxuryRegion, /Math\.max\(([0-9.]+),1-Math\.min\(([0-9.]+),a\)\/100\)/)),
+      marketFeeDiscountPct: decimal(capture(luxuryRegion, /Math\.max\([0-9.]+,1-Math\.min\(([0-9.]+),a\)\/100\)/, 2))
     },
     starterBoost: {
       durationMs: starterMatch ? decimal(starterMatch[1]) : null,
