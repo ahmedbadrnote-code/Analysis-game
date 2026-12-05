@@ -338,3 +338,14 @@ The browser API exposes `window.__EGP_AUTOMATION_V1__.execution.createExecutionC
 CI run [#47477514110](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110) passed **192/192 tests** and all syntax, bundle, and artifact checks. Artifact: [egp-empire-automation #15913534560](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47477514110/artifacts/15913534560).
 
 **Important:** this does not enable gameplay automation. No game-specific action adapter is installed; `actionExecutionEnabled` remains false, and no clicks, purchases, RPCs, or game-state mutations are performed. Each future adapter must independently prove its exact target, persistence behavior, and before/after state.
+
+
+## Current source refresh — 2026-12-05 14:38 UTC
+
+The current game main bundle is `/assets/index-BYe1eSQ7.js`; the 24-script raw-source manifest is pinned in `automation/current-game-source-baseline.mjs`. The source guard and parser now recognize the new bundle and the current company, tax, auction, VIP and clan resources. Do not use the prior `index-DJJ2hNZz.js` current-build identity for new sessions.
+
+The current passive base includes project income, +5% per passive-synergy level, owned company-stock dividends passed through the diminishing-return `pp(r)` function (200k/sec linear start, 2.5m/sec cap), and nonnegative external company dividends. The current tax profile caps operating overhead at 55%, applies a 45% gold-value exemption, and caps idle-cash tax to protect passive income. The global factor includes cashback, observed VIP and clan additions, the four timed boosts capped at 1.65, and the 0.55 penalty factor.
+
+The social advisory model now mirrors the current source: target luxury defense scales at 2.5% each to 24%; the steal loot ceiling resolves to 120m; gifts are capped at 500m; incoming successful theft is limited to 5% of current cash, with Royal Vault reducing the actual loss to 25% and extending protection to 45 minutes. Social actions remain online/authenticated and are not automation-eligible.
+
+Static source hook positions remain crisis index 6 and Flash index 9. The latest browser artifact is from [Actions run #592](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546), artifact [egp-empire-automation #15938133298](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47533825546/artifacts/15938133298). CI passed 227/227 tests and all source/bundle checks. Live page diagnostics are still required; no gameplay actions are enabled.
