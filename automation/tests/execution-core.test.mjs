@@ -4,41 +4,23 @@ import { createExecutionController, validateExecutionIntent } from "../execution
 
 const now = 1_800_000_000_000;
 const candidate = {
-  id: "local-upgrade-level-1",
-  verified: true,
-  preconditionsMet: true,
-  localOnly: true,
-  requiresInternet: false,
-  requiresAuth: false,
-  requiresServerConfirm: false,
-  risk: "low",
-  spendAmount: 20
+  id: "local-upgrade-level-1", verified: true, preconditionsMet: true,
+  localOnly: true, requiresInternet: false, requiresAuth: false,
+  requiresServerConfirm: false, risk: "low", spendAmount: 20
 };
 const context = {
-  executionEnabled: true,
-  sourceCompatibilityVerified: true,
-  busy: false,
-  pageVisible: true,
-  stateVerified: true,
-  localSaveVerified: true,
-  activeModal: false,
-  nowMs: now,
-  capturedAtMs: now - 100,
-  maxSnapshotAgeMs: 2_000,
-  balance: 100,
-  reserve: 50
+  executionEnabled: true, sourceCompatibilityVerified: true, busy: false,
+  pageVisible: true, stateVerified: true, localSaveVerified: true,
+  activeModal: false, nowMs: now, capturedAtMs: now - 100,
+  maxSnapshotAgeMs: 2_000, balance: 100, reserve: 50
 };
 
 test("execution intent requires every explicit local-only and runtime safety signal", () => {
   assert.deepEqual(validateExecutionIntent(candidate, context), { eligible: true, blocked: [] });
   for (const [key, value] of [
-    ["executionEnabled", false],
-    ["sourceCompatibilityVerified", false],
-    ["busy", true],
-    ["pageVisible", false],
-    ["stateVerified", false],
-    ["localSaveVerified", false],
-    ["activeModal", true]
+    ["executionEnabled", false], ["sourceCompatibilityVerified", false],
+    ["busy", true], ["pageVisible", false], ["stateVerified", false],
+    ["localSaveVerified", false], ["activeModal", true]
   ]) {
     const result = validateExecutionIntent(candidate, { ...context, [key]: value });
     assert.equal(result.eligible, false, key);
@@ -48,14 +30,9 @@ test("execution intent requires every explicit local-only and runtime safety sig
 
 test("unknown dependency declarations, non-local actions and non-low risk are blocked", () => {
   for (const changed of [
-    { requiresInternet: undefined },
-    { requiresAuth: true },
-    { requiresServerConfirm: true },
-    { localOnly: false },
-    { risk: "medium" }
-  ]) {
-    assert.equal(validateExecutionIntent({ ...candidate, ...changed }, context).eligible, false);
-  }
+    { requiresInternet: undefined }, { requiresAuth: true },
+    { requiresServerConfirm: true }, { localOnly: false }, { risk: "medium" }
+  ]) assert.equal(validateExecutionIntent({ ...candidate, ...changed }, context).eligible, false);
 });
 
 test("stale snapshots and reserve violations are blocked", () => {
@@ -91,7 +68,7 @@ test("executor performs one action then requires positive post-action verificati
   assert.ok(events.includes("execution.confirmed"));
 });
 
-test("ambiguous outcomes are never automatically retried", async () => {
+test("ambiguous outcomes are quarantined and never automatically retried", async () => {
   const executor = createExecutionController();
   let performed = 0;
   const adapter = {
@@ -101,8 +78,9 @@ test("ambiguous outcomes are never automatically retried", async () => {
   const first = await executor.execute({ candidate, context, adapter });
   const second = await executor.execute({ candidate, context, adapter });
   assert.equal(first.status, "ambiguous");
-  assert.equal(second.status, "ambiguous");
-  assert.equal(performed, 2);
+  assert.equal(second.status, "blocked");
+  assert.deepEqual(second.blocked, ["ambiguous_intent_requires_external_reconciliation"]);
+  assert.equal(performed, 1);
 });
 
 test("confirmed intent IDs cannot be executed twice in one session", async () => {
