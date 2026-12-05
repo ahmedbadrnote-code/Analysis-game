@@ -9,7 +9,7 @@ const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
 import { inspectKnownSourceDrift, inspectKnownSourceStructure, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "./source-drift-inspector.mjs";
-import { buildSourceRevalidationReport } from "./source-revalidation.mjs";
+import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
@@ -403,6 +403,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
+    const formulaProbeImpacts = buildSourceProbeImpactReport(formulaInspection, SOURCE_ADAPTER_MAP);
     const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
@@ -433,7 +434,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const sourceDrift = !baselineVerified ? {
       status: formulaInspection?.status || "resource_change_requires_reanalysis",
       compatibility: effectiveCompatibility,
-      formulaInspection, structureInspection, semanticRevalidation,
+      formulaInspection, formulaProbeImpacts, structureInspection, semanticRevalidation,
       extractedEconomicParameters: economicParameters,
       extractedAuctionCatalogue: auctionCatalogue,
       unclassifiedResources: [
@@ -458,7 +459,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
-      sourceDrift, resourceRevalidation, economicParameters, auctionCatalogue,
+      sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -477,6 +478,10 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       resourceRevalidationStatus: resourceRevalidation.status,
       resourceRevalidationCounts: resourceRevalidation.counts,
+      changedFormulaProbeCount: formulaProbeImpacts.changedProbeIds.length,
+      adaptersWithChangedFormulaProbes: formulaProbeImpacts.adapterImpacts
+        .filter(item => item.status === "changed_probe_requires_revalidation").map(item => item.id),
+      adaptersWithoutFormulaProbeCoverage: formulaProbeImpacts.adaptersWithoutProbeCoverage,
       adaptersNeedingRevalidation: resourceRevalidation.adapterImpacts.filter(item =>
         item.status === "required_resource_needs_revalidation" || item.status === "related_ui_evidence_changed"
       ).map(item => item.id),
