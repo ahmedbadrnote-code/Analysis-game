@@ -487,6 +487,26 @@ export function installObserver() {
               unmappedChangedProbeIds: sourceGuard.formulaProbeImpacts.unmappedChangedProbeIds,
               adaptersWithoutProbeCoverage: sourceGuard.formulaProbeImpacts.adaptersWithoutProbeCoverage,
               adapterImpacts: sourceGuard.formulaProbeImpacts.adapterImpacts
+            } : null,
+            sourceDrift: sourceGuard.sourceDrift ? {
+              status: sourceGuard.sourceDrift.status,
+              formulaInspection: sourceGuard.sourceDrift.formulaInspection ? {
+                status: sourceGuard.sourceDrift.formulaInspection.status,
+                changedRegions: sourceGuard.sourceDrift.formulaInspection.changedRegions.map(item => ({
+                  id: item.id, label: item.label, status: item.status,
+                  missingPatterns: item.missingPatterns, excerpt: item.excerpt
+                }))
+              } : null,
+              structureInspection: sourceGuard.sourceDrift.structureInspection ? {
+                status: sourceGuard.sourceDrift.structureInspection.status,
+                failedProbeIds: sourceGuard.sourceDrift.structureInspection.failedProbeIds
+              } : null,
+              semanticRevalidation: sourceGuard.sourceDrift.semanticRevalidation ? {
+                valid: sourceGuard.sourceDrift.semanticRevalidation.valid,
+                status: sourceGuard.sourceDrift.semanticRevalidation.status,
+                note: sourceGuard.sourceDrift.semanticRevalidation.note
+              } : null,
+              unclassifiedResources: sourceGuard.sourceDrift.unclassifiedResources
             } : null
           } : null,
           sourceAdapterCompatibility: snapshot?.sourceAdapterCompatibility ? {
