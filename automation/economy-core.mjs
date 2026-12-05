@@ -193,6 +193,8 @@ export function calculateEffectivePassiveIncome({
 export function computeAutoClickerGrossPerSecond(level, effectiveClickBase, perLevelMultiplier = 0.45) {
   const safeLevel = Math.max(0, Math.floor(Number(level) || 0));
   const clickValue = Math.max(1, Number(effectiveClickBase) || 1);
+  if (perLevelMultiplier === null || perLevelMultiplier === undefined ||
+      (typeof perLevelMultiplier === "string" && perLevelMultiplier.trim() === "")) return NaN;
   const multiplier = Number(perLevelMultiplier);
   if (!Number.isFinite(multiplier) || multiplier < 0) return NaN;
   return safeLevel * multiplier * clickValue;
