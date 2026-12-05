@@ -955,3 +955,7 @@ The calculation primitive is source-aligned but not yet authorized for live inve
 - `rankCompanyAcquisitions` now reports `rankingScope: caller_supplied_candidate_sample_only` and `marketCompletenessAssumed: false`.
 - The caller must provide the visible 45-company slice; the ranker never claims its result is globally best. The observer's cached rows remain partial and unverified, so they are not yet a valid live input.
 - Added regression coverage for sample-scope metadata. No acquisition execution was enabled.
+
+## Final deferred roadmap item — game-change detection
+
+Status: **DEFERRED — NOT STARTED; scheduled as the final project phase.** No code, prototype, or runtime detector is being implemented now. Begin only after all other planned capabilities, live-state integration, execution safeguards, and end-to-end operational validation are complete. Scope: detect deployed-game/UI/schema/formula changes; compare against archived baselines; identify affected modules; fail closed on uncertain changes; produce an evidence-based update and regression-test plan; preserve version history without collecting credentials or session secrets.
