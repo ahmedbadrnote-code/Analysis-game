@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -127,4 +127,15 @@ test("auction relic parser extracts the 10 relics from the verified main bundle"
   assert.deepEqual(result.tierCounts, { starter: 3, middle: 3, elite: 4 });
   assert.equal(result.relics[0].relicId, "relic_starter_kiosk_permit");
   assert.equal(result.relics.at(-1).relicId, "relic_sovereign_exchange");
+});
+
+test("numeric-only source changes preserve recognized formula structure but still require revalidation", async () => {
+  const source = await readFile(new URL("../../index-BklVzDTD.js", import.meta.url), "utf8");
+  const changed = source.replace("Math.min(1.85,r*i*a*o)", "Math.min(1.9,r*i*a*o)");
+  assert.notEqual(changed, source);
+  const exactReport = inspectKnownSourceDrift(changed);
+  assert.equal(exactReport.status, "formula_or_state_drift_detected");
+  const structureReport = inspectKnownSourceStructure(changed);
+  assert.equal(structureReport.status, "structure_matches", JSON.stringify(structureReport.failedProbeIds));
+  assert.equal(structureReport.valid, true);
 });
