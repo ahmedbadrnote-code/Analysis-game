@@ -126,3 +126,19 @@ A read-only inspection of the decoded local save returned:
 This confirms that the decoded save inspected in this session does not contain a `passivePerSec` field or another matching saved-passive field found by that probe. It explains why the current calibration report emits `savedPassivePerSec: null`: the observer's report builder reads `snapshot.passivePerSec`, but the inspected save does not establish that value. This is an evidence boundary, not proof that the game has no saved-passive concept anywhere in its runtime or server model. Do not substitute the unlabeled financial header rate; it is separately classified as `header_passive_rate`.
 
 Next investigation should trace the game's current source/runtime for any separately maintained saved-passive value and determine whether it is exposed in React state, a different save key, or not exposed to the local observer at all. Until then, saved-passive calibration remains unavailable and must stay null. No game action or financial transaction was executed; no merge to `main` was performed.
+
+## Runtime source audit — project/stock/company passive base
+
+A source-level comparison against the current `index-BklVzDTD.js` bundle found the following:
+
+1. The game's `Nt` memoized base-passive value sums project income, applies `1 + special_passive_synergy * 0.05` to project income, then directly adds each positive `ownedShares * dividendPerSharePerSec`, and finally adds `max(0, companyDividendPerSec)`.
+2. The observer's `buildBasePassiveIncomeSnapshot` currently routes the stock-dividend sum through `applyStockDividendDiminishingReturns` before adding it to the base. The inspected game bundle's `Nt` formula does not show this diminishing-return step.
+3. The tick-side passive calculation independently adds company dividends, project income and stock dividends; the effective passive hook then applies global, Flash, luxury, policy, investor, starter and vault factors, adds auto-clicker income, and subtracts operating overhead for the displayed net rate.
+
+**Potential model discrepancy identified:** stock-dividend diminishing returns in the observer may diverge from the currently inspected game formula once raw stock dividends exceed the helper's linear threshold. The live calibration sample's stock-dividend amount was below the threshold, so this did not affect the three verified samples. The current snapshot does not prove correctness at higher stock-dividend levels.
+
+**Action:** do not silently accept this as a verified game rule. Before changing code, inspect the source-parameter extraction/baseline contract and the unit tests that require `stockDividendDiminishingReturns`. If the current source has no such rule, remove the unsupported transform from the observer model and update its tests/required source sections. Keep the change isolated on `automation-v1`, run the full workflow, and obtain a new live calibration sample with raw stock dividends above the former threshold if such a safe test state is available. No in-game transaction should be performed just to create that test state.
+
+A second source-audit note: the current bundle's temporary boost factors in the game tick are `quiz 1.20`, `VIP 1.35`, `call 1.22`, `wheel 1.30`, with a cap of `1.85`. The observer's source-parameter-driven global preview is designed to use verified dynamic parameters; its fallback constants and the pure helper defaults in `economy-core.mjs` are older values. Any path that runs without verified dynamic parameters must remain blocked/unknown rather than using those defaults as current-game truth.
+
+This audit is source inspection, not a live stress calibration. No code was changed in this addendum; no game action or financial transaction was executed; no merge to `main` was performed.
