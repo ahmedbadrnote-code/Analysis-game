@@ -440,6 +440,103 @@ export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.no
   };
 }
 
+
+/**
+ * Build a read-only solution preview from a validated live crisis snapshot.
+ * This function never invokes game callbacks or authorizes UI interaction.
+ */
+export function buildCrisisSolutionPlan(crisisSnapshot) {
+  const blocked = reason => ({ valid: false, ready: false, canAutoSolve: false,
+    actions: [], reason, source: "validated_active_crisis", actionMode: "advisory_only",
+    executionAuthorized: false });
+  if (!crisisSnapshot || crisisSnapshot.valid !== true) return blocked("crisis_snapshot_unavailable");
+  if (crisisSnapshot.active !== true || !crisisSnapshot.crisis) {
+    return { valid: true, ready: false, canAutoSolve: false, actions: [],
+      reason: "no_active_crisis", source: "validated_active_crisis",
+      actionMode: "advisory_only", executionAuthorized: false };
+  }
+  const crisis = crisisSnapshot.crisis;
+  const actions = [];
+  let canAutoSolve = true;
+  let reason = null;
+  switch (crisis.actionMode) {
+    case "code_entry":
+      for (const digit of crisis.targetCode.slice(crisis.enteredCode.length)) {
+        actions.push({ kind: "enter_digit", digit });
+      }
+      break;
+    case "sequence":
+      for (let order = crisis.nextSequenceOrder; order <= 4; order++) {
+        const item = crisis.sequenceItems.find(candidate => candidate.order === order);
+        if (!item) return blocked("required_sequence_step_missing");
+        actions.push({ kind: "click_sequence_item", id: item.id, order });
+      }
+      break;
+    case "timing_zone":
+      canAutoSolve = false;
+      reason = "moving_timing_zone_requires_live_visual_position";
+      actions.push({ kind: "wait_for_zone", zoneStart: crisis.zoneStart,
+        zoneWidth: crisis.zoneWidth, timingSpeed: crisis.timingSpeed,
+        remainingHits: Math.max(0, crisis.timingHitsRequired - crisis.timingHits) });
+      break;
+    case "drain_charge":
+      canAutoSolve = false;
+      reason = "charge_drain_requires_live_pacing";
+      actions.push({ kind: "charge_estimate", tapsNeeded: Math.ceil(
+        Math.max(0, 100 - crisis.chargeLevel) / crisis.chargePerTap),
+        chargeLevel: crisis.chargeLevel, chargeDrainPerTick: crisis.chargeDrainPerTick });
+      break;
+    case "multi_choice":
+      for (let stepIndex = crisis.auditStepIndex; stepIndex < crisis.auditSteps.length; stepIndex++) {
+        const choiceIndex = crisis.auditSteps[stepIndex].choices.findIndex(choice => choice.isCorrect);
+        if (choiceIndex < 0) return blocked("correct_audit_choice_missing");
+        actions.push({ kind: "select_audit_choice", stepIndex, choiceIndex });
+      }
+      break;
+    case "spot_fake":
+      for (const item of crisis.fakeItems.filter(item => item.isFake && !item.cleared)) {
+        actions.push({ kind: "click_fake_invoice", id: item.id });
+      }
+      break;
+    case "wire_cut": {
+      const required = crisis.wires.filter(wire => wire.shouldCut && !wire.isCut);
+      required.sort((a, b) => {
+        if (a.cutOrder === null && b.cutOrder === null) return 0;
+        if (a.cutOrder === null) return 1;
+        if (b.cutOrder === null) return -1;
+        return a.cutOrder - b.cutOrder;
+      });
+      let expected = crisis.nextWireOrder;
+      for (const wire of required) {
+        if (wire.cutOrder !== null && wire.cutOrder !== expected) return blocked("wire_cut_order_gap");
+        actions.push({ kind: "cut_required_wire", id: wire.id, order: expected });
+        expected++;
+      }
+      break;
+    }
+    case "math_shield":
+      for (let stepIndex = crisis.mathStepIndex; stepIndex < crisis.mathSteps.length; stepIndex++) {
+        actions.push({ kind: "submit_math_answer", stepIndex,
+          answer: crisis.mathSteps[stepIndex].correctValue });
+      }
+      break;
+    case "spam_purge":
+      for (const node of crisis.virusNodes.filter(node => node.isVirus && !node.purged)) {
+        actions.push({ kind: "click_virus_node", id: node.id, wave: crisis.virusWave });
+      }
+      break;
+    default:
+      return blocked("unsupported_crisis_action_mode");
+  }
+  return {
+    valid: true, ready: actions.length > 0, canAutoSolve, actions, reason,
+    crisisId: crisis.id, crisisType: crisis.type, actionMode: crisis.actionMode,
+    remainingMs: crisisSnapshot.remainingMs ?? null,
+    source: "validated_active_crisis", actionModePolicy: "advisory_only",
+    executionAuthorized: false
+  };
+}
+
 /**
  * Reconstruct the game's luxury strategic factors from the live local save.
  * Royal-luxury catalogue values are intentionally source-versioned; unknown IDs fail closed.
