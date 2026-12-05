@@ -320,7 +320,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       blackVipBonus: capture(globalRegion, /\(Ge\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       starterCrownBonus: capture(globalRegion, /\(We\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
       whalePassBonus: capture(globalRegion, /\(mt\?([0-9]*\.[0-9]+|[0-9]+):0\)/),
-      clanCapPct: capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,T\.clanIncomePct\)\)\/100/),
+      clanCapPct: capture(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,w\.clanIncomePct\)\)\/100/),
       quizBoost: capture(globalRegion, /t=lt\?([0-9.]+):1/),
       vipBoost: capture(globalRegion, /n=ut\?([0-9.]+):1/),
       callBoost: capture(globalRegion, /r=dt\?([0-9.]+):1/),
@@ -328,7 +328,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       temporaryBoostCap: capture(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
       penaltyMultiplier: capture(globalRegion, /o=ot\?([0-9]*\.[0-9]+|[0-9]+):1/)
     };
-    const stockDividendMatch = sourceText.match(/function pp\\(e\\)\\{if\\(!Number\\.isFinite\\(e\\)\\|\\|e<=0\\)return 0;let t=([0-9.e+-]+);if\\(e<=t\\)return e;let n=t\\+Math\\.sqrt\\(\\(e-t\\)\\*t\\);return Math\\.min\\(([0-9.e+-]+),n\\)\\}/);
+    const stockDividendMatch = sourceText.match(/function pp\(e\)\{if\(!Number\.isFinite\(e\)\|\|e<=0\)return 0;let t=([0-9.e+-]+);if\(e<=t\)return e;let n=t\+Math\.sqrt\(\(e-t\)\*t\);return Math\.min\(([0-9.e+-]+),n\)\}/);
     const stockDividendDiminishingReturns = stockDividendMatch ? {
       linearThreshold: Number(stockDividendMatch[1]),
       cap: Number(stockDividendMatch[2])
