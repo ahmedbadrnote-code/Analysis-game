@@ -392,7 +392,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       goldExemptionMultiplier: capture(taxFunction, /Math\.max\(0,i\)\*([0-9.]+)/),
       extraTaxDiscountCapPct: capture(taxFunction, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
       minimumTaxMultiplier: capture(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*C\)/),
-      secondsPerMinute: capture(taxFunction, /E=b\*T\/([0-9.]+)/),
+      secondsPerMinute: capture(taxFunction, /k=b\*O\/([0-9.]+)/),
       operatingOverheadCap: capture(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/)
     };
     const sectionsValid = {
