@@ -4,6 +4,7 @@ import {
   projectCost,
   computeBaseClickPower,
   computeBasePassiveIncome,
+  applyStockDividendDiminishingReturns,
   computeAutoClickerGrossPerSecond,
   calculateEffectivePassiveIncome,
   calculatePassiveWealthMultiplier,
@@ -48,15 +49,17 @@ test("base click power sums only click category projects", () => {
   assert.equal(computeBaseClickPower({ click_a: 2, passive: 99 }, catalogue), 3.6);
 });
 
-test("base passive includes synergy and company dividends", () => {
+test("base passive includes synergy, capped stock dividends and external company dividends", () => {
   const catalogue = [{ id: "p", category: "project", incomePerSec: 10 }];
   assert.equal(computeBasePassiveIncome({
-    projectsOwned: { p: 2 },
-    catalogue,
-    companyStockDividends: 3,
-    companyDividends: 7,
-    passiveSynergyLevel: 2
+    projectsOwned: { p: 2 }, catalogue, companyStockDividends: 3,
+    companyDividends: 7, passiveSynergyLevel: 2
   }), 32);
+  assert.equal(applyStockDividendDiminishingReturns(200_000), 200_000);
+  assert.ok(Math.abs(applyStockDividendDiminishingReturns(300_000) -
+    (200_000 + Math.sqrt(100_000 * 200_000))) < 1e-9);
+  assert.equal(applyStockDividendDiminishingReturns(100_000_000), 2_500_000);
+  assert.equal(computeBasePassiveIncome({ companyStockDividends: 100_000_000 }), 2_500_000);
 });
 
 
@@ -76,9 +79,10 @@ test("global income multiplier matches VIP, clan, temporary boost cap and penalt
   assert.equal(result.valid, true);
   assert.equal(result.vipFactor, 1.65);
   assert.equal(result.clanFactor, 1.2);
-  assert.equal(result.temporaryFactor, 1.85);
+  assert.equal(result.baseFactor, 1.95);
+  assert.equal(result.temporaryFactor, 1.65);
   assert.equal(result.penaltyFactor, 0.55);
-  assert.ok(Math.abs(result.multiplier - (1.1 * 1.65 * 1.2 * 1.85 * 0.55)) < 1e-12);
+  assert.ok(Math.abs(result.multiplier - (1.95 * 1.65 * 0.55)) < 1e-12);
   assert.equal(calculateGlobalIncomeMultiplier({ cashbackRate: null }).valid, false);
 });
 
@@ -183,11 +187,13 @@ test("tax calculator matches shield, gold allowance and operating overhead", () 
   assert.equal(profile.investmentShieldDiscountPct, 18);
   assert.equal(profile.activeInvestorBonusPct, 4);
   assert.equal(profile.goldExemptionBonus, 4_500_000);
-  assert.equal(profile.idleCashAllowance, 454_500_000);
-  assert.equal(profile.taxableIdleCash, 45_500_000);
+  assert.equal(profile.idleCashAllowance, 84_500_000);
+  assert.equal(profile.taxableIdleCash, 415_500_000);
   assert.ok(Math.abs(profile.effectiveTaxMultiplier - 0.82) < 1e-12);
   assert.ok(Math.abs(profile.effectiveOverheadRate - 0.123) < 1e-12);
   assert.ok(Math.abs(profile.operatingCostPerSec - 12_300) < 1e-8);
+  assert.ok(Math.abs(profile.rawIdleCashTaxPerSec - 6_814.2) < 1e-8);
+  assert.ok(Math.abs(profile.idleCashTaxPerSec - 6_814.2) < 1e-8);
 });
 
 test("tax policy multiplier increases aggressive tax and discounts tax shelter", () => {
