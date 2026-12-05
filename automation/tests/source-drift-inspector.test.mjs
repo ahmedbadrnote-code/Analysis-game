@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -117,4 +117,24 @@ test("dynamic economy parameter parser extracts source values from the actual ve
   assert.equal(result.parameters.projectCatalogue.find(item => item.id === "special_passive_synergy").maxLevel, 5);
   assert.equal(result.parameters.projectCatalogue.find(item => item.id === "cd_27").incomePerSec, 0.75);
   assert.equal(result.parameters.projectCatalogue.at(-1).id, "global_central_reserve");
+});
+
+test("auction relic parser extracts the 10 relics from the verified lazy chunk", async () => {
+  const extraction = await readFile(new URL("../../EGP_EMPIRE_VERIFIED_EXTRACTION.txt", import.meta.url), "utf8");
+  const marker = "FILE: EmpireAuctionPanel-CES066ZY.js";
+  const start = extraction.indexOf(marker);
+  assert.ok(start >= 0);
+  const separator = "\n================================================================================\n";
+  const headerEnd = extraction.indexOf(separator, start);
+  assert.ok(headerEnd > start);
+  const contentStart = headerEnd + separator.length;
+  const nextFile = extraction.indexOf(separator + "FILE:", contentStart);
+  assert.ok(nextFile > contentStart);
+  const chunk = extraction.slice(contentStart, nextFile);
+  const result = extractSourceAuctionCatalogue(chunk);
+  assert.equal(result.valid, true, JSON.stringify(result.missing));
+  assert.equal(result.relicCount, 10);
+  assert.deepEqual(result.tierCounts, { starter: 3, middle: 3, elite: 4 });
+  assert.equal(result.relics[0].relicId, "relic_starter_kiosk_permit");
+  assert.equal(result.relics.at(-1).relicId, "relic_sovereign_exchange");
 });
