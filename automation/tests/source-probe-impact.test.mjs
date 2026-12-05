@@ -82,3 +82,10 @@ test("auction, company cashflow and crisis probes map to their dedicated adapter
   assert.deepEqual(affected, ["auction_relic_catalogue", "company_cashflow_ranking", "crisis_solver"]);
   assert.deepEqual(report.unmappedChangedProbeIds, []);
 });
+
+test("diagnostic TXT summary includes changed source excerpts and structural failures", async () => {
+  const observer = await readFile(new URL("../src/observer.mjs", import.meta.url), "utf8");
+  assert.ok(observer.includes("sourceDrift: sourceGuard.sourceDrift ?"));
+  assert.ok(observer.includes("missingPatterns: item.missingPatterns, excerpt: item.excerpt"));
+  assert.ok(observer.includes("failedProbeIds: sourceGuard.sourceDrift.structureInspection.failedProbeIds"));
+});
