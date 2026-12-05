@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { buildSourceRevalidationReport } from "../source-revalidation.mjs";
 
 const adapters = [
@@ -74,4 +75,11 @@ test("an unobserved required resource blocks its adapter even when lazy chunks a
   assert.equal(report.counts.requiredNotObserved, 1);
   assert.equal(report.adapterImpacts.find(item => item.id === "income").status,
     "required_resource_needs_revalidation");
+});
+
+test("observer panel displays the per-resource source revalidation counts", async () => {
+  const observer = await readFile(new URL("../src/observer.mjs", import.meta.url), "utf8");
+  assert.ok(observer.includes("تقرير تغيّر الملفات"));
+  assert.ok(observer.includes("resourceRevalidation.counts.requiredNotObserved"));
+  assert.ok(observer.includes("resourceRevalidation.counts.addedUnknown"));
 });
