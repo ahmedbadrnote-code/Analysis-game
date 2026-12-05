@@ -100,6 +100,42 @@ const PROBES = Object.freeze([
       "clickBoostPct:25,passiveBoostPct:20,taxDiscountPct:5,defenseBonusPct:9",
       "clickBoostPct:40,passiveBoostPct:32,taxDiscountPct:8,defenseBonusPct:12"
     ]
+  },
+  {
+    id: "financial_policy_table",
+    label: "Financial policy multipliers",
+    anchor: "St=[{id:`balanced`",
+    windowChars: 1500,
+    required: [
+      "clickMult:1,passiveMult:1,taxMult:1",
+      "clickMult:1.15,passiveMult:1.12,taxMult:1.32",
+      "clickMult:.85,passiveMult:.98,taxMult:.8"
+    ]
+  },
+  {
+    id: "tax_bracket_table",
+    label: "Tax brackets and operating overhead",
+    anchor: "xt=[{index:0",
+    windowChars: 2600,
+    required: [
+      "minNetWorth:35e4,idleCashAllowance:65e4,idleCashRatePerMin:8e-4,operatingOverheadRate:.04",
+      "minNetWorth:0x38d7ea4c68000,idleCashAllowance:0xc816bdd9c000,idleCashRatePerMin:.007,operatingOverheadRate:.25",
+      "minNetWorth:1e63,idleCashAllowance:15e61,idleCashRatePerMin:.0095,operatingOverheadRate:.29"
+    ]
+  },
+  {
+    id: "tax_formula",
+    label: "Tax shield and tax drain formula",
+    anchor: "function Ct(e){let{balance:",
+    windowChars: 1900,
+    required: [
+      "h>=75?g=38:h>=55?g=28:h>=35?g=18:h>=18&&(g=8)",
+      "h>=70?_=12:h>=50?_=8:h>=30&&(_=4)",
+      "Math.max(0,i)*.45",
+      "Math.min(45,Math.max(0,c))",
+      "Math.max(.28,x*f.taxMult*S*C)",
+      "Math.min(.58,u.operatingOverheadRate*w)"
+    ]
   }
 ]);
 
