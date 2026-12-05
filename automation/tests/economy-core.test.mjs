@@ -28,6 +28,7 @@ import {
   dailyGrandChestReward,
   calculateAuctionRelicValue
 } from "../economy-core.mjs";
+import { PROJECT_CATALOGUE } from "../project-catalogue.mjs";
 
 test("project cost matches the game's floor(baseCost * multiplier^level) rule", () => {
   assert.equal(projectCost(85, 1.92, 0), 85);
@@ -47,6 +48,25 @@ test("base click power sums only click category projects", () => {
     { id: "passive", category: "project", incomePerSec: 10 }
   ];
   assert.equal(computeBaseClickPower({ click_a: 2, passive: 99 }, catalogue), 3.6);
+});
+
+test("live-source click catalogue reproduces the verified base click power", () => {
+  const projectsOwned = {
+    click_boost: 7,
+    click_broker_terminal: 4,
+    click_quant_algo: 3,
+    click_ai_execution: 2,
+    click_central_ops: 1
+  };
+  assert.equal(
+    PROJECT_CATALOGUE.find(item => item.id === "click_ai_execution")?.clickBonus,
+    1600
+  );
+  assert.equal(
+    PROJECT_CATALOGUE.find(item => item.id === "click_central_ops")?.clickBonus,
+    24000
+  );
+  assert.equal(computeBaseClickPower(projectsOwned, PROJECT_CATALOGUE), 27453.1);
 });
 
 test("base passive includes synergy, capped stock dividends and external company dividends", () => {
