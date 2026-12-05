@@ -119,3 +119,70 @@ export function inspectKnownSourceDrift(sourceText, sourcePath = "/assets/index-
 export function getSourceDriftProbeIds() {
   return PROBES.map(probe => probe.id);
 }
+
+export function extractSourceEconomicParameters(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
+  if (typeof sourceText !== "string" || sourceText.length === 0) {
+    return { valid: false, sourcePath, missing: ["source_text"], parameters: null };
+  }
+  const capture = (region, pattern, group = 1) => {
+    const match = region.match(pattern);
+    return match ? match[group] : null;
+  };
+  const decimal = value => value === null ? null : Number(value);
+  const dottedDecimal = value => value === null ? null : Number("0." + value);
+  const globalStart = sourceText.indexOf("Tt=(0,R.useMemo)(()=>");
+  const globalRegion = globalStart < 0 ? "" : sourceText.slice(globalStart, globalStart + 1600);
+  const passiveStart = sourceText.indexOf("Nt=(0,R.useMemo)(()=>");
+  const passiveRegion = passiveStart < 0 ? "" : sourceText.slice(passiveStart, passiveStart + 1100);
+  const luxuryStart = sourceText.indexOf("yt=(0,R.useMemo)(()=>");
+  const luxuryRegion = luxuryStart < 0 ? "" : sourceText.slice(luxuryStart, luxuryStart + 1900);
+  const autoStart = sourceText.indexOf("en=(0,R.useMemo)(()=>");
+  const autoRegion = autoStart < 0 ? "" : sourceText.slice(autoStart, autoStart + 650);
+  const starterMatch = sourceText.match(/function Od\\(e,t\\)\\{[\\s\\S]{0,400}?n>=([0-9.]+e[0-9.]+|[0-9.]+)[\\s\\S]{0,300}?:\\{active:!0,[\\s\\S]{0,250}?clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)/);
+  const values = {
+    globalIncome: {
+      blackVipBonus: dottedDecimal(capture(globalRegion, /\\(Ke\\?\\.([0-9.]+):0\\)/)),
+      starterCrownBonus: dottedDecimal(capture(globalRegion, /\\(Ge\\?\\.([0-9.]+):0\\)/)),
+      whalePassBonus: dottedDecimal(capture(globalRegion, /\\(ht\\?\\.([0-9.]+):0\\)/)),
+      clanCapPct: decimal(capture(globalRegion, /Math\\.min\\(([0-9.]+),Math\\.max\\(0,T\\.clanIncomePct\\)\\)\\/100/)),
+      quizBoost: decimal(capture(globalRegion, /ut\\?([0-9.]+):1/)),
+      vipBoost: decimal(capture(globalRegion, /dt\\?([0-9.]+):1/)),
+      callBoost: decimal(capture(globalRegion, /ft\\?([0-9.]+):1/)),
+      wheelBoost: decimal(capture(globalRegion, /pt\\?([0-9.]+):1/)),
+      temporaryBoostCap: decimal(capture(globalRegion, /Math\\.min\\(([0-9.]+),r\\*i\\*a\\*o\\)/)),
+      penaltyMultiplier: dottedDecimal(capture(globalRegion, /st\\?\\.([0-9.]+):1/))
+    },
+    passive: {
+      synergyPerLevel: dottedDecimal(capture(passiveRegion, /special_passive_synergy\\?\\?0\\)\\*\\.([0-9.]+)/)),
+      autoClickerPerLevel: dottedDecimal(capture(autoRegion, /He\\*\\.([0-9.]+)\\*e/))
+    },
+    luxuryCaps: {
+      clickPct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),e\\)\\/100/)),
+      passivePct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),n\\)\\/100/)),
+      defensePct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),r\\)/)),
+      taxPct: decimal(capture(luxuryRegion, /Math\\.min\\(([0-9.]+),i\\)/)),
+      marketFeeFloor: decimal(capture(luxuryRegion, /Math\\.max\\(([0-9.]+),1-Math\\.min\\(([0-9.]+),a\\)\\/100\\)/)),
+      marketFeeDiscountPct: decimal(capture(luxuryRegion, /Math\\.max\\([0-9.]+,1-Math\\.min\\(([0-9.]+),a\\)\\/100\\)/, 1))
+    },
+    starterBoost: {
+      durationMs: starterMatch ? decimal(starterMatch[1]) : null,
+      clickMultiplier: starterMatch ? decimal(starterMatch[2]) : null,
+      passiveMultiplier: starterMatch ? decimal(starterMatch[3]) : null
+    }
+  };
+  const missing = [];
+  for (const [group, fields] of Object.entries(values)) {
+    for (const [key, value] of Object.entries(fields)) {
+      if (!Number.isFinite(value) || value < 0) missing.push(group + "." + key);
+    }
+  }
+  return {
+    valid: missing.length === 0,
+    sourcePath,
+    parserVersion: 1,
+    missing,
+    parameters: missing.length === 0 ? values : null,
+    extractedAtMs: Date.now(),
+    note: "Values parsed from the current main bundle. They may be consumed only when the pinned source baseline is verified; a changed bundle remains blocked."
+  };
+}
