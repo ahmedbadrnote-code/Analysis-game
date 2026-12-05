@@ -220,3 +220,7 @@ The export does not include balance, net worth, gems, holdings, company names, p
 - CI [#47478853525](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47478853525) passed **198/198 tests** plus source syntax, browser bundling, bundled syntax and artifact upload.
 
 Implementation substeps: **5/5 complete; 0 remaining** for this adapter integration. Live runtime verification and the required explicit VIP/reserve inputs are separate validation inputs, not counted as code tasks. No company is created or replaced. The deferred game-change adaptation phase remains untouched.
+
+
+## 2026-12-05 implementation update — company source integration
+The 22-file lazy export was reviewed and the company row contract is now normalized into observer snapshots. The company model cap is aligned to 1,500,000/sec. CI run #474 passed 200/200 tests and produced a valid browser bundle. Remaining gate is a fresh live-game observer snapshot; no gameplay execution is enabled. Source-change adaptive handling remains the final roadmap phase.
