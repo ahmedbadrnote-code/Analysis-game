@@ -230,3 +230,39 @@ test("starter boost observer uses the local startedAt timestamp and preserves un
   assert.equal(futureTimestamp.active, false);
   assert.equal(futureTimestamp.passiveMultiplier, 1);
 });
+
+test("timed game effects preserve active, expired, missing and malformed expiry states", async () => {
+  const { buildTimedGameEffects } = await import("../observer-core.mjs");
+  const save = {
+    hasStarted: true,
+    feverUntil: 15000,
+    penaltyUntil: 0,
+    bankFreezeUntil: 25000,
+    quizBoostUntil: 0,
+    vipBoostUntil: 11000,
+    callBoostUntil: null,
+    wheelBoostUntil: "bad",
+    whalePassExpiresAtMs: 9000,
+    behaviorState: { vaultBoostUntilMs: 30000, vaultBoostMultiplier: 1.5 },
+    activeAuctionBuff: { relicId: "relic-a", expiresAtMs: 40000, passiveBoostPct: 12, taxDiscountPct: 5 }
+  };
+  const result = buildTimedGameEffects(save, 10000);
+  assert.equal(result.valid, true);
+  assert.equal(result.actionMode, "advisory_only");
+  assert.equal(result.effects.feverUntil.active, true);
+  assert.equal(result.effects.feverUntil.remainingSec, 5);
+  assert.equal(result.effects.penaltyUntil.active, false);
+  assert.equal(result.effects.bankFreezeUntil.active, true);
+  assert.equal(result.effects.vipBoostUntil.active, true);
+  assert.equal(result.effects.callBoostUntil.valid, false);
+  assert.equal(result.effects.wheelBoostUntil.valid, false);
+  assert.equal(result.effects.whalePassExpiresAtMs.active, false);
+  assert.equal(result.effects.vaultBoost.active, true);
+  assert.equal(result.effects.vaultBoost.multiplier, 1.5);
+  assert.equal(result.effects.activeAuctionBuff.active, true);
+  assert.equal(result.effects.activeAuctionBuff.passiveBoostPct, 12);
+  assert.equal(buildTimedGameEffects({ ...save, hasStarted: false }, 10000).valid, false);
+  assert.equal(buildTimedGameEffects({ hasStarted: true }, 10000).effects.feverUntil.valid, false);
+  assert.equal(buildTimedGameEffects({ ...save, activeAuctionBuff: {} }, 10000).effects.activeAuctionBuff.valid, false);
+  assert.equal(buildTimedGameEffects({ ...save, behaviorState: { vaultBoostUntilMs: 30000, vaultBoostMultiplier: 0 } }, 10000).effects.vaultBoost.valid, false);
+});
