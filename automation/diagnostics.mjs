@@ -8,6 +8,8 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
+import { inspectKnownSourceDrift } from "./source-drift-inspector.mjs";
+
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
   capturedAt: "2026-12-04T08:19:03.563Z",
@@ -321,9 +323,12 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const origin = documentRef.location.origin;
     const targets = collectSourceTargets();
     const entries = [];
+    const sourceTexts = new Map();
     const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
     for (let index = 0; index < inlineScripts.length; index++) {
-      const digest = await sha256(inlineScripts[index].textContent);
+      const sourceText = inlineScripts[index].textContent;
+      sourceTexts.set("inline-" + index, sourceText);
+      const digest = await sha256(sourceText);
       entries.push({ kind: "inline-script", key: "inline-" + index, status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
     }
     for (const target of targets) {
@@ -343,8 +348,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
           entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "redirected_cross_origin_skipped" });
           continue;
         }
-        const digest = await sha256(await response.text());
-        entries.push({ kind: target.kind, key: target.url.slice(origin.length),
+        const sourceText = await response.text();
+        const sourcePath = target.url.slice(origin.length);
+        sourceTexts.set(sourcePath, sourceText);
+        const digest = await sha256(sourceText);
+        entries.push({ kind: target.kind, key: sourcePath,
           status: digest === "unavailable" ? "hash_unavailable" : "included", sha256: digest });
       } catch {
         entries.push({ kind: target.kind, key: target.url.slice(origin.length), status: "fetch_failed" });
@@ -380,6 +388,12 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const baselineVerified = baselineOriginMatches && mainBundleMatches &&
       unknownScripts.length === 0 && mismatchedScripts.length === 0 &&
       !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged;
+    const mainCandidates = scriptEntries.filter(item => item.key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath ||
+      /^\\/assets\\/index-[^/]+\\.js$/.test(item.key));
+    const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
+    const sourceDrift = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+      : null;
     const status = !fingerprint ? "incomplete" : sourceFingerprintChanged ? "changed_during_session" :
       baselineVerified ? "baseline_verified" : "baseline_unverified";
     const snapshot = {
@@ -393,6 +407,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptPaths: unknownScripts.map(item => item.key),
       mismatchedScriptPaths: mismatchedScripts.map(item => item.key),
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
+      sourceDrift,
       fingerprint, changedSincePreviousScan,
       changeDetectedThisSession: sourceFingerprintChanged, changedResourceKeys: changedKeys,
       coverage: complete ? "complete_for_discoverable_same_origin_resources" : "partial",
@@ -404,7 +419,9 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       status: snapshot.status, coverage: snapshot.coverage, resourceCount: expectedCount,
       includedCount, failedCount: snapshot.failedCount, fingerprintAvailable: Boolean(fingerprint),
       changedSincePreviousScan, baselineVerified, mainBundleMatches,
-      unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length
+      unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
+      sourceDriftStatus: sourceDrift?.status || "not_needed_or_unavailable",
+      changedProbeCount: sourceDrift?.changedRegions?.length ?? null
     }, changedSincePreviousScan || !baselineVerified ? "warn" : "info");
     return snapshot;
   }
