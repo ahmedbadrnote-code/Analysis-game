@@ -254,3 +254,7 @@ The market acquisition strategy is intentionally bounded to the 45 companies cur
 ### Local-save structural validation hardening
 
 The observer now marks a local save structurally valid only when hasStarted is exactly true and balance is explicitly present, finite and non-negative. Null, blank, boolean, malformed, negative and pre-start save states remain unverified. This is only a local structure check; it does not establish authenticated identity, cloud hydration, server persistence or authorization for actions. Regression tests cover the accepted and rejected cases.
+
+### Unknown-versus-empty economic collections
+
+The observer now preserves `projectsOwned`, `companiesOwned`, and `companyEnhancements` as `null` when the local save omits or malforms them, instead of silently replacing missing data with `{}`. Each collection also exposes an explicit validity flag and item count; a valid empty object is reported as count zero, while unknown remains null. This prevents future calculators from mistaking missing source state for a genuinely empty portfolio.
