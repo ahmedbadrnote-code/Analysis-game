@@ -1112,3 +1112,16 @@ Only executable engineering tasks that will actually be implemented are counted 
 - Live Android/game-session verification remains separate and is not counted as an implementation task.
 
 **Active dynamic-parameter implementation progress: 10/10 complete; 0 remaining in this implementation phase.**
+
+
+## Source evidence and diagnostic privacy hardening — 2026-12-05
+- [x] Added an independent Node.js SHA-256 check over the checked-in main bundle bytes; this does not mock the digest and fails if the actual bundle differs from the pinned source hash.
+- [x] Added a consistency test comparing all 23 runtime-pinned resource hashes (main bundle plus 22 lazy chunks) with the captured extraction manifest; verified 23/23 matches, all HTTP 200 and valid JavaScript.
+- [x] Corrected source TXT export metadata: the raw fetched-source SHA-256 is now separate from the exported-text SHA-256 after redaction, so redaction does not destroy the ability to compare a captured source resource to the pinned baseline.
+- [x] Restricted the diagnostic-report button to export observer/source-guard readiness metadata and adapter statuses, not the full observer snapshot containing game balance, assets, holdings, and other save-derived values.
+- [x] Updated the dynamic adapter-count regression expectation to match the seven adapters explicitly marked as eligible for numeric-parameter revalidation; this was a stale test expectation, not a runtime formula change.
+- [ ] Verify the new 23-resource, source-export-hash and diagnostic-privacy tests in the final CI run for this commit.
+- Runtime TXT exports remain redacted; raw source hashes identify the fetched bytes but do not reveal or reconstruct the original source text.
+- Live Android browser / Eruda export behavior is still not verified and is excluded from the implementation counter.
+
+**Active source-evidence hardening progress: 5/6 complete; 1 remaining (final CI verification).**
