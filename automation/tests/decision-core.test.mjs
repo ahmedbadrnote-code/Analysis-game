@@ -216,7 +216,7 @@ test("local-only planning requires explicit false declarations for online depend
   const local = {
     id: "local_project_upgrade", localOnly: true,
     requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
-    priority: 50, expectedNetValue: 500, spendAmount: 10, risk: "low",
+    priority: 50, expectedNetValue: 500, spendAmount: 10, cooldownUntil: 0, risk: "low",
     verified: true, preconditionsMet: true
   };
   const context = {
