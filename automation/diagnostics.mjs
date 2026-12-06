@@ -313,7 +313,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
 
     const expectedCount = targets.length + inlineScripts.length;
     const includedCount = manifest.filter(item => item.status === "included").length;
-    const complete = manifest.length === expectedCount && includedCount === expectedCount;
+    const isComplete = manifest.length === expectedCount && includedCount === expectedCount;
     const missingResources = manifest.filter(item => item.status !== "included")
       .map(item => item.url || item.kind + ":" + item.status);
     const intro = [
@@ -327,7 +327,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
       "Vite dependency paths detected: " + dependencyPaths.size,
       "Resource coverage: " + includedCount + "/" + expectedCount,
-      "Complete export: " + complete,
+      "Complete export: " + isComplete,
       "Missing resources: " + (missingResources.length ? missingResources.join(", ") : "none"),
       "Manifest:",
       ...manifest.map(item => JSON.stringify(item)),
@@ -343,7 +343,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       base + "-part-" + String(index + 1).padStart(2, "0") + ".txt", chunk
     ));
     lastExport = { type: "source", at: Date.now(), files, resourceCount: expectedCount,
-      includedCount, complete, missingResources, chars: total };
+      includedCount, isComplete, missingResources, chars: total };
     record("diagnostics.source_export_complete", lastExport);
     return lastExport;
   }
