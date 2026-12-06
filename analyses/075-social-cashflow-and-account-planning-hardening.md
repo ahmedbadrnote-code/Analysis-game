@@ -71,3 +71,9 @@ This avoids adding a just-fetched inbox event to realized income or growth ranki
 - Social event frequency and hourly expected value: not inferred.
 - Fresh-account live runtime: still pending.
 - Gameplay execution: disabled.
+
+## Company founding helper fallback removal
+
+A follow-up audit found that the lower-level exported `rankCompanyFoundingSectors` helper still contained an old 3/6 fallback when called directly, even though the observer adapter supplied source-derived capacity. That fallback is now removed. Both founding valuation helpers require explicit live VIP status and reserve, and the ranker additionally requires explicit `maxOwnedCompanies`. Missing inputs return `null`; no direct helper call can silently assume a standard/VIP cap.
+
+CI run [47672190872](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672190872) passed 272/272 tests, source syntax, browser bundle, bundled syntax and artifact upload.
