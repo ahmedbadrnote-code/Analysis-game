@@ -8,6 +8,8 @@ function validSnapshot(overrides = {}) {
     localSaveVerified: true,
     balance: 40_000_000,
     companiesOwnedState: { valid: true, count: 0 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 3, source: "test_fixture" },
+    externalIncomeRuntime: { valid: true, vipItems: [] },
     sourceGuard: { compatibility: "verified" },
     ...overrides
   };
@@ -15,7 +17,6 @@ function validSnapshot(overrides = {}) {
 
 test("founding plan uses observer balance and verified owned-company count", () => {
   const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot(), {
-    hasTycoonVip: false,
     reserve: 1_000_000,
     plannedCompanyCount: 3
   });
@@ -26,35 +27,33 @@ test("founding plan uses observer balance and verified owned-company count", () 
   assert.equal(result.plan.selectionPolicy, "highest_yield_sector_only_sequential_funding_no_cheaper_substitution");
 });
 
-test("founding plan blocks missing explicit VIP status or reserve", () => {
-  assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot(), {
-    reserve: 0
-  }).reason, "tycoon_vip_status_required");
-  assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot(), {
-    hasTycoonVip: false
-  }).reason, "reserve_required");
+test("founding plan requires live VIP runtime, explicit reserve and source capacity", () => {
+  assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot({
+    externalIncomeRuntime: { valid: false, vipItems: null }
+  }), { reserve: 0 }).reason, "tycoon_vip_runtime_unverified");
+  assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot({
+    companyCapacityState: { valid: false, maxOwnedCompanies: null }
+  }), { reserve: 0 }).reason, "company_capacity_unverified");
+  assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot(), {}).reason, "reserve_required");
 });
 
 test("founding plan fails closed on unknown source, invalid save, or unknown ownership", () => {
   assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot({
     sourceGuard: { compatibility: "unknown" }
-  }), { hasTycoonVip: false, reserve: 0 }).reason, "source_compatibility_unverified");
+  }), { reserve: 0 }).reason, "source_compatibility_unverified");
   assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot({
     localSaveVerified: false
-  }), { hasTycoonVip: false, reserve: 0 }).reason, "local_save_not_verified");
+  }), { reserve: 0 }).reason, "local_save_not_verified");
   assert.equal(buildCompanyFoundingPlanFromSnapshot(validSnapshot({
     companiesOwnedState: { valid: false, count: null }
-  }), { hasTycoonVip: false, reserve: 0 }).reason, "owned_company_count_unverified");
+  }), { reserve: 0 }).reason, "owned_company_count_unverified");
 });
 
 test("founding plan accepts an explicit updated company cap from verified runtime source", () => {
   const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot({
-    companiesOwnedState: { valid: true, count: 3 }
-  }), {
-    hasTycoonVip: false,
-    reserve: 0,
-    maxOwnedCompanies: 5
-  });
+    companiesOwnedState: { valid: true, count: 3 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 5, source: "test_fixture" }
+  }), { reserve: 0 });
   assert.equal(result.valid, true);
   assert.equal(result.plan.maxOwnedCompanies, 5);
   assert.equal(result.plan.availableSlots, 2);
@@ -64,7 +63,7 @@ test("founding plan accepts an explicit updated company cap from verified runtim
 test("three existing companies consume normal founding slots; no replacement is suggested", () => {
   const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot({
     companiesOwnedState: { valid: true, count: 3 }
-  }), { hasTycoonVip: false, reserve: 0 });
+  }), { reserve: 0 });
   assert.equal(result.valid, true);
   assert.equal(result.plan.availableSlots, 0);
   assert.equal(result.plan.recommendedCompanyCount, 0);
@@ -93,7 +92,7 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
     companyEnhancementsState: { valid: true, count: 1 }
   });
   const result = buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
-    hasTycoonVip: false, reserve: 0, nowMs: snapshot.capturedAt
+    reserve: 0, nowMs: snapshot.capturedAt
   });
   assert.equal(result.valid, true);
   assert.ok(result.candidateCount > 0);
@@ -113,7 +112,7 @@ test("owned company upgrade planner blocks incomplete company enhancement record
     companyEnhancements: null
   });
   assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
-    hasTycoonVip: false, reserve: 0
+    reserve: 0
   }).reason, "company_enhancements_unverified");
 });
 
