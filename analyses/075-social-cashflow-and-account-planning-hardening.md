@@ -20,7 +20,11 @@ Observed incoming cash rules:
 
 Outgoing cash gifts reduce the sender's balance, add no direct income, and grant a 20-minute shield. They are expenses, not income.
 
-The captured source shows a direct cash-gift mechanism and robberies. It does not establish a separate player-to-player transfer/trade event with a distinct cashflow formula. Do not invent such a category or rank it until source evidence appears.
+The captured source shows a direct cash-gift mechanism and robberies. Clan support requests are chat records; fulfilling one updates the request and then routes the actual cash transfer through the same `sendCashGift` mechanism. Therefore a successful support payment should appear as a normal incoming `gift` interaction, not a new transaction type. The sender-side fallback may debit the sender if the gift call fails, so the request's `receivedAmount` alone is not proof the recipient was paid.
+
+The source also exposes a `royal_feast` clan chat message and a claim-list update. The captured claim handler does not show a direct local balance adjustment or a verifiable recipient cash settlement in the same code path, so feast rewards are excluded from income until their server-side settlement is independently established.
+
+No separate player-to-player transfer/trade event with a distinct cashflow formula has been verified. Do not invent such a category or rank it until source evidence appears.
 
 ## 2. Social model hardening
 
