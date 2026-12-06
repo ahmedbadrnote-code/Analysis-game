@@ -76,4 +76,4 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - Added tests proving the parser returns 3/6 for the captured source, follows a changed 4/8 expression, and rejects an unrecognized formula shape.
 - Added a tested snapshot resolver that combines trusted source values with the live VIP item list.
 - The observer now displays and exports the resolved capacity state. Unknown source/VIP values remain blocked.
-- CI run [47592333942](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592333942) passed 259/259 tests, source syntax, browser bundle, bundled syntax and artifact upload for the initial fresh-account isolation changes. The subsequent capacity-parser changes are covered by the next CI run.
+- CI run [47592438154](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592438154) completed successfully after the capacity-parser changes: 259/259 tests passed, source syntax passed, browser bundle built, bundled syntax passed, and artifact upload passed.
