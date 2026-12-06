@@ -165,6 +165,6 @@ test("owned company planner rejects stale or missing owned cache for non-empty a
     companyMarketCache: { fresh: false, ownerUidPresent: true, ownedCount: 1 }
   });
   assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
-    hasTycoonVip: false, reserve: 0
+    reserve: 0
   }).reason, "fresh_owned_company_cache_unverified");
 });
