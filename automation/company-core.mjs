@@ -207,9 +207,9 @@ export function calculateCompanyHiringMarginalValue({
   company,
   enhancements = {},
   requestedCount,
-  hasTycoonVip,
+  hasTycoonVip = false,
   balance,
-  reserve,
+  reserve = 0,
   nowMs = Date.now()
 } = {}) {
   const count = Number(requestedCount);
@@ -259,9 +259,9 @@ export function calculateCompanyDivisionUpgradeMarginalValue({
   company,
   enhancements = {},
   divisionKey,
-  hasTycoonVip,
+  hasTycoonVip = false,
   balance,
-  reserve,
+  reserve = 0,
   nowMs = Date.now()
 } = {}) {
   const allowed = ["productLv", "marketingLv", "efficiencyLv", "legalLv"];
@@ -735,9 +735,9 @@ export function calculateCompanyContractExpectedValue({
  */
 export function calculateCompanyFoundingValue({
   sectorId,
-  hasTycoonVip = false,
+  hasTycoonVip,
   balance,
-  reserve = 0,
+  reserve,
   ownedCompanyCount,
   founderShares = 6_000,
   nowMs = Date.now(),
@@ -850,9 +850,9 @@ export function calculateCompanyFoundingValue({
  * reserve-safe. Advisory only; no company is created.
  */
 export function rankCompanyFoundingSectors({
-  hasTycoonVip = false,
+  hasTycoonVip,
   balance,
-  reserve = 0,
+  reserve,
   ownedCompanyCount,
   founderShares = 6_000,
   nowMs = Date.now(),
