@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractViteDependencyPaths } from "../source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, getSourceDriftProbeIds, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractSourceCompanyCapacity, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
 test("known source formula and state probes match the analyzed source signatures", () => {
   const source = [
@@ -323,3 +323,25 @@ test("current-build hook inspection fails closed when the crisis hook order chan
   assert.equal(result.reason, "hook_order_changed");
 });
 
+
+
+test("company capacity parser reads the live VIP-dependent cap from its lazy panel source", async () => {
+  const source = await readFile(new URL("./fixtures/current-company-capacity-2026-12-05.txt", import.meta.url), "utf8");
+  const parsed = extractSourceCompanyCapacity(source, "/assets/PlayerCompaniesPanel-B_EqbQza.js");
+  assert.equal(parsed.valid, true);
+  assert.equal(parsed.standard, 3);
+  assert.equal(parsed.tycoonVip, 6);
+  const changedSource = source.replace("le=o?6:3", "le=o?8:4");
+  const changed = extractSourceCompanyCapacity(changedSource, "/assets/PlayerCompaniesPanel-next.js");
+  assert.equal(changed.valid, true);
+  assert.equal(changed.standard, 4);
+  assert.equal(changed.tycoonVip, 8);
+});
+
+test("company capacity parser fails closed when the lazy panel formula changes shape", async () => {
+  const source = await readFile(new URL("./fixtures/current-company-capacity-2026-12-05.txt", import.meta.url), "utf8");
+  const changedSource = source.replace("le=o?6:3", "le=someOtherFlag?8:4");
+  const parsed = extractSourceCompanyCapacity(changedSource);
+  assert.equal(parsed.valid, false);
+  assert.equal(parsed.reason, "company_capacity_signature_unrecognized");
+});
