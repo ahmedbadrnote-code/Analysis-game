@@ -23,7 +23,8 @@ function makeSnapshot() {
     externalIncomeRuntime: { valid: true, vipItems: [] },
     financialPolicySnapshot: { valid: true, policyId: "balanced" },
     timedGameEffects: { valid: true, effects: { bankFreezeUntil: { valid: true, active: false } } },
-    projectsOwned: { special_passive_synergy: 0 }
+    projectsOwned: { special_passive_synergy: 0 },
+    projectsOwnedState: { valid: true, count: 1 }
   };
 }
 const catalogue = [
@@ -82,4 +83,16 @@ test("fresh account with an empty project map is evaluated without inheriting te
   assert.equal(result.valid, true);
   assert.equal(result.executionEnabled, false);
   assert.equal(result.candidates.every(item => item.currentLevel === 0), true);
+});
+
+
+test("candidate assembly rejects missing or inconsistent owned-project collections", () => {
+  const missing = makeSnapshot();
+  delete missing.projectsOwnedState;
+  assert.equal(assemblePassiveProjectCandidates(missing, catalogue).reason,
+    "required_economic_snapshot_incomplete");
+  const inconsistent = makeSnapshot();
+  inconsistent.projectsOwnedState.count = 0;
+  assert.equal(assemblePassiveProjectCandidates(inconsistent, catalogue).reason,
+    "required_economic_snapshot_incomplete");
 });
