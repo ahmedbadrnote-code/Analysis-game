@@ -1034,6 +1034,11 @@ test("company capacity snapshot combines pinned source caps with live VIP entitl
   assert.equal(vip.valid, true);
   assert.equal(vip.maxOwnedCompanies, 8);
   assert.equal(vip.hasTycoonVip, true);
+  const dynamicallyRevalidated = buildCompanyCapacitySnapshot({
+    valid: true, trustedByDynamicRevalidation: true, standard: 5, tycoonVip: 9
+  }, { valid: true, vipItems: [] }, 1_800_000_000_000);
+  assert.equal(dynamicallyRevalidated.valid, true);
+  assert.equal(dynamicallyRevalidated.maxOwnedCompanies, 5);
 });
 
 test("company capacity snapshot fails closed for untrusted source or unknown VIP runtime", () => {
