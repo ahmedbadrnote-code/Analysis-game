@@ -3098,16 +3098,15 @@
               }
             }
           }
-          const exportedDigest = await sha256(source);
           const label = target.url.slice(origin.length);
-          const section = "===== " + target.kind.toUpperCase() + " " + label + " =====\nSOURCE SHA-256 (raw fetched bytes): " + sourceDigest + "\nEXPORTED TEXT SHA-256 (after redaction): " + exportedDigest + "\n" + source;
+          const section = "===== " + target.kind.toUpperCase() + " " + label + " =====\nSOURCE SHA-256 (raw fetched bytes): " + sourceDigest + "\nEXPORTED SOURCE SHA-256 (preserved raw text): " + sourceDigest + "\n" + source;
           if (total + section.length > MAX_SOURCE_CHARS) {
             manifest.push({ url: label, kind: target.kind, status: "skipped_size_limit", chars: source.length });
             continue;
           }
           sections.push(section);
           total += section.length;
-          manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: false, rawSourcePreserved: true });
+          manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, redacted: false, rawSourcePreserved: true });
         } catch (error) {
           manifest.push({
             url: target.url.slice(origin.length),
