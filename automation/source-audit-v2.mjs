@@ -29,7 +29,7 @@ export function inspectDecember6LazySources({ companyPanel = "", auctionPanel = 
   return { valid: complete, trustedBaseline: false, executionEnabled: false, sourceDate: "2026-12-06",
     sourcePaths: { companyPanel: "/assets/PlayerCompaniesPanel-DXBp8Atu.js", auctionPanel: "/assets/EmpireAuctionPanel-CdlB_8Pb.js", taxModal: "/assets/StagesAndTaxModal-Cf9jLjPS.js", financialSummary: "/assets/FinancialSummaryModal-De2L3MJu.js" },
     company, auction, tax, summary,
-    limitations: ["The main bundle index-CUwPDBZ6.js is redacted in the supplied export; core formula bodies cannot be revalidated.", "The company panel imports founderPayoutRate and capacity inputs from the main bundle; neither definition is visible here.", "The auction panel receives room, tier and relic data as props; it does not define the authoritative catalogue or settlement rules.", "The tax modal displays tax-profile fields but does not contain the tax calculation."]
+    limitations: ["Core formulas are audited separately by inspectDecember6CoreSource; this lazy-chunk report alone does not establish core formula compatibility or trust.", "The company panel imports founderPayoutRate and capacity inputs from the main bundle; neither definition is visible here.", "The auction panel receives room, tier and relic data as props; it does not define the authoritative catalogue or settlement rules.", "The tax modal displays tax-profile fields but does not contain the tax calculation."]
   };
 }
 
