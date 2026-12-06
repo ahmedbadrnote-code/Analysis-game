@@ -369,3 +369,7 @@ CI run [#666](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/4
 
 
 Follow-up source-guard compatibility hardening was verified in CI run [#669](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47561108756): 249/249 tests passed, with syntax, bundle and artifact checks successful.
+
+### Owned-company investment ranking
+
+The read-only `planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize? })` API matches company records from the observer's company cache with their local enhancement records. It ranks source-modeled hiring, product/marketing/efficiency/legal levels, maintenance, HQ upgrades, branches, and executives by current-phase marginal operating profit per hour and payback. It reports affordability separately, marks the current macro phase as the valuation basis, and never executes purchases or upgrades. It does not assume cloud persistence or compare temporary contracts with recurring income.
