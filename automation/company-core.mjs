@@ -799,9 +799,9 @@ export function calculateCompanyFoundingValue({
   const directFounderPayoutPerSec = operating.netProfitPerSec * 0.56;
   const founderShareDividendPerSec = operating.netProfitPerSec * 0.25 * founderShareRatio;
   const founderCashflowPerSec = directFounderPayoutPerSec + founderShareDividendPerSec;
-  const maxOwnedCompanies = configuredMaxOwnedCompanies === undefined
-    ? (hasTycoonVip ? 6 : 3)
-    : finiteNonNegative(configuredMaxOwnedCompanies);
+  // The live game capacity is required. Never infer a fixed cap from VIP status:
+  // the developer may change account capacity independently of this client build.
+  const maxOwnedCompanies = finiteNonNegative(configuredMaxOwnedCompanies);
   if (maxOwnedCompanies === null || !Number.isInteger(maxOwnedCompanies) ||
       maxOwnedCompanies < 0 || ownedCount > maxOwnedCompanies) return null;
   const slotAvailable = ownedCount < maxOwnedCompanies;
