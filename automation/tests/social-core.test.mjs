@@ -150,6 +150,9 @@ test("robbery DDA loss adjustment follows the game's exact 0/1/2/3/4+ loss tiers
   const base = {
     ownNetWorth: 1_000_000, ownBalance: 50_000,
     targetNetWorth: 500_000, targetCashVisible: 100_000,
+    ownLuxuryCount: 0, targetLuxuryCount: 0, targetHasRoyalVault: false,
+    attackerHasScoutedTarget: false, targetClanDefensePct: 0,
+    targetShieldUntilMs: 0, targetCooldownUntilMs: 0,
     nowMs: 1_000_000
   };
   const chances = [0, 1, 2, 3, 4].map(stealLosses =>
