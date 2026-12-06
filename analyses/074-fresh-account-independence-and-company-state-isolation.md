@@ -77,3 +77,5 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - Added a tested snapshot resolver that combines trusted source values with the live VIP item list.
 - The observer now displays and exports the resolved capacity state. Unknown source/VIP values remain blocked.
 - CI run [47592438154](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592438154) completed successfully after the capacity-parser changes: 259/259 tests passed, source syntax passed, browser bundle built, bundled syntax passed, and artifact upload passed.
+
+- Follow-up CI run [47592512900](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592512900) also completed successfully after test cleanup: 259/259 tests passed and all source syntax, browser bundle, bundled syntax and artifact upload steps passed.
