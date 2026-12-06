@@ -60,13 +60,13 @@ test("enforces reserve, payback horizon, cooldown and risk ceiling", () => {
     localOnlyMode: true, balance: 1000, reserve: 100, nowMs: 1000
   }), null);
   assert.equal(normalizeGrowthCandidate({ ...local, cost: 2000 }, {
-    localOnlyMode: true, balance: 5000, horizonHours: 24, nowMs: 1000
+    localOnlyMode: true, balance: 5000, reserve: 0, horizonHours: 24, nowMs: 1000
   }), null);
   assert.equal(normalizeGrowthCandidate({ ...local, cooldownUntilMs: 1001 }, {
     localOnlyMode: true, balance: 1000, reserve: 0, nowMs: 1000
   }), null);
   assert.equal(normalizeGrowthCandidate({ ...local, risk: "high" }, {
-    localOnlyMode: true, balance: 1000, maxRisk: "low", nowMs: 1000
+    localOnlyMode: true, balance: 1000, reserve: 0, maxRisk: "low", nowMs: 1000
   }), null);
 });
 
