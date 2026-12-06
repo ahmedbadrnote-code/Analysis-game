@@ -91,3 +91,5 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - The company cache owner UID must match the same marker for non-empty owned-company planning.
 - Added tests for missing owner marker, missing UID-scoped save, successful account-scoped selection, and rejection of a company cache associated with another account.
 - The local marker is not treated as authenticated identity proof; online execution remains disabled.
+
+- CI run [47592770346](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592770346) passed after UID-scoped save isolation: 262/262 tests passed; source syntax, browser bundle, bundled syntax and artifact upload all succeeded.
