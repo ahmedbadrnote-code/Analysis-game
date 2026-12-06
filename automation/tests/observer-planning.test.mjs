@@ -84,7 +84,7 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
     balance: 50_000_000,
     companies: [company],
     ownedCompanies: [company],
-    companyMarketCache: { fresh: true, ownerUidPresent: true, ownedCount: 1 },
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true, ownedCount: 1 },
     companiesOwnedState: { valid: true, count: 1 },
     companyEnhancements: { co_001: {
       hqLevel: 1, branches: [], executives: [], activeDecision: null
@@ -144,7 +144,7 @@ test("owned company planner rejects market rows that are not in the owned-only c
   const snapshot = validSnapshot({
     companies: [company],
     ownedCompanies: [{ companyId: "other_owned_company" }],
-    companyMarketCache: { fresh: true, ownerUidPresent: true, ownedCount: 1 },
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true, ownedCount: 1 },
     companiesOwnedState: { valid: true, count: 1 },
     companyEnhancements: { market_001: {
       hqLevel: 1, branches: [], executives: [], activeDecision: null
@@ -162,9 +162,29 @@ test("owned company planner rejects stale or missing owned cache for non-empty a
     companyEnhancements: { co_001: {} },
     companyEnhancementsState: { valid: true, count: 1 },
     ownedCompanies: [{ companyId: "co_001" }],
-    companyMarketCache: { fresh: false, ownerUidPresent: true, ownedCount: 1 }
+    companyMarketCache: { fresh: false, ownerUidPresent: true, ownerUidMatchesAccount: true, ownedCount: 1 }
   });
   assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
     reserve: 0
   }).reason, "fresh_owned_company_cache_unverified");
+});
+
+
+test("owned company planner rejects a fresh cache belonging to a different account", () => {
+  const company = {
+    companyId: "co_001", name: "Green One", sectorId: "green_energy",
+    employees: 100, productLv: 1, marketingLv: 1, efficiencyLv: 1,
+    legalLv: 1, healthScore: 50, revenuePerSec: 10_000,
+    sharePrice: 2_600, totalShares: 10_000, isBankrupt: false
+  };
+  const snapshot = validSnapshot({
+    companies: [company],
+    ownedCompanies: [company],
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: false, ownedCount: 1 },
+    companiesOwnedState: { valid: true, count: 1 },
+    companyEnhancements: { co_001: {} },
+    companyEnhancementsState: { valid: true, count: 1 }
+  });
+  assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, { reserve: 0 }).reason,
+    "company_cache_account_mismatch");
 });
