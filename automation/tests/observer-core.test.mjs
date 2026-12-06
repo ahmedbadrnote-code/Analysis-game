@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildCompanyCapacitySnapshot, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, resolveAccountScopedSave, buildCompanyCapacitySnapshot, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
 
 test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
   const company = normalizeCompanyRecord({
@@ -1052,4 +1052,15 @@ test("company capacity snapshot fails closed for untrusted source or unknown VIP
   }, { valid: false, vipItems: null });
   assert.equal(unknownVip.valid, false);
   assert.equal(unknownVip.reason, "live_tycoon_vip_status_unverified");
+});
+
+
+test("account save resolver selects only UID-scoped state and never falls back to global data", () => {
+  const scoped = { hasStarted: true, balance: 500, companiesOwned: {} };
+  const selected = resolveAccountScopedSave("user-123", scoped);
+  assert.equal(selected.valid, true);
+  assert.equal(selected.save, scoped);
+  assert.equal(selected.source, "uid_scoped_local_save_only");
+  assert.equal(resolveAccountScopedSave("", scoped).reason, "account_owner_marker_missing");
+  assert.equal(resolveAccountScopedSave("user-123", null).reason, "account_scoped_save_unavailable");
 });
