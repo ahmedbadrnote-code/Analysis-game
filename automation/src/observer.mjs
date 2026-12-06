@@ -6,6 +6,7 @@
  */
 import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogue.mjs";
 import { assemblePassiveProjectCandidates } from "../candidate-assembly-core.mjs";
+import { buildIncomingSocialCashPreview } from "../social-core.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
 import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot, resolveAccountScopedSave } from "../observer-core.mjs";
@@ -107,6 +108,29 @@ export function installObserver() {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
+  function readSocialInboxCache(ownerUid) {
+    if (typeof ownerUid !== "string" || ownerUid.trim().length === 0) {
+      return { valid: false, reason: "account_owner_marker_missing", events: [], fetchedAt: null };
+    }
+    try {
+      const raw = localStorage.getItem("egp_empire_inbox_cache_v2_" + ownerUid);
+      if (!raw) return { valid: false, reason: "social_inbox_cache_missing", events: [], fetchedAt: null };
+      const value = JSON.parse(raw);
+      if (!value || typeof value !== "object" || !Array.isArray(value.events) ||
+          !Number.isFinite(Number(value.fetchedAt)) || Number(value.fetchedAt) <= 0) {
+        return { valid: false, reason: "social_inbox_cache_malformed", events: [], fetchedAt: null };
+      }
+      return {
+        valid: true,
+        events: value.events,
+        lastCheckMs: Number.isFinite(Number(value.lastCheckMs)) ? Number(value.lastCheckMs) : null,
+        fetchedAt: Number(value.fetchedAt)
+      };
+    } catch {
+      return { valid: false, reason: "social_inbox_cache_read_failed", events: [], fetchedAt: null };
+    }
+  }
+
   function readDailyMissions() {
     try {
       const raw = localStorage.getItem("egp_empire_daily_missions_v2");
@@ -168,6 +192,16 @@ export function installObserver() {
     const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs, runtimeSourceParameters);
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
+    const socialInboxCache = readSocialInboxCache(accountScope?.ownerUid);
+    const incomingSocialCashPreview = buildIncomingSocialCashPreview({
+      inboxCache: socialInboxCache.valid ? socialInboxCache : null,
+      socialState: save.socialState,
+      currentBalance: balance,
+      hasRoyalVault: externalIncomeRuntime.valid === true &&
+        Array.isArray(externalIncomeRuntime.vipItems) &&
+        externalIncomeRuntime.vipItems.includes("vip_royal_vault"),
+      nowMs: capturedAtMs
+    });
     const crisisSolutionPreview = buildCrisisSolutionPlan(externalIncomeRuntime.activeCrisis);
     const crisisUiDryRun = inspectCrisisUiTargets(document, crisisSolutionPreview);
     const globalIncomeFactorPreview = buildGlobalIncomeFactorPreview(save, cardCashback, timedGameEffects, capturedAtMs, externalIncomeRuntime, runtimeSourceParameters);
@@ -242,6 +276,12 @@ export function installObserver() {
       effectivePassiveIncomeSnapshot,
       passiveProjectCandidateAssembly,
       externalIncomeRuntime,
+      socialInboxCacheState: {
+        valid: socialInboxCache.valid === true,
+        reason: socialInboxCache.reason || null,
+        fetchedAt: socialInboxCache.fetchedAt ?? null
+      },
+      incomingSocialCashPreview,
       crisisSolutionPreview,
       crisisUiDryRun,
       sourceGuard: state.sourceGuardSnapshot,
