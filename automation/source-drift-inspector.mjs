@@ -663,7 +663,7 @@ export function extractSourceCompanyCapacity(sourceText, sourcePath = null) {
   }
   const start = sourceText.indexOf("function lv({user:");
   const region = start < 0 ? "" : sourceText.slice(start, start + 12_000);
-  const match = region.match(/hasTycoonVip:o[\\s\\S]{0,10000}?le=o\\?(\\d+):(\\d+)/);
+  const match = region.match(/hasTycoonVip:o[\s\S]{0,10000}?le=o\?(\d+):(\d+)/);
   if (!match) return { valid: false, sourcePath,
     reason: "company_capacity_signature_unrecognized",
     standard: null, tycoonVip: null, parserVersion: 1 };
