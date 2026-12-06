@@ -510,7 +510,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       mismatchedScripts[0].key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath;
     const singleCompanyPanelDrift = mismatchedScripts.length === 1 &&
       mismatchedScripts[0].key === companyPanelEntry?.key &&
-      /PlayerCompaniesPanel-[^/]+\\.js$/.test(mismatchedScripts[0].key) &&
+      /PlayerCompaniesPanel-[^/]+\.js$/.test(mismatchedScripts[0].key) &&
       parsedCompanyCapacity.valid === true;
     const dynamicRevalidationValid = !baselineVerified &&
       baselineOriginMatches && Boolean(mainEntry && mainEntry.status === "included") &&
