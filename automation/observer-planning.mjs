@@ -110,14 +110,46 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
   }
   if (snapshot.companiesOwnedState?.valid !== true ||
       !Number.isInteger(snapshot.companiesOwnedState?.count) ||
-      snapshot.companiesOwnedState.count < 0 ||
-      !Array.isArray(snapshot.companies)) {
+      snapshot.companiesOwnedState.count < 0) {
     return { valid: false, reason: "owned_company_records_unverified", executionEnabled: false };
   }
   if (snapshot.companyEnhancementsState?.valid !== true ||
       !snapshot.companyEnhancements || typeof snapshot.companyEnhancements !== "object" ||
-      Array.isArray(snapshot.companyEnhancements)) {
+      Array.isArray(snapshot.companyEnhancements) ||
+      snapshot.companyEnhancementsState.count !== Object.keys(snapshot.companyEnhancements).length) {
     return { valid: false, reason: "company_enhancements_unverified", executionEnabled: false };
+  }
+  const ownedCount = snapshot.companiesOwnedState.count;
+  const enhancementIds = Object.keys(snapshot.companyEnhancements);
+  if (enhancementIds.length !== ownedCount) {
+    return { valid: false, reason: "owned_company_enhancement_count_mismatch", executionEnabled: false };
+  }
+  // A genuinely new account with verified empty ownership is a valid baseline:
+  // do not require a populated company cache or invent company records.
+  if (ownedCount === 0) {
+    return {
+      valid: true,
+      reason: "no_owned_companies_yet",
+      snapshotCapturedAt: snapshot.capturedAt ?? null,
+      candidateCount: 0,
+      affordableCount: 0,
+      ranked: [],
+      rejected: [],
+      rankingBasis: "marginal_net_operating_profit_per_hour_then_payback",
+      macroBasis: "current_macro_phase_only",
+      persistenceClass: "best_effort_hold",
+      executionEnabled: false
+    };
+  }
+  const marketCache = snapshot.companyMarketCache;
+  if (!marketCache || marketCache.fresh !== true || marketCache.ownerUidPresent !== true ||
+      !Array.isArray(snapshot.ownedCompanies) ||
+      snapshot.ownedCompanies.length !== ownedCount) {
+    return { valid: false, reason: "fresh_owned_company_cache_unverified", executionEnabled: false };
+  }
+  const ownedById = new Map(snapshot.ownedCompanies.map(item => [item?.companyId, item]));
+  if (ownedById.size !== ownedCount || enhancementIds.some(id => !ownedById.has(id))) {
+    return { valid: false, reason: "owned_company_identity_mismatch", executionEnabled: false };
   }
   const balance = finiteNonNegative(snapshot.balance);
   const cashReserve = finiteNonNegative(reserve);
@@ -135,7 +167,7 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
   const candidates = [];
   const rejected = [];
   for (const [companyId, enhancements] of Object.entries(snapshot.companyEnhancements)) {
-    const company = snapshot.companies.find(item => item?.companyId === companyId);
+    const company = ownedById.get(companyId);
     if (!company || typeof company !== "object" || Array.isArray(company) ||
         !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements)) {
       rejected.push({ companyId, reason: "company_or_enhancements_missing" });
