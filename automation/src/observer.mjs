@@ -517,14 +517,14 @@ export function installObserver() {
         <button data-start>بدء المراقبة</button>
         <button data-stop>إيقاف</button>
         <button data-refresh>تحديث الآن</button>
-        <button data-source-export>استخراج ملفات اللعبة TXT</button>
+        <button data-source-export>استخراج المصدر الكامل TXT</button>
         <button data-log-export>تصدير سجل التشغيل TXT</button>
         <button data-report-export>تقرير التشخيص TXT</button>
         <button data-income-export>تقرير معايرة الدخل TXT</button>
         <button data-close>إغلاق اللوحة</button>
       </div>
       <div style="font-size:10px;color:#fbbf24;margin-top:8px">
-        وضع مراقبة فقط: لا ينفذ نقرات أو مشتريات أو تغييرات.
+        وضع مراقبة فقط: لا ينفذ نقرات أو مشتريات أو تغييرات. تصدير المصدر يحفظ كود JavaScript كما هو دون تنقيح؛ ولا يصدّر الحفظ المحلي أو الكوكيز أو بيانات الحساب.
       </div>`;
     for (const button of panel.querySelectorAll("button")) {
       button.style.cssText = "background:#334155;color:white;border:0;border-radius:8px;padding:7px 9px";
@@ -542,7 +542,7 @@ export function installObserver() {
       try {
         const result = await diagnostics.exportGameSources();
         diagnostics.record("ui.source_export_button_completed", result);
-        button.textContent = "تم استخراج " + result.files.length + " ملف";
+        button.textContent = "تم استخراج " + result.includedCount + "/" + result.resourceCount + " مصدر — " + result.files.length + " ملف";
       } catch (error) {
         diagnostics.record("ui.source_export_button_failed", { message: error?.message || error }, "error");
         button.textContent = "فشل الاستخراج — راجع اللوج";
