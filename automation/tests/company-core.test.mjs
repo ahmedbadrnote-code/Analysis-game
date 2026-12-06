@@ -618,9 +618,11 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(partialTopSectorPlan.highestYieldSectorId, "green_energy");
   assert.equal(partialTopSectorPlan.fullPlanAffordable, false);
   assert.equal(partialTopSectorPlan.recommendedSectorId, "green_energy");
-  assert.equal(partialTopSectorPlan.recommendedCompanyCount, 2);
-  assert.equal(partialTopSectorPlan.plannedTotalCost, 20_000_000);
-  assert.equal(partialTopSectorPlan.waitingForTopSector, false);
+  assert.equal(partialTopSectorPlan.recommendedCompanyCount, 3);
+  assert.equal(partialTopSectorPlan.affordableCompanyCount, 2);
+  assert.equal(partialTopSectorPlan.plannedTotalCost, 30_000_000);
+  assert.equal(partialTopSectorPlan.waitingForTopSector, true);
+  assert.equal(partialTopSectorPlan.nextRequiredBalance, 30_000_000);
 
   const cannotAffordTopSector = rankCompanyFoundingSectors({
     balance: 9_000_000,
@@ -629,10 +631,11 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     nowMs: 1_000_000
   });
   assert.equal(cannotAffordTopSector.fullPlanAffordable, false);
-  assert.equal(cannotAffordTopSector.recommendedSectorId, null);
-  assert.equal(cannotAffordTopSector.recommendedCompanyCount, 0);
+  assert.equal(cannotAffordTopSector.recommendedSectorId, "green_energy");
+  assert.equal(cannotAffordTopSector.recommendedCompanyCount, 3);
+  assert.equal(cannotAffordTopSector.affordableCompanyCount, 0);
   assert.equal(cannotAffordTopSector.waitingForTopSector, true);
-  assert.equal(cannotAffordTopSector.nextRequiredBalance, 10_000_000);
+  assert.equal(cannotAffordTopSector.nextRequiredBalance, 30_000_000);
 });
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
@@ -645,6 +648,12 @@ test("founding-sector ranker rejects invalid caps, plans and financial inputs", 
   assert.equal(rankCompanyFoundingSectors({
     balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000
   }), null);
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 0, nowMs: 1_000_000
+  }), null);
+  assert.equal(rankCompanyFoundingSectors({
+    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 4, nowMs: 1_000_000
+  }).plannedCompanyCount, 4);
   assert.equal(rankCompanyFoundingSectors({
     balance: 20_000_000, ownedCompanyCount: 0, founderShares: 10_001, nowMs: 1_000_000
   }), null);
