@@ -207,9 +207,9 @@ export function calculateCompanyHiringMarginalValue({
   company,
   enhancements = {},
   requestedCount,
-  hasTycoonVip = false,
+  hasTycoonVip,
   balance,
-  reserve = 0,
+  reserve,
   nowMs = Date.now()
 } = {}) {
   const count = Number(requestedCount);
@@ -259,9 +259,9 @@ export function calculateCompanyDivisionUpgradeMarginalValue({
   company,
   enhancements = {},
   divisionKey,
-  hasTycoonVip = false,
+  hasTycoonVip,
   balance,
-  reserve = 0,
+  reserve,
   nowMs = Date.now()
 } = {}) {
   const allowed = ["productLv", "marketingLv", "efficiencyLv", "legalLv"];
@@ -864,9 +864,7 @@ export function rankCompanyFoundingSectors({
   const ownedCount = finiteNonNegative(ownedCompanyCount);
   const founderShareCount = finiteNonNegative(founderShares);
   const now = Number(nowMs);
-  const maxOwnedCompanies = configuredMaxOwnedCompanies === undefined
-    ? (hasTycoonVip ? 6 : 3)
-    : finiteNonNegative(configuredMaxOwnedCompanies);
+  const maxOwnedCompanies = finiteNonNegative(configuredMaxOwnedCompanies);
   if (typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
       ownedCount === null || !Number.isInteger(ownedCount) ||
       founderShareCount === null || !Number.isInteger(founderShareCount) || founderShareCount > 10_000 ||
