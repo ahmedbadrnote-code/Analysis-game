@@ -25,8 +25,8 @@ function sourceIsTrusted(sourceGuard) {
 
 /**
  * Build a repeat-sector founding recommendation from one fresh observer snapshot.
- * Tycoon VIP status and reserve are explicit inputs because the observer does not
- * currently prove those two facts. Returns a blocked result rather than guessing.
+ * VIP status comes from the current runtime. Capacity must be a separately verified
+ * live snapshot field; reserve remains an explicit strategy setting. Unknown values block.
  */
 export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
   reserve,
