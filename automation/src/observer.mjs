@@ -182,8 +182,9 @@ export function installObserver() {
     }, PROJECT_CATALOGUE, { nowMs: capturedAtMs });
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
-    const capacityParameters = runtimeSourceParameters?.valid === true
-      ? runtimeSourceParameters.parameters?.companyCapacity : null;
+    const capacityParameters = state.sourceGuardSnapshot?.companyCapacity?.valid === true &&
+      state.sourceGuardSnapshot.companyCapacity.trustedByManifest === true
+      ? state.sourceGuardSnapshot.companyCapacity : null;
     const liveVipStatusValid = externalIncomeRuntime?.valid === true &&
       Array.isArray(externalIncomeRuntime.vipItems);
     const liveHasTycoonVip = liveVipStatusValid &&
