@@ -335,15 +335,6 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     } : null;
     const capMatch = sourceText.match(/var hp=([0-9.]+),gp=([0-9.]+)/);
     const wealthMatch = sourceText.match(/function mp\(e\)\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\(!Number\.isFinite\(e\)\|\|e<=t\)return 1;if\(e<=n\)\{let n=Math\.log10\(e\/t\);return Math\.max\(([0-9.]+),1\/\(1\+n\*([0-9.]+)\)\)\}let r=Math\.log10\(e\/n\);return Math\.max\(([0-9.]+),([0-9.]+)\/\(1\+r\*([0-9.]+)\)\)\}/);
-    // Capacity is source-defined by the current company panel and selected
-    // from its live hasTycoonVip prop. Unknown/changed structure stays blocked.
-    const companyPanelStart = sourceText.indexOf("function lv({user:");
-    const companyPanelRegion = companyPanelStart < 0 ? "" : sourceText.slice(companyPanelStart, companyPanelStart + 12_000);
-    const companyCapacityMatch = companyPanelRegion.match(/hasTycoonVip:o[\s\S]{0,10000}?le=o\?(\d+):(\d+)/);
-    const companyCapacity = companyCapacityMatch ? {
-      tycoonVip: Number(companyCapacityMatch[1]),
-      standard: Number(companyCapacityMatch[2])
-    } : null;
     const passive = {
       synergyPerLevel: capture(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/),
       autoClickerPerLevel: capture(sourceText, /Ve\*([0-9]*\.[0-9]+)\*t/),
@@ -479,17 +470,14 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
           passive.wealthPenalty?.threshold1, passive.wealthPenalty?.threshold2,
           passive.wealthPenalty?.firstFloor, passive.wealthPenalty?.firstSlope,
           passive.wealthPenalty?.secondFloor, passive.wealthPenalty?.secondBase,
-          passive.wealthPenalty?.secondSlope].every(Number.isFinite),
-      companyCapacity: !!companyCapacity &&
-        Number.isInteger(companyCapacity.standard) && companyCapacity.standard >= 0 &&
-        Number.isInteger(companyCapacity.tycoonVip) && companyCapacity.tycoonVip >= companyCapacity.standard
+          passive.wealthPenalty?.secondSlope].every(Number.isFinite)
     };
     const missing = Object.entries(sectionsValid).filter(([, valid]) => !valid).map(([name]) => name);
     const coreSections = Object.keys(sectionsValid);
     const allObservedSectionsValid = coreSections.every(name => sectionsValid[name] === true);
     const parameters = {
       globalIncome, passive, stockDividendDiminishingReturns, cashbackTiers, taxBrackets, financialPolicies, projectCatalogue,
-      royalCatalogue, luxuryCaps, taxModel, starterBoost, effectiveIncomeFormula, companyCapacity,
+      royalCatalogue, luxuryCaps, taxModel, starterBoost, effectiveIncomeFormula,
       royalLuxuryScaling: scalingMatch ? {
         levelScalePerLevel: Number(scalingMatch[1]), taxDiscountCap: Number(scalingMatch[2]),
         taxScalePerLevel: Number(scalingMatch[3]), defenseScalePerLevel: Number(scalingMatch[4]), maxLevel: 5
