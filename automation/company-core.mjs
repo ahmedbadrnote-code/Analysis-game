@@ -740,7 +740,8 @@ export function calculateCompanyFoundingValue({
   reserve = 0,
   ownedCompanyCount,
   founderShares = 6_000,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  maxOwnedCompanies: configuredMaxOwnedCompanies
 } = {}) {
   const sector = COMPANY_SECTORS.find(item => item.id === sectorId);
   const cash = finiteNonNegative(balance);
@@ -798,7 +799,11 @@ export function calculateCompanyFoundingValue({
   const directFounderPayoutPerSec = operating.netProfitPerSec * 0.56;
   const founderShareDividendPerSec = operating.netProfitPerSec * 0.25 * founderShareRatio;
   const founderCashflowPerSec = directFounderPayoutPerSec + founderShareDividendPerSec;
-  const maxOwnedCompanies = hasTycoonVip ? 6 : 3;
+  const maxOwnedCompanies = configuredMaxOwnedCompanies === undefined
+    ? (hasTycoonVip ? 6 : 3)
+    : finiteNonNegative(configuredMaxOwnedCompanies);
+  if (maxOwnedCompanies === null || !Number.isInteger(maxOwnedCompanies) ||
+      maxOwnedCompanies < 0 || ownedCount > maxOwnedCompanies) return null;
   const slotAvailable = ownedCount < maxOwnedCompanies;
   const spendable = Math.max(0, cash - cashReserve);
   const affordable = cost <= spendable;
@@ -851,24 +856,28 @@ export function rankCompanyFoundingSectors({
   ownedCompanyCount,
   founderShares = 6_000,
   nowMs = Date.now(),
-  plannedCompanyCount
+  plannedCompanyCount,
+  maxOwnedCompanies: configuredMaxOwnedCompanies
 } = {}) {
   const cash = finiteNonNegative(balance);
   const cashReserve = finiteNonNegative(reserve);
   const ownedCount = finiteNonNegative(ownedCompanyCount);
   const founderShareCount = finiteNonNegative(founderShares);
   const now = Number(nowMs);
+  const maxOwnedCompanies = configuredMaxOwnedCompanies === undefined
+    ? (hasTycoonVip ? 6 : 3)
+    : finiteNonNegative(configuredMaxOwnedCompanies);
   if (typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
       ownedCount === null || !Number.isInteger(ownedCount) ||
       founderShareCount === null || !Number.isInteger(founderShareCount) || founderShareCount > 10_000 ||
-      !Number.isFinite(now) || now < 0) return null;
-  const maxOwnedCompanies = hasTycoonVip ? 6 : 3;
+      maxOwnedCompanies === null || !Number.isInteger(maxOwnedCompanies) || maxOwnedCompanies < 0 ||
+      ownedCount > maxOwnedCompanies || !Number.isFinite(now) || now < 0) return null;
   const availableSlots = Math.max(0, maxOwnedCompanies - ownedCount);
   const requestedCount = plannedCompanyCount === undefined
-    ? Math.min(3, availableSlots)
+    ? availableSlots
     : Number(plannedCompanyCount);
   if (!Number.isInteger(requestedCount) || requestedCount < 0 ||
-      requestedCount > availableSlots || requestedCount > 3) return null;
+      requestedCount > availableSlots) return null;
 
   const ranked = COMPANY_SECTORS.map(sector => {
     const value = calculateCompanyFoundingValue({
@@ -878,7 +887,8 @@ export function rankCompanyFoundingSectors({
       reserve: cashReserve,
       ownedCompanyCount: ownedCount,
       founderShares,
-      nowMs: now
+      nowMs: now,
+      maxOwnedCompanies
     });
     return value ? { ...value, sectorId: sector.id } : null;
   }).filter(Boolean).sort((a, b) =>
@@ -896,27 +906,29 @@ export function rankCompanyFoundingSectors({
   const affordableTopSectorCount = highestYield && highestYield.cost > 0
     ? Math.min(requestedCount, Math.floor(spendable / highestYield.cost))
     : 0;
-  const recommended = requestedCount > 0 && affordableTopSectorCount > 0
-    ? highestYield
-    : null;
-  const recommendedCompanyCount = recommended ? affordableTopSectorCount : 0;
-  const plannedTotalCost = recommended ? recommended.cost * recommendedCompanyCount : null;
+  // Preserve the entire scarce-slot plan even when current funds cannot
+  // finance it. Never shrink the target or switch to a cheaper sector.
+  const recommended = requestedCount > 0 ? highestYield : null;
+  const recommendedCompanyCount = recommended ? requestedCount : 0;
+  const plannedTotalCost = recommended ? recommended.cost * requestedCount : null;
   const fullPlanAffordable = requestedCount === 0 ||
     affordableTopSectorCount >= requestedCount;
   return {
     ranked,
     availableSlots,
+    maxOwnedCompanies,
     plannedCompanyCount: requestedCount,
     highestYieldSectorId: highestYield?.sectorId ?? null,
     recommendedSectorId: recommended?.sectorId ?? null,
     recommendedCompanyCount,
+    affordableCompanyCount: affordableTopSectorCount,
     recommendedUnitCost: recommended?.cost ?? null,
     plannedTotalCost,
     spendable,
     fullPlanAffordable,
-    waitingForTopSector: requestedCount > 0 && affordableTopSectorCount === 0,
+    waitingForTopSector: requestedCount > 0 && !fullPlanAffordable,
     nextRequiredBalance: highestYield && requestedCount > 0
-      ? cashReserve + highestYield.cost
+      ? cashReserve + highestYield.cost * requestedCount
       : null,
     rankingBasis: "initial_founder_cashflow_per_sec_then_payback_then_cost",
     selectionPolicy: "highest_yield_sector_only_wait_if_unaffordable",
