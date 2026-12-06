@@ -173,8 +173,10 @@ export function summarizeIncomingSocialCash(
         typeof item.interactionId !== "string" || item.interactionId.length === 0 ||
         seenIds.has(item.interactionId) ||
         (item.type !== "gift" && item.type !== "steal") ||
-        nonNegative(item.amount) === null || nonNegative(item.amount) <= 0 ||
-        (item.type === "steal" && typeof item.success !== "boolean")) return null;
+        nonNegative(item.amount) === null ||
+        (item.type === "gift" && nonNegative(item.amount) <= 0) ||
+        (item.type === "steal" && typeof item.success !== "boolean") ||
+        (item.type === "steal" && item.success === true && nonNegative(item.amount) <= 0)) return null;
     seenIds.add(item.interactionId);
   }
   const processed = new Set(processedIds);
