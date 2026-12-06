@@ -25,7 +25,11 @@ const api = {
   growthRanking,
   companyAcquisition,
   execution,
-  planOwnedCompanyUpgrades(options = {}) {\n    const snapshot = observer.collect();\n    return buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, options);\n  },\n  planFounding(options = {}) {
+  planOwnedCompanyUpgrades(options = {}) {
+    const snapshot = observer.collect();
+    return buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, options);
+  },
+  planFounding(options = {}) {
     const snapshot = observer.collect();
     return buildCompanyFoundingPlanFromSnapshot(snapshot, options);
   },
@@ -48,7 +52,8 @@ const api = {
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() are advisory calculators only",
       ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
       passiveProjects: "collect().passiveProjectCandidateAssembly returns same-snapshot, after-tax recurring project candidates; advisory only, no reserve inference or purchases",
-      founding: "planFounding({ hasTycoonVip, reserve, plannedCompanyCount? }) builds a reserve-safe repeat-sector plan from a fresh verified observer snapshot; never creates companies",\n      ownedCompanies: "planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize? }) ranks recurring operating-profit upgrades for companies matched from the local company cache and enhancement IDs; advisory only, macro-phase-sensitive, never executes actions",
+      founding: "planFounding({ hasTycoonVip, reserve, plannedCompanyCount? }) builds a reserve-safe repeat-sector plan from a fresh verified observer snapshot; never creates companies",
+      ownedCompanies: "planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize? }) ranks recurring operating-profit upgrades for companies matched from the local company cache and enhancement IDs; advisory only, macro-phase-sensitive, never executes actions",
       acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
       execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
       safety: "No game action adapter or live action execution is enabled in this build."
