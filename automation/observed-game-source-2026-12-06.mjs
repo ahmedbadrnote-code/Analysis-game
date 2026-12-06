@@ -2,10 +2,10 @@
  * Observed December 6, 2026 game-source export.
  *
  * This is an observation record, NOT a trusted/approved runtime baseline.
- * Raw SHA-256 values are copied from the export manifest; the main bundle's
- * exported text was redacted by the diagnostic exporter. Keep the previous
- * trusted baseline unchanged until semantic parsers and consuming adapters
- * have been independently revalidated against these exact resources.
+ * Raw SHA-256 values are copied from the export manifest. The full main bundle
+ * was later uploaded separately and its SHA-256 independently matched the
+ * recorded raw hash. This observation is still not a trusted baseline: update
+ * semantic parsers and consuming adapters before enabling any actions.
  */
 export const OBSERVED_GAME_SOURCE_2026_12_06 = Object.freeze({
   capturedAt: "2026-12-06T22:21:37.383Z",
@@ -17,6 +17,9 @@ export const OBSERVED_GAME_SOURCE_2026_12_06 = Object.freeze({
   mainBundlePath: "/assets/index-CUwPDBZ6.js",
   mainBundleRawSha256: "7b88d50965e6160007a85532ad16bfe31d7c95a6441352cc28658122d46d85af",
   mainBundleExportedTextSha256: "5c77139cc9c5ba4be41830298b1d17939c24aae6f14198f3a463f5f1293631b2",
+  mainBundleRawSourceVerified: true,
+  mainBundleRawSourceVerification: "SHA-256 matched independently against the original raw bundle",
+  sourceTextRedacted: false,
   viteDependencyCount: 22,
   resources: Object.freeze({
     "/assets/index-CUwPDBZ6.js": "7b88d50965e6160007a85532ad16bfe31d7c95a6441352cc28658122d46d85af",
