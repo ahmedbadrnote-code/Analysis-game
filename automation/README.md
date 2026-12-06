@@ -461,3 +461,19 @@ For a safe live verification report without printing cash, net worth or player n
   };
 })();
 ```
+
+
+## December 6, 2026 source-change audit — Analysis 076
+
+The December 6 export was recorded separately as an untrusted observation. Its readable lazy chunks were audited by `source-audit-v2.mjs`; the inspector reports UI/data contracts only and always returns `trustedBaseline: false` and `executionEnabled: false`.
+
+Important limitation: the export marks the new main bundle `index-CUwPDBZ6.js` as redacted. Therefore its core economic formula bodies are not available for semantic revalidation. The previous trusted baseline and all economic adapters remain unchanged and blocked from treating this export as trusted.
+
+Readable lazy-chunk findings include:
+- Company panel receives `maxOwnedCompanies` and `hasTycoonVip` as props; it does not define the capacity formula.
+- Founder payout display uses company net profit multiplied by an imported founder payout rate; hostile-holder display applies a 0.7 factor.
+- Auction UI uses minimum, 1.25× and 1.6× bid presets and receives relic/tier data from props.
+- Tax UI displays investment shield, gold exemption, taxable idle cash and operating-overhead fields; the actual tax formula remains in the redacted main bundle.
+- Loan drag remains excluded from automation decisions.
+
+CI run #783 passed 279/279 tests, source syntax, browser bundle syntax, artifact upload and branch bundle publication. This verifies the new audit guard and existing test suite only; it does not validate the new game's core economic formulas or live runtime compatibility.
