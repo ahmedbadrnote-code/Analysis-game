@@ -134,8 +134,8 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
 
   const candidates = [];
   const rejected = [];
-  for (const [companyId, company] of Object.entries(snapshot.companiesOwned)) {
-    const enhancements = snapshot.companyEnhancements[companyId];
+  for (const [companyId, enhancements] of Object.entries(snapshot.companyEnhancements)) {
+    const company = snapshot.companies.find(item => item?.companyId === companyId);
     if (!company || typeof company !== "object" || Array.isArray(company) ||
         !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements)) {
       rejected.push({ companyId, reason: "company_or_enhancements_missing" });
