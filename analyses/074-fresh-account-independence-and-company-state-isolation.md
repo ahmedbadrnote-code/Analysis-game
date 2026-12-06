@@ -33,6 +33,10 @@ The earlier founding ranker inferred capacity as 3 without Tycoon VIP and 6 with
 
 The current structural save validator requires `hasStarted === true` and an explicit finite non-negative balance. This supports an account after the game has initialized its local save. A pre-initialization state, missing save, or missing account collections remains unknown and must be handled as a bootstrap/observation state rather than fabricated progress.
 
+The game source shows three local save layers: shared `egp_empire_save_v1`, shared backup `egp_empire_save_backup_safe_v1`, and account-scoped `egp_empire_save_uid_<ownerUid>`, selected by `egp_empire_save_owner_uid_v1`. The game merges these layers internally. To avoid carrying test-account progress into a different account, the automation observer now reads only the UID-scoped save and deliberately ignores the shared save and backup. If the marker or account-scoped save is missing, it produces no account snapshot instead of falling back to shared data. For non-empty company ownership, the company cache owner UID must also match the same marker.
+
+This is stronger local account isolation, but the marker remains local game metadata rather than independent authenticated identity proof. `authenticatedIdentityVerified` remains unknown, and execution stays disabled. A live clean-account test is still required.
+
 The current code does not yet prove a fully independent end-to-end run on a second clean account. Unit fixtures establish the zero-company planning path, not live onboarding, server identity, cloud hydration or persistence.
 
 ## Tests added/updated
@@ -79,3 +83,11 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - CI run [47592438154](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592438154) completed successfully after the capacity-parser changes: 259/259 tests passed, source syntax passed, browser bundle built, bundled syntax passed, and artifact upload passed.
 
 - Follow-up CI run [47592512900](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592512900) also completed successfully after test cleanup: 259/259 tests passed and all source syntax, browser bundle, bundled syntax and artifact upload steps passed.
+
+## Account-save isolation verification addendum
+
+- The current game source defines `egp_empire_save_owner_uid_v1` and the per-user key pattern `egp_empire_save_uid_<uid>`; the game loader merges shared, backup and per-user saves.
+- The observer now selects only the per-user key for the owner marker and never falls back to shared global/backup saves. Missing marker or missing per-user save blocks the snapshot.
+- The company cache owner UID must match the same marker for non-empty owned-company planning.
+- Added tests for missing owner marker, missing UID-scoped save, successful account-scoped selection, and rejection of a company cache associated with another account.
+- The local marker is not treated as authenticated identity proof; online execution remains disabled.
