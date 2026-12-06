@@ -10,7 +10,7 @@ The automation must operate from the currently loaded account, including a newly
 
 ## Verified observer behavior
 
-- The observer reads the current browser's `egp_empire_save_v1` local save and the game's `egp_empire_player_companies_v3` cache.
+- The observer reads only the account-scoped `egp_empire_save_uid_<ownerUid>` local save selected by `egp_empire_save_owner_uid_v1`, plus the game's `egp_empire_player_companies_v3` cache. It does not use the shared save or backup as a fallback.
 - The company cache contains owned companies plus a capped sample of non-owned market companies. It must not be treated as an all-owned list.
 - The cache's `ownerUid` is a local cache label, not authenticated identity proof.
 - The current observer exposes the complete normalized cache list as `companies`; it now also exposes `ownedCompanies`, derived from the cache's own `founderId === ownerUid` partition.
@@ -93,3 +93,12 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - The local marker is not treated as authenticated identity proof; online execution remains disabled.
 
 - CI run [47592770346](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592770346) passed after UID-scoped save isolation: 262/262 tests passed; source syntax, browser bundle, bundled syntax and artifact upload all succeeded.
+
+## Social-economy hardening addendum
+
+- The source-backed incoming inbox query selects `type`, `interaction_id`, `amount`, and `success`; the current source maps received interaction types to `gift` or `steal`.
+- Social valuation helpers now require explicit target luxury, Royal Vault, scouting, clan-defense, shield and cooldown values. Missing values no longer silently become zero/false.
+- Incoming batches reject unknown interaction types, duplicate interaction IDs, non-positive/malformed amounts, and steal events without an explicit boolean success flag. A successful incoming steal also requires a current balance to compute the game's balance-capped loss.
+- Outgoing cash gifts have negative direct cash delta and zero direct income; they are expenses, not income.
+- The captured source exposes cash gifts and robberies as player interaction mechanisms. A distinct direct player-to-player financial transfer/trade event has not been found in the current captured source; do not add one to the income model until its event type and cashflow formula are verified.
+- Social helper CI run [47670734417](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47670734417) passed 264/264 tests, source syntax, browser bundle, bundled syntax and artifact upload.
