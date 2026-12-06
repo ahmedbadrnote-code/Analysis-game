@@ -110,8 +110,7 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
   if (snapshot.companiesOwnedState?.valid !== true ||
       !Number.isInteger(snapshot.companiesOwnedState?.count) ||
       snapshot.companiesOwnedState.count < 0 ||
-      !snapshot.companiesOwned || typeof snapshot.companiesOwned !== "object" ||
-      Array.isArray(snapshot.companiesOwned)) {
+      !Array.isArray(snapshot.companies)) {
     return { valid: false, reason: "owned_company_records_unverified", executionEnabled: false };
   }
   if (snapshot.companyEnhancementsState?.valid !== true ||
