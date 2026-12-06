@@ -191,3 +191,15 @@ test("incoming social cash rejects unknown, duplicate or malformed interaction r
   ], [], options), null);
   assert.equal(summarizeIncomingSocialCash([], []), null);
 });
+
+
+test("zero-fine failed robbery is processed without inventing incoming cash", () => {
+  const result = summarizeIncomingSocialCash([
+    { interactionId: "zero-fine", type: "steal", success: false, amount: 0 }
+  ], [], { currentBalance: 10_000, hasRoyalVault: false,
+    currentShieldUntilMs: 0, nowMs: 1_000_000 });
+  assert.ok(result);
+  assert.equal(result.blockedStealCompensation, 0);
+  assert.equal(result.netCashDelta, 0);
+  assert.equal(result.newlyProcessedInteractions, 1);
+});
