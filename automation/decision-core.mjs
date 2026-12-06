@@ -38,7 +38,7 @@ export function selectNextAction(candidates, context = {}) {
       .filter(candidate => candidate.requiresAuth === false)
       .filter(candidate => candidate.requiresServerConfirm === false)
       .filter(candidate => {
-        const cooldown = finiteNonNegative(candidate.cooldownUntil ?? 0);
+        const cooldown = finiteNonNegative(candidate.cooldownUntil);
         return cooldown !== null && cooldown <= now;
       })
       .filter(candidate => (RISK[candidate.risk || "high"] ?? RISK.high) <= (RISK[context.maxRisk || "low"] ?? RISK.low))
