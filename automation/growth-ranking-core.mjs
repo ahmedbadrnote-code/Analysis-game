@@ -81,9 +81,14 @@ export function rankGrowthCandidates(candidates, context = {}) {
   const normalized = source
     .map(candidate => normalizeGrowthCandidate(candidate, context))
     .filter(Boolean);
-  const basisSet = new Set(normalized.map(item => item.metricBasis));
-  const captureSet = new Set(normalized.map(item => item.capturedAtMs));
-  const horizonSet = new Set(normalized.map(item => item.valuationHorizonHours));
+  const comparableMetadata = source.filter(item => item && typeof item === "object");
+  const basisSet = new Set(comparableMetadata
+    .map(item => typeof item.metricBasis === "string" ? item.metricBasis.trim() : "")
+    .filter(Boolean));
+  const captureSet = new Set(comparableMetadata
+    .map(item => finiteNonNegative(item.capturedAtMs)).filter(value => value !== null));
+  const horizonSet = new Set(comparableMetadata
+    .map(item => finiteNonNegative(item.valuationHorizonHours)).filter(value => value !== null));
   if (basisSet.size > 1 || captureSet.size > 1 || horizonSet.size > 1) {
     return {
       valid: false,
