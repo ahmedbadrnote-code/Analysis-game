@@ -651,6 +651,35 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
   };
 }
 
+/**
+ * Extract the company-capacity rule from the current PlayerCompaniesPanel lazy chunk.
+ * The rule is tied to the live hasTycoonVip prop; caller must separately verify
+ * the exact lazy-resource hash and current VIP entitlement.
+ */
+export function extractSourceCompanyCapacity(sourceText, sourcePath = null) {
+  if (typeof sourceText !== "string" || sourceText.length === 0) {
+    return { valid: false, sourcePath, reason: "company_panel_source_unavailable",
+      standard: null, tycoonVip: null, parserVersion: 1 };
+  }
+  const start = sourceText.indexOf("function lv({user:");
+  const region = start < 0 ? "" : sourceText.slice(start, start + 12_000);
+  const match = region.match(/hasTycoonVip:o[\\s\\S]{0,10000}?le=o\\?(\\d+):(\\d+)/);
+  if (!match) return { valid: false, sourcePath,
+    reason: "company_capacity_signature_unrecognized",
+    standard: null, tycoonVip: null, parserVersion: 1 };
+  const tycoonVip = Number(match[1]);
+  const standard = Number(match[2]);
+  if (!Number.isInteger(standard) || standard < 0 ||
+      !Number.isInteger(tycoonVip) || tycoonVip < standard) {
+    return { valid: false, sourcePath, reason: "company_capacity_values_invalid",
+      standard: null, tycoonVip: null, parserVersion: 1 };
+  }
+  return {
+    valid: true, sourcePath, standard, tycoonVip, parserVersion: 1,
+    source: "PlayerCompaniesPanel.hasTycoonVip_capacity_expression"
+  };
+}
+
 export function extractSourceAuctionCatalogue(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
   if (typeof sourceText !== "string" || sourceText.length === 0) {
     return { valid: false, sourcePath, relics: [], missing: ["auction_source_text"] };
