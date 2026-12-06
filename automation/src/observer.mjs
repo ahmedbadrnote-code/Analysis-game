@@ -224,6 +224,14 @@ export function installObserver() {
       sourceAdapterCompatibility: buildSourceAdapterCompatibility(state.sourceGuardSnapshot),
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
+      // Capacity is intentionally unknown until a current source/runtime field is verified.
+      // Never infer 3/6 from historical defaults or VIP status.
+      companyCapacityState: {
+        valid: false,
+        maxOwnedCompanies: null,
+        reason: "live_company_capacity_not_yet_source_verified",
+        source: "unverified"
+      },
       companyEnhancements: companyEnhancementsState.value,
       companyEnhancementsState: { valid: companyEnhancementsState.valid, count: companyEnhancementsState.count },
       assetValue,
