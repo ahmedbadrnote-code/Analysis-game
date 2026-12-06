@@ -81,7 +81,7 @@ export function selectNextAction(candidates, context = {}) {
     .filter(candidate => candidate.verified === true)
     .filter(candidate => candidate.preconditionsMet === true)
     .filter(candidate => {
-      const cooldown = finiteNonNegative(candidate.cooldownUntil ?? 0);
+      const cooldown = finiteNonNegative(candidate.cooldownUntil);
       return cooldown !== null && cooldown <= now;
     })
     .filter(candidate => (RISK[candidate.risk || "high"] ?? RISK.high) <= maxRisk)
