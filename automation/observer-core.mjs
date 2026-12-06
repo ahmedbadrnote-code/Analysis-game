@@ -6,6 +6,37 @@ export function isMissionStateForDay(value, expectedDayKey) {
   return value.dayKey === expectedDayKey;
 }
 
+/**
+ * Resolve the actual company slot cap from the pinned lazy-panel source formula
+ * and the current runtime VIP entitlement. Neither a stale cap nor a caller
+ * supplied VIP flag is accepted.
+ */
+export function buildCompanyCapacitySnapshot(sourceCapacity, externalIncomeRuntime, capturedAtMs = Date.now()) {
+  const now = toFiniteNumber(capturedAtMs);
+  if (sourceCapacity?.valid !== true || sourceCapacity?.trustedByManifest !== true ||
+      !Number.isInteger(sourceCapacity.standard) || sourceCapacity.standard < 0 ||
+      !Number.isInteger(sourceCapacity.tycoonVip) || sourceCapacity.tycoonVip < sourceCapacity.standard) {
+    return { valid: false, maxOwnedCompanies: null,
+      reason: "source_company_capacity_formula_unverified", source: "unverified",
+      capturedAtMs: now };
+  }
+  if (externalIncomeRuntime?.valid !== true || !Array.isArray(externalIncomeRuntime.vipItems)) {
+    return { valid: false, maxOwnedCompanies: null,
+      reason: "live_tycoon_vip_status_unverified", source: "unverified",
+      capturedAtMs: now };
+  }
+  const hasTycoonVip = externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
+  return {
+    valid: true,
+    maxOwnedCompanies: hasTycoonVip ? sourceCapacity.tycoonVip : sourceCapacity.standard,
+    standardCapacity: sourceCapacity.standard,
+    tycoonVipCapacity: sourceCapacity.tycoonVip,
+    hasTycoonVip,
+    source: "verified_current_company_panel_formula + live_vip_runtime",
+    capturedAtMs: now
+  };
+}
+
 export function isCompanyCacheFresh(fetchedAt, now = Date.now(), maxAgeMs = 18 * 60 * 1000) {
   const fetched = Number(fetchedAt);
   const current = Number(now);
