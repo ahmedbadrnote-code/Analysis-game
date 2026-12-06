@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, buildCompanyCapacitySnapshot, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
 
 test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
   const company = normalizeCompanyRecord({
@@ -1017,4 +1017,34 @@ test("crisis DOM dry-run requires one visible interactive matching button and ne
     } }]
   });
   assert.equal(safeTarget.status, "virus_target_not_currently_active");
+});
+
+
+test("company capacity snapshot combines pinned source caps with live VIP entitlement", () => {
+  const source = { valid: true, trustedByManifest: true, standard: 4, tycoonVip: 8 };
+  const standard = buildCompanyCapacitySnapshot(source, {
+    valid: true, vipItems: []
+  }, 1_800_000_000_000);
+  assert.equal(standard.valid, true);
+  assert.equal(standard.maxOwnedCompanies, 4);
+  assert.equal(standard.hasTycoonVip, false);
+  const vip = buildCompanyCapacitySnapshot(source, {
+    valid: true, vipItems: ["vip_tycoon_license"]
+  }, 1_800_000_000_000);
+  assert.equal(vip.valid, true);
+  assert.equal(vip.maxOwnedCompanies, 8);
+  assert.equal(vip.hasTycoonVip, true);
+});
+
+test("company capacity snapshot fails closed for untrusted source or unknown VIP runtime", () => {
+  const untrusted = buildCompanyCapacitySnapshot({
+    valid: true, trustedByManifest: false, standard: 3, tycoonVip: 6
+  }, { valid: true, vipItems: [] });
+  assert.equal(untrusted.valid, false);
+  assert.equal(untrusted.reason, "source_company_capacity_formula_unverified");
+  const unknownVip = buildCompanyCapacitySnapshot({
+    valid: true, trustedByManifest: true, standard: 3, tycoonVip: 6
+  }, { valid: false, vipItems: null });
+  assert.equal(unknownVip.valid, false);
+  assert.equal(unknownVip.reason, "live_tycoon_vip_status_unverified");
 });
