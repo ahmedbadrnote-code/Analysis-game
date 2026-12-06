@@ -501,6 +501,8 @@ test("corporate contract model rejects invalid company and financial snapshots",
 
 test("company founding model mirrors initial employees, treasury, shares and base sector economics", () => {
   const result = calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "food_retail",
     balance: 2_000_000,
     reserve: 100_000,
@@ -528,10 +530,14 @@ test("company founding model mirrors initial employees, treasury, shares and bas
 
 test("company founding applies VIP discount independently of explicit dynamic capacity", () => {
   const standard = calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "green_energy", balance: 20_000_000, reserve: 0,
     ownedCompanyCount: 3, nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   const vip = calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "green_energy", hasTycoonVip: true,
     balance: 20_000_000, reserve: 0, ownedCompanyCount: 3, nowMs: 1_000_000, maxOwnedCompanies: 6
   });
@@ -543,6 +549,8 @@ test("company founding applies VIP discount independently of explicit dynamic ca
   assert.equal(vip.cost, Math.round(10_000_000 * 0.65));
   assert.equal(vip.eligible, true);
   const vipAtCap = calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "food_retail", hasTycoonVip: true,
     balance: 2_000_000, reserve: 0, ownedCompanyCount: 6, nowMs: 1_000_000, maxOwnedCompanies: 6
   });
@@ -551,14 +559,20 @@ test("company founding applies VIP discount independently of explicit dynamic ca
 
 test("company founding rejects insufficient reserve-safe cash and incomplete snapshots", () => {
   assert.equal(calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "food_retail", balance: 400_000, reserve: 100_000,
     ownedCompanyCount: 0, nowMs: 1_000_000, maxOwnedCompanies: 3
   }).affordable, false);
   assert.equal(calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "unknown", balance: 1_000_000, reserve: 0,
     ownedCompanyCount: 0, nowMs: 1_000_000
   }), null);
   assert.equal(calculateCompanyFoundingValue({
+    reserve: 0,
+    hasTycoonVip: false,
     sectorId: "food_retail", balance: 1_000_000, reserve: 0,
     ownedCompanyCount: null, nowMs: 1_000_000
   }), null);
@@ -567,6 +581,8 @@ test("company founding rejects insufficient reserve-safe cash and incomplete sna
 
 test("founding-sector ranker prefers the highest founder cashflow and repeats it across three slots", () => {
   const result = rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 30_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
@@ -586,6 +602,7 @@ test("founding-sector ranker prefers the highest founder cashflow and repeats it
 
 test("founding-sector plan respects VIP pricing, remaining slots and reserve-safe total cost", () => {
   const vip = rankCompanyFoundingSectors({
+    reserve: 0,
     hasTycoonVip: true,
     balance: 20_000_000,
     reserve: 500_000,
@@ -600,6 +617,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(vip.fullPlanAffordable, true);
 
   const oneSlot = rankCompanyFoundingSectors({
+    reserve: 0,
     hasTycoonVip: true,
     balance: 7_000_000,
     reserve: 500_000,
@@ -611,6 +629,8 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(oneSlot.recommendedCompanyCount, 1);
 
   const partialTopSectorPlan = rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 29_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
@@ -628,6 +648,8 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(partialTopSectorPlan.additionalCompaniesWaiting, 1);
 
   const cannotAffordTopSector = rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 9_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
@@ -643,6 +665,8 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(cannotAffordTopSector.additionalCompaniesWaiting, 3);
 
   const sequentialFunding = rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 10_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
@@ -660,24 +684,54 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
   assert.equal(rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 1_000_000, ownedCompanyCount: null, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   assert.equal(rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 1_000_000, ownedCompanyCount: 0, plannedCompanyCount: 4, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   assert.equal(rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   const zeroCapacity = rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 0, nowMs: 1_000_000
   });
   assert.equal(zeroCapacity.availableSlots, 0);
   assert.equal(zeroCapacity.plannedCompanyCount, 0);
   assert.equal(zeroCapacity.recommendedSectorId, null);
   assert.equal(rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 4, nowMs: 1_000_000
   }).plannedCompanyCount, 4);
   assert.equal(rankCompanyFoundingSectors({
+    reserve: 0,
+    hasTycoonVip: false,
     balance: 20_000_000, ownedCompanyCount: 0, founderShares: 10_001, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
+});
+
+
+test("founding ranker requires live VIP, reserve and dynamic capacity inputs", () => {
+  const base = { balance: 20_000_000, ownedCompanyCount: 0,
+    nowMs: 1_000_000, reserve: 0, hasTycoonVip: false };
+  assert.equal(rankCompanyFoundingSectors(base), null);
+  assert.equal(rankCompanyFoundingSectors({ ...base, maxOwnedCompanies: 3, hasTycoonVip: undefined }), null);
+  assert.equal(rankCompanyFoundingSectors({ ...base, maxOwnedCompanies: 3, reserve: undefined }), null);
+  assert.equal(rankCompanyFoundingSectors({ ...base, maxOwnedCompanies: 3 }).maxOwnedCompanies, 3);
+});
+
+test("single-sector founding valuation requires explicit VIP and reserve state", () => {
+  const base = { sectorId: "green_energy", balance: 20_000_000,
+    ownedCompanyCount: 0, nowMs: 1_000_000, maxOwnedCompanies: 3 };
+  assert.equal(calculateCompanyFoundingValue(base), null);
+  assert.equal(calculateCompanyFoundingValue({ ...base, hasTycoonVip: false }), null);
+  assert.ok(calculateCompanyFoundingValue({ ...base, hasTycoonVip: false, reserve: 0 }));
 });
