@@ -29,10 +29,8 @@ function sourceIsTrusted(sourceGuard) {
  * currently prove those two facts. Returns a blocked result rather than guessing.
  */
 export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
-  hasTycoonVip,
   reserve,
   plannedCompanyCount,
-  maxOwnedCompanies,
   nowMs
 } = {}) {
   if (!snapshot || typeof snapshot !== "object") {
@@ -57,8 +55,15 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
   if (cashReserve === null) {
     return { valid: false, reason: "reserve_required", executionEnabled: false };
   }
-  if (typeof hasTycoonVip !== "boolean") {
-    return { valid: false, reason: "tycoon_vip_status_required", executionEnabled: false };
+  if (snapshot.externalIncomeRuntime?.valid !== true ||
+      !Array.isArray(snapshot.externalIncomeRuntime.vipItems)) {
+    return { valid: false, reason: "tycoon_vip_runtime_unverified", executionEnabled: false };
+  }
+  const hasTycoonVip = snapshot.externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
+  const capacity = snapshot.companyCapacityState;
+  if (capacity?.valid !== true || !Number.isInteger(capacity.maxOwnedCompanies) ||
+      capacity.maxOwnedCompanies < 0) {
+    return { valid: false, reason: "company_capacity_unverified", executionEnabled: false };
   }
   const timestamp = finiteNonNegative(nowMs ?? snapshot.capturedAt);
   if (timestamp === null) {
@@ -71,7 +76,7 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
     reserve: cashReserve,
     ownedCompanyCount: snapshot.companiesOwnedState.count,
     plannedCompanyCount,
-    maxOwnedCompanies,
+    maxOwnedCompanies: capacity.maxOwnedCompanies,
     nowMs: timestamp
   });
   if (!plan) {
@@ -94,7 +99,6 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
  * one-off contracts and temporary boosts are deliberately excluded.
  */
 export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
-  hasTycoonVip,
   reserve,
   hiringBatchSize = 1,
   nowMs
@@ -157,7 +161,11 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
   if (balance === null) return { valid: false, reason: "balance_unavailable", executionEnabled: false };
   if (cashReserve === null) return { valid: false, reason: "reserve_required", executionEnabled: false };
   if (cashReserve > balance) return { valid: false, reason: "reserve_exceeds_balance", executionEnabled: false };
-  if (typeof hasTycoonVip !== "boolean") return { valid: false, reason: "tycoon_vip_status_required", executionEnabled: false };
+  if (snapshot.externalIncomeRuntime?.valid !== true ||
+      !Array.isArray(snapshot.externalIncomeRuntime.vipItems)) {
+    return { valid: false, reason: "tycoon_vip_runtime_unverified", executionEnabled: false };
+  }
+  const hasTycoonVip = snapshot.externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
   if (timestamp === null) return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
   const batchSize = finiteNonNegative(hiringBatchSize);
   if (batchSize === null || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
