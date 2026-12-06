@@ -229,11 +229,11 @@ test("incoming social preview rejects stale or unverified account inbox state", 
   const base = {
     inboxCache: { fetchedAt: 1_000, events: [] },
     socialState: { processedInteractionIds: [], shieldUntil: 0 },
-    currentBalance: 10_000, hasRoyalVault: false, nowMs: 2_000
+    currentBalance: 10_000, hasRoyalVault: false, nowMs: 1_100_001
   };
   assert.equal(buildIncomingSocialCashPreview(base).reason, "social_inbox_cache_stale");
   assert.equal(buildIncomingSocialCashPreview({
-    ...base, inboxCache: { fetchedAt: 2_000, events: [] },
+    ...base, inboxCache: { fetchedAt: 1_100_001, events: [] },
     socialState: { shieldUntil: 0 }
   }).reason, "social_account_state_unverified");
 });
