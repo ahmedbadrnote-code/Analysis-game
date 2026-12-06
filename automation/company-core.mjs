@@ -928,7 +928,7 @@ export function rankCompanyFoundingSectors({
     fullPlanAffordable,
     // Found sequentially: buy one top-sector company as soon as one unit
     // is affordable, then re-evaluate the remaining slots and cash.
-    waitingForTopSector: requestedCount > 0 && affordableTopSectorCount === 0,
+    waitingForTopSector: requestedCount > affordableTopSectorCount,
     readyToBuyNextCompany: requestedCount > 0 && affordableTopSectorCount > 0,
     additionalCompaniesWaiting: Math.max(0, requestedCount - affordableTopSectorCount),
     nextRequiredBalance: highestYield && requestedCount > 0
