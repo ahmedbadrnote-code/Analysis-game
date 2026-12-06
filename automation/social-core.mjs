@@ -21,16 +21,16 @@ export function estimateStealOutcome({
   ownBalance,
   targetNetWorth,
   targetCashVisible,
-  ownLuxuryCount = 0,
-  targetLuxuryCount = 0,
-  targetHasRoyalVault = false,
-  attackerHasScoutedTarget = false,
+  ownLuxuryCount,
+  targetLuxuryCount,
+  targetHasRoyalVault,
+  attackerHasScoutedTarget,
   // Backward-compatible alias; the +6% bonus belongs to the attacker who scouted.
   targetHasActiveScout = false,
-  targetClanDefensePct = 0,
-  stealLosses = 0,
-  targetShieldUntilMs = 0,
-  targetCooldownUntilMs = 0,
+  targetClanDefensePct,
+  stealLosses,
+  targetShieldUntilMs,
+  targetCooldownUntilMs,
   nowMs = Date.now(),
   revenge = false,
   revengeTickets = 0,
@@ -113,8 +113,8 @@ export function estimateStealOutcome({
 export function evaluateCashGift({
   amount,
   balance,
-  shieldUntilMs = 0,
-  targetCooldownUntilMs = 0,
+  shieldUntilMs,
+  targetCooldownUntilMs,
   nowMs = Date.now()
 } = {}) {
   const requested = nonNegative(amount);
@@ -150,12 +150,12 @@ export function evaluateCashGift({
 }
 
 export function summarizeIncomingSocialCash(
-  interactions = [],
-  processedIds = [],
+  interactions,
+  processedIds,
   {
     currentBalance = null,
-    hasRoyalVault = false,
-    currentShieldUntilMs = 0,
+    hasRoyalVault,
+    currentShieldUntilMs,
     nowMs = Date.now()
   } = {}
 ) {
@@ -164,13 +164,22 @@ export function summarizeIncomingSocialCash(
   const balance = nonNegative(currentBalance);
   const currentShield = nonNegative(currentShieldUntilMs);
   const now = finite(nowMs);
-  if (currentShield === null || now === null) return null;
+  if (currentShield === null || now === null ||
+      processedIds.some(id => typeof id !== "string" || id.length === 0)) return null;
 
-  const processed = new Set(processedIds.filter(id => typeof id === "string"));
-  const fresh = interactions.filter(item =>
-    item && typeof item.interactionId === "string" && !processed.has(item.interactionId));
-  if (fresh.some(item => item.type === "steal" && item.success === true &&
-      nonNegative(item.amount) > 0) && balance === null) return null;
+  const seenIds = new Set();
+  for (const item of interactions) {
+    if (!item || typeof item !== "object" || Array.isArray(item) ||
+        typeof item.interactionId !== "string" || item.interactionId.length === 0 ||
+        seenIds.has(item.interactionId) ||
+        (item.type !== "gift" && item.type !== "steal") ||
+        nonNegative(item.amount) === null || nonNegative(item.amount) <= 0 ||
+        (item.type === "steal" && typeof item.success !== "boolean")) return null;
+    seenIds.add(item.interactionId);
+  }
+  const processed = new Set(processedIds);
+  const fresh = interactions.filter(item => !processed.has(item.interactionId));
+  if (fresh.some(item => item.type === "steal" && item.success === true) && balance === null) return null;
 
   let gifts = 0;
   let blockedStealCompensation = 0;
