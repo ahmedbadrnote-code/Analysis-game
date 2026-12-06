@@ -88,3 +88,11 @@ Added a combined zero-progress account fixture that feeds the same empty-state s
 - missing project or company-enhancement collections are rejected rather than silently converted to empty maps.
 
 CI run [47672348465](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672348465) passed 274/274 tests; source syntax, browser bundle, bundled syntax and artifact upload all passed.
+
+## Comparable growth-ranking boundary
+
+The generic growth ranker now requires each candidate to carry an explicit metric basis, capture timestamp and valuation horizon. The horizon must match the ranking context. Before filtering individual candidates, it inspects declared metadata and rejects a set that mixes metric bases, snapshots or horizons. This prevents, for example, sorting after-tax project cashflow alongside gross operating profit or mixing a per-event value with a recurring hourly value.
+
+Company-upgrade outputs currently use their own current-macro-phase marginal operating-profit metric and do not yet provide the same confidence and normalized net-cashflow basis as passive-project candidates. They are therefore not forced into one combined ranking. Social robbery remains per-event and has no measured event frequency, so it is also excluded from hourly ranking.
+
+CI run [47672659919](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672659919) passed 276/276 tests, source syntax, browser bundle, bundled syntax and artifact upload.
