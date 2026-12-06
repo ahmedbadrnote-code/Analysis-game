@@ -198,8 +198,8 @@ export function installObserver() {
       socialState: save.socialState,
       currentBalance: balance,
       hasRoyalVault: externalIncomeRuntime.valid === true &&
-        Array.isArray(externalIncomeRuntime.vipItems) &&
-        externalIncomeRuntime.vipItems.includes("vip_royal_vault"),
+        Array.isArray(externalIncomeRuntime.vipItems)
+        ? externalIncomeRuntime.vipItems.includes("vip_royal_vault") : null,
       nowMs: capturedAtMs
     });
     const crisisSolutionPreview = buildCrisisSolutionPlan(externalIncomeRuntime.activeCrisis);
