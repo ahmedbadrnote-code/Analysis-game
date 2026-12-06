@@ -505,7 +505,8 @@ test("company founding model mirrors initial employees, treasury, shares and bas
     balance: 2_000_000,
     reserve: 100_000,
     ownedCompanyCount: 0,
-    nowMs: 1_000_000
+    nowMs: 1_000_000,
+    maxOwnedCompanies: 3
   });
   assert.ok(result);
   assert.equal(result.cost, 400_000);
@@ -525,14 +526,14 @@ test("company founding model mirrors initial employees, treasury, shares and bas
   assert.equal(result.automationEligible, false);
 });
 
-test("company founding applies VIP discount and the 3/6 company ownership caps", () => {
+test("company founding applies VIP discount independently of explicit dynamic capacity", () => {
   const standard = calculateCompanyFoundingValue({
     sectorId: "green_energy", balance: 20_000_000, reserve: 0,
-    ownedCompanyCount: 3, nowMs: 1_000_000
+    ownedCompanyCount: 3, nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   const vip = calculateCompanyFoundingValue({
     sectorId: "green_energy", hasTycoonVip: true,
-    balance: 20_000_000, reserve: 0, ownedCompanyCount: 3, nowMs: 1_000_000
+    balance: 20_000_000, reserve: 0, ownedCompanyCount: 3, nowMs: 1_000_000, maxOwnedCompanies: 6
   });
   assert.equal(standard.maxOwnedCompanies, 3);
   assert.equal(standard.slotAvailable, false);
@@ -543,7 +544,7 @@ test("company founding applies VIP discount and the 3/6 company ownership caps",
   assert.equal(vip.eligible, true);
   const vipAtCap = calculateCompanyFoundingValue({
     sectorId: "food_retail", hasTycoonVip: true,
-    balance: 2_000_000, reserve: 0, ownedCompanyCount: 6, nowMs: 1_000_000
+    balance: 2_000_000, reserve: 0, ownedCompanyCount: 6, nowMs: 1_000_000, maxOwnedCompanies: 6
   });
   assert.equal(vipAtCap.slotAvailable, false);
 });
@@ -551,7 +552,7 @@ test("company founding applies VIP discount and the 3/6 company ownership caps",
 test("company founding rejects insufficient reserve-safe cash and incomplete snapshots", () => {
   assert.equal(calculateCompanyFoundingValue({
     sectorId: "food_retail", balance: 400_000, reserve: 100_000,
-    ownedCompanyCount: 0, nowMs: 1_000_000
+    ownedCompanyCount: 0, nowMs: 1_000_000, maxOwnedCompanies: 3
   }).affordable, false);
   assert.equal(calculateCompanyFoundingValue({
     sectorId: "unknown", balance: 1_000_000, reserve: 0,
