@@ -273,6 +273,9 @@ export function installObserver() {
         fresh: companyMarketCache.fresh,
         candidates: companyMarketCache.marketCandidates
       },
+      // Explicit owned-only rows, split by the game's cache ownerUid convention.
+      // The planner additionally intersects these IDs with local-save enhancement IDs.
+      ownedCompanies: companyMarketCache.ownedCompanies.map(normalizeCompanyRecord).filter(Boolean),
       netWorthCompleteness: "partial",
       companies
     };
