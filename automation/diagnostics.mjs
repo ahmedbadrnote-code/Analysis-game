@@ -8,7 +8,7 @@ const MAX_SOURCE_CHARS = 10_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
 const MAX_SOURCE_FILES = 80;
 
-import { inspectKnownSourceDrift, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
+import { inspectKnownSourceDrift, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractSourceCompanyCapacity, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
@@ -493,6 +493,19 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
+    const companyPanelEntry = scriptEntries.find(item => /PlayerCompaniesPanel-[^/]+\\.js$/.test(item.key));
+    const parsedCompanyCapacity = companyPanelEntry && sourceTexts.has(companyPanelEntry.key)
+      ? extractSourceCompanyCapacity(sourceTexts.get(companyPanelEntry.key), companyPanelEntry.key)
+      : { valid: false, sourcePath: null, reason: "company_panel_source_unavailable",
+          standard: null, tycoonVip: null, parserVersion: 1 };
+    const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" &&
+      activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
+    const companyCapacity = parsedCompanyCapacity.valid === true &&
+      companyPanelMatchesBaseline && baselineOriginMatches && !sourceFingerprintChanged
+      ? { ...parsedCompanyCapacity, trustedByManifest: true,
+          sourceTrust: "exact_current_company_panel_manifest" }
+      : { ...parsedCompanyCapacity, trustedByManifest: false,
+          reason: parsedCompanyCapacity.valid ? "company_panel_resource_not_trusted" : parsedCompanyCapacity.reason };
     const dynamicRevalidationValid = !baselineVerified &&
       baselineOriginMatches && Boolean(mainEntry && mainEntry.status === "included") &&
       unknownScripts.length === 0 &&
@@ -517,6 +530,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       formulaInspection, formulaProbeImpacts, structureInspection, semanticRevalidation,
       extractedEconomicParameters: economicParameters,
       extractedAuctionCatalogue: auctionCatalogue,
+      extractedCompanyCapacity: companyCapacity,
       unclassifiedResources: [
         ...unknownScripts.map(item => ({ path: item.key, reason: "unknown_script_not_in_baseline" })),
         ...mismatchedScripts.map(item => ({ path: item.key, reason: "script_hash_mismatch" })),
@@ -530,7 +544,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       status: baselineVerified ? status : dynamicRevalidationValid ? "dynamic_parameters_verified" : status,
       compatibility: effectiveCompatibility,
       baselineVerified, hookIndexCompatible, hookLayoutInspection,
-      semanticRevalidation, baselineVersion: activeBaseline.version || "2026-12-04-main-and-22-lazy-chunks",
+      semanticRevalidation, companyCapacity,
+      baselineVersion: activeBaseline.version || "2026-12-04-main-and-22-lazy-chunks",
       baselineEvidence: activeBaseline.evidence,
       mainBundleMatches, baselineOriginMatches,
       verifiedScriptPaths: scriptEntries.filter(item => item.status === "included" &&
