@@ -542,7 +542,7 @@ export function installObserver() {
       try {
         const result = await diagnostics.exportGameSources();
         diagnostics.record("ui.source_export_button_completed", result);
-        button.textContent = "تم استخراج " + result.includedCount + "/" + result.resourceCount + " مصدر — " + result.files.length + " ملف";
+        button.textContent = (result.complete ? "اكتمل " : "استخراج جزئي ") + result.includedCount + "/" + result.resourceCount + " مصدر — " + result.files.length + " ملف";
       } catch (error) {
         diagnostics.record("ui.source_export_button_failed", { message: error?.message || error }, "error");
         button.textContent = "فشل الاستخراج — راجع اللوج";
