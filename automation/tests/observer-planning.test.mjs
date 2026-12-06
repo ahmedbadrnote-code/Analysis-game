@@ -23,7 +23,7 @@ test("founding plan uses observer balance and verified owned-company count", () 
   assert.equal(result.executionEnabled, false);
   assert.equal(result.plan.availableSlots, 3);
   assert.equal(result.plan.recommendedCompanyCount, 3);
-  assert.equal(result.plan.selectionPolicy, "highest_yield_sector_only_wait_if_unaffordable");
+  assert.equal(result.plan.selectionPolicy, "highest_yield_sector_only_sequential_funding_no_cheaper_substitution");
 });
 
 test("founding plan blocks missing explicit VIP status or reserve", () => {
