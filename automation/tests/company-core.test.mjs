@@ -569,7 +569,7 @@ test("founding-sector ranker prefers the highest founder cashflow and repeats it
     balance: 30_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.ok(result);
   assert.equal(result.ranked.length, 5);
@@ -589,7 +589,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     balance: 20_000_000,
     reserve: 500_000,
     ownedCompanyCount: 3,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(vip.availableSlots, 3);
   assert.equal(vip.recommendedSectorId, "green_energy");
@@ -603,7 +603,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     balance: 7_000_000,
     reserve: 500_000,
     ownedCompanyCount: 5,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(oneSlot.availableSlots, 1);
   assert.equal(oneSlot.plannedCompanyCount, 1);
@@ -613,7 +613,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     balance: 29_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(partialTopSectorPlan.highestYieldSectorId, "green_energy");
   assert.equal(partialTopSectorPlan.fullPlanAffordable, false);
@@ -630,7 +630,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     balance: 9_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(cannotAffordTopSector.fullPlanAffordable, false);
   assert.equal(cannotAffordTopSector.recommendedSectorId, "green_energy");
@@ -645,7 +645,7 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
     balance: 10_000_000,
     reserve: 0,
     ownedCompanyCount: 0,
-    nowMs: 1_000_000
+    nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(sequentialFunding.recommendedSectorId, "green_energy");
   assert.equal(sequentialFunding.recommendedCompanyCount, 3);
@@ -659,24 +659,24 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
   assert.equal(rankCompanyFoundingSectors({
-    balance: 1_000_000, ownedCompanyCount: null, nowMs: 1_000_000
+    balance: 1_000_000, ownedCompanyCount: null, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   assert.equal(rankCompanyFoundingSectors({
-    balance: 1_000_000, ownedCompanyCount: 0, plannedCompanyCount: 4, nowMs: 1_000_000
+    balance: 1_000_000, ownedCompanyCount: 0, plannedCompanyCount: 4, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   assert.equal(rankCompanyFoundingSectors({
-    balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000
+    balance: 1_000_000, ownedCompanyCount: 3, plannedCompanyCount: 1, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
   const zeroCapacity = rankCompanyFoundingSectors({
-    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 0, nowMs: 1_000_000
+    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 0, nowMs: 1_000_000, maxOwnedCompanies: 3
   });
   assert.equal(zeroCapacity.availableSlots, 0);
   assert.equal(zeroCapacity.plannedCompanyCount, 0);
   assert.equal(zeroCapacity.recommendedSectorId, null);
   assert.equal(rankCompanyFoundingSectors({
-    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 4, nowMs: 1_000_000
+    balance: 1_000_000, ownedCompanyCount: 0, maxOwnedCompanies: 4, nowMs: 1_000_000, maxOwnedCompanies: 3
   }).plannedCompanyCount, 4);
   assert.equal(rankCompanyFoundingSectors({
-    balance: 20_000_000, ownedCompanyCount: 0, founderShares: 10_001, nowMs: 1_000_000
+    balance: 20_000_000, ownedCompanyCount: 0, founderShares: 10_001, nowMs: 1_000_000, maxOwnedCompanies: 3
   }), null);
 });
