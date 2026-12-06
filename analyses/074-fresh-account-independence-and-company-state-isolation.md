@@ -21,12 +21,13 @@ The automation must operate from the currently loaded account, including a newly
 
 ## Company-capacity correction
 
-The earlier founding ranker inferred capacity as 3 without Tycoon VIP and 6 with Tycoon VIP. That is not acceptable for the requested design because the game developer may change capacity independently of the automation version.
+The earlier founding ranker inferred capacity as 3 without Tycoon VIP and 6 with Tycoon VIP. Those values are confirmed in the captured current game source, but they must not be embedded as permanent planner defaults because the developer may change them.
 
 - The ranker now requires an explicit `maxOwnedCompanies` input and has no 3/6 fallback.
-- The founding planner requires a `companyCapacityState` marked valid in the current snapshot.
-- The observer currently reports capacity as unknown with reason `live_company_capacity_not_yet_source_verified`.
-- Therefore live founding recommendations intentionally remain blocked until the exact dynamic capacity source is identified and read from the current game runtime/source. No hardcoded cap or manually supplied override is accepted as live proof.
+- The source parser reads the capacity expression from the pinned `PlayerCompaniesPanel` lazy resource and returns its standard and Tycoon VIP values.
+- The observer combines those source-derived values with the current runtime `vip_tycoon_license` entitlement. The current captured source resolves to 3 standard / 6 Tycoon VIP.
+- If exactly the company-panel resource changes, dynamic revalidation may accept the new cap only when the source expression still matches the recognized signature, the origin matches, no unknown scripts or inline scripts appear, no resource changes mid-scan, and the main-source structure/economic/auction checks pass. If the formula shape changes or any other resource also drifts, capacity remains unknown and founding is blocked.
+- The current account's cap is therefore computed from current source plus current VIP state, not a caller override or the development account's progress.
 
 ## New-account boundary
 
@@ -55,7 +56,7 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - Owned-vs-market company isolation: hardened in planner; live fresh-cache behavior still needs a new-account observation.
 - Empty owned-company planning baseline: unit-tested.
 - VIP status: derived from current runtime when available.
-- Dynamic company capacity: not yet source-verified; founding planner fails closed.
+- Dynamic company capacity: parsed from the pinned lazy panel and combined with live VIP state; single-panel numeric changes have a guarded semantic revalidation path.
 - Clean-account end-to-end runtime test: pending.
 - Gameplay execution: disabled.
 
@@ -67,3 +68,12 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - Single-file browser bundle build and bundled syntax check passed.
 - Browser-ready artifact upload passed.
 - This validates code/tests/build only; it does not replace the pending clean-account live runtime test or prove dynamic company capacity.
+
+## Dynamic capacity parser verification addendum
+
+- Current source file: `PlayerCompaniesPanel-B_EqbQza.js`; the captured expression is `le=o?6:3`, where the panel receives `hasTycoonVip` as `o`.
+- Added a separate parser for the lazy company panel rather than coupling company capacity to the main economy parser.
+- Added tests proving the parser returns 3/6 for the captured source, follows a changed 4/8 expression, and rejects an unrecognized formula shape.
+- Added a tested snapshot resolver that combines trusted source values with the live VIP item list.
+- The observer now displays and exports the resolved capacity state. Unknown source/VIP values remain blocked.
+- CI run [47592333942](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47592333942) passed 259/259 tests, source syntax, browser bundle, bundled syntax and artifact upload for the initial fresh-account isolation changes. The subsequent capacity-parser changes are covered by the next CI run.
