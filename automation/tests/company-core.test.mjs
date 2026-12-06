@@ -501,7 +501,6 @@ test("corporate contract model rejects invalid company and financial snapshots",
 
 test("company founding model mirrors initial employees, treasury, shares and base sector economics", () => {
   const result = calculateCompanyFoundingValue({
-    reserve: 0,
     hasTycoonVip: false,
     sectorId: "food_retail",
     balance: 2_000_000,
@@ -581,7 +580,6 @@ test("company founding rejects insufficient reserve-safe cash and incomplete sna
 
 test("founding-sector ranker prefers the highest founder cashflow and repeats it across three slots", () => {
   const result = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: false,
     balance: 30_000_000,
     reserve: 0,
@@ -602,7 +600,6 @@ test("founding-sector ranker prefers the highest founder cashflow and repeats it
 
 test("founding-sector plan respects VIP pricing, remaining slots and reserve-safe total cost", () => {
   const vip = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: true,
     balance: 20_000_000,
     reserve: 500_000,
@@ -617,7 +614,6 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(vip.fullPlanAffordable, true);
 
   const oneSlot = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: true,
     balance: 7_000_000,
     reserve: 500_000,
@@ -629,7 +625,6 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(oneSlot.recommendedCompanyCount, 1);
 
   const partialTopSectorPlan = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: false,
     balance: 29_000_000,
     reserve: 0,
@@ -648,7 +643,6 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(partialTopSectorPlan.additionalCompaniesWaiting, 1);
 
   const cannotAffordTopSector = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: false,
     balance: 9_000_000,
     reserve: 0,
@@ -665,7 +659,6 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(cannotAffordTopSector.additionalCompaniesWaiting, 3);
 
   const sequentialFunding = rankCompanyFoundingSectors({
-    reserve: 0,
     hasTycoonVip: false,
     balance: 10_000_000,
     reserve: 0,
