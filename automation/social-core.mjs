@@ -15,6 +15,7 @@ const STEAL_COOLDOWN_MS = 600_000;
 const GIFT_COOLDOWN_MS = 600_000;
 const STEAL_SHIELD_MS = 1_800_000;
 const GIFT_SHIELD_MS = 1_200_000;
+const SOCIAL_INBOX_MAX_AGE_MS = 18 * 60 * 1000;
 
 export function estimateStealOutcome({
   ownNetWorth,
@@ -236,5 +237,73 @@ export function summarizeIncomingSocialCash(
     newlyProcessedInteractions: newlyProcessed,
     newProcessedIds: fresh.map(item => item.interactionId).slice(-60),
     processedIdWindow: 60
+  };
+}
+
+
+/**
+ * Read-only preview of newly fetched inbox events not yet present in the
+ * account save's processedInteractionIds. This is pending reconciliation,
+ * not realized income and never a growth candidate by itself.
+ */
+export function buildIncomingSocialCashPreview({
+  inboxCache,
+  socialState,
+  currentBalance,
+  hasRoyalVault,
+  nowMs
+} = {}) {
+  const now = finite(nowMs);
+  const fetchedAt = finite(inboxCache?.fetchedAt);
+  if (!inboxCache || !Array.isArray(inboxCache.events) ||
+      fetchedAt === null || now === null || fetchedAt > now) {
+    return { valid: false, reason: "social_inbox_cache_unavailable", executionEnabled: false };
+  }
+  const ageMs = now - fetchedAt;
+  if (ageMs > SOCIAL_INBOX_MAX_AGE_MS) {
+    return { valid: false, reason: "social_inbox_cache_stale", ageMs, executionEnabled: false };
+  }
+  if (!socialState || typeof socialState !== "object" ||
+      !Array.isArray(socialState.processedInteractionIds) ||
+      typeof hasRoyalVault !== "boolean" ||
+      nonNegative(socialState.shieldUntil) === null ||
+      nonNegative(currentBalance) === null) {
+    return { valid: false, reason: "social_account_state_unverified", ageMs, executionEnabled: false };
+  }
+  const summary = summarizeIncomingSocialCash(
+    inboxCache.events,
+    socialState.processedInteractionIds,
+    {
+      currentBalance,
+      hasRoyalVault,
+      currentShieldUntilMs: socialState.shieldUntil,
+      nowMs: now
+    }
+  );
+  if (!summary) {
+    return { valid: false, reason: "social_inbox_events_unverified", ageMs, executionEnabled: false };
+  }
+  return {
+    valid: true,
+    reason: summary.newlyProcessedInteractions > 0
+      ? "pending_incoming_social_events"
+      : "no_unprocessed_incoming_social_events",
+    fetchedAtMs: fetchedAt,
+    ageMs,
+    pendingInteractionCount: summary.newlyProcessedInteractions,
+    pendingCashDelta: summary.netCashDelta,
+    pendingGrossIncomingCash: summary.grossIncomingCash,
+    pendingSuccessfulStealLosses: summary.successfulStealLosses,
+    pendingGiftCount: summary.giftsReceived,
+    pendingBlockedStealCompensationCount: summary.blockedStealCompensation > 0
+      ? inboxCache.events.filter(item => item?.type === "steal" && item?.success === false &&
+          nonNegative(item.amount) > 0 &&
+          !socialState.processedInteractionIds.includes(item.interactionId)).length
+      : 0,
+    pendingEndingBalanceEstimate: summary.endingBalance,
+    reconciliation: "pending_local_save_confirmation",
+    realizedIncome: false,
+    growthCandidateEligible: false,
+    executionEnabled: false
   };
 }
