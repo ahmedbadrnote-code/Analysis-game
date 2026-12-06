@@ -373,3 +373,14 @@ Follow-up source-guard compatibility hardening was verified in CI run [#669](htt
 ### Owned-company investment ranking
 
 The read-only `planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize? })` API matches company records from the observer's company cache with their local enhancement records. It ranks source-modeled hiring, product/marketing/efficiency/legal levels, maintenance, HQ upgrades, branches, and executives by current-phase marginal operating profit per hour and payback. It reports affordability separately, marks the current macro phase as the valuation basis, and never executes purchases or upgrades. It does not assume cloud persistence or compare temporary contracts with recurring income.
+
+
+## Fresh-account independence and company-state isolation
+
+- The tested account is a runtime fixture, not a source of hardcoded progress assumptions. Account-owned levels, balance, VIP entitlements, holdings and company records must be read from the currently loaded account snapshot.
+- A verified empty `companiesOwned` map plus an empty `companyEnhancements` map is a valid new-account baseline for owned-company planning: it returns zero company-upgrade candidates rather than importing companies from the market cache.
+- For non-empty ownership, company upgrades are generated only from fresh `companyMarketCache.ownedCompanies` rows, intersected by exact company ID with the local-save `companyEnhancements` map. Market listings and stale cache rows are not eligible.
+- Tycoon VIP pricing is derived from the current React runtime VIP item list; callers cannot pass a fixed VIP assumption.
+- Company founding capacity is deliberately blocked until a live, source-verified capacity field is identified. The previous 3/6 fallback based on VIP status is removed from the founding ranker. The current observer reports capacity as unknown; it does not substitute a remembered limit.
+- Missing new-account collections remain unknown unless the game actually provides verified empty objects. The observer does not manufacture zero-valued state.
+- All of these planners remain read-only. No game actions are executed.
