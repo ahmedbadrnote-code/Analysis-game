@@ -500,18 +500,28 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
           standard: null, tycoonVip: null, parserVersion: 1 };
     const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" &&
       activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
-    const companyCapacity = parsedCompanyCapacity.valid === true &&
+    let companyCapacity = parsedCompanyCapacity.valid === true &&
       companyPanelMatchesBaseline && baselineOriginMatches && !sourceFingerprintChanged
       ? { ...parsedCompanyCapacity, trustedByManifest: true,
           sourceTrust: "exact_current_company_panel_manifest" }
       : { ...parsedCompanyCapacity, trustedByManifest: false,
           reason: parsedCompanyCapacity.valid ? "company_panel_resource_not_trusted" : parsedCompanyCapacity.reason };
+    const singleMainBundleDrift = mismatchedScripts.length === 1 &&
+      mismatchedScripts[0].key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath;
+    const singleCompanyPanelDrift = mismatchedScripts.length === 1 &&
+      mismatchedScripts[0].key === companyPanelEntry?.key &&
+      /PlayerCompaniesPanel-[^/]+\\.js$/.test(mismatchedScripts[0].key) &&
+      parsedCompanyCapacity.valid === true;
     const dynamicRevalidationValid = !baselineVerified &&
       baselineOriginMatches && Boolean(mainEntry && mainEntry.status === "included") &&
       unknownScripts.length === 0 &&
-      mismatchedScripts.length === 1 && mismatchedScripts[0].key === TRUSTED_GAME_SOURCE_BASELINE.mainBundlePath &&
+      (singleMainBundleDrift || singleCompanyPanelDrift) &&
       !entries.some(item => item.kind === "inline-script") && !sourceFingerprintChanged &&
       structureInspection?.valid === true && economicParameters.valid === true && auctionCatalogue.valid === true;
+    if (singleCompanyPanelDrift && dynamicRevalidationValid) {
+      companyCapacity = { ...parsedCompanyCapacity, trustedByDynamicRevalidation: true,
+        sourceTrust: "recognized_company_capacity_formula_after_single_lazy_panel_change" };
+    }
     const semanticRevalidation = {
       valid: dynamicRevalidationValid,
       status: dynamicRevalidationValid ? "numeric_parameters_revalidated" :
