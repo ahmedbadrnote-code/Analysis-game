@@ -50,7 +50,7 @@ const api = {
       crisis: "enableCrisisSolver() / disableCrisisSolver()",
       planning: "plan(candidates, context) returns a candidate only; it never executes actions",
       social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() and collect().incomingSocialCashPreview are read-only; inbox preview is pending reconciliation, never realized income or a growth candidate",
-      ranking: "growthRanking.rankGrowthCandidates(candidates, context) ranks verified, normalized expected net EGP/hour; never executes actions",
+      ranking: "growthRanking.rankGrowthCandidates(candidates, context) requires one shared metric basis, source timestamp and valuation horizon; mixed bases are rejected; never executes actions",
       passiveProjects: "collect().passiveProjectCandidateAssembly returns same-snapshot, after-tax recurring project candidates; advisory only, no reserve inference or purchases",
       founding: "planFounding({ reserve, plannedCompanyCount? }) derives Tycoon VIP from live runtime; requires source-verified dynamic company capacity and blocks while that field is unknown; never creates companies",
       ownedCompanies: "planOwnedCompanyUpgrades({ reserve, hiringBatchSize? }) derives Tycoon VIP from live runtime and ranks only fresh owned-company cache rows intersected with local enhancement IDs; empty new accounts return zero candidates; advisory only, never executes actions",
