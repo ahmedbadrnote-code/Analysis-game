@@ -39,17 +39,17 @@ export function inspectDecember6LazySources({ companyPanel = "", auctionPanel = 
  * Parses exact source signatures but deliberately never trusts a runtime baseline.
  */
 export function inspectDecember6CoreSource({ source = "", sourceSha256 = null } = {}) {
-  const stock = source.match(/function fp\\(e\\)\\{if\\(!Number\\.isFinite\\(e\\)\\|\\|e<=0\\)return 0;let t=([0-9.e+-]+);if\\(e<=t\\)return e;let n=t\\+Math\\.sqrt\\(\\(e-t\\)\\*t\\);return Math\\.min\\(([0-9.e+-]+),n\\)\\}/);
-  const wealth = source.match(/function pp\\(e\\)\\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\\(!Number\\.isFinite\\(e\\)\\|\\|e<=t\\)return 1;if\\(e<=n\\)\\{let n=Math\\.log10\\(e\\/t\\);return Math\\.max\\(([0-9.]+),1\\/\\(1\\+n\\*([0-9.]+)\\)\\)\\}let r=Math\\.log10\\(e\\/n\\);return Math\\.max\\(([0-9.]+),([0-9.]+)\\/\\(1\\+r\\*([0-9.]+)\\)\\)\\}/);
+  const stock = source.match(/function fp\(e\)\{if\(!Number\.isFinite\(e\)\|\|e<=0\)return 0;let t=([0-9.e+-]+);if\(e<=t\)return e;let n=t\+Math\.sqrt\(\(e-t\)\*t\);return Math\.min\(([0-9.e+-]+),n\)\}/);
+  const wealth = source.match(/function pp\(e\)\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\(!Number\.isFinite\(e\)\|\|e<=t\)return 1;if\(e<=n\)\{let n=Math\.log10\(e\/t\);return Math\.max\(([0-9.]+),1\/\(1\+n\*([0-9.]+)\)\)\}let r=Math\.log10\(e\/n\);return Math\.max\(([0-9.]+),([0-9.]+)\/\(1\+r\*([0-9.]+)\)\)\}/);
   const caps = source.match(/var mp=([0-9.]+),hp=([0-9.]+)/);
-  const brackets = [...source.matchAll(/\\{index:(\\d+),name:[\\x60]([^\\x60]+)[\\x60],minNetWorth:([^,]+),idleCashAllowance:([^,]+),idleCashRatePerMin:([^,]+),operatingOverheadRate:([^,]+)/g)]
+  const brackets = [...source.matchAll(/\{index:(\d+),name:[\x60]([^\x60]+)[\x60],minNetWorth:([^,]+),idleCashAllowance:([^,]+),idleCashRatePerMin:([^,]+),operatingOverheadRate:([^,]+)/g)]
     .map(m => ({ index: Number(m[1]), name: m[2], minNetWorth: Number(m[3]),
       idleCashAllowance: Number(m[4]), idleCashRatePerMin: Number(m[5]), operatingOverheadRate: Number(m[6]) }));
-  const policies = [...source.matchAll(/\\{id:[\\x60]([^\\x60]+)[\\x60][^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)]
+  const policies = [...source.matchAll(/\{id:[\x60]([^\x60]+)[\x60][^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)]
     .map(m => ({ id: m[1], clickMult: Number(m[2]), passiveMult: Number(m[3]), taxMult: Number(m[4]) }));
-  const companyPolicies = [...source.matchAll(/\\{id:[\\x60](growth|balanced|generous)[\\x60],label:[\\x60]([^\\x60]+)[\\x60],founderPayoutRate:([^,]+),publicDividendRate:([^,]+)/g)]
+  const companyPolicies = [...source.matchAll(/\{id:[\x60](growth|balanced|generous)[\x60],label:[\x60]([^\x60]+)[\x60],founderPayoutRate:([^,]+),publicDividendRate:([^,]+)/g)]
     .map(m => ({ id: m[1], founderPayoutRate: Number(m[3]), publicDividendRate: Number(m[4]) }));
-  const global = source.match(/let e=1\\+\\(it\\.cashbackRate\\+\\(Je\\?\\.3:0\\)\\+\\(qe\\?\\.15:0\\)\\+\\(_t\\?\\.2:0\\)\\+Math\\.min\\(20,Math\\.max\\(0,w\\.clanIncomePct\\)\\)\\/100\\),t=ft\\?1\\.18:1,n=pt\\?1\\.28:1,r=mt\\?1\\.18:1,i=ht\\?1\\.24:1,a=Math\\.min\\(1\\.65,t\\*n\\*r\\*i\\),o=lt\\?\\.55:1/);
+  const global = source.match(/let e=1\+\(it\.cashbackRate\+\(Je\?\.3:0\)\+\(qe\?\.15:0\)\+\(_t\?\.2:0\)\+Math\.min\(20,Math\.max\(0,w\.clanIncomePct\)\)\/100\),t=ft\?1\.18:1,n=pt\?1\.28:1,r=mt\?1\.18:1,i=ht\?1\.24:1,a=Math\.min\(1\.65,t\*n\*r\*i\),o=lt\?\.55:1/);
   const passiveBase = source.includes("special_passive_synergy??0)*.05") &&
     source.includes("let i=fp(r)") && source.includes("Math.max(0,w.companyDividendPerSec)");
   const effectivePassive = source.includes("Math.min(mp,kt*yt*xt.passiveFactor*Xt.policyPassiveMult*e*$t.passiveMultiplier*tn)*t") &&
