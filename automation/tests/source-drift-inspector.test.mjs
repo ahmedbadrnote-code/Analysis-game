@@ -278,6 +278,8 @@ test("December 5 captured main-bundle fragments pass every current economy secti
   assert.equal(parsed.parameters.starterBoost.durationMs, 180000);
   assert.equal(parsed.parameters.starterBoost.passiveMultiplier, 1.35);
   assert.equal(parsed.sectionsValid.effectivePassiveCapAndWealthPenalty, true);
+  assert.equal(parsed.sectionsValid.companyCapacity, true);
+  assert.deepEqual(parsed.parameters.companyCapacity, { tycoonVip: 6, standard: 3 });
   assert.equal(parsed.parameters.passive.globalMultiplierCap, 5.5);
   assert.equal(parsed.parameters.passive.clickMultiplierCap, 8.5);
   assert.equal(parsed.parameters.passive.wealthPenalty.threshold1, 5e10);
@@ -321,4 +323,14 @@ test("current-build hook inspection fails closed when the crisis hook order chan
   const result = inspectCurrentBuildHookLayout(source);
   assert.equal(result.valid, false);
   assert.equal(result.reason, "hook_order_changed");
+});
+
+
+test("company capacity parser follows source changes instead of retaining a hardcoded cap", async () => {
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const changedSource = source.replace("le=o?6:3", "le=o?8:4");
+  assert.notEqual(changedSource, source);
+  const parsed = extractSourceEconomicParameters(changedSource, "/assets/index-next.js");
+  assert.equal(parsed.sectionsValid.companyCapacity, true);
+  assert.deepEqual(parsed.parameters.companyCapacity, { tycoonVip: 8, standard: 4 });
 });
