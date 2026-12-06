@@ -477,3 +477,16 @@ Readable lazy-chunk findings include:
 - Loan drag remains excluded from automation decisions.
 
 CI run #783 passed 279/279 tests, source syntax, browser bundle syntax, artifact upload and branch bundle publication. This verifies the new audit guard and existing test suite only; it does not validate the new game's core economic formulas or live runtime compatibility.
+
+
+## Lossless game-source export — December 7, 2026
+
+The observer button is now labelled **استخراج المصدر الكامل TXT**. It exports same-origin JavaScript and CSS source without applying diagnostic text redaction. This is important because the generic diagnostic redactor can mistake minified JavaScript identifiers or object fields such as `token` for secrets and corrupt the source.
+
+- Raw source text is preserved and each fetched resource includes its SHA-256 when browser SubtleCrypto is available.
+- The exporter starts with script tags and observed same-origin script/style resources, then adds Vite-declared lazy chunks found in the main bundle dependency map.
+- Export limits are 120 resources and 30 million source characters; every part is downloaded separately to avoid one oversized text file.
+- The export still uses `credentials: "omit"`, and never reads localStorage, cookies, authenticated headers, or account save data. Cross-origin and server-side code are not exported.
+- The manifest reports included vs. missing resources. A complete-looking export is not a trusted game baseline until its origin, resource set, hashes, formulas and runtime compatibility are revalidated.
+- Diagnostic logs and reports continue to redact sensitive-looking values; only static game source export is lossless.
+
