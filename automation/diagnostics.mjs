@@ -247,7 +247,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
 
     const inlineScripts = [...(documentRef.scripts || [])].filter(script => !script.src && script.textContent?.trim());
     for (let index = 0; index < inlineScripts.length; index++) {
-      const source = redactDiagnosticText(inlineScripts[index].textContent);
+      const source = inlineScripts[index].textContent;
       if (total + source.length > MAX_SOURCE_CHARS) break;
       sections.push("===== INLINE SCRIPT " + (index + 1) + " =====\n" + source);
       total += source.length;
@@ -280,7 +280,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
           continue;
         }
         const raw = await response.text();
-        const source = redactDiagnosticText(raw);
+        const source = raw;
         const sourceDigest = await sha256(raw);
         const sourcePath = target.url.slice(origin.length);
         if (target.kind === "script" && /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
@@ -305,7 +305,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
         }
         sections.push(section);
         total += section.length;
-        manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: source !== raw });
+        manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: false, rawSourcePreserved: true });
       } catch (error) {
         manifest.push({ url: target.url.slice(origin.length), kind: target.kind,
           status: "fetch_failed", reason: redactDiagnosticText(error?.message || error) });
@@ -317,8 +317,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       "Captured: " + new Date().toISOString(),
       "Page: " + safePageUrl(),
       "Same-origin resources only. Cross-origin resources and server-side code are not exported.",
-      "No localStorage, cookies, credentials, authenticated headers or account save data are exported.",
-      "URL query strings and fragments are omitted; sensitive-looking values are redacted.",
+      "No localStorage, cookies, credentials, authenticated headers or account save data are exported. Fetch uses credentials: omit.",
+      "URL query strings and fragments are omitted. Source code is exported without text redaction so minified identifiers and formulas remain intact.",
       "Vite-declared same-origin lazy JavaScript chunks are added from the main bundle dependency map when safely resolvable.",
       "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
       "Vite dependency paths detected: " + dependencyPaths.size,
