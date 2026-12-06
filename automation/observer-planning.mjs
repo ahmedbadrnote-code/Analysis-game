@@ -26,6 +26,7 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
   hasTycoonVip,
   reserve,
   plannedCompanyCount,
+  maxOwnedCompanies,
   nowMs
 } = {}) {
   if (!snapshot || typeof snapshot !== "object") {
@@ -64,6 +65,7 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
     reserve: cashReserve,
     ownedCompanyCount: snapshot.companiesOwnedState.count,
     plannedCompanyCount,
+    maxOwnedCompanies,
     nowMs: timestamp
   });
   if (!plan) {
