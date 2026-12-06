@@ -490,3 +490,10 @@ The observer button is now labelled **استخراج المصدر الكامل T
 - The manifest reports included vs. missing resources. A complete-looking export is not a trusted game baseline until its origin, resource set, hashes, formulas and runtime compatibility are revalidated.
 - Diagnostic logs and reports continue to redact sensitive-looking values; only static game source export is lossless.
 
+
+
+## December 6 core-bundle revalidation — Analysis 077
+
+The complete main bundle uploaded at `incoming/game-source/egp-main-bundle-2026-12-06.txt` has an independently verified raw SHA-256 matching the recorded runtime asset. Its new passive, wealth-penalty, AutoClicker, tax, company-dividend-policy and auction-relic signatures are recorded in [Analysis 077](../analyses/077-december-6-core-formula-revalidation.md). Exact formula fragments are checked into the parser fixture.
+
+The new parser is diagnostic-only. The previous minified-identifier parser is not assumed compatible with this build. Company capacity derivation and remaining runtime/source adapters still require revalidation. The December 6 source is **not** promoted to a trusted baseline, and no gameplay actions are enabled.
