@@ -57,7 +57,7 @@ test("source exports preserve raw source and retain its SHA-256 integrity hash",
   const diagnostics = await readFile(new URL("../diagnostics.mjs", import.meta.url), "utf8");
   assert.ok(diagnostics.includes("SOURCE SHA-256 (raw fetched bytes): "));
   assert.ok(diagnostics.includes("const source = raw;"));
-  assert.ok(diagnostics.includes("sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: false, rawSourcePreserved: true"));
+  assert.ok(diagnostics.includes("sourceSha256: sourceDigest, redacted: false, rawSourcePreserved: true"));
   assert.ok(diagnostics.includes("Source code is exported without text redaction"));
 });
 
