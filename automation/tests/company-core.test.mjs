@@ -622,7 +622,9 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(partialTopSectorPlan.affordableCompanyCount, 2);
   assert.equal(partialTopSectorPlan.plannedTotalCost, 30_000_000);
   assert.equal(partialTopSectorPlan.waitingForTopSector, true);
-  assert.equal(partialTopSectorPlan.nextRequiredBalance, 30_000_000);
+  assert.equal(partialTopSectorPlan.nextRequiredBalance, 10_000_000);
+  assert.equal(partialTopSectorPlan.readyToBuyNextCompany, true);
+  assert.equal(partialTopSectorPlan.additionalCompaniesWaiting, 1);
 
   const cannotAffordTopSector = rankCompanyFoundingSectors({
     balance: 9_000_000,
@@ -635,7 +637,24 @@ test("founding-sector plan respects VIP pricing, remaining slots and reserve-saf
   assert.equal(cannotAffordTopSector.recommendedCompanyCount, 3);
   assert.equal(cannotAffordTopSector.affordableCompanyCount, 0);
   assert.equal(cannotAffordTopSector.waitingForTopSector, true);
-  assert.equal(cannotAffordTopSector.nextRequiredBalance, 30_000_000);
+  assert.equal(cannotAffordTopSector.nextRequiredBalance, 10_000_000);
+  assert.equal(cannotAffordTopSector.readyToBuyNextCompany, false);
+  assert.equal(cannotAffordTopSector.additionalCompaniesWaiting, 3);
+
+  const sequentialFunding = rankCompanyFoundingSectors({
+    balance: 10_000_000,
+    reserve: 0,
+    ownedCompanyCount: 0,
+    nowMs: 1_000_000
+  });
+  assert.equal(sequentialFunding.recommendedSectorId, "green_energy");
+  assert.equal(sequentialFunding.recommendedCompanyCount, 3);
+  assert.equal(sequentialFunding.affordableCompanyCount, 1);
+  assert.equal(sequentialFunding.readyToBuyNextCompany, true);
+  assert.equal(sequentialFunding.additionalCompaniesWaiting, 2);
+  assert.equal(sequentialFunding.nextRequiredBalance, 10_000_000);
+  assert.equal(sequentialFunding.plannedTotalCost, 30_000_000);
+  assert.equal(sequentialFunding.purchaseMode, "sequential_one_company_when_unit_cost_is_affordable");
 });
 
 test("founding-sector ranker rejects invalid caps, plans and financial inputs", () => {
