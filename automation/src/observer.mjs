@@ -342,6 +342,7 @@ export function installObserver() {
       "<div>بصمة مصدر اللعبة: <b>" + (snapshot.sourceGuard ? escapeHtml(snapshot.sourceGuard.status) + " — " + (snapshot.sourceGuard.compatibility === "verified" ? "توافق النسخة مثبت" :
         snapshot.sourceGuard.compatibility === "verified_dynamic" ? "تغيّرت أرقام وتم التحقق من بنية المعادلات" : "يحتاج إعادة تحقق") + " — " + escapeHtml(snapshot.sourceGuard.coverage || "تغطية غير مكتملة") : "لم يتم الفحص بعد") + "</b></div>" +
       "<div>توافق قواعد البوت مع المصدر: <b>" + snapshot.sourceAdapterCompatibility.verifiedCount + "/" + snapshot.sourceAdapterCompatibility.totalCount + "</b></div>" +
+      "<div>الحد الفعلي للشركات: <b>" + (snapshot.companyCapacityState?.valid ? snapshot.companyCapacityState.maxOwnedCompanies + (snapshot.companyCapacityState.hasTycoonVip ? " (Tycoon VIP)" : " (عادي)") : "غير متحقق — " + escapeHtml(snapshot.companyCapacityState?.reason || "unknown")) + "</b></div>" +
       "<div>معاملات الاقتصاد المقروءة من ملفات اللعبة: <b>" + (snapshot.sourceGuard?.economicParameters?.valid === true ? "مقروءة (" + snapshot.sourceGuard.economicParameters.parserVersion + ")" : "غير متاحة — الحسابات المرتبطة بها متوقفة") + "</b></div>" +
       "<div>كتالوج آثار المزادات: <b>" + (snapshot.sourceGuard?.auctionCatalogue?.valid === true ? snapshot.sourceGuard.auctionCatalogue.relicCount + "/10" : "غير متاح — يحتاج تحقق") + "</b></div>" +
       "<div>فحص اختلاف المعادلات: <b>" + (snapshot.sourceGuard?.sourceDrift ? escapeHtml(snapshot.sourceGuard.sourceDrift.status) + " — مناطق تحتاج مراجعة: " + (snapshot.sourceGuard.sourceDrift.formulaInspection?.changedRegions?.length ?? "غير متاح") : snapshot.sourceGuard?.baselineVerified ? "لا يوجد اختلاف عن خط الأساس" : "لم يحتج فحصًا أو لم يتوفر مصدر قابل للتحليل") + "</b></div>" +
@@ -513,6 +514,14 @@ export function installObserver() {
             compatibility: sourceGuard.compatibility,
             baselineVersion: sourceGuard.baselineVersion,
             sourceBaselineProfile: sourceGuard.sourceBaselineProfile ?? null,
+            companyCapacity: sourceGuard.companyCapacity ? {
+              valid: sourceGuard.companyCapacity.valid,
+              standard: sourceGuard.companyCapacity.standard ?? null,
+              tycoonVip: sourceGuard.companyCapacity.tycoonVip ?? null,
+              trustedByManifest: sourceGuard.companyCapacity.trustedByManifest === true,
+              trustedByDynamicRevalidation: sourceGuard.companyCapacity.trustedByDynamicRevalidation === true,
+              reason: sourceGuard.companyCapacity.reason ?? null
+            } : null,
             baselineVerified: sourceGuard.baselineVerified,
             hookIndexCompatible: sourceGuard.hookIndexCompatible,
             missingBaselineResources: sourceGuard.missingBaselineResources ?? [],
