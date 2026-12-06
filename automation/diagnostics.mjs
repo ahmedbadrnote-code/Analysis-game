@@ -4,9 +4,9 @@
  */
 const MAX_LOG_EVENTS = 3000;
 const MAX_LOG_CHARS = 2_000_000;
-const MAX_SOURCE_CHARS = 10_000_000;
+const MAX_SOURCE_CHARS = 30_000_000;
 const SOURCE_PART_CHARS = 1_400_000;
-const MAX_SOURCE_FILES = 80;
+const MAX_SOURCE_FILES = 120;
 
 import { inspectKnownSourceDrift, inspectKnownSourceStructure, inspectCurrentBuildHookLayout, extractSourceEconomicParameters, extractSourceAuctionCatalogue, extractSourceCompanyCapacity, extractViteDependencyPaths } from "./source-drift-inspector.mjs";
 import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./source-revalidation.mjs";
