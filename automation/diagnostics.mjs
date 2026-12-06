@@ -493,7 +493,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
       ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
-    const companyPanelEntry = scriptEntries.find(item => /PlayerCompaniesPanel-[^/]+\\.js$/.test(item.key));
+    const companyPanelEntry = scriptEntries.find(item => /PlayerCompaniesPanel-[^/]+\.js$/.test(item.key));
     const parsedCompanyCapacity = companyPanelEntry && sourceTexts.has(companyPanelEntry.key)
       ? extractSourceCompanyCapacity(sourceTexts.get(companyPanelEntry.key), companyPanelEntry.key)
       : { valid: false, sourcePath: null, reason: "company_panel_source_unavailable",
