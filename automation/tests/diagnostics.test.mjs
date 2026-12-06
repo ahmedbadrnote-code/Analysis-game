@@ -44,6 +44,7 @@ test("game source export preserves raw minified source instead of applying diagn
     assert.match(exported, /SOURCE SHA-256 \(raw fetched bytes\)/);
     assert.match(exported, /"redacted":false/);
     assert.equal(result.includedCount, 1);
+    assert.equal(result.isComplete, true);
     diagnostics.stopSession();
   } finally {
     URL.createObjectURL = originalCreate;
