@@ -73,6 +73,7 @@ test("does not rank frozen-bank passive projects or invent missing values", () =
 test("fresh account with an empty project map is evaluated without inheriting test-account progress", () => {
   const fresh = makeSnapshot();
   fresh.projectsOwned = {};
+  fresh.projectsOwnedState = { valid: true, count: 0 };
   fresh.basePassiveIncomeSnapshot.basePassivePerSec = 0;
   fresh.effectivePassiveIncomeSnapshot.netWorth = fresh.balance;
   fresh.effectivePassiveIncomeSnapshot.portfolioValue = 0;
