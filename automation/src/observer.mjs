@@ -8,7 +8,7 @@ import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogu
 import { assemblePassiveProjectCandidates } from "../candidate-assembly-core.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -182,34 +182,11 @@ export function installObserver() {
     }, PROJECT_CATALOGUE, { nowMs: capturedAtMs });
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
-    const capacityParameters = state.sourceGuardSnapshot?.companyCapacity?.valid === true &&
-      state.sourceGuardSnapshot.companyCapacity.trustedByManifest === true
-      ? state.sourceGuardSnapshot.companyCapacity : null;
-    const liveVipStatusValid = externalIncomeRuntime?.valid === true &&
-      Array.isArray(externalIncomeRuntime.vipItems);
-    const liveHasTycoonVip = liveVipStatusValid &&
-      externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
-    const companyCapacityState = capacityParameters &&
-      Number.isInteger(capacityParameters.standard) && capacityParameters.standard >= 0 &&
-      Number.isInteger(capacityParameters.tycoonVip) && capacityParameters.tycoonVip >= capacityParameters.standard &&
-      liveVipStatusValid
-      ? {
-          valid: true,
-          maxOwnedCompanies: liveHasTycoonVip ? capacityParameters.tycoonVip : capacityParameters.standard,
-          standardCapacity: capacityParameters.standard,
-          tycoonVipCapacity: capacityParameters.tycoonVip,
-          hasTycoonVip: liveHasTycoonVip,
-          source: "verified_current_company_panel_formula + live_vip_runtime",
-          capturedAtMs: capturedAtMs
-        }
-      : {
-          valid: false,
-          maxOwnedCompanies: null,
-          reason: !capacityParameters ? "source_company_capacity_formula_unverified" :
-            "live_tycoon_vip_status_unverified",
-          source: "unverified",
-          capturedAtMs: capturedAtMs
-        };
+    const companyCapacityState = buildCompanyCapacitySnapshot(
+      state.sourceGuardSnapshot?.companyCapacity,
+      externalIncomeRuntime,
+      capturedAtMs
+    );
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
     const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : null;
     const today = localDayKey();
