@@ -97,6 +97,9 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
   assert.ok(result.candidateCount > 0);
   assert.ok(result.ranked.every(item => item.executionEnabled === false));
   assert.ok(result.ranked.every(item => item.marginalNetPerHour > 0));
+  assert.ok(result.ranked.some(item => item.actionType === "upgrade_hq"));
+  assert.ok(result.ranked.some(item => item.actionType === "open_branch"));
+  assert.ok(result.ranked.some(item => item.actionType === "hire_executive"));
   assert.equal(result.rankingBasis, "marginal_net_operating_profit_per_hour_then_payback");
 });
 
