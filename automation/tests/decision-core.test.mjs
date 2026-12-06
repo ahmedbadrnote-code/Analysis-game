@@ -14,6 +14,7 @@ const safeAction = {
   priority: 900,
   expectedNetValue: 1000,
   spendAmount: 0,
+  cooldownUntil: 0,
   requiresInternet: false,
   requiresAuth: false,
   requiresServerConfirm: false,
@@ -131,7 +132,7 @@ test("explicit local-only mode works offline without cloud persistence or authen
   const local = {
     id: "local_project_upgrade", localOnly: true, requiresInternet: false,
     requiresAuth: false, requiresServerConfirm: false,
-    priority: 50, expectedNetValue: 500, spendAmount: 10,
+    priority: 50, expectedNetValue: 500, spendAmount: 10, cooldownUntil: 0,
     risk: "low", verified: true, preconditionsMet: true
   };
   const social = {
@@ -168,7 +169,7 @@ test("local-only planning requires an explicit verified balance and reserve", ()
   const local = {
     id: "local_project_upgrade", localOnly: true,
     requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
-    priority: 50, expectedNetValue: 500, spendAmount: 0, risk: "low",
+    priority: 50, expectedNetValue: 500, spendAmount: 0, cooldownUntil: 0, risk: "low",
     verified: true, preconditionsMet: true
   };
   const base = {
@@ -192,7 +193,7 @@ test("local-only planning rejects candidates with missing or invalid cost and re
   const base = {
     id: "local_project_upgrade", localOnly: true,
     requiresInternet: false, requiresAuth: false, requiresServerConfirm: false,
-    priority: 50, expectedNetValue: 500, spendAmount: 10, risk: "low",
+    priority: 50, expectedNetValue: 500, spendAmount: 10, cooldownUntil: 0, risk: "low",
     verified: true, preconditionsMet: true
   };
   const context = {
@@ -232,3 +233,10 @@ test("local-only planning requires explicit false declarations for online depend
   }
 });
 
+
+
+test("scheduler rejects missing and malformed cooldown timestamps", () => {
+  const { cooldownUntil, ...missing } = safeAction;
+  assert.equal(selectNextAction([missing], trustedContext).action, null);
+  assert.equal(selectNextAction([{ ...safeAction, cooldownUntil: "unknown" }], trustedContext).action, null);
+});
