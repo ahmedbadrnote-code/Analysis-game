@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompanyFoundingPlanFromSnapshot } from "../observer-planning.mjs";
+import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot } from "../observer-planning.mjs";\nimport { COMPANY_SECTORS } from "../company-core.mjs";
 
 function validSnapshot(overrides = {}) {
   return {
@@ -69,4 +69,46 @@ test("three existing companies consume normal founding slots; no replacement is 
   assert.equal(result.plan.availableSlots, 0);
   assert.equal(result.plan.recommendedCompanyCount, 0);
   assert.equal(result.plan.recommendedSectorId, null);
+});
+
+
+test("owned company upgrade planner ranks recurring marginal returns from one verified snapshot", () => {
+  const sector = COMPANY_SECTORS.find(item => item.id === "green_energy");
+  const company = {
+    companyId: "co_001", name: "Green One", sectorId: "green_energy",
+    employees: 5, productLv: 1, marketingLv: 1, efficiencyLv: 1,
+    legalLv: 1, healthScore: 50, revenuePerSec: 10_000,
+    sharePrice: 2_600, totalShares: 10_000, isBankrupt: false,
+    lastMaintainedAtMs: 1_800_000_000_000
+  };
+  const snapshot = validSnapshot({
+    capturedAt: 1_800_000_000_000,
+    balance: 50_000_000,
+    companiesOwned: { co_001: company },
+    companiesOwnedState: { valid: true, count: 1 },
+    companyEnhancements: { co_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null
+    } },
+    companyEnhancementsState: { valid: true, count: 1 }
+  });
+  const result = buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+    hasTycoonVip: false, reserve: 0, nowMs: snapshot.capturedAt
+  });
+  assert.equal(result.valid, true);
+  assert.ok(result.candidateCount > 0);
+  assert.ok(result.ranked.every(item => item.executionEnabled === false));
+  assert.ok(result.ranked.every(item => item.marginalNetPerHour > 0));
+  assert.equal(result.rankingBasis, "marginal_net_operating_profit_per_hour_then_payback");
+});
+
+test("owned company upgrade planner blocks incomplete company enhancement records", () => {
+  const snapshot = validSnapshot({
+    companiesOwned: { co_001: { sectorId: "green_energy" } },
+    companiesOwnedState: { valid: true, count: 1 },
+    companyEnhancementsState: { valid: false, count: null },
+    companyEnhancements: null
+  });
+  assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+    hasTycoonVip: false, reserve: 0
+  }).reason, "company_enhancements_unverified");
 });
