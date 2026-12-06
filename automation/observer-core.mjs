@@ -13,7 +13,8 @@ export function isMissionStateForDay(value, expectedDayKey) {
  */
 export function buildCompanyCapacitySnapshot(sourceCapacity, externalIncomeRuntime, capturedAtMs = Date.now()) {
   const now = toFiniteNumber(capturedAtMs);
-  if (sourceCapacity?.valid !== true || sourceCapacity?.trustedByManifest !== true ||
+  if (sourceCapacity?.valid !== true ||
+      (sourceCapacity?.trustedByManifest !== true && sourceCapacity?.trustedByDynamicRevalidation !== true) ||
       !Number.isInteger(sourceCapacity.standard) || sourceCapacity.standard < 0 ||
       !Number.isInteger(sourceCapacity.tycoonVip) || sourceCapacity.tycoonVip < sourceCapacity.standard) {
     return { valid: false, maxOwnedCompanies: null,
