@@ -311,6 +311,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       }
     }
 
+    const expectedCount = targets.length + inlineScripts.length;
+    const includedCount = manifest.filter(item => item.status === "included").length;
+    const complete = manifest.length === expectedCount && includedCount === expectedCount;
+    const missingResources = manifest.filter(item => item.status !== "included")
+      .map(item => item.url || item.kind + ":" + item.status);
     const intro = [
       "EGP EMPIRE — ACCESSIBLE GAME SOURCE EXPORT",
       "Captured: " + new Date().toISOString(),
@@ -321,6 +326,9 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       "Vite-declared same-origin lazy JavaScript chunks are added from the main bundle dependency map when safely resolvable.",
       "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
       "Vite dependency paths detected: " + dependencyPaths.size,
+      "Resource coverage: " + includedCount + "/" + expectedCount,
+      "Complete export: " + complete,
+      "Missing resources: " + (missingResources.length ? missingResources.join(", ") : "none"),
       "Manifest:",
       ...manifest.map(item => JSON.stringify(item)),
       ""
@@ -334,8 +342,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const files = chunks.map((chunk, index) => downloadText(
       base + "-part-" + String(index + 1).padStart(2, "0") + ".txt", chunk
     ));
-    lastExport = { type: "source", at: Date.now(), files, resourceCount: targets.length,
-      includedCount: manifest.filter(item => item.status === "included").length, chars: total };
+    lastExport = { type: "source", at: Date.now(), files, resourceCount: expectedCount,
+      includedCount, complete, missingResources, chars: total };
     record("diagnostics.source_export_complete", lastExport);
     return lastExport;
   }
