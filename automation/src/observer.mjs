@@ -8,7 +8,7 @@ import { PROJECT_CATALOGUE, PROJECT_CATALOGUE_SOURCE } from "../project-catalogu
 import { assemblePassiveProjectCandidates } from "../candidate-assembly-core.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot, resolveAccountScopedSave } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -55,12 +55,36 @@ export function installObserver() {
     }
   }
 
+  function readLocalOwnerUid() {
+    try {
+      const value = localStorage.getItem("egp_empire_save_owner_uid_v1");
+      return typeof value === "string" && value.trim().length > 0 ? value.trim() : "";
+    } catch {
+      return "";
+    }
+  }
+
   function readSave() {
-    try { return decodeSave(localStorage.getItem(SAVE_KEY)); }
-    catch (error) {
-      state.lastError = "Save read failed: " + String(error?.message || error);
+    try {
+      const ownerUid = readLocalOwnerUid();
+      if (!ownerUid) {
+        const selection = resolveAccountScopedSave("", null);
+        state.accountSaveScope = { valid: false, reason: selection.reason, source: selection.source };
+        state.lastError = "Account-scoped save unavailable: " + selection.reason;
+        return { ...selection, ownerUid: "" };
+      }
+      const scopedKey = "egp_empire_save_uid_" + ownerUid;
+      const scopedSave = decodeSave(localStorage.getItem(scopedKey));
+      const selection = resolveAccountScopedSave(ownerUid, scopedSave);
+      state.accountSaveScope = { valid: selection.valid, reason: selection.reason, source: selection.source };
+      if (!selection.valid) state.lastError = "Account-scoped save unavailable: " + selection.reason;
+      return { ...selection, ownerUid };
+    } catch (error) {
+      state.lastError = "Account-scoped save read failed: " + String(error?.message || error);
       diagnostics.record("save.read_failed", { message: state.lastError }, "error");
-      return null;
+      state.accountSaveScope = { valid: false, reason: "account_scoped_save_read_failed",
+        source: "uid_scoped_local_save_only" };
+      return { valid: false, save: null, ownerUid: "", reason: "account_scoped_save_read_failed" };
     }
   }
 
@@ -76,16 +100,6 @@ export function installObserver() {
       };
     } catch {
       return { fetchedAt: 0, ownerUid: "", list: [] };
-    }
-  }
-
-  // This browser marker is diagnostic metadata only; it is not authenticated identity.
-  function readLocalOwnerMarkerPresence() {
-    try {
-      const value = localStorage.getItem("egp_empire_save_owner_uid_v1");
-      return typeof value === "string" && value.trim().length > 0;
-    } catch {
-      return null;
     }
   }
 
@@ -105,7 +119,7 @@ export function installObserver() {
     }
   }
 
-  function normalizeSnapshot(save, companyCache, runtimeSignals) {
+  function normalizeSnapshot(save, companyCache, runtimeSignals, accountScope) {
     if (!save) return null;
     const capturedAtMs = Date.now();
     const sourceParametersTrusted = state.sourceGuardSnapshot?.compatibility === "verified" ||
@@ -196,8 +210,14 @@ export function installObserver() {
       capturedAt: Date.now(),
       runtimeSignals,
       localSavePresent: true,
-      localSaveVerified: isLocalSaveStructurallyValid(save),
-      localOwnerMarkerPresent: readLocalOwnerMarkerPresence(),
+      localSaveVerified: isLocalSaveStructurallyValid(save) && accountScope?.valid === true,
+      localOwnerMarkerPresent: accountScope?.ownerMarkerPresent === true,
+      accountSaveScope: {
+        valid: accountScope?.valid === true,
+        source: accountScope?.source || "uid_scoped_local_save_only",
+        reason: accountScope?.reason || null,
+        globalAndBackupSavesIgnored: true
+      },
       authenticatedIdentityVerified: null,
       cloudPersistenceVerified: null,
       persistenceEvidence: "local_only_unverified",
@@ -272,6 +292,7 @@ export function installObserver() {
         source: companyMarketCache.source,
         coverage: companyMarketCache.coverage,
         ownerUidPresent: companyMarketCache.ownerUidPresent,
+        ownerUidMatchesAccount: Boolean(accountScope?.ownerUid && companyCache.ownerUid === accountScope.ownerUid),
         ownedCount: companyMarketCache.ownedCompanies.length,
         marketCandidateCount: companyMarketCache.marketCandidates.length,
         fetchedAt: companyMarketCache.fetchedAt,
@@ -397,10 +418,13 @@ export function installObserver() {
 
   function collect() {
     const runtimeSignals = collectBrowserRuntimeSignals(window, document, Date.now());
-    const snapshot = normalizeSnapshot(readSave(), readCompanyCache(), runtimeSignals);
+    const accountSave = readSave();
+    const snapshot = normalizeSnapshot(accountSave.save, readCompanyCache(), runtimeSignals, accountSave);
     state.lastSnapshot = snapshot;
     diagnostics.record("observer.snapshot", {
       valid: Boolean(snapshot?.localSaveVerified),
+      accountSaveScopeValid: accountSave.valid === true,
+      accountSaveScopeReason: accountSave.reason || null,
       balanceAvailable: Number.isFinite(snapshot?.balance),
       passiveIncomeAvailable: Number.isFinite(snapshot?.passivePerSec),
       effectivePassiveAvailable: snapshot?.effectivePassiveIncomeSnapshot?.valid === true,
