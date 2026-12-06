@@ -339,7 +339,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     // from its live hasTycoonVip prop. Unknown/changed structure stays blocked.
     const companyPanelStart = sourceText.indexOf("function lv({user:");
     const companyPanelRegion = companyPanelStart < 0 ? "" : sourceText.slice(companyPanelStart, companyPanelStart + 12_000);
-    const companyCapacityMatch = companyPanelRegion.match(/hasTycoonVip:o[\\s\\S]{0,10000}?le=o\\?(\\d+):(\\d+)/);
+    const companyCapacityMatch = companyPanelRegion.match(/hasTycoonVip:o[\s\S]{0,10000}?le=o\?(\d+):(\d+)/);
     const companyCapacity = companyCapacityMatch ? {
       tycoonVip: Number(companyCapacityMatch[1]),
       standard: Number(companyCapacityMatch[2])
