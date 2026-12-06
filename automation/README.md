@@ -429,3 +429,35 @@ window.__EGP_AUTOMATION_V1__?.collect()
 ```
 
 This only installs the read-only observer and planning API. No game-action adapter is installed or enabled. If the site's Content Security Policy blocks the raw script, the loader reports an error and the observer remains unavailable.
+
+For a safe live verification report without printing cash, net worth or player names:
+
+```js
+(() => {
+  const api = window.__EGP_AUTOMATION_V1__;
+  if (!api) return { observerAvailable: false };
+  const s = api.collect();
+  return {
+    observerAvailable: true,
+    localSaveVerified: s?.localSaveVerified ?? null,
+    accountSaveScope: s?.accountSaveScope ?? null,
+    sourceCompatibility: s?.sourceGuard?.compatibility ?? null,
+    baselineVerified: s?.sourceGuard?.baselineVerified ?? null,
+    projectsOwnedState: s?.projectsOwnedState ?? null,
+    companiesOwnedState: s?.companiesOwnedState ?? null,
+    companyCapacityState: s?.companyCapacityState ?? null,
+    passiveProjects: {
+      valid: s?.passiveProjectCandidateAssembly?.valid ?? false,
+      reason: s?.passiveProjectCandidateAssembly?.reason ?? null,
+      candidateCount: s?.passiveProjectCandidateAssembly?.candidateCount ?? null
+    },
+    socialInbox: {
+      cacheValid: s?.socialInboxCacheState?.valid ?? false,
+      cacheReason: s?.socialInboxCacheState?.reason ?? null,
+      previewValid: s?.incomingSocialCashPreview?.valid ?? false,
+      previewReason: s?.incomingSocialCashPreview?.reason ?? null,
+      pendingInteractionCount: s?.incomingSocialCashPreview?.pendingInteractionCount ?? null
+    }
+  };
+})();
+```
