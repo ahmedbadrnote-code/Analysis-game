@@ -926,12 +926,20 @@ export function rankCompanyFoundingSectors({
     plannedTotalCost,
     spendable,
     fullPlanAffordable,
-    waitingForTopSector: requestedCount > 0 && !fullPlanAffordable,
+    // Found sequentially: buy one top-sector company as soon as one unit
+    // is affordable, then re-evaluate the remaining slots and cash.
+    waitingForTopSector: requestedCount > 0 && affordableTopSectorCount === 0,
+    readyToBuyNextCompany: requestedCount > 0 && affordableTopSectorCount > 0,
+    additionalCompaniesWaiting: Math.max(0, requestedCount - affordableTopSectorCount),
     nextRequiredBalance: highestYield && requestedCount > 0
-      ? cashReserve + highestYield.cost * requestedCount
+      ? cashReserve + highestYield.cost
       : null,
+    remainingPlanFundingAfterCurrentCash: recommended
+      ? Math.max(0, plannedTotalCost - spendable)
+      : null,
+    purchaseMode: "sequential_one_company_when_unit_cost_is_affordable",
     rankingBasis: "initial_founder_cashflow_per_sec_then_payback_then_cost",
-    selectionPolicy: "highest_yield_sector_only_wait_if_unaffordable",
+    selectionPolicy: "highest_yield_sector_only_sequential_funding_no_cheaper_substitution",
     repeatSectorAllowed: true,
     uniqueNameAndTickerRequired: true,
     macroBasis: "current_macro_phase_only",
