@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   estimateStealOutcome,
   evaluateCashGift,
-  summarizeIncomingSocialCash
+  summarizeIncomingSocialCash,
+  buildIncomingSocialCashPreview
 } from "../social-core.mjs";
 
 test("steal estimate matches current luxury, scout, clan and Royal Vault modifiers", () => {
@@ -202,4 +203,37 @@ test("zero-fine failed robbery is processed without inventing incoming cash", ()
   assert.equal(result.blockedStealCompensation, 0);
   assert.equal(result.netCashDelta, 0);
   assert.equal(result.newlyProcessedInteractions, 1);
+});
+
+
+test("incoming social preview is pending-only and excludes already processed inbox events", () => {
+  const preview = buildIncomingSocialCashPreview({
+    inboxCache: { fetchedAt: 1_000_000, events: [
+      { interactionId: "new-gift", type: "gift", amount: 5_000 },
+      { interactionId: "old-gift", type: "gift", amount: 9_000 }
+    ] },
+    socialState: { processedInteractionIds: ["old-gift"], shieldUntil: 0 },
+    currentBalance: 20_000,
+    hasRoyalVault: false,
+    nowMs: 1_000_000
+  });
+  assert.equal(preview.valid, true);
+  assert.equal(preview.pendingInteractionCount, 1);
+  assert.equal(preview.pendingCashDelta, 5_000);
+  assert.equal(preview.realizedIncome, false);
+  assert.equal(preview.growthCandidateEligible, false);
+  assert.equal(preview.executionEnabled, false);
+});
+
+test("incoming social preview rejects stale or unverified account inbox state", () => {
+  const base = {
+    inboxCache: { fetchedAt: 1_000, events: [] },
+    socialState: { processedInteractionIds: [], shieldUntil: 0 },
+    currentBalance: 10_000, hasRoyalVault: false, nowMs: 2_000
+  };
+  assert.equal(buildIncomingSocialCashPreview(base).reason, "social_inbox_cache_stale");
+  assert.equal(buildIncomingSocialCashPreview({
+    ...base, inboxCache: { fetchedAt: 2_000, events: [] },
+    socialState: { shieldUntil: 0 }
+  }).reason, "social_account_state_unverified");
 });
