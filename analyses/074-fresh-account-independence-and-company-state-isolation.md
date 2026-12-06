@@ -58,3 +58,12 @@ The current code does not yet prove a fully independent end-to-end run on a seco
 - Dynamic company capacity: not yet source-verified; founding planner fails closed.
 - Clean-account end-to-end runtime test: pending.
 - Gameplay execution: disabled.
+
+## CI verification addendum
+
+- GitHub Actions run [47591945215](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47591945215) completed successfully on the code changes.
+- Source syntax checks passed.
+- Unit tests: 255 passed, 0 failed.
+- Single-file browser bundle build and bundled syntax check passed.
+- Browser-ready artifact upload passed.
+- This validates code/tests/build only; it does not replace the pending clean-account live runtime test or prove dynamic company capacity.
