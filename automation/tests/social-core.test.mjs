@@ -18,6 +18,8 @@ test("steal estimate matches current luxury, scout, clan and Royal Vault modifie
     attackerHasScoutedTarget: true,
     targetClanDefensePct: 0.1,
     stealLosses: 1,
+    targetShieldUntilMs: 0,
+    targetCooldownUntilMs: 0,
     nowMs: 1_000_000
   });
   assert.ok(result);
@@ -36,6 +38,9 @@ test("current target luxury defense scales at 2.5 percent and caps at 24 percent
   const base = {
     ownNetWorth: 1_000_000, ownBalance: 50_000,
     targetNetWorth: 500_000, targetCashVisible: 100_000,
+    ownLuxuryCount: 0, targetLuxuryCount: 0, targetHasRoyalVault: false,
+    attackerHasScoutedTarget: false, targetClanDefensePct: 0, stealLosses: 0,
+    targetShieldUntilMs: 0, targetCooldownUntilMs: 0,
     nowMs: 1_000_000
   };
   assert.equal(estimateStealOutcome({ ...base, targetLuxuryCount: 4 }).baseSuccessChance, 0.28);
@@ -48,7 +53,9 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
     ownBalance: 100_000,
     targetNetWorth: 1_000_000,
     targetCashVisible: 200_000,
-    stealLosses: 0,
+    ownLuxuryCount: 0, targetLuxuryCount: 0, targetHasRoyalVault: false,
+    attackerHasScoutedTarget: false, targetClanDefensePct: 0,
+    stealLosses: 0, targetShieldUntilMs: 0, targetCooldownUntilMs: 0,
     nowMs: 1_000_000
   };
   assert.equal(estimateStealOutcome({ ...args, targetShieldUntilMs: 1_000_001 }).eligible, false);
@@ -65,9 +72,10 @@ test("steal model blocks shield/cooldown targets and requires a priced revenge t
 });
 
 test("cash gift clamps at 500m, costs cash, and grants a 20-minute shield", () => {
-  const result = evaluateCashGift({
-    amount: 10_000, balance: 50_000, shieldUntilMs: 0, nowMs: 1_000_000
+  const gift = args => evaluateCashGift({
+    shieldUntilMs: 0, targetCooldownUntilMs: 0, nowMs: 1_000_000, ...args
   });
+  const result = gift({ amount: 10_000, balance: 50_000 });
   assert.deepEqual({
     directCashDelta: result.directCashDelta,
     directIncome: result.directIncome,
@@ -81,13 +89,13 @@ test("cash gift clamps at 500m, costs cash, and grants a 20-minute shield", () =
     cooldownMs: 600_000,
     eligible: true
   });
-  assert.equal(evaluateCashGift({ amount: 999, balance: 50_000 }).eligible, false);
-  assert.equal(evaluateCashGift({ amount: 10_000, balance: 9_999 }).eligible, false);
-  const capped = evaluateCashGift({ amount: 900_000_000, balance: 900_000_000 });
+  assert.equal(gift({ amount: 999, balance: 50_000 }).eligible, false);
+  assert.equal(gift({ amount: 10_000, balance: 9_999 }).eligible, false);
+  const capped = gift({ amount: 900_000_000, balance: 900_000_000 });
   assert.equal(capped.amount, 500_000_000);
   assert.equal(capped.wasClampedToMaximum, true);
-  assert.equal(evaluateCashGift({
-    amount: 1_000, balance: 1_000, targetCooldownUntilMs: 1_000_001, nowMs: 1_000_000
+  assert.equal(gift({
+    amount: 1_000, balance: 1_000, targetCooldownUntilMs: 1_000_001
   }).eligible, false);
 });
 
@@ -97,7 +105,7 @@ test("incoming gifts and blocked-steal compensation count once; theft loss is ca
     { interactionId: "s1", type: "steal", success: false, amount: 4_000 },
     { interactionId: "s2", type: "steal", success: true, amount: 3_000 },
     { interactionId: "g0", type: "gift", amount: 90_000 }
-  ], ["g0"], { currentBalance: 50_000, nowMs: 1_000_000 });
+  ], ["g0"], { currentBalance: 50_000, hasRoyalVault: false, currentShieldUntilMs: 0, nowMs: 1_000_000 });
   assert.deepEqual({
     giftsReceived: result.giftsReceived,
     blockedStealCompensation: result.blockedStealCompensation,
@@ -126,7 +134,7 @@ test("incoming gifts and blocked-steal compensation count once; theft loss is ca
 test("Royal Vault cuts received theft losses to 25 percent and extends protection to 45 minutes", () => {
   const result = summarizeIncomingSocialCash([
     { interactionId: "s1", type: "steal", success: true, amount: 20_000 }
-  ], [], { currentBalance: 100_000, hasRoyalVault: true, nowMs: 1_000_000 });
+  ], [], { currentBalance: 100_000, hasRoyalVault: true, currentShieldUntilMs: 0, nowMs: 1_000_000 });
   assert.equal(result.successfulStealLosses, 1_250);
   assert.equal(result.shieldDurationMs, 2_700_000);
   assert.equal(result.shieldUntilMs, 3_700_000);
@@ -135,7 +143,7 @@ test("Royal Vault cuts received theft losses to 25 percent and extends protectio
 test("incoming successful theft fails closed without a trusted current balance", () => {
   assert.equal(summarizeIncomingSocialCash([
     { interactionId: "s1", type: "steal", success: true, amount: 1_000 }
-  ]), null);
+  ], [], { hasRoyalVault: false, currentShieldUntilMs: 0, nowMs: 1_000_000 }), null);
 });
 
 test("robbery DDA loss adjustment follows the game's exact 0/1/2/3/4+ loss tiers", () => {
@@ -148,4 +156,35 @@ test("robbery DDA loss adjustment follows the game's exact 0/1/2/3/4+ loss tiers
     estimateStealOutcome({ ...base, stealLosses }).successChance
   );
   assert.deepEqual(chances, [0.38, 0.43, 0.54, 0.64, 0.7]);
+});
+
+
+test("social estimates reject missing target defenses, shields and cooldowns instead of assuming zero", () => {
+  const base = {
+    ownNetWorth: 1_000_000, ownBalance: 50_000,
+    targetNetWorth: 500_000, targetCashVisible: 100_000,
+    ownLuxuryCount: 0, targetLuxuryCount: 0, targetHasRoyalVault: false,
+    attackerHasScoutedTarget: false, targetClanDefensePct: 0, stealLosses: 0,
+    targetShieldUntilMs: 0, targetCooldownUntilMs: 0, nowMs: 1_000_000
+  };
+  assert.ok(estimateStealOutcome(base));
+  const { targetLuxuryCount, ...missingDefense } = base;
+  assert.equal(estimateStealOutcome(missingDefense), null);
+  assert.equal(evaluateCashGift({ amount: 1_000, balance: 2_000 }), null);
+});
+
+test("incoming social cash rejects unknown, duplicate or malformed interaction records", () => {
+  const options = { currentBalance: 10_000, hasRoyalVault: false,
+    currentShieldUntilMs: 0, nowMs: 1_000_000 };
+  assert.equal(summarizeIncomingSocialCash([
+    { interactionId: "x", type: "trade", amount: 5_000 }
+  ], [], options), null);
+  assert.equal(summarizeIncomingSocialCash([
+    { interactionId: "x", type: "gift", amount: 5_000 },
+    { interactionId: "x", type: "gift", amount: 5_000 }
+  ], [], options), null);
+  assert.equal(summarizeIncomingSocialCash([
+    { interactionId: "x", type: "steal", amount: 5_000 }
+  ], [], options), null);
+  assert.equal(summarizeIncomingSocialCash([], []), null);
 });
