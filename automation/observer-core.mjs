@@ -11,6 +11,24 @@ export function isMissionStateForDay(value, expectedDayKey) {
  * and the current runtime VIP entitlement. Neither a stale cap nor a caller
  * supplied VIP flag is accepted.
  */
+/**
+ * Select only the current game's UID-scoped local save. The global and backup
+ * keys may contain progress merged from another account and are never fallback
+ * sources for account-specific automation.
+ */
+export function resolveAccountScopedSave(ownerUid, scopedSave) {
+  if (typeof ownerUid !== "string" || ownerUid.trim().length === 0) {
+    return { valid: false, save: null, reason: "account_owner_marker_missing",
+      source: "uid_scoped_local_save_only" };
+  }
+  if (!scopedSave || typeof scopedSave !== "object" || Array.isArray(scopedSave)) {
+    return { valid: false, save: null, reason: "account_scoped_save_unavailable",
+      source: "uid_scoped_local_save_only" };
+  }
+  return { valid: true, save: scopedSave, reason: null,
+    source: "uid_scoped_local_save_only", ownerMarkerPresent: true };
+}
+
 export function buildCompanyCapacitySnapshot(sourceCapacity, externalIncomeRuntime, capturedAtMs = Date.now()) {
   const now = toFiniteNumber(capturedAtMs);
   if (sourceCapacity?.valid !== true ||
