@@ -26,7 +26,16 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
 
   const now = finiteNonNegative(context.nowMs ?? Date.now());
   const cooldown = finiteNonNegative(candidate.cooldownUntilMs);
-  if (now === null || cooldown === null || cooldown > now) return null;
+  const capturedAtMs = finiteNonNegative(candidate.capturedAtMs);
+  const valuationHorizonHours = finiteNonNegative(candidate.valuationHorizonHours);
+  const metricBasis = typeof candidate.metricBasis === "string" && candidate.metricBasis.trim()
+    ? candidate.metricBasis.trim() : null;
+  const horizonHours = finiteNonNegative(context.horizonHours ?? 24);
+  if (now === null || cooldown === null || cooldown > now ||
+      capturedAtMs === null || capturedAtMs > now || !metricBasis ||
+      valuationHorizonHours === null || valuationHorizonHours <= 0 ||
+      horizonHours === null || horizonHours <= 0 ||
+      valuationHorizonHours !== horizonHours) return null;
 
   if (typeof candidate.requiresInternet !== "boolean" ||
       typeof candidate.requiresAuth !== "boolean" ||
@@ -44,8 +53,7 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
   const reserve = finiteNonNegative(context.reserve);
   if (balance === null || reserve === null || cost > Math.max(0, balance - reserve)) return null;
   const paybackHours = cost === 0 ? 0 : cost / valuePerHour;
-  const horizonHours = finiteNonNegative(context.horizonHours ?? 24);
-  if (horizonHours === null || horizonHours <= 0 || paybackHours > horizonHours) return null;
+  if (paybackHours > horizonHours) return null;
 
   const confidenceAdjustedValuePerHour = valuePerHour * confidence;
   if (!Number.isFinite(confidenceAdjustedValuePerHour) || confidenceAdjustedValuePerHour <= 0) return null;
@@ -53,6 +61,9 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
     ...candidate,
     cost,
     confidence,
+    metricBasis,
+    capturedAtMs,
+    valuationHorizonHours,
     expectedNetValuePerHour: valuePerHour,
     confidenceAdjustedValuePerHour,
     paybackHours,
@@ -66,19 +77,42 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
  * no recurring frequency is inferred here.
  */
 export function rankGrowthCandidates(candidates, context = {}) {
-  const normalized = (Array.isArray(candidates) ? candidates : [])
+  const source = Array.isArray(candidates) ? candidates : [];
+  const normalized = source
     .map(candidate => normalizeGrowthCandidate(candidate, context))
-    .filter(Boolean)
-    .sort((a, b) =>
-      b.confidenceAdjustedValuePerHour - a.confidenceAdjustedValuePerHour ||
-      a.paybackHours - b.paybackHours ||
-      a.cost - b.cost
-    );
+    .filter(Boolean);
+  const basisSet = new Set(normalized.map(item => item.metricBasis));
+  const captureSet = new Set(normalized.map(item => item.capturedAtMs));
+  const horizonSet = new Set(normalized.map(item => item.valuationHorizonHours));
+  if (basisSet.size > 1 || captureSet.size > 1 || horizonSet.size > 1) {
+    return {
+      valid: false,
+      reason: "mixed_valuation_basis_or_snapshot",
+      horizonHours: finiteNonNegative(context.horizonHours ?? 24),
+      ranked: [], best: null, count: 0,
+      rejected: normalized.map(item => ({
+        id: item.id, reason: "incomparable_metric_basis_or_snapshot"
+      })),
+      executionEnabled: false
+    };
+  }
+  normalized.sort((a, b) =>
+    b.confidenceAdjustedValuePerHour - a.confidenceAdjustedValuePerHour ||
+    a.paybackHours - b.paybackHours ||
+    a.cost - b.cost
+  );
   return {
+    valid: true,
+    reason: normalized.length ? null : "no_verified_growth_candidates",
+    metricBasis: normalized[0]?.metricBasis ?? null,
+    snapshotCapturedAtMs: normalized[0]?.capturedAtMs ?? null,
+    valuationHorizonHours: normalized[0]?.valuationHorizonHours ?? null,
     horizonHours: finiteNonNegative(context.horizonHours ?? 24),
     ranked: normalized,
     best: normalized[0] || null,
     count: normalized.length,
+    rejected: source.filter(candidate => !normalizeGrowthCandidate(candidate, context))
+      .map(candidate => ({ id: candidate?.id ?? null, reason: "candidate_inputs_unverified" })),
     executionEnabled: false
   };
 }
