@@ -182,6 +182,33 @@ export function installObserver() {
     }, PROJECT_CATALOGUE, { nowMs: capturedAtMs });
     const companiesOwnedState = readRecordCollection(save.companiesOwned);
     const companyEnhancementsState = readRecordCollection(save.companyEnhancements);
+    const capacityParameters = runtimeSourceParameters?.valid === true
+      ? runtimeSourceParameters.parameters?.companyCapacity : null;
+    const liveVipStatusValid = externalIncomeRuntime?.valid === true &&
+      Array.isArray(externalIncomeRuntime.vipItems);
+    const liveHasTycoonVip = liveVipStatusValid &&
+      externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
+    const companyCapacityState = capacityParameters &&
+      Number.isInteger(capacityParameters.standard) && capacityParameters.standard >= 0 &&
+      Number.isInteger(capacityParameters.tycoonVip) && capacityParameters.tycoonVip >= capacityParameters.standard &&
+      liveVipStatusValid
+      ? {
+          valid: true,
+          maxOwnedCompanies: liveHasTycoonVip ? capacityParameters.tycoonVip : capacityParameters.standard,
+          standardCapacity: capacityParameters.standard,
+          tycoonVipCapacity: capacityParameters.tycoonVip,
+          hasTycoonVip: liveHasTycoonVip,
+          source: "verified_current_company_panel_formula + live_vip_runtime",
+          capturedAtMs: capturedAtMs
+        }
+      : {
+          valid: false,
+          maxOwnedCompanies: null,
+          reason: !capacityParameters ? "source_company_capacity_formula_unverified" :
+            "live_tycoon_vip_status_unverified",
+          source: "unverified",
+          capturedAtMs: capturedAtMs
+        };
     const pendingVaults = Array.isArray(behavior.pendingVaults) ? behavior.pendingVaults : null;
     const vaultSlots = Array.isArray(behavior.vaultSlots) ? behavior.vaultSlots : null;
     const today = localDayKey();
@@ -224,14 +251,7 @@ export function installObserver() {
       sourceAdapterCompatibility: buildSourceAdapterCompatibility(state.sourceGuardSnapshot),
       companiesOwned: companiesOwnedState.value,
       companiesOwnedState: { valid: companiesOwnedState.valid, count: companiesOwnedState.count },
-      // Capacity is intentionally unknown until a current source/runtime field is verified.
-      // Never infer 3/6 from historical defaults or VIP status.
-      companyCapacityState: {
-        valid: false,
-        maxOwnedCompanies: null,
-        reason: "live_company_capacity_not_yet_source_verified",
-        source: "unverified"
-      },
+      companyCapacityState,
       companyEnhancements: companyEnhancementsState.value,
       companyEnhancementsState: { valid: companyEnhancementsState.valid, count: companyEnhancementsState.count },
       assetValue,
