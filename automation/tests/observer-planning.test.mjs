@@ -47,6 +47,20 @@ test("founding plan fails closed on unknown source, invalid save, or unknown own
   }), { hasTycoonVip: false, reserve: 0 }).reason, "owned_company_count_unverified");
 });
 
+test("founding plan accepts an explicit updated company cap from verified runtime source", () => {
+  const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot({
+    companiesOwnedState: { valid: true, count: 3 }
+  }), {
+    hasTycoonVip: false,
+    reserve: 0,
+    maxOwnedCompanies: 5
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.plan.maxOwnedCompanies, 5);
+  assert.equal(result.plan.availableSlots, 2);
+  assert.equal(result.plan.recommendedCompanyCount, 2);
+});
+
 test("three existing companies consume normal founding slots; no replacement is suggested", () => {
   const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot({
     companiesOwnedState: { valid: true, count: 3 }
