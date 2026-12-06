@@ -34,7 +34,7 @@ export const OBSERVED_GAME_SOURCE_2026_12_06 = Object.freeze({
     "/assets/FinancialSummaryModal-De2L3MJu.js": "4e7ca561e2d95c99a3d87fdb5161fec7dfa6510ff49407fd4daca7e365f5b491",
     "/assets/PlayerCompaniesPanel-DXBp8Atu.js": "46830640e5f93aa825400168190c5dc77c85457e22aad7fa70ec10cb8fe8b2ff",
     "/assets/PlayerProfileModal-BLVd5zyT.js": "49c7c4e4a2af249ded4aebcc227d9a9711ed3cbad38b33787f51319da2f582d4",
-    "/assets/PrivateChatModal-Cc31RuIU.js": "d66eebad2270280848721558bb54b15b9df8e07c43d8ad50629999f973619629",
+    "/assets/PrivateChatModal-Cc31RuIU.js": "d66eebad2270280848728ae7c62b54b15b9df8e07c43d8ad50629999f973619629",
     "/assets/ReferralInviteModal-CmXN88nY.js": "7fd55bb90e64abb43bfab8d0ba00e4663f7ffdb01638b0abd02ddbfe794886b2",
     "/assets/StagesAndTaxModal-Cf9jLjPS.js": "cfa233ae552b262e1e110fe1b77f5471272cd693580b4bfd947dc74c42d418f1",
     "/assets/SupportAndShareModals-BN_-sOtj.js": "f328633e5ba190d5958fcedf1eacb9e9130ebf9bab0acddc104370ab67a3dce6",
