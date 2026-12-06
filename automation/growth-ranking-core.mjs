@@ -25,7 +25,7 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
   if (maxRisk === undefined || (RISK[candidate.risk || "high"] ?? RISK.high) > maxRisk) return null;
 
   const now = finiteNonNegative(context.nowMs ?? Date.now());
-  const cooldown = finiteNonNegative(candidate.cooldownUntilMs ?? 0);
+  const cooldown = finiteNonNegative(candidate.cooldownUntilMs);
   if (now === null || cooldown === null || cooldown > now) return null;
 
   if (typeof candidate.requiresInternet !== "boolean" ||
@@ -41,7 +41,7 @@ export function normalizeGrowthCandidate(candidate, context = {}) {
   }
 
   const balance = finiteNonNegative(context.balance);
-  const reserve = finiteNonNegative(context.reserve ?? 0);
+  const reserve = finiteNonNegative(context.reserve);
   if (balance === null || reserve === null || cost > Math.max(0, balance - reserve)) return null;
   const paybackHours = cost === 0 ? 0 : cost / valuePerHour;
   const horizonHours = finiteNonNegative(context.horizonHours ?? 24);
