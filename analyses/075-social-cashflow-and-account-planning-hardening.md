@@ -53,8 +53,9 @@ This avoids adding a just-fetched inbox event to realized income or growth ranki
 
 ## 5. Verification
 
-- CI run [47671620603](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47671620603): 270/270 tests passed.
+- CI run [47671718823](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47671718823): 270/270 tests passed.
 - Source syntax, browser bundle build, bundled syntax check and browser artifact upload all passed.
+- The same passing run includes the strict project-collection, explicit reserve/cooldown, social-event deduplication and pending inbox preview checks.
 - This verifies code and fixtures only. A live clean-account inbox/cache test, cloud identity confirmation and end-to-end persistence test remain pending.
 
 ## Status
