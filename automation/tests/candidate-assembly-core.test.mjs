@@ -67,3 +67,19 @@ test("does not rank frozen-bank passive projects or invent missing values", () =
   missingGold.goldPrice = null;
   assert.equal(assemblePassiveProjectCandidates(missingGold, catalogue).valid, false);
 });
+
+
+test("fresh account with an empty project map is evaluated without inheriting test-account progress", () => {
+  const fresh = makeSnapshot();
+  fresh.projectsOwned = {};
+  fresh.basePassiveIncomeSnapshot.basePassivePerSec = 0;
+  fresh.effectivePassiveIncomeSnapshot.netWorth = fresh.balance;
+  fresh.effectivePassiveIncomeSnapshot.portfolioValue = 0;
+  fresh.projectPurchasePreview.candidates = [
+    { id: "small", category: "project", valid: true, canBuy: true, cost: 100, level: 0 }
+  ];
+  const result = assemblePassiveProjectCandidates(fresh, catalogue, { nowMs: fresh.capturedAt });
+  assert.equal(result.valid, true);
+  assert.equal(result.executionEnabled, false);
+  assert.equal(result.candidates.every(item => item.currentLevel === 0), true);
+});
