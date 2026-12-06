@@ -151,6 +151,9 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
       snapshot.ownedCompanies.length !== ownedCount) {
     return { valid: false, reason: "fresh_owned_company_cache_unverified", executionEnabled: false };
   }
+  if (marketCache.ownerUidMatchesAccount !== true) {
+    return { valid: false, reason: "company_cache_account_mismatch", executionEnabled: false };
+  }
   const ownedById = new Map(snapshot.ownedCompanies.map(item => [item?.companyId, item]));
   if (ownedById.size !== ownedCount || enhancementIds.some(id => !ownedById.has(id))) {
     return { valid: false, reason: "owned_company_identity_mismatch", executionEnabled: false };
