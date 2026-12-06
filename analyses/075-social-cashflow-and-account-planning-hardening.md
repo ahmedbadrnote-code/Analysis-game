@@ -77,3 +77,14 @@ This avoids adding a just-fetched inbox event to realized income or growth ranki
 A follow-up audit found that the lower-level exported `rankCompanyFoundingSectors` helper still contained an old 3/6 fallback when called directly, even though the observer adapter supplied source-derived capacity. That fallback is now removed. Both founding valuation helpers require explicit live VIP status and reserve, and the ranker additionally requires explicit `maxOwnedCompanies`. Missing inputs return `null`; no direct helper call can silently assume a standard/VIP cap.
 
 CI run [47672190872](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672190872) passed 272/272 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Integrated clean-account baseline
+
+Added a combined zero-progress account fixture that feeds the same empty-state snapshot through passive-project assembly, company founding planning and owned-company upgrade planning. It verifies:
+- no inherited projects or owned companies are invented;
+- zero cash leaves the highest-yield founding plan waiting, rather than substituting a cheaper sector;
+- all three available slots are derived from the verified capacity input;
+- an empty owned-company set is a valid baseline and produces no upgrade candidates;
+- missing project or company-enhancement collections are rejected rather than silently converted to empty maps.
+
+CI run [47672348465](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672348465) passed 274/274 tests; source syntax, browser bundle, bundled syntax and artifact upload all passed.
