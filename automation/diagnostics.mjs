@@ -294,7 +294,6 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
             }
           }
         }
-        const exportedDigest = await sha256(source);
         const label = target.url.slice(origin.length);
         const section = "===== " + target.kind.toUpperCase() + " " + label + " =====\n" +
           "SOURCE SHA-256 (raw fetched bytes): " + sourceDigest + "\n" +
