@@ -75,7 +75,7 @@ test("three existing companies consume normal founding slots; no replacement is 
 test("owned company upgrade planner ranks recurring marginal returns from one verified snapshot", () => {
   const company = {
     companyId: "co_001", name: "Green One", sectorId: "green_energy",
-    employees: 5, productLv: 1, marketingLv: 1, efficiencyLv: 1,
+    employees: 100, productLv: 1, marketingLv: 1, efficiencyLv: 1,
     legalLv: 1, healthScore: 50, revenuePerSec: 10_000,
     sharePrice: 2_600, totalShares: 10_000, isBankrupt: false,
     lastMaintainedAtMs: 1_800_000_000_000
