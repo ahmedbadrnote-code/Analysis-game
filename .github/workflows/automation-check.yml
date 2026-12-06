@@ -53,8 +53,16 @@ jobs:
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
+          cp automation/dist/dragon-engine.js /tmp/dragon-engine.js
+          git fetch origin "${GITHUB_REF_NAME}"
+          latest_ref="$(git rev-parse FETCH_HEAD)"
+          if ! git diff --quiet "${GITHUB_SHA}" "${latest_ref}" -- automation/src automation/*.mjs; then
+            echo "Automation source changed during this build; refusing to publish a stale browser bundle."
+            exit 0
+          fi
+          git checkout -B publish-browser-bundle "${latest_ref}"
           mkdir -p browser
-          cp automation/dist/dragon-engine.js browser/dragon-engine.js
+          cp /tmp/dragon-engine.js browser/dragon-engine.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add browser/dragon-engine.js
