@@ -15,6 +15,42 @@ test("diagnostic redaction removes common credential values and JWTs", () => {
   assert.match(output, /\[REDACTED_JWT\]/);
 });
 
+test("game source export preserves raw minified source instead of applying diagnostic redaction", async () => {
+  const originalCreate = URL.createObjectURL;
+  const originalRevoke = URL.revokeObjectURL;
+  const blobs = [];
+  URL.createObjectURL = blob => { blobs.push(blob); return "blob:source-export-test"; };
+  URL.revokeObjectURL = () => {};
+  try {
+    const rawSource = 'const token = "public-static-source-value"; const formula = a*b;';
+    const fakeWindow = {
+      navigator: {}, location: { href: "https://game.example/play" },
+      crypto: globalThis.crypto, setTimeout: () => 1, clearTimeout: () => {},
+      fetch: async url => ({ ok: true, status: 200, url, text: async () => rawSource }),
+      performance: { getEntriesByType: () => [] },
+      addEventListener() {}, removeEventListener() {}
+    };
+    const fakeDocument = {
+      location: { href: "https://game.example/play", origin: "https://game.example" },
+      scripts: [{ src: "https://game.example/assets/index-test.js" }],
+      querySelectorAll: () => [],
+      createElement: () => ({ style: {}, click() {}, remove() {} }),
+      body: { appendChild() {} }
+    };
+    const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+    const result = await diagnostics.exportGameSources();
+    const exported = await blobs[0].text();
+    assert.match(exported, /const token = "public-static-source-value"/);
+    assert.match(exported, /SOURCE SHA-256 \(raw fetched bytes\)/);
+    assert.match(exported, /"redacted":false/);
+    assert.equal(result.includedCount, 1);
+    diagnostics.stopSession();
+  } finally {
+    URL.createObjectURL = originalCreate;
+    URL.revokeObjectURL = originalRevoke;
+  }
+});
+
 test("diagnostics create bounded structured session events without exporting save data", () => {
   const listeners = new Map();
   const fakeWindow = {
