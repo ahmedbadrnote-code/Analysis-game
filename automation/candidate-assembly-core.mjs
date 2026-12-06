@@ -40,7 +40,11 @@ export function assemblePassiveProjectCandidates(snapshot, catalogue, options = 
       base?.valid !== true || effective?.valid !== true ||
       external?.valid !== true || policy?.valid !== true ||
       timed?.valid !== true || !projects || typeof projects !== "object" ||
-      Array.isArray(projects)) return invalid("required_economic_snapshot_incomplete");
+      Array.isArray(projects) || snapshot.projectsOwnedState?.valid !== true ||
+      !Number.isInteger(snapshot.projectsOwnedState.count) ||
+      snapshot.projectsOwnedState.count !== Object.keys(projects).length) {
+    return invalid("required_economic_snapshot_incomplete");
+  }
 
   const balance = finiteNonNegative(snapshot.balance);
   const goldGrams = finiteNonNegative(snapshot.goldGrams);
