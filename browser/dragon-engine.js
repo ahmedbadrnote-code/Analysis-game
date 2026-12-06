@@ -3116,6 +3116,10 @@
           });
         }
       }
+      const expectedCount = targets.length + inlineScripts.length;
+      const includedCount = manifest.filter((item) => item.status === "included").length;
+      const isComplete = manifest.length === expectedCount && includedCount === expectedCount;
+      const missingResources = manifest.filter((item) => item.status !== "included").map((item) => item.url || item.kind + ":" + item.status);
       const intro = [
         "EGP EMPIRE \u2014 ACCESSIBLE GAME SOURCE EXPORT",
         "Captured: " + (/* @__PURE__ */ new Date()).toISOString(),
@@ -3126,6 +3130,9 @@
         "Vite-declared same-origin lazy JavaScript chunks are added from the main bundle dependency map when safely resolvable.",
         "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
         "Vite dependency paths detected: " + dependencyPaths.size,
+        "Resource coverage: " + includedCount + "/" + expectedCount,
+        "Complete export: " + isComplete,
+        "Missing resources: " + (missingResources.length ? missingResources.join(", ") : "none"),
         "Manifest:",
         ...manifest.map((item) => JSON.stringify(item)),
         ""
@@ -3144,8 +3151,10 @@
         type: "source",
         at: Date.now(),
         files,
-        resourceCount: targets.length,
-        includedCount: manifest.filter((item) => item.status === "included").length,
+        resourceCount: expectedCount,
+        includedCount,
+        isComplete,
+        missingResources,
         chars: total
       };
       record("diagnostics.source_export_complete", lastExport);
@@ -5582,7 +5591,7 @@
         try {
           const result = await diagnostics.exportGameSources();
           diagnostics.record("ui.source_export_button_completed", result);
-          button.textContent = "\u062A\u0645 \u0627\u0633\u062A\u062E\u0631\u0627\u062C " + result.includedCount + "/" + result.resourceCount + " \u0645\u0635\u062F\u0631 \u2014 " + result.files.length + " \u0645\u0644\u0641";
+          button.textContent = (result.isComplete ? "\u0627\u0643\u062A\u0645\u0644 " : "\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u062C\u0632\u0626\u064A ") + result.includedCount + "/" + result.resourceCount + " \u0645\u0635\u062F\u0631 \u2014 " + result.files.length + " \u0645\u0644\u0641";
         } catch (error) {
           diagnostics.record("ui.source_export_button_failed", { message: error?.message || error }, "error");
           button.textContent = "\u0641\u0634\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u2014 \u0631\u0627\u062C\u0639 \u0627\u0644\u0644\u0648\u062C";
