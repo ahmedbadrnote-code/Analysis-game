@@ -2835,9 +2835,9 @@
   // automation/diagnostics.mjs
   var MAX_LOG_EVENTS = 3e3;
   var MAX_LOG_CHARS = 2e6;
-  var MAX_SOURCE_CHARS = 1e7;
+  var MAX_SOURCE_CHARS = 3e7;
   var SOURCE_PART_CHARS = 14e5;
-  var MAX_SOURCE_FILES = 80;
+  var MAX_SOURCE_FILES = 120;
   var TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
     origin: "https://egp-empire.pages.dev",
     capturedAt: "2026-12-04T08:19:03.563Z",
@@ -3053,7 +3053,7 @@
       let total = 0;
       const inlineScripts = [...documentRef.scripts || []].filter((script) => !script.src && script.textContent?.trim());
       for (let index = 0; index < inlineScripts.length; index++) {
-        const source = redactDiagnosticText(inlineScripts[index].textContent);
+        const source = inlineScripts[index].textContent;
         if (total + source.length > MAX_SOURCE_CHARS) break;
         sections.push("===== INLINE SCRIPT " + (index + 1) + " =====\n" + source);
         total += source.length;
@@ -3085,7 +3085,7 @@
             continue;
           }
           const raw = await response.text();
-          const source = redactDiagnosticText(raw);
+          const source = raw;
           const sourceDigest = await sha256(raw);
           const sourcePath = target.url.slice(origin.length);
           if (target.kind === "script" && /^\/assets\/index-[^/]+\.js$/.test(sourcePath)) {
@@ -3107,7 +3107,7 @@
           }
           sections.push(section);
           total += section.length;
-          manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: source !== raw });
+          manifest.push({ url: label, kind: target.kind, status: "included", chars: source.length, sourceSha256: sourceDigest, exportedTextSha256: exportedDigest, redacted: false, rawSourcePreserved: true });
         } catch (error) {
           manifest.push({
             url: target.url.slice(origin.length),
@@ -3122,8 +3122,8 @@
         "Captured: " + (/* @__PURE__ */ new Date()).toISOString(),
         "Page: " + safePageUrl(),
         "Same-origin resources only. Cross-origin resources and server-side code are not exported.",
-        "No localStorage, cookies, credentials, authenticated headers or account save data are exported.",
-        "URL query strings and fragments are omitted; sensitive-looking values are redacted.",
+        "No localStorage, cookies, credentials, authenticated headers or account save data are exported. Fetch uses credentials: omit.",
+        "URL query strings and fragments are omitted. Source code is exported without text redaction so minified identifiers and formulas remain intact.",
         "Vite-declared same-origin lazy JavaScript chunks are added from the main bundle dependency map when safely resolvable.",
         "Some dynamically generated, protected, cross-origin or non-fetchable resources may still be missing.",
         "Vite dependency paths detected: " + dependencyPaths.size,
@@ -5558,14 +5558,14 @@
         <button data-start>\u0628\u062F\u0621 \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629</button>
         <button data-stop>\u0625\u064A\u0642\u0627\u0641</button>
         <button data-refresh>\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0622\u0646</button>
-        <button data-source-export>\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0644\u0639\u0628\u0629 TXT</button>
+        <button data-source-export>\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0643\u0627\u0645\u0644 TXT</button>
         <button data-log-export>\u062A\u0635\u062F\u064A\u0631 \u0633\u062C\u0644 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 TXT</button>
         <button data-report-export>\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u062A\u0634\u062E\u064A\u0635 TXT</button>
         <button data-income-export>\u062A\u0642\u0631\u064A\u0631 \u0645\u0639\u0627\u064A\u0631\u0629 \u0627\u0644\u062F\u062E\u0644 TXT</button>
         <button data-close>\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0644\u0648\u062D\u0629</button>
       </div>
       <div style="font-size:10px;color:#fbbf24;margin-top:8px">
-        \u0648\u0636\u0639 \u0645\u0631\u0627\u0642\u0628\u0629 \u0641\u0642\u0637: \u0644\u0627 \u064A\u0646\u0641\u0630 \u0646\u0642\u0631\u0627\u062A \u0623\u0648 \u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0623\u0648 \u062A\u063A\u064A\u064A\u0631\u0627\u062A.
+        \u0648\u0636\u0639 \u0645\u0631\u0627\u0642\u0628\u0629 \u0641\u0642\u0637: \u0644\u0627 \u064A\u0646\u0641\u0630 \u0646\u0642\u0631\u0627\u062A \u0623\u0648 \u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0623\u0648 \u062A\u063A\u064A\u064A\u0631\u0627\u062A. \u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u0645\u0635\u062F\u0631 \u064A\u062D\u0641\u0638 \u0643\u0648\u062F JavaScript \u0643\u0645\u0627 \u0647\u0648 \u062F\u0648\u0646 \u062A\u0646\u0642\u064A\u062D\u061B \u0648\u0644\u0627 \u064A\u0635\u062F\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u0627\u0644\u0645\u062D\u0644\u064A \u0623\u0648 \u0627\u0644\u0643\u0648\u0643\u064A\u0632 \u0623\u0648 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062D\u0633\u0627\u0628.
       </div>`;
       for (const button of panel.querySelectorAll("button")) {
         button.style.cssText = "background:#334155;color:white;border:0;border-radius:8px;padding:7px 9px";
@@ -5583,7 +5583,7 @@
         try {
           const result = await diagnostics.exportGameSources();
           diagnostics.record("ui.source_export_button_completed", result);
-          button.textContent = "\u062A\u0645 \u0627\u0633\u062A\u062E\u0631\u0627\u062C " + result.files.length + " \u0645\u0644\u0641";
+          button.textContent = "\u062A\u0645 \u0627\u0633\u062A\u062E\u0631\u0627\u062C " + result.includedCount + "/" + result.resourceCount + " \u0645\u0635\u062F\u0631 \u2014 " + result.files.length + " \u0645\u0644\u0641";
         } catch (error) {
           diagnostics.record("ui.source_export_button_failed", { message: error?.message || error }, "error");
           button.textContent = "\u0641\u0634\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u2014 \u0631\u0627\u062C\u0639 \u0627\u0644\u0644\u0648\u062C";
