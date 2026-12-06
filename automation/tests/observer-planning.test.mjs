@@ -84,6 +84,8 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
     capturedAt: 1_800_000_000_000,
     balance: 50_000_000,
     companies: [company],
+    ownedCompanies: [company],
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownedCount: 1 },
     companiesOwnedState: { valid: true, count: 1 },
     companyEnhancements: { co_001: {
       hqLevel: 1, branches: [], executives: [], activeDecision: null
@@ -113,4 +115,57 @@ test("owned company upgrade planner blocks incomplete company enhancement record
   assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
     hasTycoonVip: false, reserve: 0
   }).reason, "company_enhancements_unverified");
+});
+
+test("new account with verified empty company collections is a valid zero-company baseline", () => {
+  const snapshot = validSnapshot({
+    companies: [],
+    ownedCompanies: [],
+    companiesOwnedState: { valid: true, count: 0 },
+    companyEnhancements: {},
+    companyEnhancementsState: { valid: true, count: 0 }
+  });
+  const result = buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+    hasTycoonVip: false, reserve: 0, nowMs: snapshot.capturedAt
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.reason, "no_owned_companies_yet");
+  assert.equal(result.candidateCount, 0);
+  assert.deepEqual(result.ranked, []);
+  assert.equal(result.executionEnabled, false);
+});
+
+test("owned company planner rejects market rows that are not in the owned-only cache", () => {
+  const company = {
+    companyId: "market_001", name: "Market Company", sectorId: "green_energy",
+    employees: 100, productLv: 1, marketingLv: 1, efficiencyLv: 1,
+    legalLv: 1, healthScore: 50, revenuePerSec: 10_000,
+    sharePrice: 2_600, totalShares: 10_000, isBankrupt: false
+  };
+  const snapshot = validSnapshot({
+    companies: [company],
+    ownedCompanies: [],
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownedCount: 0 },
+    companiesOwnedState: { valid: true, count: 1 },
+    companyEnhancements: { market_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null
+    } },
+    companyEnhancementsState: { valid: true, count: 1 }
+  });
+  assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+    hasTycoonVip: false, reserve: 0
+  }).reason, "owned_company_identity_mismatch");
+});
+
+test("owned company planner rejects stale or missing owned cache for non-empty accounts", () => {
+  const snapshot = validSnapshot({
+    companiesOwnedState: { valid: true, count: 1 },
+    companyEnhancements: { co_001: {} },
+    companyEnhancementsState: { valid: true, count: 1 },
+    ownedCompanies: [{ companyId: "co_001" }],
+    companyMarketCache: { fresh: false, ownerUidPresent: true, ownedCount: 1 }
+  });
+  assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+    hasTycoonVip: false, reserve: 0
+  }).reason, "fresh_owned_company_cache_unverified");
 });
