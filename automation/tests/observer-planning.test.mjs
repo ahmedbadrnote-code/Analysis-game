@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot } from "../observer-planning.mjs";\nimport { COMPANY_SECTORS } from "../company-core.mjs";
+import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot } from "../observer-planning.mjs";
 
 function validSnapshot(overrides = {}) {
   return {
@@ -73,7 +73,6 @@ test("three existing companies consume normal founding slots; no replacement is 
 
 
 test("owned company upgrade planner ranks recurring marginal returns from one verified snapshot", () => {
-  const sector = COMPANY_SECTORS.find(item => item.id === "green_energy");
   const company = {
     companyId: "co_001", name: "Green One", sectorId: "green_energy",
     employees: 5, productLv: 1, marketingLv: 1, efficiencyLv: 1,
@@ -84,7 +83,7 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
   const snapshot = validSnapshot({
     capturedAt: 1_800_000_000_000,
     balance: 50_000_000,
-    companiesOwned: { co_001: company },
+    companies: [company],
     companiesOwnedState: { valid: true, count: 1 },
     companyEnhancements: { co_001: {
       hqLevel: 1, branches: [], executives: [], activeDecision: null
@@ -103,7 +102,7 @@ test("owned company upgrade planner ranks recurring marginal returns from one ve
 
 test("owned company upgrade planner blocks incomplete company enhancement records", () => {
   const snapshot = validSnapshot({
-    companiesOwned: { co_001: { sectorId: "green_energy" } },
+    companies: [{ companyId: "co_001", sectorId: "green_energy" }],
     companiesOwnedState: { valid: true, count: 1 },
     companyEnhancementsState: { valid: false, count: null },
     companyEnhancements: null
