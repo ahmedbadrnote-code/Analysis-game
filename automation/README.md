@@ -397,3 +397,35 @@ The read-only `planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize
 - Both direct company-founding valuation helpers require explicit VIP state and reserve; the sector ranker also requires explicit `maxOwnedCompanies`. There is no direct-call 3/6 fallback. The observer adapter supplies the cap parsed from the current company-panel source plus current VIP runtime.
 - The integrated fresh-account fixture tests passive projects, company founding and owned-company upgrades together from an empty account baseline. Empty verified collections are accepted; missing or inconsistent collections block planning. The test confirms the top-yield company plan waits for funds instead of switching to a cheaper sector.
 - Unified growth ranking now requires every ranked candidate to declare the same `metricBasis`, `capturedAtMs` and `valuationHorizonHours`, with the horizon matching the ranking context. If the candidate set mixes gross/net bases, capture snapshots or horizons, the whole comparison is rejected instead of silently sorting incomparable values.
+
+## Loading the browser-ready observer
+
+The workflow publishes the built single-file script to `browser/dragon-engine.js` on `automation-v1` after source syntax, unit tests, bundle checks and artifact upload pass. This path is outside the workflow's source-trigger paths, so publishing the bundle does not start a build loop.
+
+On the actual game page, load the script from the branch's raw GitHub URL using the browser console:
+
+```js
+(() => {
+  if (window.__EGP_AUTOMATION_V1__) {
+    console.log("[EGP Automation] already loaded", window.__EGP_AUTOMATION_V1__.status());
+    return;
+  }
+  const script = document.createElement("script");
+  script.src = "https://raw.githubusercontent.com/ahmedbadrnote-code/Analysis-game/automation-v1/browser/dragon-engine.js?v=" + Date.now();
+  script.onload = () => console.log(
+    "[EGP Automation] load result",
+    window.__EGP_AUTOMATION_V1__?.status?.() ?? "global missing"
+  );
+  script.onerror = () => console.error("[EGP Automation] bundle load failed");
+  document.head.appendChild(script);
+})();
+```
+
+Then verify with:
+
+```js
+window.__EGP_AUTOMATION_V1__?.status()
+window.__EGP_AUTOMATION_V1__?.collect()
+```
+
+This only installs the read-only observer and planning API. No game-action adapter is installed or enabled. If the site's Content Security Policy blocks the raw script, the loader reports an error and the observer remains unavailable.
