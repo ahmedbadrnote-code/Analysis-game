@@ -2,7 +2,12 @@
  * Read-only adapters that connect verified observer snapshots to planning engines.
  * No adapter in this module executes game actions or changes game state.
  */
-import { rankCompanyFoundingSectors } from "./company-core.mjs";
+import {
+  rankCompanyFoundingSectors,
+  calculateCompanyHiringMarginalValue,
+  calculateCompanyDivisionUpgradeMarginalValue,
+  calculateCompanyMaintenanceMarginalValue
+} from "./company-core.mjs";
 
 function finiteNonNegative(value) {
   if (value === null || value === undefined || typeof value === "boolean" ||
@@ -77,6 +82,131 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
     snapshotCapturedAt: snapshot.capturedAt ?? null,
     sourceCompatibility: snapshot.sourceGuard.compatibility,
     plan,
+    executionEnabled: false
+  };
+}
+
+
+/**
+ * Compare source-shaped upgrades for every locally owned company from one
+ * observer snapshot. Only recurring operating-profit deltas are ranked;
+ * one-off contracts and temporary boosts are deliberately excluded.
+ */
+export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
+  hasTycoonVip,
+  reserve,
+  hiringBatchSize = 1,
+  nowMs
+} = {}) {
+  if (!snapshot || typeof snapshot !== "object") {
+    return { valid: false, reason: "observer_snapshot_missing", executionEnabled: false };
+  }
+  if (!sourceIsTrusted(snapshot.sourceGuard)) {
+    return { valid: false, reason: "source_compatibility_unverified", executionEnabled: false };
+  }
+  if (snapshot.localSaveVerified !== true) {
+    return { valid: false, reason: "local_save_not_verified", executionEnabled: false };
+  }
+  if (snapshot.companiesOwnedState?.valid !== true ||
+      !Number.isInteger(snapshot.companiesOwnedState?.count) ||
+      snapshot.companiesOwnedState.count < 0 ||
+      !snapshot.companiesOwned || typeof snapshot.companiesOwned !== "object" ||
+      Array.isArray(snapshot.companiesOwned)) {
+    return { valid: false, reason: "owned_company_records_unverified", executionEnabled: false };
+  }
+  if (snapshot.companyEnhancementsState?.valid !== true ||
+      !snapshot.companyEnhancements || typeof snapshot.companyEnhancements !== "object" ||
+      Array.isArray(snapshot.companyEnhancements)) {
+    return { valid: false, reason: "company_enhancements_unverified", executionEnabled: false };
+  }
+  const balance = finiteNonNegative(snapshot.balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const timestamp = finiteNonNegative(nowMs ?? snapshot.capturedAt);
+  if (balance === null) return { valid: false, reason: "balance_unavailable", executionEnabled: false };
+  if (cashReserve === null) return { valid: false, reason: "reserve_required", executionEnabled: false };
+  if (cashReserve > balance) return { valid: false, reason: "reserve_exceeds_balance", executionEnabled: false };
+  if (typeof hasTycoonVip !== "boolean") return { valid: false, reason: "tycoon_vip_status_required", executionEnabled: false };
+  if (timestamp === null) return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
+  const batchSize = finiteNonNegative(hiringBatchSize);
+  if (batchSize === null || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
+    return { valid: false, reason: "hiring_batch_size_invalid", executionEnabled: false };
+  }
+
+  const candidates = [];
+  const rejected = [];
+  for (const [companyId, company] of Object.entries(snapshot.companiesOwned)) {
+    const enhancements = snapshot.companyEnhancements[companyId];
+    if (!company || typeof company !== "object" || Array.isArray(company) ||
+        !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements)) {
+      rejected.push({ companyId, reason: "company_or_enhancements_missing" });
+      continue;
+    }
+    const shared = {
+      company, enhancements, hasTycoonVip, balance, reserve: cashReserve, nowMs: timestamp
+    };
+    const options = [];
+    const hiring = calculateCompanyHiringMarginalValue({
+      ...shared, requestedCount: batchSize
+    });
+    if (hiring) options.push({
+      actionType: "hire_employees", actionId: String(batchSize),
+      cost: hiring.cost, marginalNetPerSec: hiring.marginalNetPerSec,
+      paybackSeconds: hiring.paybackSeconds, affordable: hiring.affordable,
+      macroPhase: hiring.macroPhase, macroShiftInSec: hiring.macroShiftInSec
+    });
+    for (const divisionKey of ["productLv", "marketingLv", "efficiencyLv", "legalLv"]) {
+      const value = calculateCompanyDivisionUpgradeMarginalValue({
+        ...shared, divisionKey
+      });
+      if (value) options.push({
+        actionType: "upgrade_division", actionId: divisionKey,
+        cost: value.cost, marginalNetPerSec: value.marginalNetPerSec,
+        paybackSeconds: value.paybackSeconds, affordable: value.affordable,
+        macroPhase: value.macroPhase, macroShiftInSec: value.macroShiftInSec
+      });
+    }
+    const maintenance = calculateCompanyMaintenanceMarginalValue(shared);
+    if (maintenance?.needsMaintenance) options.push({
+      actionType: "maintenance", actionId: "restore_health",
+      cost: maintenance.cost, marginalNetPerSec: maintenance.marginalNetPerSec,
+      paybackSeconds: maintenance.paybackSeconds, affordable: maintenance.affordable,
+      macroPhase: maintenance.macroPhase, macroShiftInSec: maintenance.macroShiftInSec
+    });
+    for (const option of options) {
+      if (!Number.isFinite(option.marginalNetPerSec) || option.marginalNetPerSec <= 0 ||
+          !Number.isFinite(option.paybackSeconds) || option.paybackSeconds <= 0) {
+        rejected.push({ companyId, actionType: option.actionType, actionId: option.actionId,
+          reason: "non_positive_or_unverified_marginal_return" });
+        continue;
+      }
+      candidates.push({
+        companyId, name: typeof company.name === "string" ? company.name : "",
+        sectorId: company.sectorId, ...option,
+        marginalNetPerHour: option.marginalNetPerSec * 3600,
+        eligible: option.affordable === true,
+        paybackBasis: "current_macro_phase_only",
+        executionEnabled: false
+      });
+    }
+    if (!options.length) rejected.push({ companyId, reason: "no_source_supported_upgrade_options" });
+  }
+  candidates.sort((a, b) =>
+    b.marginalNetPerHour - a.marginalNetPerHour ||
+    a.paybackSeconds - b.paybackSeconds ||
+    a.cost - b.cost ||
+    a.companyId.localeCompare(b.companyId)
+  );
+  return {
+    valid: true,
+    reason: candidates.length ? "ranked_current_company_upgrades" : "no_positive_upgrade_candidates",
+    snapshotCapturedAt: snapshot.capturedAt ?? null,
+    candidateCount: candidates.length,
+    affordableCount: candidates.filter(item => item.eligible).length,
+    ranked: candidates,
+    rejected,
+    rankingBasis: "marginal_net_operating_profit_per_hour_then_payback",
+    macroBasis: "current_macro_phase_only",
+    persistenceClass: "best_effort_hold",
     executionEnabled: false
   };
 }
