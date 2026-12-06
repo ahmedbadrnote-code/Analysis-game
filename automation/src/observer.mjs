@@ -13,7 +13,6 @@ import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveS
 export function installObserver() {
   "use strict";
   const KEY = "__EGP_AUTOMATION_V1__";
-  const SAVE_KEY = "egp_empire_save_v1";
   const COMPANY_CACHE_KEY = "egp_empire_player_companies_v3";
   const VERSION = "0.1.0-dev";
   const existing = window[KEY];
