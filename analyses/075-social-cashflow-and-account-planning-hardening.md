@@ -96,3 +96,11 @@ The generic growth ranker now requires each candidate to carry an explicit metri
 Company-upgrade outputs currently use their own current-macro-phase marginal operating-profit metric and do not yet provide the same confidence and normalized net-cashflow basis as passive-project candidates. They are therefore not forced into one combined ranking. Social robbery remains per-event and has no measured event frequency, so it is also excluded from hourly ranking.
 
 CI run [47672659919](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47672659919) passed 276/276 tests, source syntax, browser bundle, bundled syntax and artifact upload.
+
+## Browser bundle delivery correction
+
+The earlier browser probe returned `observerAvailable=false`. Inspection of the workflow showed that the browser bundle was only uploaded as a GitHub Actions artifact; no script was injected into the live game page. The workflow now also publishes the checked single-file bundle at `browser/dragon-engine.js` on `automation-v1`. It safely checks for concurrent source changes before publishing, and the publish path is outside the workflow trigger paths to avoid a build loop.
+
+The committed bundle was inspected and contains the latest incoming-social preview, mixed-growth-basis rejection and source-driven company-capacity code. The README now includes a console loader that inserts this script into the actual game page and verifies `window.__EGP_AUTOMATION_V1__`.
+
+CI run [47673006184](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47673006184) passed 276/276 tests, source syntax, browser bundle build, bundled syntax, artifact upload and browser-bundle publication step. This proves the bundle is available in the branch; the user-side page injection and live observer snapshot still need to be confirmed.
