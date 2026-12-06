@@ -6,7 +6,8 @@ import {
   rankCompanyFoundingSectors,
   calculateCompanyHiringMarginalValue,
   calculateCompanyDivisionUpgradeMarginalValue,
-  calculateCompanyMaintenanceMarginalValue
+  calculateCompanyMaintenanceMarginalValue,
+  calculateCompanyEnhancementMarginalValue
 } from "./company-core.mjs";
 
 function finiteNonNegative(value) {
@@ -162,6 +163,40 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
         cost: value.cost, marginalNetPerSec: value.marginalNetPerSec,
         paybackSeconds: value.paybackSeconds, affordable: value.affordable,
         macroPhase: value.macroPhase, macroShiftInSec: value.macroShiftInSec
+      });
+    }
+    const currentHqLevel = Number.isInteger(enhancements.hqLevel) ? enhancements.hqLevel : 1;
+    if (currentHqLevel < 5) {
+      const hq = calculateCompanyEnhancementMarginalValue({
+        ...shared, enhancementType: "hq"
+      });
+      if (hq) options.push({
+        actionType: "upgrade_hq", actionId: String(hq.nextLevel),
+        cost: hq.cost, marginalNetPerSec: hq.marginalNetPerSec,
+        paybackSeconds: hq.paybackSeconds, affordable: hq.affordable,
+        macroPhase: hq.macroPhase, macroShiftInSec: hq.macroShiftInSec
+      });
+    }
+    for (const branchId of ["new_cairo", "alexandria", "new_alamein", "new_capital", "dubai", "riyadh"]) {
+      const branch = calculateCompanyEnhancementMarginalValue({
+        ...shared, enhancementType: "branch", enhancementId: branchId
+      });
+      if (branch) options.push({
+        actionType: "open_branch", actionId: branchId,
+        cost: branch.cost, marginalNetPerSec: branch.marginalNetPerSec,
+        paybackSeconds: branch.paybackSeconds, affordable: branch.affordable,
+        macroPhase: branch.macroPhase, macroShiftInSec: branch.macroShiftInSec
+      });
+    }
+    for (const role of ["cfo", "cto", "cmo"]) {
+      const executive = calculateCompanyEnhancementMarginalValue({
+        ...shared, enhancementType: "executive", enhancementId: role
+      });
+      if (executive) options.push({
+        actionType: "hire_executive", actionId: role,
+        cost: executive.cost, marginalNetPerSec: executive.marginalNetPerSec,
+        paybackSeconds: executive.paybackSeconds, affordable: executive.affordable,
+        macroPhase: executive.macroPhase, macroShiftInSec: executive.macroShiftInSec
       });
     }
     const maintenance = calculateCompanyMaintenanceMarginalValue(shared);
