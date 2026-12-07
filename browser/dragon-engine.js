@@ -2907,6 +2907,7 @@
     const effective = snapshot?.effectivePassiveIncomeSnapshot || {};
     const global = snapshot?.globalIncomeFactorPreview || {};
     const external = snapshot?.externalIncomeRuntime || {};
+    const liveHeader = snapshot?.financialHeaderRuntime || {};
     const source = snapshot?.sourceGuard || {};
     const classifyVisibleIncomeLine = (line) => {
       const value = line.toLowerCase();
@@ -2981,7 +2982,7 @@
     const estimatedIncomeTaxPerSec = grossPassivePerSec === null || operatingCostPerSec === null ? null : Math.min(grossPassivePerSec * 0.45, operatingCostPerSec);
     const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, idleCashTaxPerSec, loanDragPerSec].every((value) => value !== null) ? estimatedIncomeTaxPerSec + idleCashTaxPerSec + loanDragPerSec : null;
     const headerExpenseComparison = compareVisible("header_expense_rate", estimatedExpensePerSec);
-    headerExpenseComparison.sourceFormula = "idle_cash_tax + min(gross_passive * 0.45, operating_cost) + loan_drag";
+    headerExpenseComparison.sourceFormula = "min(tax_profile_idle_tax, gross_passive * 0.30, net_passive * 0.85) + min(gross_passive * 0.45, tax_profile_operating_cost) + loan_drag";
     if (!headerExpenseComparison.available) {
       headerExpenseComparison.reason = "required_model_components_unavailable";
     }
@@ -3066,6 +3067,30 @@
         ]),
         estimatedIncomeTaxPerSec,
         estimatedExpensePerSec
+      },
+      liveHeaderRuntime: {
+        valid: liveHeader.valid === true,
+        reason: typeof liveHeader.reason === "string" ? liveHeader.reason : null,
+        ...pick(liveHeader, [
+          "grossPassivePerSec",
+          "netPassivePerSec",
+          "companiesDividendsPerSec",
+          "autoProjectsPerSec",
+          "idleCashTaxPerSec",
+          "incomeTaxPerSec",
+          "loanDragPerSec",
+          "operatingCostPerSec",
+          "taxProfileIdleCashTaxPerSec",
+          "estimatedExpensePerSec",
+          "headerPassivePerSec",
+          "headerExpensePerSec",
+          "headerExpenseDelta",
+          "headerPassiveDelta"
+        ]),
+        headerInstanceCount: Number.isInteger(liveHeader.headerInstanceCount) ? liveHeader.headerInstanceCount : null,
+        financialSummaryInstanceCount: Number.isInteger(liveHeader.financialSummaryInstanceCount) ? liveHeader.financialSummaryInstanceCount : null,
+        source: typeof liveHeader.source === "string" ? liveHeader.source : null,
+        trust: typeof liveHeader.trust === "string" ? liveHeader.trust : null
       },
       visibleIncomeLines,
       visibleIncomeComparisons,
@@ -4213,6 +4238,105 @@
       reason: null,
       remainingMs: Math.max(0, expiresAt - capturedAtMs),
       source: "react_fiber.game_active_crisis",
+      actionMode: "advisory_only"
+    };
+  }
+  function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date.now()) {
+    const capturedAt = toFiniteNumber(capturedAtMs);
+    const invalid = (reason) => ({
+      valid: false,
+      reason,
+      capturedAtMs: capturedAt,
+      source: "react_fiber.financial_header_runtime",
+      actionMode: "advisory_only"
+    });
+    if (!rootElement || typeof rootElement !== "object" || capturedAt === null || capturedAt < 0) {
+      return invalid("root_or_timestamp_unavailable");
+    }
+    let containerKey = null;
+    try {
+      containerKey = Object.keys(rootElement).find((key) => key.startsWith("__reactContainer$")) || null;
+    } catch {
+      return invalid("react_root_unreadable");
+    }
+    if (!containerKey) return invalid("react_root_not_found");
+    const containerFiber = rootElement[containerKey];
+    const rootFiber = containerFiber?.current || containerFiber?.stateNode?.current || containerFiber;
+    if (!rootFiber || typeof rootFiber !== "object") return invalid("react_fiber_unavailable");
+    const headerProps = [];
+    const summaries = [];
+    const seen = /* @__PURE__ */ new Set();
+    const stack = [rootFiber];
+    let visited = 0;
+    while (stack.length && visited < 1e4) {
+      const fiber = stack.pop();
+      if (!fiber || typeof fiber !== "object" || seen.has(fiber)) continue;
+      seen.add(fiber);
+      visited++;
+      const props = fiber.memoizedProps;
+      if (props && typeof props === "object" && Number.isFinite(props.passivePerSec) && Number.isFinite(props.estimatedExpensePerSec)) {
+        headerProps.push({ passivePerSec: props.passivePerSec, estimatedExpensePerSec: props.estimatedExpensePerSec });
+      }
+      let hook = fiber.memoizedState;
+      let guard = 0;
+      while (hook && typeof hook === "object" && guard++ < 200) {
+        const raw = hook.memoizedState;
+        const candidates = [raw, Array.isArray(raw) ? raw[0] : null];
+        for (const value of candidates) {
+          if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+          if ([
+            "grossPassivePerSec",
+            "netPassivePerSec",
+            "companiesDividendsPerSec",
+            "autoProjectsPerSec",
+            "idleCashTaxPerSec",
+            "incomeTaxPerSec",
+            "loanDragPerSec",
+            "taxProfile"
+          ].every((key) => Object.prototype.hasOwnProperty.call(value, key))) {
+            const tax2 = value.taxProfile;
+            if (tax2 && typeof tax2 === "object" && Number.isFinite(tax2.operatingCostPerSec) && Number.isFinite(tax2.idleCashTaxPerSec)) summaries.push(value);
+          }
+        }
+        hook = hook.next;
+      }
+      if (fiber.sibling) stack.push(fiber.sibling);
+      if (fiber.child) stack.push(fiber.child);
+    }
+    if (stack.length) return invalid("react_tree_scan_limit");
+    const uniqueHeaders = [...new Map(headerProps.map((item) => [item.passivePerSec + ":" + item.estimatedExpensePerSec, item])).values()];
+    const uniqueSummaries = [...new Set(summaries)];
+    if (uniqueHeaders.length !== 1) return invalid(uniqueHeaders.length ? "ambiguous_header_props" : "header_props_not_found");
+    if (uniqueSummaries.length !== 1) return invalid(uniqueSummaries.length ? "ambiguous_financial_summary" : "financial_summary_not_found");
+    const summary = uniqueSummaries[0];
+    const tax = summary.taxProfile;
+    const model = {
+      grossPassivePerSec: toFiniteNumber(summary.grossPassivePerSec),
+      netPassivePerSec: toFiniteNumber(summary.netPassivePerSec),
+      companiesDividendsPerSec: toFiniteNumber(summary.companiesDividendsPerSec),
+      autoProjectsPerSec: toFiniteNumber(summary.autoProjectsPerSec),
+      idleCashTaxPerSec: toFiniteNumber(summary.idleCashTaxPerSec),
+      incomeTaxPerSec: toFiniteNumber(summary.incomeTaxPerSec),
+      loanDragPerSec: toFiniteNumber(summary.loanDragPerSec),
+      operatingCostPerSec: toFiniteNumber(tax.operatingCostPerSec),
+      taxProfileIdleCashTaxPerSec: toFiniteNumber(tax.idleCashTaxPerSec)
+    };
+    if (Object.values(model).some((value) => value === null)) return invalid("financial_summary_has_non_finite_values");
+    const estimatedExpensePerSec = model.idleCashTaxPerSec + model.incomeTaxPerSec + model.loanDragPerSec;
+    const header = uniqueHeaders[0];
+    return {
+      valid: true,
+      ...model,
+      estimatedExpensePerSec,
+      headerPassivePerSec: header.passivePerSec,
+      headerExpensePerSec: header.estimatedExpensePerSec,
+      headerExpenseDelta: header.estimatedExpensePerSec - estimatedExpensePerSec,
+      headerPassiveDelta: header.passivePerSec - model.netPassivePerSec,
+      headerInstanceCount: headerProps.length,
+      financialSummaryInstanceCount: uniqueSummaries.length,
+      capturedAtMs: capturedAt,
+      source: "react_fiber.financial_header_runtime",
+      trust: "live_react_props_and_memoized_summary_not_server_persistence_proof",
       actionMode: "advisory_only"
     };
   }
@@ -5562,6 +5686,7 @@
       const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs, runtimeSourceParameters);
       const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
       const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
+      const financialHeaderRuntime = readReactFinancialHeaderRuntime(document.getElementById("root"), capturedAtMs);
       const socialInboxCache = readSocialInboxCache(accountScope?.ownerUid);
       const incomingSocialCashPreview = buildIncomingSocialCashPreview({
         inboxCache: socialInboxCache.valid ? socialInboxCache : null,
@@ -5650,6 +5775,7 @@
         effectivePassiveIncomeSnapshot,
         passiveProjectCandidateAssembly,
         externalIncomeRuntime,
+        financialHeaderRuntime,
         socialInboxCacheState: {
           valid: socialInboxCache.valid === true,
           reason: socialInboxCache.reason || null,
