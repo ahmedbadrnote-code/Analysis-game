@@ -505,7 +505,7 @@ The observer button is now labelled **استخراج المصدر الكامل T
 
 The complete December 7 export is now pinned as the current source identity: main bundle `index-inCxKwRe.js`, 24 executable scripts, and 27/27 total exported resources. The company-capacity parser reads the current main-hook expression `de=o?6:3` and requires the matching December 7 company panel resource before trusting the result.
 
-This pins byte identity and improves company-capacity recognition; it does not approve unrelated economic parsers or hook-index readers. The December 7 economic-parameter and React hook-layout adapters remain fail-closed pending dedicated parser updates and a new live observer capture. See [Analysis 080](../analyses/080-december-7-source-guard-revalidation.md).
+This pins byte identity and improves company-capacity recognition; it does not approve unrelated economic parsers or hook-index readers. The December 7 React hook layout is now statically recognized (crisis hook 6, Flash hook 9), but economic-parameter sections remain unparsed and a new live observer capture is still required. See [Analysis 080](../analyses/080-december-7-source-guard-revalidation.md).
 
 
 ## December 6 core-bundle revalidation — Analysis 077
