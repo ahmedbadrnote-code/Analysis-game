@@ -69,13 +69,14 @@ The module is calculation-only. It does not call the game, mutate balances, sell
 
 The replacement plan exposes `serverSaleValueVerified: false`, `requiresServerConfirmedSaleReceipt: true`, and `executionEnabled: false`. This is intentional until the authoritative server sale receipt and post-sale capacity/balance changes are independently verified. Newly founded-company forecasts now assume zero separately recorded player share holdings until the local holdings map actually records shares; this avoids adding a speculative share-dividend component to the direct founder payout.
 
-## Remaining verification
+## Current implementation and remaining verification
 
-- Inspect the live server response for `sell_player_company` through a safe read-only source or official database migration/schema evidence; do not trigger a sale as a test.
-- Confirm the actual cash delta and company-slot release from an already completed user sale, if the user supplies a redacted before/after diagnostic.
-- Validate the local `playerCompanyHoldings` entry behavior and dividend-policy/hostile-control values against a live, redacted observer snapshot.
-- Integrate `planCompanyReplacement()` into the observer reporting layer only after company cache fields for founder shares, dividend policy, hostile-control state and sale-receipt freshness are bound to the current December 7 source.
-- Keep all transaction execution disabled until the server-side contract and persistence are verified.
+- `planCompanyReplacements({ reserve })` now evaluates replacement candidates even when free slots remain.
+- It also calculates the best free-slot expansion alternative. If that purchase is already affordable, expansion is preferred because it preserves the existing company's income.
+- If the free-slot purchase is not affordable but estimated sale proceeds unlock a profitable higher-yield replacement while preserving the reserve, the planner can recommend selling and replacing before capacity is full.
+- With no free slots, it ranks replacement candidates as before. It never executes a sale or founding action.
+- Remaining server-side verification: inspect the authoritative `sell_player_company` response and database contract through safe read-only evidence; confirm actual proceeds and capacity release from an already completed sale or a redacted before/after diagnostic.
+- The company planner remains advisory until server proceeds, post-sale balance, and capacity release can be independently verified.
 
 ## CI verification
 
@@ -87,7 +88,7 @@ The replacement plan exposes `serverSaleValueVerified: false`, `requiresServerCo
 - Added `buildOwnedCompanyReplacementPlanFromSnapshot()` to `automation/observer-planning.mjs` and exposed it as `window.__EGP_AUTOMATION_V1__.planCompanyReplacements({ reserve })`.
 - The adapter fails closed unless the source guard, local save, owned-company count, fresh owner-matched cache, company enhancements, local holdings map, VIP runtime, and dynamic company capacity are all valid.
 - It ranks replacement candidates by eligibility, incremental founder cashflow, and payback. The target sector is selected from the current highest-yield founding rank. This is a planning preview, not a sale instruction.
-- GitHub Actions run #837 passed: 294 tests, 0 failures; syntax checks, browser bundle build/check, artifact upload, and publishing succeeded. The published browser bundle commit is recorded separately by CI.
+- GitHub Actions run #854 passed: 298 tests, 0 failures; syntax checks, browser bundle build/check, artifact upload, and publishing succeeded. The published browser bundle commit is recorded separately by CI.
 
 ## Safety status
 
