@@ -279,8 +279,11 @@ test("replacement planner preserves an owned company while a free company slot r
   const snapshot = validSnapshot({
     companiesOwnedState: { valid: true, count: 1 },
     companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
-    companyEnhancements: { co_001: {} },
-    companyEnhancementsState: { valid: true, count: 1 }
+    companyEnhancements: { co_001: { dividendPolicy: "balanced" } },
+    companyEnhancementsState: { valid: true, count: 1 },
+    ownedCompanies: [{ companyId: "co_001" }],
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
+    companyAcquisitionLocalInputs: { playerCompanyHoldings: {} }
   });
   const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, { reserve: 0 });
   assert.equal(result.valid, true);
