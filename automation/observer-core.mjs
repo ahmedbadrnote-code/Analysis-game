@@ -831,11 +831,11 @@ export function buildEffectivePassiveIncomeSnapshot({
     return invalid("active_flash_event_unavailable");
   }
   if (sourceParameters !== undefined && sourceParameters?.valid !== true) return invalid("source_formula_parameters_unavailable");
-  if (sourceParameters?.profile === "vite-current-economy-v3" &&
+  if (["vite-current-economy-v3", "vite-current-economy-v5-december7"].includes(sourceParameters?.profile) &&
       sourceParameters?.sectionsValid?.effectiveIncomeFormula !== true) {
     return invalid("effective_income_formula_unverified");
   }
-  if (sourceParameters?.profile === "vite-current-economy-v3" &&
+  if (["vite-current-economy-v3", "vite-current-economy-v5-december7"].includes(sourceParameters?.profile) &&
       sourceParameters?.sectionsValid?.effectivePassiveCapAndWealthPenalty !== true) {
     return invalid("effective_passive_cap_or_wealth_penalty_unverified");
   }
