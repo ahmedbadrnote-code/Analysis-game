@@ -228,7 +228,7 @@ test("replacement planner ranks a sale-and-upgrade option from fresh owned-compa
     } },
     companyEnhancementsState: { valid: true, count: 1 },
     companyAcquisitionLocalInputs: {
-      playerCompanyHoldings: { co_001: { shares: 6_000, avgBuyPrice: 0 } }
+      playerCompanyHoldings: {}
     }
   });
   const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
@@ -243,15 +243,17 @@ test("replacement planner ranks a sale-and-upgrade option from fresh owned-compa
   assert.equal(result.executionEnabled, false);
 });
 
-test("replacement planner fails closed when local share holdings are unavailable", () => {
+test("replacement planner uses the game's zero-share behavior when a company has no holdings entry", () => {
   const snapshot = validSnapshot({
     companiesOwnedState: { valid: true, count: 1 },
     companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
     ownedCompanies: [{ companyId: "co_001" }],
     companyEnhancements: { co_001: { dividendPolicy: "balanced" } },
-    companyEnhancementsState: { valid: true, count: 1 }
+    companyEnhancementsState: { valid: true, count: 1 },
+    companyAcquisitionLocalInputs: { playerCompanyHoldings: {} }
   });
-  assert.equal(buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
-    reserve: 0
-  }).reason, "player_company_holdings_unavailable");
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, { reserve: 0 });
+  assert.equal(result.valid, true);
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.ranked[0].founderShares, 0);
 });
