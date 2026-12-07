@@ -244,15 +244,32 @@ test("replacement planner ranks a sale-and-upgrade option from fresh owned-compa
 });
 
 test("replacement planner uses the game's zero-share behavior when a company has no holdings entry", () => {
+  const company = {
+    companyId: "co_001", founderId: "owner-1", name: "Starter", ticker: "STRT",
+    sectorId: "food_retail", employees: 5, productLv: 1, marketingLv: 1,
+    efficiencyLv: 1, legalLv: 1, healthScore: 90,
+    lastMaintainedAtMs: 1_800_000_000_000, updatedAtMs: 1_800_000_000_000,
+    revenuePerSec: 426, sharePrice: 100, totalShares: 10_000,
+    availableShares: 4_000, treasury: 100_000, dividendRate: 0.25,
+    hostileHolderId: null, hostileShares: 0, isBankrupt: false
+  };
   const snapshot = validSnapshot({
+    balance: 9_500_000,
+    companies: [company],
+    ownedCompanies: [company],
     companiesOwnedState: { valid: true, count: 1 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
     companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
-    ownedCompanies: [{ companyId: "co_001" }],
-    companyEnhancements: { co_001: { dividendPolicy: "balanced" } },
+    companyEnhancements: { co_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null,
+      dividendPolicy: "balanced"
+    } },
     companyEnhancementsState: { valid: true, count: 1 },
     companyAcquisitionLocalInputs: { playerCompanyHoldings: {} }
   });
-  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, { reserve: 0 });
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve: 0, nowMs: snapshot.capturedAt
+  });
   assert.equal(result.valid, true);
   assert.equal(result.candidateCount, 1);
   assert.equal(result.ranked[0].founderShares, 0);
