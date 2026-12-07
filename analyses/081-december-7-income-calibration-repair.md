@@ -2,20 +2,20 @@
 
 ## Scope
 
-This change targets the reviewed December 7, 2026 game baseline (\`index-inCxKwRe.js\`) and its 24 executable script resources. The baseline manifest records 27/27 exported resources. This work updates the read-only source parser and the economic calculation adapters; it does not enable gameplay actions.
+This change targets the reviewed December 7, 2026 game baseline (`index-inCxKwRe.js`) and its 24 executable script resources. The baseline manifest records 27/27 exported resources. This work updates the read-only source parser and the economic calculation adapters; it does not enable gameplay actions.
 
 ## Parser profile
 
-Added \`vite-current-economy-v5-december7\` to recognize the renamed current-build regions and functions:
+Added `vite-current-economy-v5-december7` to recognize the renamed current-build regions and functions:
 
-- Global factor: \`kt\` useMemo.
-- Base passive: \`Lt\` useMemo.
-- Luxury factors: \`xt\` useMemo.
-- Effective passive and displayed net: \`an\` / \`on\`.
-- Stock dividend diminishing returns: \`_p\`.
-- Wealth penalty: \`vp\`.
-- Starter boost: \`Wd\`.
-- Current tax function: \`Ct\`.
+- Global factor: `kt` useMemo.
+- Base passive: `Lt` useMemo.
+- Luxury factors: `xt` useMemo.
+- Effective passive and displayed net: `an` / `on`.
+- Stock dividend diminishing returns: `_p`.
+- Wealth penalty: `vp`.
+- Starter boost: `Wd`.
+- Current tax function: `Ct`.
 
 The parser extracts the source-defined tax brackets, financial policies, cashback tiers, project catalogue, royal-luxury catalogue and scaling, luxury caps, stock dividend transform, global-income factors, starter boost, passive caps and wealth penalty. It returns invalid when required build signatures or any required section are missing. The observer only promotes the parsed values to trusted inputs when the exact current source manifest is verified.
 
@@ -35,7 +35,7 @@ The parser extracts the source-defined tax brackets, financial policies, cashbac
 
 ## Adapter corrections
 
-1. \`buildEffectivePassiveIncomeSnapshot\` now checks the December 7 effective-income and cap/wealth sections explicitly.
+1. `buildEffectivePassiveIncomeSnapshot` now checks the December 7 effective-income and cap/wealth sections explicitly.
 2. The tax base now matches the source order: base passive multiplied by the lesser of the 5.5 cap and the global × flash-passive × luxury-passive factors, then multiplied by the wealth penalty. Policy, investor, starter, vault and auto-clicker layers are not included in this tax-base calculation.
 3. Idle-cash tax uses the source-defined percentage cap. The legacy default remains 35% for callers without extracted source parameters; the December 7 parser supplies 30%.
 4. The auto-clicker factor cap is mapped to 5.5, not the separate 8.5 click-factor cap.
