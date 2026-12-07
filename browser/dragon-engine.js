@@ -2272,7 +2272,7 @@
       note: "Parsed from the verified auction lazy chunk; never use when the source hash is not verified."
     };
   }
-  function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/index-DJJ2hNZz.js") {
+  function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/index-inCxKwRe.js") {
     const invalid = (reason) => ({
       valid: false,
       status: "hook_layout_unverified",
@@ -2282,11 +2282,17 @@
       source: "current_build_static_hook_layout"
     });
     if (typeof sourceText !== "string" || sourceText.length === 0) return invalid("source_unavailable");
-    const componentStart = sourceText.indexOf("function jp(){let e=(0,z.useRef)(null);");
-    if (componentStart < 0) return invalid("game_component_anchor_missing");
-    const boundary = sourceText.indexOf("M=(0,z.useRef)(t)", componentStart);
-    const crisisTarget = sourceText.indexOf("[d,f]=(0,z.useState)(null)", componentStart);
-    const flashTarget = sourceText.indexOf("[_,v]=(0,z.useState)(null)", componentStart);
+    const layouts = [
+      { anchor: "function Fp(){let e=(0,R.useRef)(null);", namespace: "R", version: "december_7" },
+      { anchor: "function jp(){let e=(0,z.useRef)(null);", namespace: "z", version: "legacy_current_build" }
+    ];
+    const layout = layouts.find((item) => sourceText.includes(item.anchor));
+    if (!layout) return invalid("game_component_anchor_missing");
+    const { namespace, version } = layout;
+    const componentStart = sourceText.indexOf(layout.anchor);
+    const boundary = sourceText.indexOf("M=(0," + namespace + ".useRef)(t)", componentStart);
+    const crisisTarget = sourceText.indexOf("[d,f]=(0," + namespace + ".useState)(null)", componentStart);
+    const flashTarget = sourceText.indexOf("[_,v]=(0," + namespace + ".useState)(null)", componentStart);
     const crisisExported = sourceText.indexOf("activeCrisis:d", componentStart);
     const flashExported = sourceText.indexOf("activeFlashEvent:_", componentStart);
     if (boundary < 0 || crisisTarget < componentStart || crisisTarget >= boundary || flashTarget < componentStart || flashTarget >= boundary || crisisExported < 0 || flashExported < 0) {
@@ -2294,17 +2300,20 @@
     }
     const beforeCrisis = sourceText.slice(componentStart, crisisTarget);
     const beforeFlash = sourceText.slice(componentStart, flashTarget);
-    const crisisStateHooksBefore = (beforeCrisis.match(/\(0,z\.useState\)/g) || []).length;
-    const flashStateHooksBefore = (beforeFlash.match(/\(0,z\.useState\)/g) || []).length;
-    const crisisRefHooksBefore = (beforeCrisis.match(/\(0,z\.useRef\)/g) || []).length;
-    const flashRefHooksBefore = (beforeFlash.match(/\(0,z\.useRef\)/g) || []).length;
+    const statePattern = new RegExp("\\(0," + namespace + "\\.useState\\)", "g");
+    const refPattern = new RegExp("\\(0," + namespace + "\\.useRef\\)", "g");
+    const crisisStateHooksBefore = (beforeCrisis.match(statePattern) || []).length;
+    const flashStateHooksBefore = (beforeFlash.match(statePattern) || []).length;
+    const crisisRefHooksBefore = (beforeCrisis.match(refPattern) || []).length;
+    const flashRefHooksBefore = (beforeFlash.match(refPattern) || []).length;
     if (crisisStateHooksBefore !== 5 || flashStateHooksBefore !== 8 || crisisRefHooksBefore !== 1 || flashRefHooksBefore !== 1) {
       return {
         ...invalid("hook_order_changed"),
         crisisStateHooksBefore,
         flashStateHooksBefore,
         crisisRefHooksBefore,
-        flashRefHooksBefore
+        flashRefHooksBefore,
+        layoutVersion: version
       };
     }
     return {
@@ -2319,8 +2328,9 @@
       flashRefHooksBefore,
       crisisExportFound: true,
       flashExportFound: true,
+      layoutVersion: version,
       source: "current_build_static_hook_layout",
-      note: "Exact current source layout places activeCrisis at hook index 6 and activeFlashEvent at index 9; runtime values still require a live capture."
+      note: "The current game component places activeCrisis at hook index 6 and activeFlashEvent at hook index 9; runtime values still require a live capture."
     };
   }
   function normalizeSourceNumbers(value) {
