@@ -1187,7 +1187,8 @@ test("financial header runtime rejects ambiguous financial summaries", () => {
   const first = { memoizedProps: {}, memoizedState: makeHook(summary), sibling: null, child: null };
   const second = { memoizedProps: {}, memoizedState: makeHook({ ...summary }), sibling: null, child: null };
   first.child = second;
-  const header = { memoizedProps: { passivePerSec: 90, estimatedExpensePerSec: 5 },
+  const header = { memoizedProps: { passivePerSec: 90, estimatedExpensePerSec: 5,
+      taxProfile: { operatingCostPerSec: 4, idleCashTaxPerSec: 2 } },
     memoizedState: null, sibling: null, child: null };
   second.child = header;
   const result = readReactFinancialHeaderRuntime({ ["__reactContainer$test"]: { current: first } }, 1234);
