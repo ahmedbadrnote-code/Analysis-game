@@ -378,7 +378,8 @@ export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
     const enhancements = id ? snapshot.companyEnhancements[id] : null;
     const holding = id ? holdings[id] : null;
     const totalShares = finiteNonNegative(company?.totalShares);
-    const founderShares = finiteNonNegative(holding?.shares);
+    // The game's dividend calculator treats a missing holdings-map entry as zero shares.
+    const founderShares = holding === undefined ? 0 : finiteNonNegative(holding?.shares);
     const hostileShares = finiteNonNegative(company?.hostileShares);
     if (!id || !enhancements || typeof enhancements !== "object" ||
         Array.isArray(enhancements) || totalShares === null || totalShares < 100 ||
