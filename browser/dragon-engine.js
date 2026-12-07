@@ -4811,7 +4811,14 @@
     if (clanTaxDiscountPct === null || clanTaxDiscountPct < 0) return invalid("clan_tax_discount_unknown");
     const extraTaxDiscountPct = Math.min(45, luxury.taxDiscountPct + clanTaxDiscountPct + accountantLevel * 6);
     const bankFrozen = bankFreeze.active;
-    const grossForTax = bankFrozen ? 0 : basePassive.basePassivePerSec * globalIncome.fullFactor * flash.passiveMultiplier * luxury.passiveFactor;
+    const passiveParameters = sourceParameters === void 0 ? null : sourceParameters.parameters?.passive;
+    const globalPassiveMultiplierCap = sourceParameters === void 0 ? Number.POSITIVE_INFINITY : toFiniteNumber(passiveParameters?.globalMultiplierCap);
+    const autoClickerMultiplierCap = sourceParameters === void 0 ? Number.POSITIVE_INFINITY : toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
+    const passiveWealthMultiplier = sourceParameters === void 0 ? 1 : calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
+    if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 || autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 || passiveWealthMultiplier === null) {
+      return invalid("source_passive_cap_or_wealth_penalty_unavailable");
+    }
+    const grossForTax = bankFrozen ? 0 : basePassive.basePassivePerSec * Math.min(globalPassiveMultiplierCap, globalIncome.fullFactor * flash.passiveMultiplier * luxury.passiveFactor) * passiveWealthMultiplier;
     const taxProfile = calculateTaxProfile({
       balance,
       netWorth,
@@ -4841,13 +4848,6 @@
       return invalid("vault_boost_state_unknown");
     }
     const vaultMultiplier = vault.active ? vault.multiplier : 1;
-    const passiveParameters = sourceParameters === void 0 ? null : sourceParameters.parameters?.passive;
-    const globalPassiveMultiplierCap = sourceParameters === void 0 ? Number.POSITIVE_INFINITY : toFiniteNumber(passiveParameters?.globalMultiplierCap);
-    const autoClickerMultiplierCap = sourceParameters === void 0 ? Number.POSITIVE_INFINITY : toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
-    const passiveWealthMultiplier = sourceParameters === void 0 ? 1 : calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
-    if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 || autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 || passiveWealthMultiplier === null) {
-      return invalid("source_passive_cap_or_wealth_penalty_unavailable");
-    }
     const rawAutoClickerFactor = globalIncome.fullFactor * flash.clickMultiplier * luxury.clickFactor * financialPolicy.clickMultiplier * starterBoost.clickMultiplier * vaultMultiplier;
     const autoClickerFactor = Math.min(autoClickerMultiplierCap, rawAutoClickerFactor);
     const clickMultiplier = Math.max(1, baseClickPower * autoClickerFactor);
