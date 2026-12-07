@@ -16,6 +16,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
   const effective = snapshot?.effectivePassiveIncomeSnapshot || {};
   const global = snapshot?.globalIncomeFactorPreview || {};
   const external = snapshot?.externalIncomeRuntime || {};
+  const liveHeader = snapshot?.financialHeaderRuntime || {};
   const source = snapshot?.sourceGuard || {};
 
   const classifyVisibleIncomeLine = line => {
@@ -103,7 +104,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
 
   const headerExpenseComparison = compareVisible("header_expense_rate", estimatedExpensePerSec);
   headerExpenseComparison.sourceFormula =
-    "idle_cash_tax + min(gross_passive * 0.45, operating_cost) + loan_drag";
+    "min(tax_profile_idle_tax, gross_passive * 0.30, net_passive * 0.85) + min(gross_passive * 0.45, tax_profile_operating_cost) + loan_drag";
   if (!headerExpenseComparison.available) {
     headerExpenseComparison.reason = "required_model_components_unavailable";
   }
@@ -162,6 +163,18 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
         "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct"]),
       estimatedIncomeTaxPerSec,
       estimatedExpensePerSec
+    },
+    liveHeaderRuntime: {
+      valid: liveHeader.valid === true,
+      reason: typeof liveHeader.reason === "string" ? liveHeader.reason : null,
+      ...pick(liveHeader, ["grossPassivePerSec", "netPassivePerSec", "companiesDividendsPerSec",
+        "autoProjectsPerSec", "idleCashTaxPerSec", "incomeTaxPerSec", "loanDragPerSec",
+        "operatingCostPerSec", "taxProfileIdleCashTaxPerSec", "estimatedExpensePerSec",
+        "headerPassivePerSec", "headerExpensePerSec", "headerExpenseDelta", "headerPassiveDelta"]),
+      headerInstanceCount: Number.isInteger(liveHeader.headerInstanceCount) ? liveHeader.headerInstanceCount : null,
+      financialSummaryInstanceCount: Number.isInteger(liveHeader.financialSummaryInstanceCount) ? liveHeader.financialSummaryInstanceCount : null,
+      source: typeof liveHeader.source === "string" ? liveHeader.source : null,
+      trust: typeof liveHeader.trust === "string" ? liveHeader.trust : null
     },
     visibleIncomeLines,
     visibleIncomeComparisons,
