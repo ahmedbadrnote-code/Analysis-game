@@ -275,20 +275,74 @@ test("replacement planner uses the game's zero-share behavior when a company has
   assert.equal(result.ranked[0].founderShares, 0);
 });
 
-test("replacement planner preserves an owned company while a free company slot remains", () => {
+test("replacement planner prefers affordable expansion over replacing a company when a free slot exists", () => {
+  const company = {
+    companyId: "co_001", founderId: "owner-1", name: "Starter", ticker: "STRT",
+    sectorId: "food_retail", employees: 5, productLv: 1, marketingLv: 1,
+    efficiencyLv: 1, legalLv: 1, healthScore: 90,
+    lastMaintainedAtMs: 1_800_000_000_000, updatedAtMs: 1_800_000_000_000,
+    revenuePerSec: 426, sharePrice: 100, totalShares: 10_000,
+    availableShares: 4_000, treasury: 100_000, dividendRate: 0.25,
+    hostileHolderId: null, hostileShares: 0, isBankrupt: false
+  };
   const snapshot = validSnapshot({
+    balance: 40_000_000,
     companiesOwnedState: { valid: true, count: 1 },
     companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
-    companyEnhancements: { co_001: { dividendPolicy: "balanced" } },
-    companyEnhancementsState: { valid: true, count: 1 },
-    ownedCompanies: [{ companyId: "co_001" }],
+    ownedCompanies: [company],
     companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
+    companyEnhancements: { co_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null,
+      dividendPolicy: "balanced"
+    } },
+    companyEnhancementsState: { valid: true, count: 1 },
     companyAcquisitionLocalInputs: { playerCompanyHoldings: {} }
   });
-  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, { reserve: 0 });
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve: 0, nowMs: snapshot.capturedAt
+  });
   assert.equal(result.valid, true);
-  assert.equal(result.reason, "open_slots_available_preserve_existing_companies");
   assert.equal(result.availableSlots, 2);
+  assert.equal(result.expansionAlternative.affordable, true);
+  assert.equal(result.expansionPreferred, true);
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.bestReplacement.currentSectorId, "food_retail");
   assert.equal(result.recommended, null);
   assert.equal(result.nextAction, "found_highest_yield_sector_in_free_slot");
+});
+
+test("replacement planner can sell a cheap company to unlock a better sector before capacity is full", () => {
+  const company = {
+    companyId: "co_001", founderId: "owner-1", name: "Starter", ticker: "STRT",
+    sectorId: "food_retail", employees: 5, productLv: 1, marketingLv: 1,
+    efficiencyLv: 1, legalLv: 1, healthScore: 90,
+    lastMaintainedAtMs: 1_800_000_000_000, updatedAtMs: 1_800_000_000_000,
+    revenuePerSec: 426, sharePrice: 100, totalShares: 10_000,
+    availableShares: 4_000, treasury: 100_000, dividendRate: 0.25,
+    hostileHolderId: null, hostileShares: 0, isBankrupt: false
+  };
+  const snapshot = validSnapshot({
+    balance: 9_500_000,
+    companiesOwnedState: { valid: true, count: 1 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
+    ownedCompanies: [company],
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
+    companyEnhancements: { co_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null,
+      dividendPolicy: "balanced"
+    } },
+    companyEnhancementsState: { valid: true, count: 1 },
+    companyAcquisitionLocalInputs: { playerCompanyHoldings: {} }
+  });
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve: 0, nowMs: snapshot.capturedAt
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.availableSlots, 2);
+  assert.equal(result.expansionAlternative.affordable, false);
+  assert.equal(result.bestReplacement.estimatedSaleProceeds, 507_000);
+  assert.equal(result.bestReplacement.affordableAfterEstimatedSale, true);
+  assert.equal(result.recommended.currentSectorId, "food_retail");
+  assert.equal(result.nextAction, "sell_and_replace_to_unlock_higher_yield_company");
+  assert.equal(result.executionEnabled, false);
 });
