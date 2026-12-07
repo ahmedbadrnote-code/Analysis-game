@@ -345,3 +345,20 @@ test("company capacity parser fails closed when the lazy panel formula changes s
   assert.equal(parsed.valid, false);
   assert.equal(parsed.reason, "company_capacity_signature_unrecognized");
 });
+
+test("December 7 company hook capacity parser reads the live 3/6 VIP-dependent cap", () => {
+  const source = "function hv({user:e,hasTycoonVip:o}){let ue=[],de=o?6:3;return{companies:[],myCompanies:ue,maxOwnedCompanies:de}}";
+  const parsed = extractSourceCompanyCapacity(source, "/assets/index-inCxKwRe.js");
+  assert.equal(parsed.valid, true);
+  assert.equal(parsed.standard, 3);
+  assert.equal(parsed.tycoonVip, 6);
+  assert.equal(parsed.parserVersion, 2);
+  assert.equal(parsed.source, "main_company_hook.hasTycoonVip_capacity_expression");
+});
+
+test("December 7 company hook capacity parser fails closed when the cap expression changes", () => {
+  const source = "function hv({user:e,hasTycoonVip:o}){let ue=[],de=vipTier?8:4;return{companies:[],myCompanies:ue,maxOwnedCompanies:de}}";
+  const parsed = extractSourceCompanyCapacity(source, "/assets/index-inCxKwRe.js");
+  assert.equal(parsed.valid, false);
+  assert.equal(parsed.reason, "company_capacity_signature_unrecognized");
+});
