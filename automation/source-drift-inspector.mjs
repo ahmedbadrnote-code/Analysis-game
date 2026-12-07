@@ -431,7 +431,8 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       extraTaxDiscountCapPct: number(taxFunction, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
       minimumTaxMultiplier: number(taxFunction, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*ee\)/),
       secondsPerMinute: number(taxFunction, /O=b\*D\/([0-9.]+)/),
-      operatingOverheadCap: number(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*C\)/)
+      operatingOverheadCap: number(taxFunction, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*C\)/),
+      idleCashTaxPassiveCapPct: number(taxFunction, /te=w\*([0-9.]+)/) * 100
     };
     const starterMatch = sourceText.match(/function Wd\(e,t\)\{if\(!e\|\|e<=0\)return\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\};let n=t-e;return n<0\|\|n>=([0-9.e+-]+)\?\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\}:\{active:!0,remainingSec:Math\.max\(1,Math\.ceil\(\(Vd-n\)\/1e3\)\),clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)\}\}/);
     const starterBoost = starterMatch ? { durationMs: Number(starterMatch[1]),
