@@ -423,7 +423,8 @@ test("December 7, 2026 source profile extracts the current economy formulas and 
       { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
     ],
     goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
-    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.45
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.45,
+    idleCashTaxPassiveCapPct: 30
   });
   assert.equal(result.sectionsValid.effectiveIncomeFormula, true);
   assert.equal(result.sectionsValid.effectivePassiveCapAndWealthPenalty, true);
