@@ -108,6 +108,10 @@ export function planInitialCompanyFounding({
     ownedCompanyCount: ownedCount,
     maxOwnedCompanies: capacity,
     slotsRemaining: capacity,
+    availableSlots: capacity,
+    plannedCompanyCount: 1,
+    recommendedCompanyCount: 1,
+    fullPlanAffordable: affordable,
     purchaseMode: "one_cheapest_company_then_reassess",
     selectionPolicy: "cheapest_initial_sector_then_sell_and_upgrade",
     executionEnabled: false
