@@ -2983,10 +2983,18 @@
     const estimatedIncomeTaxPerSec = grossPassivePerSec === null || operatingCostPerSec === null ? null : Math.min(grossPassivePerSec * 0.45, operatingCostPerSec);
     const estimatedHeaderIdleCashTaxPerSec = [idleCashTaxPerSec, grossPassivePerSec, effectivePassivePerSec].every((value) => value !== null) ? Math.min(idleCashTaxPerSec, grossPassivePerSec * 0.3, effectivePassivePerSec * 0.85) : null;
     const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, estimatedHeaderIdleCashTaxPerSec, loanDragPerSec].every((value) => value !== null) ? estimatedIncomeTaxPerSec + estimatedHeaderIdleCashTaxPerSec + loanDragPerSec : null;
-    const headerExpenseComparison = compareVisible("header_expense_rate", estimatedExpensePerSec);
-    headerExpenseComparison.sourceFormula = "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag";
+    const liveHeaderExpenseAvailable = liveHeader.valid === true && Number.isFinite(liveHeader.headerExpensePerSec);
+    const headerExpenseComparison = compareVisible(
+      "header_expense_rate",
+      liveHeaderExpenseAvailable ? liveHeader.headerExpensePerSec : estimatedExpensePerSec
+    );
+    headerExpenseComparison.sourceFormula = liveHeaderExpenseAvailable ? "live_react_header_props.estimatedExpensePerSec" : "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag";
+    if (liveHeaderExpenseAvailable) {
+      headerExpenseComparison.modelEstimate = estimatedExpensePerSec;
+      headerExpenseComparison.modelDelta = estimatedExpensePerSec !== null ? liveHeader.headerExpensePerSec - estimatedExpensePerSec : null;
+    }
     if (!headerExpenseComparison.available) {
-      headerExpenseComparison.reason = "required_model_components_unavailable";
+      headerExpenseComparison.reason = liveHeaderExpenseAvailable ? "visible_header_value_unavailable" : "required_model_components_unavailable";
     }
     const visibleIncomeComparisons = {
       savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
