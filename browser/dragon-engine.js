@@ -2979,10 +2979,12 @@
     const operatingCostPerSec = finiteOrNull(effective.operatingCostPerSec);
     const idleCashTaxPerSec = finiteOrNull(effective.idleCashTaxPerSec);
     const loanDragPerSec = finiteOrNull(effective.loanDragPerSec);
+    const effectivePassivePerSec = finiteOrNull(effective.effectivePassivePerSec);
     const estimatedIncomeTaxPerSec = grossPassivePerSec === null || operatingCostPerSec === null ? null : Math.min(grossPassivePerSec * 0.45, operatingCostPerSec);
-    const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, idleCashTaxPerSec, loanDragPerSec].every((value) => value !== null) ? estimatedIncomeTaxPerSec + idleCashTaxPerSec + loanDragPerSec : null;
+    const estimatedHeaderIdleCashTaxPerSec = [idleCashTaxPerSec, grossPassivePerSec, effectivePassivePerSec].every((value) => value !== null) ? Math.min(idleCashTaxPerSec, grossPassivePerSec * 0.3, effectivePassivePerSec * 0.85) : null;
+    const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, estimatedHeaderIdleCashTaxPerSec, loanDragPerSec].every((value) => value !== null) ? estimatedIncomeTaxPerSec + estimatedHeaderIdleCashTaxPerSec + loanDragPerSec : null;
     const headerExpenseComparison = compareVisible("header_expense_rate", estimatedExpensePerSec);
-    headerExpenseComparison.sourceFormula = "min(tax_profile_idle_tax, gross_passive * 0.30, net_passive * 0.85) + min(gross_passive * 0.45, tax_profile_operating_cost) + loan_drag";
+    headerExpenseComparison.sourceFormula = "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag";
     if (!headerExpenseComparison.available) {
       headerExpenseComparison.reason = "required_model_components_unavailable";
     }
@@ -3066,6 +3068,7 @@
           "activeInvestorBonusPct"
         ]),
         estimatedIncomeTaxPerSec,
+        estimatedHeaderIdleCashTaxPerSec,
         estimatedExpensePerSec
       },
       liveHeaderRuntime: {
@@ -3090,7 +3093,13 @@
         headerInstanceCount: Number.isInteger(liveHeader.headerInstanceCount) ? liveHeader.headerInstanceCount : null,
         financialSummaryInstanceCount: Number.isInteger(liveHeader.financialSummaryInstanceCount) ? liveHeader.financialSummaryInstanceCount : null,
         source: typeof liveHeader.source === "string" ? liveHeader.source : null,
-        trust: typeof liveHeader.trust === "string" ? liveHeader.trust : null
+        trust: typeof liveHeader.trust === "string" ? liveHeader.trust : null,
+        modelDeltas: {
+          grossPassivePerSec: liveHeader.valid === true && Number.isFinite(liveHeader.grossPassivePerSec) && Number.isFinite(effective.grossPassivePerSec) ? liveHeader.grossPassivePerSec - effective.grossPassivePerSec : null,
+          operatingCostPerSec: liveHeader.valid === true && Number.isFinite(liveHeader.operatingCostPerSec) && Number.isFinite(effective.operatingCostPerSec) ? liveHeader.operatingCostPerSec - effective.operatingCostPerSec : null,
+          idleCashTaxPerSec: liveHeader.valid === true && Number.isFinite(liveHeader.taxProfileIdleCashTaxPerSec) && Number.isFinite(effective.idleCashTaxPerSec) ? liveHeader.taxProfileIdleCashTaxPerSec - effective.idleCashTaxPerSec : null,
+          estimatedExpensePerSec: liveHeader.valid === true && Number.isFinite(liveHeader.estimatedExpensePerSec) && Number.isFinite(estimatedExpensePerSec) ? liveHeader.estimatedExpensePerSec - estimatedExpensePerSec : null
+        }
       },
       visibleIncomeLines,
       visibleIncomeComparisons,
