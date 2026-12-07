@@ -501,8 +501,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
     const companyPanelEntry = scriptEntries.find(item => /PlayerCompaniesPanel-[^/]+\.js$/.test(item.key));
-    const parsedCompanyCapacity = companyPanelEntry && sourceTexts.has(companyPanelEntry.key)
-      ? extractSourceCompanyCapacity(sourceTexts.get(companyPanelEntry.key), companyPanelEntry.key)
+    const parsedCompanyCapacity = driftCandidate && sourceTexts.has(driftCandidate.key)
+      ? extractSourceCompanyCapacity(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : { valid: false, sourcePath: null, reason: "company_panel_source_unavailable",
           standard: null, tycoonVip: null, parserVersion: 1 };
     const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" &&
@@ -573,7 +573,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       missingBaselineResources,
       ignoredInlineDataScriptCount,
-      sourceBaselineProfile: isCurrentBuild ? "2026-12-05-current-build" : "legacy-pinned-build",
+      sourceBaselineProfile: isCurrentBuild ? "2026-12-07-current-build" : "legacy-pinned-build",
       sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
       dependencyInventory,
       fingerprint, changedSincePreviousScan,
