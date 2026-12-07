@@ -236,7 +236,7 @@ test("replacement planner ranks a sale-and-upgrade option from fresh owned-compa
   });
   assert.equal(result.valid, true);
   assert.equal(result.targetSectorId, "green_energy");
-  assert.equal(result.candidateCount, 1);
+  assert.equal(result.candidateCount, 1, JSON.stringify(result));
   assert.equal(result.recommended.currentSectorId, "food_retail");
   assert.equal(result.recommended.targetSectorId, "green_energy");
   assert.equal(result.recommended.serverSaleValueVerified, false);
