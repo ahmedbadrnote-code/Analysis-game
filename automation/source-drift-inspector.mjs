@@ -360,7 +360,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       synergyPerLevel: number(passiveRegion, /special_passive_synergy\?\?0\)\*([0-9]*\.[0-9]+)/),
       autoClickerPerLevel: number(autoRegion, /We\*([0-9]*\.[0-9]+)\*t/),
       globalMultiplierCap: capsMatch ? Number(capsMatch[1]) : null,
-      autoClickerMultiplierCap: capsMatch ? Number(capsMatch[2]) : null,
+      autoClickerMultiplierCap: capsMatch ? Number(capsMatch[1]) : null,
       clickMultiplierCap: capsMatch ? Number(capsMatch[2]) : null,
       wealthPenalty: wealthMatch ? {
         threshold1: Number(wealthMatch[1]), threshold2: Number(wealthMatch[2]),
