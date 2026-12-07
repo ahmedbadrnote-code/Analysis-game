@@ -513,3 +513,12 @@ This pins byte identity and improves company-capacity recognition; it does not a
 The complete main bundle uploaded at `incoming/game-source/egp-main-bundle-2026-12-06.txt` has an independently verified raw SHA-256 matching the recorded runtime asset. Its new passive, wealth-penalty, AutoClicker, tax, company-dividend-policy and auction-relic signatures are recorded in [Analysis 077](../analyses/077-december-6-core-formula-revalidation.md). Exact formula fragments are checked into the parser fixture.
 
 The new parser is diagnostic-only. The previous minified-identifier parser is not assumed compatible with this build. Company capacity derivation and remaining runtime/source adapters still require revalidation. The December 6 source is **not** promoted to a trusted baseline, and no gameplay actions are enabled.
+
+
+## December 7 income-calibration parser and formula parity — Analysis 081
+
+The December 7 bundle now has a dedicated `vite-current-economy-v5-december7` parser. It recognizes the current `kt`/`Lt`/`xt`/`an`/`on` regions, the `_p` stock-dividend transform, the `vp` wealth penalty and the current `Wd` starter boost. Required sections are extracted independently and the parser fails closed when a required signature is absent.
+
+The effective-income adapter now uses the source-defined 5.5 combined passive-factor cap and wealth penalty when constructing the tax base, before policy/investor/starter/vault/auto-clicker layers. The current tax model also uses the 30% idle-cash tax protection cap and 45% operating-overhead cap. The separate click-factor cap remains 8.5; it is not used as the auto-clicker factor cap.
+
+CI run [#880](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47784556100) passed 303/303 tests and published artifact [16043748420](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47784556100/artifacts/16043748420). This is code-side verification only. A new live observer capture must still confirm exact manifest identity, all 11 adapters, external VIP/Clan/Flash inputs and agreement with visible income values before any operational decision is trusted.
