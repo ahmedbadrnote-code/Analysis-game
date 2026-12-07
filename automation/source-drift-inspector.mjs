@@ -315,6 +315,10 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       const value = Number(match[group]);
       return Number.isFinite(value) ? value : null;
     };
+    const fraction = (region, pattern) => {
+      const value = number(region, pattern);
+      return value === null ? null : value / 10;
+    };
     const region = (token, length = 1800) => {
       const at = sourceText.indexOf(token);
       return at < 0 ? "" : sourceText.slice(at, at + length);
@@ -335,16 +339,16 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     const taxFunction = taxStart < 0 || taxEnd < 0 ? "" : sourceText.slice(taxStart, taxEnd + 1);
     const globalIncome = {
       baseFormulaAdditive: globalRegion.includes("e=1+(it.cashbackRate+(Je?.3:0)+(qe?.15:0)+(_t?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100)"),
-      blackVipBonus: number(globalRegion, /\(Je\?\.([0-9.]+):0\)/),
-      starterCrownBonus: number(globalRegion, /\(qe\?\.([0-9.]+):0\)/),
-      whalePassBonus: number(globalRegion, /\(_t\?\.([0-9.]+):0\)/),
+      blackVipBonus: fraction(globalRegion, /\(Je\?\.([0-9.]+):0\)/),
+      starterCrownBonus: fraction(globalRegion, /\(qe\?\.([0-9.]+):0\)/),
+      whalePassBonus: fraction(globalRegion, /\(_t\?\.([0-9.]+):0\)/),
       clanCapPct: number(globalRegion, /Math\.min\(([0-9.]+),Math\.max\(0,w\.clanIncomePct\)\)\/100/),
       quizBoost: number(globalRegion, /t=ft\?([0-9.]+):1/),
       vipBoost: number(globalRegion, /n=pt\?([0-9.]+):1/),
       callBoost: number(globalRegion, /r=mt\?([0-9.]+):1/),
       wheelBoost: number(globalRegion, /i=ht\?([0-9.]+):1/),
       temporaryBoostCap: number(globalRegion, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
-      penaltyMultiplier: number(globalRegion, /o=lt\?\.([0-9.]+):1/)
+      penaltyMultiplier: fraction(globalRegion, /o=lt\?\.([0-9.]+):1/)
     };
     const stockMatch = sourceText.match(/function _p\(e\)\{if\(!Number\.isFinite\(e\)\|\|e<=0\)return 0;let t=([0-9.e+-]+);if\(e<=t\)return e;let n=t\+Math\.sqrt\(\(e-t\)\*t\);return Math\.min\(([0-9.e+-]+),n\)\}/);
     const stockDividendDiminishingReturns = stockMatch ? {
