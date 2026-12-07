@@ -47,7 +47,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)(?:\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE))?\s*\/(?:ث|sec|s)/gi)];
       if (compactRates.length) {
         return compactRates.slice(0, 5).map(match => {
-          const category = match[1] === "-" ? "operating_cost" : "header_passive_rate";
+          const category = match[1] === "-" ? "header_expense_rate" : "header_passive_rate";
           return "visible_income_value[" + category + "]: " + match[0].trim();
         });
       }
@@ -89,7 +89,18 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
 
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
-    headerPassiveRatePerSec: compareVisible("header_passive_rate", null),
+    headerPassiveRatePerSec: compareVisible("header_passive_rate", snapshot?.passivePerSec),
+    // The compact negative header value is estimatedExpensePerSec, not proven to
+    // equal the model's operatingCostPerSec. Keep it separate and non-comparable.
+    headerExpenseRatePerSec: {
+      available: false,
+      modelValue: null,
+      visibleValue: visibleValueFor("header_expense_rate"),
+      delta: null,
+      tolerance: null,
+      matches: null,
+      reason: "no_verified_model_equivalent"
+    },
     basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
     effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec),
     operatingCostPerSec: compareVisible("operating_cost", effective.operatingCostPerSec)
