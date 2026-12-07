@@ -225,6 +225,24 @@ test("income calibration separates adjacent signed rates from a single compact h
 });
 
 
+test("income calibration classifies a negative per-second phrase as combined header expense", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      grossPassivePerSec: 100,
+      operatingCostPerSec: 20,
+      idleCashTaxPerSec: 4,
+      loanDragPerSec: 0
+    }
+  }, "-24 EGP per sec");
+
+  assert.deepEqual(report.visibleIncomeLines, [
+    "visible_income_value[header_expense_rate]: -24 EGP per sec"
+  ]);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 24);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 24);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, true);
+});
+
 test("income calibration compares the header expense with the source-derived combined estimate", () => {
   const report = buildIncomeCalibrationReport({
     effectivePassiveIncomeSnapshot: {
