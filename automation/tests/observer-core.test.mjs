@@ -20,6 +20,8 @@ test("company row normalization exposes source-backed operating fields without i
     availableShares: 4000,
     treasury: 50000,
     dividendRate: 0.25,
+    hostileHolderId: "hostile-1",
+    hostileShares: 2200,
     isBankrupt: false,
     updatedAtMs: 1_700_000_001_000
   });
@@ -31,6 +33,8 @@ test("company row normalization exposes source-backed operating fields without i
   assert.equal(company.health, 88);
   assert.equal(company.lastMaintainedAtMs, 1_700_000_000_000);
   assert.equal(company.totalShares, 10000);
+  assert.equal(company.hostileHolderId, "hostile-1");
+  assert.equal(company.hostileShares, 2200);
 
   const incomplete = normalizeCompanyRecord({ companyId: "cmp-2", employees: "bad" });
   assert.equal(incomplete.employees, null);
