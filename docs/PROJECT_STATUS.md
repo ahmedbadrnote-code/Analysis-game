@@ -1372,3 +1372,23 @@ Current work branch: `automation-v1`. No changes merged to `main`. No loans, fin
 - [ ] Complete the integrated safe operating cycle.
 
 The six operational stages remain open; source capture and CI work do not count as live operational completion. Current work remains on `automation-v1`; `main` was not modified or merged. No loans, gifts, steals, purchases, crisis actions or other gameplay mutations were performed. Final game-change detection/adaptation remains deferred.
+
+
+## 2026-12-07 — Analysis 081: December 7 income-calibration repair
+
+- [x] Add the dedicated `vite-current-economy-v5-december7` parser for the renamed December 7 source regions and functions.
+- [x] Extract and test all required global-income, passive, stock-dividend, wealth-penalty, luxury, starter, tax, cashback, policy, project and royal-luxury sections.
+- [x] Fail closed when required December 7 source signatures or any required economic section is missing.
+- [x] Correct the source mapping: passive and auto-clicker factor cap 5.5; separate click-factor cap 8.5.
+- [x] Correct the tax-base order to apply the 5.5 combined passive cap and wealth penalty before policy, investor, starter, vault and auto-clicker layers.
+- [x] Extract and apply the December 7 idle-cash tax protection cap of 30%; preserve the 35% legacy fallback when no source parameters are supplied.
+- [x] Add regression tests for exact-source extraction, fail-closed source drift, the 30% idle-tax cap and the capped/wealth-adjusted tax base.
+- [x] CI run [#880](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47784556100) passed **303/303 tests**, syntax, browser bundle, bundled syntax and artifact upload/publish; artifact [16043748420](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47784556100/artifacts/16043748420).
+- [x] Document the source and formula evidence in [Analysis 081](../analyses/081-december-7-income-calibration-repair.md).
+- [ ] Run the new browser artifact in the live game and export a fresh income-calibration report.
+- [ ] Confirm the live base passive, effective passive, operating cost and all 11 adapter statuses against the visible game values.
+- [ ] Verify live VIP/Clan/Flash inputs and company cashflow data.
+- [ ] Prove company sale proceeds and slot release before enabling any replacement plan.
+- [ ] Complete the integrated advisory operating cycle and its read-back checks.
+
+Code-side source parsing and formula parity are complete. Live runtime calibration is **not** complete and remains the next gate. Current work remains on `automation-v1`; `main` is unchanged. No loans, sales, purchases, gifts, steals, crisis actions or other gameplay mutations were performed. Final game-change detection/adaptation remains deferred.
