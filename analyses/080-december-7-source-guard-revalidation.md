@@ -29,7 +29,7 @@ The parser fixture tests both the 3/6 values and fail-closed behavior when the e
 The December 7 resource paths are now mapped in `automation/source-adapter-map.mjs`. This does not mean every formula or hook adapter is approved:
 
 - The existing economic-parameter parser still uses older source anchors and does not validate the December 7 economic sections.
-- The current hook-layout parser still targets an earlier React hook structure; hook-index-dependent Flash/crisis readers therefore remain blocked.
+- The current hook-layout parser now recognizes the December 7 main component `Fp`: it confirms five state hooks before `activeCrisis` and eight before `activeFlashEvent`, preserving hook indices 6 and 9. This is static slot evidence only; live values still need a fresh observer capture.
 - The exact source manifest proves byte identity, not semantic compatibility or server-side behavior.
 - The December 7 diagnostic supplied by the user reported 0/11 adapters verified at capture time. A new live observer capture is still required to confirm the updated guard and parser on the actual page.
 
