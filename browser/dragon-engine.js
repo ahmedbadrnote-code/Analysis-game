@@ -2917,7 +2917,8 @@
       if (/ضريبة التشغيل|مصاريف التشغيل|operating cost|operating overhead/.test(value)) return "operating_cost";
       if (/ضريبة الكاش العاطل|idle.cash tax/.test(value)) return "idle_cash_tax";
       if (/^\+\s*[-+]?\d[\d٠-٩,٬]*(?:[.,٫]\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*\/(?:ث|sec|s)\s*$/i.test(value)) return "header_passive_rate";
-      if (/^-\s*\d[\d٠-٩,٬]*(?:[.,٫]\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*\/(?:ث|sec|s)\s*$/i.test(value) || /^مصاريف\s*0(?:\s|$)/.test(value)) return "operating_cost";
+      if (/^-\s*\d[\d٠-٩,٬]*(?:[.,٫]\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?\s*(?:\/(?:ث|sec|s)|per\s*sec)\s*$/i.test(value)) return "header_expense_rate";
+      if (/^مصاريف\s*0(?:\s|$)/.test(value)) return "operating_cost";
       if (/الدخل السلبي|passive income|passive per second/.test(value)) return "passive_income";
       if (/\bincome\b|\bearnings?\b|الدخل/.test(value)) return "income";
       return null;
