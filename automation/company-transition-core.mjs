@@ -112,6 +112,9 @@ export function planInitialCompanyFounding({
     plannedCompanyCount: 1,
     recommendedCompanyCount: 1,
     fullPlanAffordable: affordable,
+    affordableCompanyCount: affordable ? 1 : 0,
+    waitingForCheapestSector: !affordable,
+    readyToBuyNextCompany: affordable,
     purchaseMode: "one_cheapest_company_then_reassess",
     selectionPolicy: "cheapest_initial_sector_then_sell_and_upgrade",
     executionEnabled: false
