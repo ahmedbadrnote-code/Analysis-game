@@ -95,7 +95,7 @@ test("income calibration compares labeled visible values with saved, base and ef
     headerExpenseRatePerSec: {
       available: false, modelValue: null, visibleValue: null,
       delta: null, tolerance: null, matches: null,
-      sourceFormula: "idle_cash_tax + min(gross_passive * 0.45, operating_cost) + loan_drag",
+      sourceFormula: "min(tax_profile_idle_tax, gross_passive * 0.30, net_passive * 0.85) + min(gross_passive * 0.45, tax_profile_operating_cost) + loan_drag",
       reason: "required_model_components_unavailable"
     },
     basePassivePerSec: {
