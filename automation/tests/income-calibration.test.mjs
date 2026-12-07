@@ -95,7 +95,8 @@ test("income calibration compares labeled visible values with saved, base and ef
     headerExpenseRatePerSec: {
       available: false, modelValue: null, visibleValue: null,
       delta: null, tolerance: null, matches: null,
-      reason: "no_verified_model_equivalent"
+      sourceFormula: "idle_cash_tax + min(gross_passive * 0.45, operating_cost) + loan_drag",
+      reason: "required_model_components_unavailable"
     },
     basePassivePerSec: {
       available: true, modelValue: 20, visibleValue: 20,
@@ -221,4 +222,42 @@ test("income calibration separates adjacent signed rates from a single compact h
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.available, false);
+});
+
+
+test("income calibration compares the header expense with the source-derived combined estimate", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true,
+      grossPassivePerSec: 100,
+      operatingCostPerSec: 60,
+      idleCashTaxPerSec: 7,
+      loanDragPerSec: 3
+    }
+  }, "-55/ث");
+
+  assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 45);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 55);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 55);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 55);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
+});
+
+test("income calibration does not invent missing expense components", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true,
+      grossPassivePerSec: 100,
+      operatingCostPerSec: 20,
+      idleCashTaxPerSec: 5
+    }
+  }, "-25/ث");
+
+  assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 20);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, null);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.reason,
+    "required_model_components_unavailable");
 });
