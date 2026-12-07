@@ -168,7 +168,7 @@ export function planCompanyReplacement({
     founderShares,
     totalShares: currentCompany.totalShares,
     currentPolicy: currentDividendPolicy,
-    hostileControl: currentCompany.hostileControl === true
+    hostileControl: currentHostileControl
   });
   if (!currentPolicy) return null;
   const currentScenario = currentPolicy.scenarios.find(item => item.policy === currentDividendPolicy);
