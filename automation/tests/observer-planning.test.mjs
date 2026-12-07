@@ -23,8 +23,22 @@ test("founding plan uses observer balance and verified owned-company count", () 
   assert.equal(result.valid, true);
   assert.equal(result.executionEnabled, false);
   assert.equal(result.plan.availableSlots, 3);
-  assert.equal(result.plan.recommendedCompanyCount, 3);
-  assert.equal(result.plan.selectionPolicy, "highest_yield_sector_only_sequential_funding_no_cheaper_substitution");
+  assert.equal(result.plan.recommendedCompanyCount, 1);
+  assert.equal(result.plan.recommendedSectorId, "food_retail");
+  assert.equal(result.plan.selectionPolicy, "cheapest_initial_sector_then_sell_and_upgrade");
+});
+
+test("empty-account founding starts with one cheapest company even when several slots are open", () => {
+  const result = buildCompanyFoundingPlanFromSnapshot(validSnapshot({
+    balance: 20_000_000,
+    companiesOwnedState: { valid: true, count: 0 }
+  }), { reserve: 0, plannedCompanyCount: 3 });
+  assert.equal(result.valid, true);
+  assert.equal(result.plan.recommendedSectorId, "food_retail");
+  assert.equal(result.plan.recommendedCost, 400_000);
+  assert.equal(result.plan.recommendedCompanyCount, 1);
+  assert.equal(result.plan.readyToFound, true);
+  assert.equal(result.executionEnabled, false);
 });
 
 test("founding plan requires live VIP runtime, explicit reserve and source capacity", () => {
