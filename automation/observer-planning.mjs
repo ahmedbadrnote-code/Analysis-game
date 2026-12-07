@@ -7,8 +7,7 @@ import {
   calculateCompanyHiringMarginalValue,
   calculateCompanyDivisionUpgradeMarginalValue,
   calculateCompanyMaintenanceMarginalValue,
-  calculateCompanyEnhancementMarginalValue,
-  rankCompanyFoundingSectors
+  calculateCompanyEnhancementMarginalValue
 } from "./company-core.mjs";
 import { planInitialCompanyFounding, planCompanyReplacement } from "./company-transition-core.mjs";
 
