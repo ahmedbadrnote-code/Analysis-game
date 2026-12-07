@@ -37,7 +37,7 @@ Company-sale proceeds and server-side slot release remain unverified. The client
 
 ## Tests and CI
 
-GitHub Actions run #854 passed 298/298 tests with zero failures. Source syntax, browser bundling, bundled syntax checks, artifact upload and publication all succeeded.
+GitHub Actions run #861 passed 299/299 tests with zero failures. This run includes the December 7 React hook-layout parser and its fail-closed tests. Source syntax, browser bundling, bundled syntax checks, artifact upload and publication all succeeded.
 
 ## Safety boundary
 
