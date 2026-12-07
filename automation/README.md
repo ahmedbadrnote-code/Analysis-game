@@ -375,6 +375,15 @@ Follow-up source-guard compatibility hardening was verified in CI run [#669](htt
 The read-only `planOwnedCompanyUpgrades({ hasTycoonVip, reserve, hiringBatchSize? })` API matches company records from the observer's company cache with their local enhancement records. It ranks source-modeled hiring, product/marketing/efficiency/legal levels, maintenance, HQ upgrades, branches, and executives by current-phase marginal operating profit per hour and payback. It reports affordability separately, marks the current macro phase as the valuation basis, and never executes purchases or upgrades. It does not assume cloud persistence or compare temporary contracts with recurring income.
 
 
+### Company founding, sale and replacement — Analysis 079
+
+The read-only `planFounding({ reserve, plannedCompanyCount? })` starts a fresh account with one affordable cheapest-sector company. Once at least one company exists, it ranks the highest-founder-payout sector for open slots and continues sequentially without substituting cheaper sectors.
+
+The read-only `planCompanyReplacements({ reserve })` is considered only after all company slots are occupied. It uses fresh owner-matched company rows, local enhancement/dividend-policy records, recorded player-company holdings, and hostile-holder fields to rank which existing company would be the least costly replacement candidate. If a company has no `playerCompanyHoldings` entry, its separately recorded share holding is treated as zero, matching the game's dividend calculation. New-company projections likewise do not invent unrecorded founder share holdings.
+
+The sale amount is still only the client-side preview formula; the exported client does not expose the server's authoritative sale receipt or the database implementation of `sell_player_company`. Therefore every replacement plan has `serverSaleValueVerified: false` and `executionEnabled: false`. No sale, purchase, or company creation is triggered. The long-term target is the highest current modeled founder-cashflow sector, subject to source revalidation and the live macro phase. See [Analysis 079](../analyses/079-december-7-company-sale-and-replacement-strategy.md).
+
+
 ## Fresh-account independence and company-state isolation
 
 - The tested account is a runtime fixture, not a source of hardcoded progress assumptions. Account-owned levels, balance, VIP entitlements, holdings and company records must be read from the currently loaded account snapshot.
