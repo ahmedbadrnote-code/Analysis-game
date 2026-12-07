@@ -87,20 +87,32 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       delta, tolerance, matches: Math.abs(delta) <= tolerance };
   };
 
+  // The pinned game source computes the compact header expense as:
+  // idleCashTaxPerSec + min(grossPassivePerSec * 0.45, operatingCostPerSec) + loanDragPerSec.
+  // Keep this distinct from operatingCostPerSec: the UI displays the combined estimate.
+  const grossPassivePerSec = finiteOrNull(effective.grossPassivePerSec);
+  const operatingCostPerSec = finiteOrNull(effective.operatingCostPerSec);
+  const idleCashTaxPerSec = finiteOrNull(effective.idleCashTaxPerSec);
+  const loanDragPerSec = finiteOrNull(effective.loanDragPerSec);
+  const estimatedIncomeTaxPerSec = grossPassivePerSec === null || operatingCostPerSec === null
+    ? null : Math.min(grossPassivePerSec * 0.45, operatingCostPerSec);
+  const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, idleCashTaxPerSec, loanDragPerSec]
+    .every(value => value !== null)
+    ? estimatedIncomeTaxPerSec + idleCashTaxPerSec + loanDragPerSec : null;
+
+  const headerExpenseComparison = compareVisible("header_expense_rate", estimatedExpensePerSec);
+  headerExpenseComparison.sourceFormula =
+    "idle_cash_tax + min(gross_passive * 0.45, operating_cost) + loan_drag";
+  if (!headerExpenseComparison.available) {
+    headerExpenseComparison.reason = "required_model_components_unavailable";
+  }
+
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
     headerPassiveRatePerSec: compareVisible("header_passive_rate", snapshot?.passivePerSec),
-    // The compact negative header value is estimatedExpensePerSec, not proven to
-    // equal the model's operatingCostPerSec. Keep it separate and non-comparable.
-    headerExpenseRatePerSec: {
-      available: false,
-      modelValue: null,
-      visibleValue: visibleValueFor("header_expense_rate"),
-      delta: null,
-      tolerance: null,
-      matches: null,
-      reason: "no_verified_model_equivalent"
-    },
+    // Compare the combined header estimate against the source-derived tax/expense formula,
+    // never against operatingCostPerSec alone.
+    headerExpenseRatePerSec: headerExpenseComparison,
     basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
     effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec),
     operatingCostPerSec: compareVisible("operating_cost", effective.operatingCostPerSec)
@@ -146,7 +158,9 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
         "grossPassivePerSec", "operatingCostPerSec", "effectivePassivePerSec",
         "idleCashTaxPerSec", "loanDragPerSec", "estimatedCashNetPerSec",
         "globalIncomeMultiplier", "luxuryPassiveFactor", "policyPassiveMultiplier",
-        "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct"])
+        "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct"]),
+      estimatedIncomeTaxPerSec,
+      estimatedExpensePerSec
     },
     visibleIncomeLines,
     visibleIncomeComparisons,
