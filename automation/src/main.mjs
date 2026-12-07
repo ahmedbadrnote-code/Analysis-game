@@ -7,7 +7,7 @@ import * as social from "../social-core.mjs";
 import * as growthRanking from "../growth-ranking-core.mjs";
 import * as companyAcquisition from "../company-acquisition-core.mjs";
 import * as execution from "../execution-core.mjs";
-import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot } from "../observer-planning.mjs";
+import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot, buildOwnedCompanyReplacementPlanFromSnapshot } from "../observer-planning.mjs";
 
 const KEY = "__EGP_AUTOMATION_V1__";
 const observer = installObserver();
@@ -32,6 +32,10 @@ const api = {
   planFounding(options = {}) {
     const snapshot = observer.collect();
     return buildCompanyFoundingPlanFromSnapshot(snapshot, options);
+  },
+  planCompanyReplacements(options = {}) {
+    const snapshot = observer.collect();
+    return buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, options);
   },
   enableCrisisSolver() {
     crisis.start();
