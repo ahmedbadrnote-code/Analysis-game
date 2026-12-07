@@ -1133,7 +1133,8 @@ test("financial header runtime reads exact header props and memoized summary wit
     idleCashTaxPerSec: 20, incomeTaxPerSec: 30, loanDragPerSec: 0,
     taxProfile: { operatingCostPerSec: 40, idleCashTaxPerSec: 25 }
   };
-  const headerFiber = { memoizedProps: { passivePerSec: 900, estimatedExpensePerSec: 50 },
+  const headerFiber = { memoizedProps: { passivePerSec: 900, estimatedExpensePerSec: 50,
+      taxProfile: { operatingCostPerSec: 40, idleCashTaxPerSec: 25 } },
     memoizedState: null, child: null, sibling: null };
   const appFiber = { memoizedProps: {}, memoizedState: {
     memoizedState: [summary, []], next: null
@@ -1152,6 +1153,29 @@ test("financial header runtime reads exact header props and memoized summary wit
   assert.equal(result.actionMode, "advisory_only");
 });
 
+test("financial header runtime accepts exact header props when summary hook is unavailable", () => {
+  const headerFiber = {
+    memoizedProps: {
+      passivePerSec: 16886084.748358894,
+      estimatedExpensePerSec: 1776426.901105665,
+      taxProfile: { operatingCostPerSec: 985396.9137397262, idleCashTaxPerSec: 791029.9873659387 }
+    },
+    memoizedState: null, child: null, sibling: null
+  };
+  const appFiber = { memoizedProps: {}, memoizedState: null, child: headerFiber, sibling: null };
+  const result = readReactFinancialHeaderRuntime({ ["__reactContainer$test"]: { current: appFiber } }, 1234);
+  assert.equal(result.valid, true, JSON.stringify(result));
+  assert.equal(result.summaryAvailable, false);
+  assert.equal(result.reason, undefined);
+  assert.equal(result.grossPassivePerSec, null);
+  assert.equal(result.operatingCostPerSec, 985396.9137397262);
+  assert.equal(result.taxProfileIdleCashTaxPerSec, 791029.9873659387);
+  assert.ok(Math.abs(result.estimatedExpensePerSec - 1776426.901105665) < 1e-8);
+  assert.ok(Math.abs(result.headerExpenseDelta) < 1e-8);
+  assert.equal(result.headerPassivePerSec, 16886084.748358894);
+  assert.equal(result.financialSummaryInstanceCount, 0);
+  assert.equal(result.actionMode, "advisory_only");
+});
 test("financial header runtime rejects ambiguous financial summaries", () => {
   const makeHook = summary => ({ memoizedState: [summary, []], next: null });
   const summary = {
