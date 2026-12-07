@@ -345,7 +345,7 @@ test("fresh main-bundle numeric changes are revalidated dynamically while hook-i
   assert.equal(snapshot.compatibility, "verified_dynamic");
   assert.equal(snapshot.semanticRevalidation.valid, true);
   assert.equal(snapshot.economicParameters.parameters.globalIncome.temporaryBoostCap, 1.9);
-  assert.equal(snapshot.hookIndexCompatible, true);
+  assert.equal(snapshot.hookIndexCompatible, false);
   const adapters = buildSourceAdapterCompatibility(snapshot);
   assert.equal(adapters.status, "needs_revalidation");
   assert.equal(adapters.dynamicVerifiedCount, 7);
@@ -450,7 +450,7 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
   assert.equal(snapshot.compatibility, "verified");
   assert.equal(snapshot.baselineVersion, CURRENT_GAME_SOURCE_BASELINE.version);
   assert.equal(snapshot.sourceBaselineProfile, "2026-12-07-current-build");
-  assert.equal(snapshot.hookIndexCompatible, false);
+  assert.equal(snapshot.hookIndexCompatible, true);
   assert.equal(snapshot.unknownScriptCount, 0);
   assert.equal(snapshot.mismatchedScriptCount, 0);
   assert.deepEqual(snapshot.missingBaselineResources, []);
