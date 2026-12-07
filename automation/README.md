@@ -19,11 +19,11 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest verified bundle: [Actions run 47785089321](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321/artifacts/16044447011). This run passed 303/303 tests, source syntax, browser bundle validation and artifact upload.
+Latest verified bundle: [Actions run #886](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47838457464) — artifact [egp-empire-automation #16068337177](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47838457464/artifacts/16068337177). This run passed 303/303 tests, source syntax, browser bundle validation and artifact upload. The calibration now separates the compact header's estimated expense from modeled operating overhead; live confirmation is still pending.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
-1. Open [Actions run 47785089321](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321) and download artifact [16044447011](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321/artifacts/16044447011).
+1. Open [Actions run #886](https://github.com/ahmedbadradrnote-code/Analysis-game/actions/runs/47838457464) and download artifact [16068337177](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47838457464/artifacts/16068337177).
 2. Extract `dragon-engine.js` from the downloaded ZIP.
 3. Extract `dragon-engine.js` from the ZIP.
 4. Open the game in the Android browser, open Eruda Console, paste the complete script and press Enter.
