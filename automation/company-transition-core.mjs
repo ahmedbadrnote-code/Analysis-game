@@ -181,7 +181,7 @@ export function planCompanyReplacement({
     balance: estimatedPostSaleBalance,
     reserve: cashReserve,
     ownedCompanyCount: ownedCount - 1,
-    founderShares: 6_000,
+    founderShares: 0,
     nowMs: now,
     maxOwnedCompanies: capacity
   });
@@ -189,7 +189,7 @@ export function planCompanyReplacement({
 
   const replacementPolicy = calculateCompanyFounderDividendPolicy({
     companyProfitPerSec: replacement.currentPhaseOperatingProfitPerSec,
-    founderShares: 6_000,
+    founderShares: 0,
     totalShares: 10_000,
     currentPolicy: currentDividendPolicy,
     hostileControl: false
