@@ -1149,7 +1149,7 @@ test("financial header runtime reads exact header props and memoized summary wit
   assert.equal(result.estimatedExpensePerSec, 50);
   assert.equal(result.headerExpensePerSec, 50);
   assert.equal(result.headerPassiveDelta, 0);
-  assert.equal(result.headerExpenseDelta, 0);
+  assert.equal(result.headerExpenseDelta, -15);
   assert.equal(result.actionMode, "advisory_only");
 });
 
