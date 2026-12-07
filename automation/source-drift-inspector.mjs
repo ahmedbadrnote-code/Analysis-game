@@ -658,25 +658,39 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
  */
 export function extractSourceCompanyCapacity(sourceText, sourcePath = null) {
   if (typeof sourceText !== "string" || sourceText.length === 0) {
-    return { valid: false, sourcePath, reason: "company_panel_source_unavailable",
-      standard: null, tycoonVip: null, parserVersion: 1 };
+    return { valid: false, sourcePath, reason: "company_source_unavailable",
+      standard: null, tycoonVip: null, parserVersion: 2 };
   }
-  const start = sourceText.indexOf("function lv({user:");
-  const region = start < 0 ? "" : sourceText.slice(start, start + 12_000);
-  const match = region.match(/hasTycoonVip:o[\s\S]{0,10000}?le=o\?(\d+):(\d+)/);
+  // December 7 moved the capacity expression into the main company hook.
+  const currentHookStart = sourceText.indexOf("function hv({user:");
+  const currentHookRegion = currentHookStart < 0 ? "" :
+    sourceText.slice(currentHookStart, currentHookStart + 60_000);
+  const currentCapacityMatch = currentHookRegion.match(
+    /hasTycoonVip:o[\s\S]{0,12000}?de=o\?(\d+):(\d+)[\s\S]{0,30000}?maxOwnedCompanies:de/
+  );
+  // Keep the earlier lazy-panel signature for pinned older builds.
+  const legacyHookStart = sourceText.indexOf("function lv({user:");
+  const legacyHookRegion = legacyHookStart < 0 ? "" :
+    sourceText.slice(legacyHookStart, legacyHookStart + 12_000);
+  const legacyCapacityMatch = legacyHookRegion.match(
+    /hasTycoonVip:o[\s\S]{0,10000}?le=o\?(\d+):(\d+)/
+  );
+  const match = currentCapacityMatch || legacyCapacityMatch;
   if (!match) return { valid: false, sourcePath,
     reason: "company_capacity_signature_unrecognized",
-    standard: null, tycoonVip: null, parserVersion: 1 };
+    standard: null, tycoonVip: null, parserVersion: 2 };
   const tycoonVip = Number(match[1]);
   const standard = Number(match[2]);
   if (!Number.isInteger(standard) || standard < 0 ||
       !Number.isInteger(tycoonVip) || tycoonVip < standard) {
     return { valid: false, sourcePath, reason: "company_capacity_values_invalid",
-      standard: null, tycoonVip: null, parserVersion: 1 };
+      standard: null, tycoonVip: null, parserVersion: 2 };
   }
   return {
-    valid: true, sourcePath, standard, tycoonVip, parserVersion: 1,
-    source: "PlayerCompaniesPanel.hasTycoonVip_capacity_expression"
+    valid: true, sourcePath, standard, tycoonVip, parserVersion: 2,
+    source: currentCapacityMatch
+      ? "main_company_hook.hasTycoonVip_capacity_expression"
+      : "legacy_company_panel.hasTycoonVip_capacity_expression"
   };
 }
 
