@@ -229,6 +229,7 @@ test("income calibration classifies a negative per-second phrase as combined hea
   const report = buildIncomeCalibrationReport({
     effectivePassiveIncomeSnapshot: {
       grossPassivePerSec: 100,
+      effectivePassivePerSec: 50,
       operatingCostPerSec: 20,
       idleCashTaxPerSec: 4,
       loanDragPerSec: 0
