@@ -8135,6 +8135,22 @@
     if (!targetSectorId) {
       return { valid: false, reason: "replacement_target_unavailable", executionEnabled: false };
     }
+    const availableSlots = capacity.maxOwnedCompanies - ownedState.count;
+    if (availableSlots > 0) {
+      return {
+        valid: true,
+        reason: "open_slots_available_preserve_existing_companies",
+        snapshotCapturedAt: snapshot.capturedAt ?? null,
+        targetSectorId,
+        availableSlots,
+        candidateCount: 0,
+        recommended: null,
+        ranked: [],
+        rejected: [],
+        nextAction: "found_highest_yield_sector_in_free_slot",
+        executionEnabled: false
+      };
+    }
     const candidates = [];
     const rejected = [];
     for (const company of snapshot.ownedCompanies) {
@@ -8257,6 +8273,7 @@
         passiveProjects: "collect().passiveProjectCandidateAssembly returns same-snapshot, after-tax recurring project candidates; advisory only, no reserve inference or purchases",
         founding: "planFounding({ reserve, plannedCompanyCount? }) starts a fresh account with one affordable cheapest-sector company, then ranks higher-yield sectors for remaining open slots; derives Tycoon VIP and dynamic capacity from verified runtime; never creates companies",
         ownedCompanies: "planOwnedCompanyUpgrades({ reserve, hiringBatchSize? }) derives Tycoon VIP from live runtime and ranks only fresh owned-company cache rows intersected with local enhancement IDs; empty new accounts return zero candidates; advisory only, never executes actions",
+        companyReplacement: "planCompanyReplacements({ reserve }) waits until all company slots are occupied, then ranks sale-and-replacement options using fresh owner-matched rows, local holdings, dividend policy and hostile-control state; sale values remain client previews; never executes sales or founding",
         acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
         execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
         safety: "No game action adapter or live action execution is enabled in this build."
