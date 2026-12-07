@@ -112,13 +112,15 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     liveHeaderExpenseAvailable ? liveHeader.headerExpensePerSec : estimatedExpensePerSec);
   headerExpenseComparison.sourceFormula = liveHeaderExpenseAvailable
     ? "live_react_header_props.estimatedExpensePerSec"
-    : "reconstructed_model_only_not_live_verified";
-  headerExpenseComparison.modelEstimate = estimatedExpensePerSec;
-  headerExpenseComparison.modelDelta = liveHeaderExpenseAvailable && estimatedExpensePerSec !== null
-    ? liveHeader.headerExpensePerSec - estimatedExpensePerSec : null;
+    : "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag";
+  if (liveHeaderExpenseAvailable) {
+    headerExpenseComparison.modelEstimate = estimatedExpensePerSec;
+    headerExpenseComparison.modelDelta = estimatedExpensePerSec !== null
+      ? liveHeader.headerExpensePerSec - estimatedExpensePerSec : null;
+  }
   if (!headerExpenseComparison.available) {
     headerExpenseComparison.reason = liveHeaderExpenseAvailable
-      ? "visible_header_value_unavailable" : "live_header_unavailable_and_model_components_incomplete";
+      ? "visible_header_value_unavailable" : "required_model_components_unavailable";
   }
 
   const visibleIncomeComparisons = {
