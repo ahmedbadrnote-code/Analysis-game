@@ -2926,7 +2926,7 @@
       const compactRates = [...line.matchAll(/([+-])\s*(\d[\d٠-٩,٬]*(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?\s*(?:[KMBT]|ألف|مليون|مليار|تريليون)?)(?:\s*(?:ج\.م|جنيه(?:\s*مصري)?|EGP|LE))?\s*\/(?:ث|sec|s)/gi)];
       if (compactRates.length) {
         return compactRates.slice(0, 5).map((match) => {
-          const category2 = match[1] === "-" ? "operating_cost" : "header_passive_rate";
+          const category2 = match[1] === "-" ? "header_expense_rate" : "header_passive_rate";
           return "visible_income_value[" + category2 + "]: " + match[0].trim();
         });
       }
@@ -2946,7 +2946,7 @@
       const scale = { K: 1e3, M: 1e6, B: 1e9, T: 1e12, "\u0623\u0644\u0641": 1e3, "\u0645\u0644\u064A\u0648\u0646": 1e6, "\u0645\u0644\u064A\u0627\u0631": 1e9, "\u062A\u0631\u064A\u0644\u064A\u0648\u0646": 1e12 }[String(match[2] || "").toUpperCase()] || 1;
       const normalized = match[1].replace(/[٠-٩]/g, (digit) => String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(digit))).replace(/[٬,]/g, "").replace("\u066B", ".");
       const parsed = Number(normalized) * scale;
-      const value = category === "operating_cost" ? Math.abs(parsed) : parsed;
+      const value = category === "operating_cost" || category === "header_expense_rate" ? Math.abs(parsed) : parsed;
       return Number.isFinite(value) ? value : null;
     };
     const compareVisible = (category, modelValue) => {
@@ -2975,7 +2975,18 @@
     };
     const visibleIncomeComparisons = {
       savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
-      headerPassiveRatePerSec: compareVisible("header_passive_rate", null),
+      headerPassiveRatePerSec: compareVisible("header_passive_rate", snapshot?.passivePerSec),
+      // The compact negative header value is estimatedExpensePerSec, not proven to
+      // equal the model's operatingCostPerSec. Keep it separate and non-comparable.
+      headerExpenseRatePerSec: {
+        available: false,
+        modelValue: null,
+        visibleValue: visibleValueFor("header_expense_rate"),
+        delta: null,
+        tolerance: null,
+        matches: null,
+        reason: "no_verified_model_equivalent"
+      },
       basePassivePerSec: compareVisible("base_passive", base.basePassivePerSec),
       effectivePassivePerSec: compareVisible("effective_passive", effective.effectivePassivePerSec),
       operatingCostPerSec: compareVisible("operating_cost", effective.operatingCostPerSec)
