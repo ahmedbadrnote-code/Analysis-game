@@ -109,6 +109,7 @@ test("replacement plan estimates sale proceeds, offsets the new founding cost an
     },
     currentFounderShares: 6_000,
     currentDividendPolicy: "balanced",
+    currentHostileControl: false,
     targetSectorId: "green_energy",
     hasTycoonVip: false,
     balance: 9_500_000,
@@ -136,7 +137,7 @@ test("replacement planner rejects missing founder share, capacity and reserve da
       marketingLv: 1, efficiencyLv: 1, healthScore: 90,
       lastMaintainedAtMs: now, updatedAtMs: now, revenuePerSec: 426
     },
-    currentFounderShares: 6_000, targetSectorId: "green_energy",
+    currentFounderShares: 6_000, currentHostileControl: false, targetSectorId: "green_energy",
     hasTycoonVip: false, balance: 20_000_000, reserve: 0,
     ownedCompanyCount: 1, maxOwnedCompanies: 3, nowMs: now
   };
