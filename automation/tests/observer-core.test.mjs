@@ -1068,3 +1068,59 @@ test("account save resolver selects only UID-scoped state and never falls back t
   assert.equal(resolveAccountScopedSave("", scoped).reason, "account_owner_marker_missing");
   assert.equal(resolveAccountScopedSave("user-123", null).reason, "account_scoped_save_unavailable");
 });
+
+
+test("December 7 tax base applies the source passive cap and wealth penalty before policy layers", () => {
+  const threshold2 = 0xe8d4a51000;
+  const sourceParameters = {
+    valid: true,
+    profile: "vite-current-economy-v5-december7",
+    sectionsValid: { effectiveIncomeFormula: true, effectivePassiveCapAndWealthPenalty: true },
+    parameters: {
+      passive: {
+        globalMultiplierCap: 5.5, autoClickerMultiplierCap: 5.5, autoClickerPerLevel: 0.45,
+        wealthPenalty: { threshold1: 5e10, threshold2, firstFloor: 0.45, firstSlope: 0.45,
+          secondFloor: 0.15, secondBase: 0.45, secondSlope: 0.7 }
+      },
+      luxuryCaps: { clickPct: 75, passivePct: 65, defensePct: 75, taxPct: 45,
+        marketFeeFloor: 0.4, marketFeeDiscountPct: 60 },
+      royalCatalogue: [],
+      royalLuxuryScaling: { levelScalePerLevel: 0.45, taxDiscountCap: 18,
+        taxScalePerLevel: 0.35, defenseScalePerLevel: 0.25, maxLevel: 5 },
+      taxBrackets: [{ index: 0, name: "source", minNetWorth: 0, idleCashAllowance: 0,
+        idleCashRatePerMin: 0, operatingOverheadRate: 0.1 }],
+      financialPolicies: [{ id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 1 }],
+      taxModel: {
+        investmentShieldThresholds: [], activeInvestorThresholds: [],
+        goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
+        minimumTaxMultiplier: 0.28, secondsPerMinute: 60,
+        operatingOverheadCap: 0.45, idleCashTaxPassiveCapPct: 30
+      }
+    }
+  };
+  const save = {
+    hasStarted: true, balance: threshold2 * 2, projectsOwned: {
+      special_tax_accountant: 0, special_auto_clicker: 0
+    }, companyStocks: {}, assets: { GOLD24: { owned: 0, price: 1 } },
+    luxuryAssets: {}, royalLuxuryIds: [], royalLuxuryLevels: {}, activeLoan: null
+  };
+  const timedEffects = { valid: true, effects: {
+    bankFreezeUntil: { valid: true, active: false },
+    vaultBoost: { valid: true, active: false },
+    activeAuctionBuff: { valid: true, active: false }
+  } };
+  const result = buildEffectivePassiveIncomeSnapshot({
+    save, basePassive: { valid: true, basePassivePerSec: 10 },
+    globalIncome: { valid: true, complete: true, fullFactor: 10 },
+    timedEffects, starterBoost: { valid: true, passiveMultiplier: 1, clickMultiplier: 1 },
+    financialPolicy: { valid: true, policyId: "balanced", passiveMultiplier: 1, clickMultiplier: 1 },
+    externalRuntime: { valid: true, vipItems: [], clanTaxDiscountPct: 0, companyPortfolioValue: 0,
+      activeFlashEvent: { valid: true, active: false, clickMultiplier: 1, passiveMultiplier: 1 } },
+    catalogue: [], sourceParameters, capturedAtMs: 10_000
+  });
+  const wealthFactor = Math.max(0.15, 0.45 / (1 + Math.log10(2) * 0.7));
+  assert.equal(result.valid, true, JSON.stringify(result));
+  assert.ok(Math.abs(result.grossForTaxPerSec - 10 * 5.5 * wealthFactor) < 1e-9);
+  assert.ok(Math.abs(result.globalPassiveMultiplierCap - 5.5) < 1e-12);
+  assert.ok(Math.abs(result.passiveWealthMultiplier - wealthFactor) < 1e-12);
+});
