@@ -32,6 +32,7 @@ jobs:
           node --check automation/income-calibration.mjs
           node --check automation/observer-planning.mjs
           node --check automation/company-core.mjs
+          node --check automation/company-transition-core.mjs
           node --check automation/company-acquisition-core.mjs
           node --check automation/src/main.mjs
           node --check automation/crisis-adapter.mjs
