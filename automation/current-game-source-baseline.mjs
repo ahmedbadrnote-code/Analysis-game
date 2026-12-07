@@ -39,7 +39,7 @@ export const CURRENT_GAME_SOURCE_BASELINE = Object.freeze({
     "/assets/ReferralInviteModal-Bghl7z60.js": "034ea868e9c550368d34eddea6634dad9f5e9bd2c9c950f2a2458d86bcddc7eb",
     "/assets/StagesAndTaxModal-jyYiGp8d.js": "a64ac77b0e4bba21effde993d5f9d92cd24bde46268019dfdb208ffa5fdf1e0f",
     "/assets/SupportAndShareModals-Bdjl_Peq.js": "1bb60acdd46669e04ea89106a3c23d5ce056b9703928fbe635062cc71881a0da",
-    "/assets/VaultOpeningModal-4uWOoqiU.js": "d0f51795ab4054ac49afca272ea6029b4f09ad1152c96b204a2ef47a97b8682",
+    "/assets/VaultOpeningModal-4uWOoqiU.js": "d0f51795ab4054ac49afca272ea6029b4f09ad1152c96b204a2aef47a97b8682",
     "/assets/VipStoreModal-CNh0aa5d.js": "8369c20e51d056b17dfa26561df8dc972968afa36a7c9d2651378001f6f227eb",
     "/assets/activity-DKE-QuVC.js": "272047fa05122a286fac1e4862dee549acebec28d8eaf16e7d9a496b03d08cf6",
     "/assets/circle-plus-DS-JiNzp.js": "9ca73c094fe482ebec6a3315b03b409f805b35b8ebf90888131ed8748081174e",
