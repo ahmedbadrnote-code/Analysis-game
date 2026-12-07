@@ -95,7 +95,7 @@ test("income calibration compares labeled visible values with saved, base and ef
     headerExpenseRatePerSec: {
       available: false, modelValue: null, visibleValue: null,
       delta: null, tolerance: null, matches: null,
-      sourceFormula: "min(tax_profile_idle_tax, gross_passive * 0.30, net_passive * 0.85) + min(gross_passive * 0.45, tax_profile_operating_cost) + loan_drag",
+      sourceFormula: "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag",
       reason: "required_model_components_unavailable"
     },
     basePassivePerSec: {
@@ -248,6 +248,7 @@ test("income calibration compares the header expense with the source-derived com
     effectivePassiveIncomeSnapshot: {
       valid: true,
       grossPassivePerSec: 100,
+      effectivePassivePerSec: 50,
       operatingCostPerSec: 60,
       idleCashTaxPerSec: 7,
       loanDragPerSec: 3
@@ -268,6 +269,7 @@ test("income calibration does not invent missing expense components", () => {
     effectivePassiveIncomeSnapshot: {
       valid: true,
       grossPassivePerSec: 100,
+      effectivePassivePerSec: 80,
       operatingCostPerSec: 20,
       idleCashTaxPerSec: 5
     }
@@ -302,4 +304,18 @@ test("income calibration exports live React header components without private st
   assert.equal(report.liveHeaderRuntime.headerExpenseDelta, 0);
   assert.equal(JSON.stringify(report).includes("must-not-export"), false);
   assert.equal(JSON.stringify(report).includes("999999"), false);
+});
+
+test("income calibration applies the header idle-tax caps separately from raw idle tax", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true, grossPassivePerSec: 1000, effectivePassivePerSec: 100,
+      operatingCostPerSec: 400, idleCashTaxPerSec: 80, loanDragPerSec: 0
+    }
+  }, "-115/ث");
+
+  assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 400);
+  assert.equal(report.effectiveIncome.estimatedHeaderIdleCashTaxPerSec, 85);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 485);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, false);
 });
