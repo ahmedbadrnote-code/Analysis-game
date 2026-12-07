@@ -87,7 +87,7 @@ The replacement plan exposes `serverSaleValueVerified: false`, `requiresServerCo
 - Added `buildOwnedCompanyReplacementPlanFromSnapshot()` to `automation/observer-planning.mjs` and exposed it as `window.__EGP_AUTOMATION_V1__.planCompanyReplacements({ reserve })`.
 - The adapter fails closed unless the source guard, local save, owned-company count, fresh owner-matched cache, company enhancements, local holdings map, VIP runtime, and dynamic company capacity are all valid.
 - It ranks replacement candidates by eligibility, incremental founder cashflow, and payback. The target sector is selected from the current highest-yield founding rank. This is a planning preview, not a sale instruction.
-- GitHub Actions run #824 passed: 293 tests, 0 failures; syntax checks, browser bundle build/check, artifact upload, and publishing succeeded. The published browser bundle commit is recorded separately by CI.
+- GitHub Actions run #837 passed: 293 tests, 0 failures; syntax checks, browser bundle build/check, artifact upload, and publishing succeeded. The published browser bundle commit is recorded separately by CI.
 
 ## Safety status
 
