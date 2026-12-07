@@ -431,7 +431,7 @@ test("December 7, 2026 source profile extracts the current economy formulas and 
 
 test("December 7 source parser fails closed when a required build signature changes", async () => {
   const source = await readFile(new URL("./fixtures/egp-december-7-source.txt", import.meta.url), "utf8");
-  const changed = source.replace("function vp(e)", "function changedWealthTransform(e)");
+  const changed = source.replaceAll("function vp(e)", "function changedWealthTransform(e)");
   assert.notEqual(changed, source);
   const result = extractSourceEconomicParameters(changed, "/assets/changed.js");
   assert.equal(result.valid, false);
