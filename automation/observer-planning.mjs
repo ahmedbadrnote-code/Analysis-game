@@ -370,6 +370,22 @@ export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
   if (!targetSectorId) {
     return { valid: false, reason: "replacement_target_unavailable", executionEnabled: false };
   }
+  const availableSlots = capacity.maxOwnedCompanies - ownedState.count;
+  if (availableSlots > 0) {
+    return {
+      valid: true,
+      reason: "open_slots_available_preserve_existing_companies",
+      snapshotCapturedAt: snapshot.capturedAt ?? null,
+      targetSectorId,
+      availableSlots,
+      candidateCount: 0,
+      recommended: null,
+      ranked: [],
+      rejected: [],
+      nextAction: "found_highest_yield_sector_in_free_slot",
+      executionEnabled: false
+    };
+  }
 
   const candidates = [];
   const rejected = [];
