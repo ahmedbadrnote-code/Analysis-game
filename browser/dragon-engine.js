@@ -1818,6 +1818,10 @@
         const value = Number(match[group]);
         return Number.isFinite(value) ? value : null;
       };
+      const fraction = (region2, pattern) => {
+        const match = region2.match(pattern);
+        return match ? Number("0." + match[1]) : null;
+      };
       const region = (token, length = 1800) => {
         const at = sourceText.indexOf(token);
         return at < 0 ? "" : sourceText.slice(at, at + length);
@@ -1829,7 +1833,7 @@
       };
       const globalRegion2 = region("kt=(0,R.useMemo)(()=>", 900);
       const passiveRegion2 = region("Lt=(0,R.useMemo)(()=>", 700);
-      const luxuryRegion2 = region("xt=(0,R.useMemo)(()=>", 650);
+      const luxuryRegion2 = region("xt=(0,R.useMemo)(()=>", 1e3);
       const autoRegion2 = region("rn=(0,R.useMemo)(()=>", 420);
       const effectiveRegion = region("an=(0,R.useMemo)(()=>", 520);
       const effectiveNetRegion = region("on=(0,R.useMemo)(()=>", 260);
@@ -1838,16 +1842,16 @@
       const taxFunction2 = taxStart2 < 0 || taxEnd2 < 0 ? "" : sourceText.slice(taxStart2, taxEnd2 + 1);
       const globalIncome = {
         baseFormulaAdditive: globalRegion2.includes("e=1+(it.cashbackRate+(Je?.3:0)+(qe?.15:0)+(_t?.2:0)+Math.min(20,Math.max(0,w.clanIncomePct))/100)"),
-        blackVipBonus: number(globalRegion2, /\(Je\?\.([0-9.]+):0\)/),
-        starterCrownBonus: number(globalRegion2, /\(qe\?\.([0-9.]+):0\)/),
-        whalePassBonus: number(globalRegion2, /\(_t\?\.([0-9.]+):0\)/),
+        blackVipBonus: fraction(globalRegion2, /\(Je\?\.([0-9.]+):0\)/),
+        starterCrownBonus: fraction(globalRegion2, /\(qe\?\.([0-9.]+):0\)/),
+        whalePassBonus: fraction(globalRegion2, /\(_t\?\.([0-9.]+):0\)/),
         clanCapPct: number(globalRegion2, /Math\.min\(([0-9.]+),Math\.max\(0,w\.clanIncomePct\)\)\/100/),
         quizBoost: number(globalRegion2, /t=ft\?([0-9.]+):1/),
         vipBoost: number(globalRegion2, /n=pt\?([0-9.]+):1/),
         callBoost: number(globalRegion2, /r=mt\?([0-9.]+):1/),
         wheelBoost: number(globalRegion2, /i=ht\?([0-9.]+):1/),
         temporaryBoostCap: number(globalRegion2, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
-        penaltyMultiplier: number(globalRegion2, /o=lt\?\.([0-9.]+):1/)
+        penaltyMultiplier: fraction(globalRegion2, /o=lt\?\.([0-9.]+):1/)
       };
       const stockMatch = sourceText.match(/function _p\(e\)\{if\(!Number\.isFinite\(e\)\|\|e<=0\)return 0;let t=([0-9.e+-]+);if\(e<=t\)return e;let n=t\+Math\.sqrt\(\(e-t\)\*t\);return Math\.min\(([0-9.e+-]+),n\)\}/);
       const stockDividendDiminishingReturns = stockMatch ? {
