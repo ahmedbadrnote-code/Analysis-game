@@ -340,7 +340,8 @@ export function calculateTaxProfile({
       { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
     ],
     goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
-    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.55
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.55,
+    idleCashTaxPassiveCapPct: 35
   };
   const worth = Math.max(1, Number(netWorth) || 0);
   const investedValue = Math.max(0, Number(portfolioValue) || 0);
@@ -373,9 +374,11 @@ export function calculateTaxProfile({
   const grossPassive = Math.max(0, Number(grossPassivePerSec) || 0);
   const effectiveOverheadRate = Math.min(model.operatingOverheadCap, bracket.operatingOverheadRate * effectiveTaxMultiplier);
   const operatingCostPerSec = grossPassive * effectiveOverheadRate;
+  const idleCashTaxPassiveCapPct = Number.isFinite(Number(model.idleCashTaxPassiveCapPct))
+    ? Number(model.idleCashTaxPassiveCapPct) : 35;
   const idleCashTaxPerSec = Math.max(0, Math.min(
     rawIdleCashTaxPerSec,
-    grossPassive * 0.35,
+    grossPassive * idleCashTaxPassiveCapPct / 100,
     Math.max(0, grossPassive - operatingCostPerSec)
   ));
   return {
