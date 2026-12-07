@@ -7594,8 +7594,63 @@
     };
   }
 
-  // automation/observer-planning.mjs
+  // automation/company-transition-core.mjs
   function finiteNonNegative6(value) {
+    if (value === null || value === void 0 || typeof value === "boolean" || typeof value === "string" && value.trim() === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : null;
+  }
+  function validCount(value) {
+    const number = finiteNonNegative6(value);
+    return number !== null && Number.isInteger(number) ? number : null;
+  }
+  function planInitialCompanyFounding({
+    hasTycoonVip,
+    balance,
+    reserve,
+    ownedCompanyCount,
+    maxOwnedCompanies,
+    nowMs = Date.now()
+  } = {}) {
+    const cash = finiteNonNegative6(balance);
+    const cashReserve = finiteNonNegative6(reserve);
+    const ownedCount = validCount(ownedCompanyCount);
+    const capacity = validCount(maxOwnedCompanies);
+    const now = finiteNonNegative6(nowMs);
+    if (typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null || cashReserve > cash || ownedCount !== 0 || capacity === null || capacity < 1 || now === null) return null;
+    const rankedByCost = [...COMPANY_SECTORS].sort(
+      (a, b) => a.foundingCost - b.foundingCost || a.id.localeCompare(b.id)
+    );
+    const cheapest = rankedByCost[0];
+    const cost = hasTycoonVip ? Math.round(cheapest.foundingCost * 0.65) : cheapest.foundingCost;
+    const spendable = cash - cashReserve;
+    const affordable = spendable >= cost;
+    return {
+      recommendedSectorId: cheapest.id,
+      recommendedCost: cost,
+      spendable,
+      affordable,
+      readyToFound: affordable,
+      waitingForCheapestSector: !affordable,
+      nextRequiredBalance: cashReserve + cost,
+      ownedCompanyCount: ownedCount,
+      maxOwnedCompanies: capacity,
+      slotsRemaining: capacity,
+      availableSlots: capacity,
+      plannedCompanyCount: 1,
+      recommendedCompanyCount: 1,
+      fullPlanAffordable: affordable,
+      affordableCompanyCount: affordable ? 1 : 0,
+      waitingForCheapestSector: !affordable,
+      readyToBuyNextCompany: affordable,
+      purchaseMode: "one_cheapest_company_then_reassess",
+      selectionPolicy: "cheapest_initial_sector_then_sell_and_upgrade",
+      executionEnabled: false
+    };
+  }
+
+  // automation/observer-planning.mjs
+  function finiteNonNegative7(value) {
     if (value === null || value === void 0 || typeof value === "boolean" || typeof value === "string" && value.trim() === "") return null;
     const number = Number(value);
     return Number.isFinite(number) && number >= 0 ? number : null;
@@ -7620,8 +7675,8 @@
     if (snapshot.companiesOwnedState?.valid !== true || !Number.isInteger(snapshot.companiesOwnedState?.count) || snapshot.companiesOwnedState.count < 0) {
       return { valid: false, reason: "owned_company_count_unverified", executionEnabled: false };
     }
-    const balance = finiteNonNegative6(snapshot.balance);
-    const cashReserve = finiteNonNegative6(reserve);
+    const balance = finiteNonNegative7(snapshot.balance);
+    const cashReserve = finiteNonNegative7(reserve);
     if (balance === null) {
       return { valid: false, reason: "balance_unavailable", executionEnabled: false };
     }
@@ -7636,11 +7691,18 @@
     if (capacity?.valid !== true || !Number.isInteger(capacity.maxOwnedCompanies) || capacity.maxOwnedCompanies < 0) {
       return { valid: false, reason: "company_capacity_unverified", executionEnabled: false };
     }
-    const timestamp = finiteNonNegative6(nowMs ?? snapshot.capturedAt);
+    const timestamp = finiteNonNegative7(nowMs ?? snapshot.capturedAt);
     if (timestamp === null) {
       return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
     }
-    const plan = rankCompanyFoundingSectors({
+    const plan = snapshot.companiesOwnedState.count === 0 ? planInitialCompanyFounding({
+      hasTycoonVip,
+      balance,
+      reserve: cashReserve,
+      ownedCompanyCount: 0,
+      maxOwnedCompanies: capacity.maxOwnedCompanies,
+      nowMs: timestamp
+    }) : rankCompanyFoundingSectors({
       hasTycoonVip,
       balance,
       reserve: cashReserve,
@@ -7712,9 +7774,9 @@
     if (ownedById.size !== ownedCount || enhancementIds.some((id) => !ownedById.has(id))) {
       return { valid: false, reason: "owned_company_identity_mismatch", executionEnabled: false };
     }
-    const balance = finiteNonNegative6(snapshot.balance);
-    const cashReserve = finiteNonNegative6(reserve);
-    const timestamp = finiteNonNegative6(nowMs ?? snapshot.capturedAt);
+    const balance = finiteNonNegative7(snapshot.balance);
+    const cashReserve = finiteNonNegative7(reserve);
+    const timestamp = finiteNonNegative7(nowMs ?? snapshot.capturedAt);
     if (balance === null) return { valid: false, reason: "balance_unavailable", executionEnabled: false };
     if (cashReserve === null) return { valid: false, reason: "reserve_required", executionEnabled: false };
     if (cashReserve > balance) return { valid: false, reason: "reserve_exceeds_balance", executionEnabled: false };
@@ -7723,7 +7785,7 @@
     }
     const hasTycoonVip = snapshot.externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
     if (timestamp === null) return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
-    const batchSize = finiteNonNegative6(hiringBatchSize);
+    const batchSize = finiteNonNegative7(hiringBatchSize);
     if (batchSize === null || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1e3) {
       return { valid: false, reason: "hiring_batch_size_invalid", executionEnabled: false };
     }
@@ -7920,7 +7982,7 @@
         social: "social.estimateStealOutcome(), social.evaluateCashGift(), social.summarizeIncomingSocialCash() and collect().incomingSocialCashPreview are read-only; inbox preview is pending reconciliation, never realized income or a growth candidate",
         ranking: "growthRanking.rankGrowthCandidates(candidates, context) requires one shared metric basis, source timestamp and valuation horizon; mixed bases are rejected; never executes actions",
         passiveProjects: "collect().passiveProjectCandidateAssembly returns same-snapshot, after-tax recurring project candidates; advisory only, no reserve inference or purchases",
-        founding: "planFounding({ reserve, plannedCompanyCount? }) derives Tycoon VIP from live runtime; requires source-verified dynamic company capacity and blocks while that field is unknown; never creates companies",
+        founding: "planFounding({ reserve, plannedCompanyCount? }) starts a fresh account with one affordable cheapest-sector company, then ranks higher-yield sectors for remaining open slots; derives Tycoon VIP and dynamic capacity from verified runtime; never creates companies",
         ownedCompanies: "planOwnedCompanyUpgrades({ reserve, hiringBatchSize? }) derives Tycoon VIP from live runtime and ranks only fresh owned-company cache rows intersected with local enhancement IDs; empty new accounts return zero candidates; advisory only, never executes actions",
         acquisition: "companyAcquisition.rankCompanyAcquisitions(candidates, context) ranks the visible 45-row market sample by verified absolute founder cashflow/hour; never executes acquisitions",
         execution: "execution.createExecutionController() provides a serialized, fail-closed lifecycle for separately verified adapters; no game-specific adapter is installed or enabled",
