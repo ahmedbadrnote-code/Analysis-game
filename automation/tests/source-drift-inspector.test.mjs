@@ -362,3 +362,18 @@ test("December 7 company hook capacity parser fails closed when the cap expressi
   assert.equal(parsed.valid, false);
   assert.equal(parsed.reason, "company_capacity_signature_unrecognized");
 });
+
+test("December 7 main component preserves the verified crisis and Flash hook slots", () => {
+  const source = "function Fp(){let e=(0,R.useRef)(null);" +
+    "[t,n]=(0,R.useState)(0),[r,i]=(0,R.useState)(0),[a,o]=(0,R.useState)(0)," +
+    "[s,c]=(0,R.useState)(null),[l,u]=(0,R.useState)(null)," +
+    "[d,f]=(0,R.useState)(null),[p,m]=(0,R.useState)(null)," +
+    "[h,g]=(0,R.useState)(\"\"),[_,v]=(0,R.useState)(null);" +
+    "M=(0,R.useRef)(t);activeCrisis:d;activeFlashEvent:_";
+  const result = inspectCurrentBuildHookLayout(source, "/assets/index-inCxKwRe.js");
+  assert.equal(result.valid, true);
+  assert.equal(result.layoutVersion, "december_7");
+  assert.deepEqual(result.hookIndices, { activeCrisis: 6, activeFlashEvent: 9 });
+  assert.equal(result.crisisStateHooksBefore, 5);
+  assert.equal(result.flashStateHooksBefore, 8);
+});
