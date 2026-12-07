@@ -98,6 +98,8 @@ export function normalizeCompanyRecord(company) {
     availableShares: toFiniteNumber(company.availableShares),
     treasury: toFiniteNumber(company.treasury),
     dividendRate: toFiniteNumber(company.dividendRate),
+    hostileHolderId: typeof company.hostileHolderId === "string" && company.hostileHolderId ? company.hostileHolderId : null,
+    hostileShares: toFiniteNumber(company.hostileShares),
     isBankrupt: company.isBankrupt === true,
     featuredUntilMs: toFiniteNumber(company.featuredUntilMs),
     updatedAtMs: toFiniteNumber(company.updatedAtMs)
