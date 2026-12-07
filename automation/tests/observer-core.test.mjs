@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isMissionStateForDay, readReactExternalIncomeState, normalizeCompanyRecord, resolveAccountScopedSave, buildCompanyCapacitySnapshot, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
+import { isMissionStateForDay, readReactExternalIncomeState, readReactFinancialHeaderRuntime, normalizeCompanyRecord, resolveAccountScopedSave, buildCompanyCapacitySnapshot, buildEffectivePassiveIncomeSnapshot, buildCrisisSolutionPlan } from "../observer-core.mjs";
 
 test("company row normalization exposes source-backed operating fields without inventing missing values", () => {
   const company = normalizeCompanyRecord({
@@ -1123,4 +1123,50 @@ test("December 7 tax base applies the source passive cap and wealth penalty befo
   assert.ok(Math.abs(result.grossForTaxPerSec - 10 * 5.5 * wealthFactor) < 1e-9);
   assert.ok(Math.abs(result.globalPassiveMultiplierCap - 5.5) < 1e-12);
   assert.ok(Math.abs(result.passiveWealthMultiplier - wealthFactor) < 1e-12);
+});
+
+
+test("financial header runtime reads exact header props and memoized summary without mutating React", () => {
+  const summary = {
+    grossPassivePerSec: 1000, netPassivePerSec: 900,
+    companiesDividendsPerSec: 10, autoProjectsPerSec: 990,
+    idleCashTaxPerSec: 20, incomeTaxPerSec: 30, loanDragPerSec: 0,
+    taxProfile: { operatingCostPerSec: 40, idleCashTaxPerSec: 25 }
+  };
+  const headerFiber = { memoizedProps: { passivePerSec: 900, estimatedExpensePerSec: 50 },
+    memoizedState: null, child: null, sibling: null };
+  const appFiber = { memoizedProps: {}, memoizedState: {
+    memoizedState: [summary, []], next: null
+  }, child: headerFiber, sibling: null };
+  const root = { ["__reactContainer$test"]: { current: appFiber } };
+  const result = readReactFinancialHeaderRuntime(root, 1234);
+
+  assert.equal(result.valid, true, JSON.stringify(result));
+  assert.equal(result.grossPassivePerSec, 1000);
+  assert.equal(result.operatingCostPerSec, 40);
+  assert.equal(result.incomeTaxPerSec, 30);
+  assert.equal(result.estimatedExpensePerSec, 50);
+  assert.equal(result.headerExpensePerSec, 50);
+  assert.equal(result.headerPassiveDelta, 0);
+  assert.equal(result.headerExpenseDelta, 0);
+  assert.equal(result.actionMode, "advisory_only");
+});
+
+test("financial header runtime rejects ambiguous financial summaries", () => {
+  const makeHook = summary => ({ memoizedState: [summary, []], next: null });
+  const summary = {
+    grossPassivePerSec: 100, netPassivePerSec: 90,
+    companiesDividendsPerSec: 1, autoProjectsPerSec: 99,
+    idleCashTaxPerSec: 2, incomeTaxPerSec: 3, loanDragPerSec: 0,
+    taxProfile: { operatingCostPerSec: 4, idleCashTaxPerSec: 2 }
+  };
+  const first = { memoizedProps: {}, memoizedState: makeHook(summary), sibling: null, child: null };
+  const second = { memoizedProps: {}, memoizedState: makeHook({ ...summary }), sibling: null, child: null };
+  first.child = second;
+  const header = { memoizedProps: { passivePerSec: 90, estimatedExpensePerSec: 5 },
+    memoizedState: null, sibling: null, child: null };
+  second.child = header;
+  const result = readReactFinancialHeaderRuntime({ ["__reactContainer$test"]: { current: first } }, 1234);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "ambiguous_financial_summary");
 });
