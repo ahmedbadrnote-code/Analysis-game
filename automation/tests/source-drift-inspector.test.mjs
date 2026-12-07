@@ -377,3 +377,63 @@ test("December 7 main component preserves the verified crisis and Flash hook slo
   assert.equal(result.crisisStateHooksBefore, 5);
   assert.equal(result.flashStateHooksBefore, 8);
 });
+
+
+test("December 7, 2026 source profile extracts the current economy formulas and catalogues", async () => {
+  const source = await readFile(new URL("./fixtures/egp-december-7-source.txt", import.meta.url), "utf8");
+  const result = extractSourceEconomicParameters(source, "/assets/egp-december-7.js");
+  assert.equal(result.valid, true, JSON.stringify(result.sectionsValid));
+  assert.equal(result.profile, "vite-current-economy-v5-december7");
+  assert.equal(result.parserVersion, 5);
+  assert.deepEqual(result.parameters.globalIncome, {
+    baseFormulaAdditive: true, blackVipBonus: 0.3, starterCrownBonus: 0.15,
+    whalePassBonus: 0.2, clanCapPct: 20, quizBoost: 1.18, vipBoost: 1.28,
+    callBoost: 1.18, wheelBoost: 1.24, temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
+  });
+  assert.deepEqual(result.parameters.passive, {
+    synergyPerLevel: 0.05, autoClickerPerLevel: 0.45,
+    globalMultiplierCap: 5.5, autoClickerMultiplierCap: 8.5, clickMultiplierCap: 8.5,
+    wealthPenalty: {
+      threshold1: 5e10, threshold2: 0xe8d4a51000,
+      firstFloor: 0.45, firstSlope: 0.45, secondFloor: 0.15,
+      secondBase: 0.45, secondSlope: 0.7
+    }
+  });
+  assert.deepEqual(result.parameters.stockDividendDiminishingReturns, {
+    linearThreshold: 200000, cap: 2500000
+  });
+  assert.deepEqual(result.parameters.starterBoost, {
+    durationMs: 180000, clickMultiplier: 1.5, passiveMultiplier: 1.35
+  });
+  assert.equal(result.parameters.taxBrackets.length, 10);
+  assert.equal(result.parameters.financialPolicies.length, 3);
+  assert.equal(result.parameters.cashbackTiers.length, 10);
+  assert.equal(result.parameters.projectCatalogue.length, 25);
+  assert.equal(result.parameters.royalCatalogue.length, 3);
+  assert.deepEqual(result.parameters.luxuryCaps, {
+    clickPct: 75, passivePct: 65, defensePct: 75, taxPct: 45,
+    marketFeeFloor: 0.4, marketFeeDiscountPct: 60
+  });
+  assert.deepEqual(result.parameters.taxModel, {
+    investmentShieldThresholds: [
+      { minPct: 75, discountPct: 38 }, { minPct: 55, discountPct: 28 },
+      { minPct: 35, discountPct: 18 }, { minPct: 18, discountPct: 8 }
+    ],
+    activeInvestorThresholds: [
+      { minPct: 70, bonusPct: 12 }, { minPct: 50, bonusPct: 8 }, { minPct: 30, bonusPct: 4 }
+    ],
+    goldExemptionMultiplier: 0.45, extraTaxDiscountCapPct: 45,
+    minimumTaxMultiplier: 0.28, secondsPerMinute: 60, operatingOverheadCap: 0.45
+  });
+  assert.equal(result.sectionsValid.effectiveIncomeFormula, true);
+  assert.equal(result.sectionsValid.effectivePassiveCapAndWealthPenalty, true);
+});
+
+test("December 7 source parser fails closed when a required build signature changes", async () => {
+  const source = await readFile(new URL("./fixtures/egp-december-7-source.txt", import.meta.url), "utf8");
+  const changed = source.replace("function vp(e)", "function changedWealthTransform(e)");
+  assert.notEqual(changed, source);
+  const result = extractSourceEconomicParameters(changed, "/assets/changed.js");
+  assert.equal(result.valid, false);
+  assert.notEqual(result.profile, "vite-current-economy-v5-december7");
+});
