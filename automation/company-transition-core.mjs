@@ -124,6 +124,7 @@ export function planCompanyReplacement({
   currentEnhancements = {},
   currentFounderShares,
   currentDividendPolicy = "balanced",
+  currentHostileControl,
   targetSectorId,
   hasTycoonVip,
   balance,
@@ -143,6 +144,7 @@ export function planCompanyReplacement({
       typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null ||
       cashReserve > cash || ownedCount === null || ownedCount < 1 ||
       capacity === null || capacity < ownedCount || founderShares === null ||
+      typeof currentHostileControl !== "boolean" ||
       founderShares > Number(currentCompany.totalShares) || now === null) return null;
 
   const sale = estimateCompanySaleProceeds(currentCompany);
@@ -178,8 +180,20 @@ export function planCompanyReplacement({
   });
   if (!replacement) return null;
 
+  const replacementPolicy = calculateCompanyFounderDividendPolicy({
+    companyProfitPerSec: replacement.currentPhaseOperatingProfitPerSec,
+    founderShares: 6_000,
+    totalShares: 10_000,
+    currentPolicy: currentDividendPolicy,
+    hostileControl: false
+  });
+  if (!replacementPolicy) return null;
+  const replacementScenario = replacementPolicy.scenarios.find(
+    item => item.policy === currentDividendPolicy
+  );
+  if (!replacementScenario) return null;
   const incrementalFounderCashflowPerSec =
-    replacement.founderCashflowPerSec - currentScenario.totalFounderCashflowPerSec;
+    replacementScenario.totalFounderCashflowPerSec - currentScenario.totalFounderCashflowPerSec;
   const netCashChange = sale.estimatedProceeds - replacement.cost;
   const spendableAfterEstimatedSale = estimatedPostSaleBalance - cashReserve;
   const affordableAfterEstimatedSale = spendableAfterEstimatedSale >= replacement.cost;
@@ -198,7 +212,7 @@ export function planCompanyReplacement({
     affordableAfterEstimatedSale,
     netCashChange,
     currentFounderCashflowPerSec: currentScenario.totalFounderCashflowPerSec,
-    replacementFounderCashflowPerSec: replacement.founderCashflowPerSec,
+    replacementFounderCashflowPerSec: replacementScenario.totalFounderCashflowPerSec,
     incrementalFounderCashflowPerSec,
     transitionPaybackSeconds: incrementalFounderCashflowPerSec > 0 && netCashChange < 0
       ? Math.abs(netCashChange) / incrementalFounderCashflowPerSec
