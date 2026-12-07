@@ -7,9 +7,10 @@ import {
   calculateCompanyHiringMarginalValue,
   calculateCompanyDivisionUpgradeMarginalValue,
   calculateCompanyMaintenanceMarginalValue,
-  calculateCompanyEnhancementMarginalValue
+  calculateCompanyEnhancementMarginalValue,
+  rankCompanyFoundingSectors
 } from "./company-core.mjs";
-import { planInitialCompanyFounding } from "./company-transition-core.mjs";
+import { planInitialCompanyFounding, planCompanyReplacement } from "./company-transition-core.mjs";
 
 function finiteNonNegative(value) {
   if (value === null || value === undefined || typeof value === "boolean" ||
@@ -295,5 +296,158 @@ export function buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, {
     macroBasis: "current_macro_phase_only",
     persistenceClass: "best_effort_hold",
     executionEnabled: false
+  };
+}
+
+
+/**
+ * Rank sale-and-replacement options for currently owned companies.
+ * Requires fresh owner-matched company rows and explicit local share holdings;
+ * no founder share count or hostile-control state is guessed.
+ */
+export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+  reserve,
+  nowMs
+} = {}) {
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+    return { valid: false, reason: "snapshot_missing", executionEnabled: false };
+  }
+  if (!sourceIsTrusted(snapshot.sourceGuard)) {
+    return { valid: false, reason: "source_compatibility_unverified", executionEnabled: false };
+  }
+  if (snapshot.localSaveVerified !== true) {
+    return { valid: false, reason: "local_save_not_verified", executionEnabled: false };
+  }
+  const ownedState = snapshot.companiesOwnedState;
+  if (ownedState?.valid !== true || !Number.isInteger(ownedState.count) || ownedState.count < 1) {
+    return { valid: false, reason: "owned_company_records_unverified_or_empty", executionEnabled: false };
+  }
+  const cache = snapshot.companyMarketCache;
+  if (!cache || cache.fresh !== true || cache.ownerUidPresent !== true ||
+      cache.ownerUidMatchesAccount !== true || !Array.isArray(snapshot.ownedCompanies) ||
+      snapshot.ownedCompanies.length !== ownedState.count) {
+    return { valid: false, reason: "fresh_owned_company_cache_unverified", executionEnabled: false };
+  }
+  if (snapshot.companyEnhancementsState?.valid !== true ||
+      !snapshot.companyEnhancements || typeof snapshot.companyEnhancements !== "object" ||
+      Array.isArray(snapshot.companyEnhancements) ||
+      snapshot.companyEnhancementsState.count !== Object.keys(snapshot.companyEnhancements).length) {
+    return { valid: false, reason: "company_enhancements_unverified", executionEnabled: false };
+  }
+  const acquisitionInputs = snapshot.companyAcquisitionLocalInputs;
+  const holdings = acquisitionInputs?.playerCompanyHoldings;
+  if (!holdings || typeof holdings !== "object" || Array.isArray(holdings)) {
+    return { valid: false, reason: "player_company_holdings_unavailable", executionEnabled: false };
+  }
+  if (snapshot.externalIncomeRuntime?.valid !== true ||
+      !Array.isArray(snapshot.externalIncomeRuntime.vipItems)) {
+    return { valid: false, reason: "tycoon_vip_runtime_unverified", executionEnabled: false };
+  }
+  const capacity = snapshot.companyCapacityState;
+  if (capacity?.valid !== true || !Number.isInteger(capacity.maxOwnedCompanies) ||
+      capacity.maxOwnedCompanies < ownedState.count) {
+    return { valid: false, reason: "company_capacity_unverified", executionEnabled: false };
+  }
+  const balance = finiteNonNegative(snapshot.balance);
+  const cashReserve = finiteNonNegative(reserve);
+  const timestamp = finiteNonNegative(nowMs ?? snapshot.capturedAt);
+  if (balance === null) return { valid: false, reason: "balance_unavailable", executionEnabled: false };
+  if (cashReserve === null) return { valid: false, reason: "reserve_required", executionEnabled: false };
+  if (cashReserve > balance) return { valid: false, reason: "reserve_exceeds_balance", executionEnabled: false };
+  if (timestamp === null) return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
+
+  const hasTycoonVip = snapshot.externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
+  const targetRanking = rankCompanyFoundingSectors({
+    hasTycoonVip,
+    balance,
+    reserve: cashReserve,
+    ownedCompanyCount: ownedState.count - 1,
+    founderShares: 6_000,
+    nowMs: timestamp,
+    plannedCompanyCount: 1,
+    maxOwnedCompanies: capacity.maxOwnedCompanies
+  });
+  const targetSectorId = targetRanking?.highestYieldSectorId;
+  if (!targetSectorId) {
+    return { valid: false, reason: "replacement_target_unavailable", executionEnabled: false };
+  }
+
+  const candidates = [];
+  const rejected = [];
+  for (const company of snapshot.ownedCompanies) {
+    const id = company?.companyId;
+    const enhancements = id ? snapshot.companyEnhancements[id] : null;
+    const holding = id ? holdings[id] : null;
+    const totalShares = finiteNonNegative(company?.totalShares);
+    const founderShares = finiteNonNegative(holding?.shares);
+    const hostileShares = finiteNonNegative(company?.hostileShares);
+    if (!id || !enhancements || typeof enhancements !== "object" ||
+        Array.isArray(enhancements) || totalShares === null || totalShares < 100 ||
+        founderShares === null || founderShares > totalShares || hostileShares === null) {
+      rejected.push({ companyId: id || null, reason: "required_company_sale_inputs_missing" });
+      continue;
+    }
+    const hostileThreshold = Math.ceil(
+      Math.max(100, Math.floor(Math.max(100, totalShares) * 0.4)) * 0.51
+    );
+    const hostileControl = typeof company.hostileHolderId === "string" &&
+      company.hostileHolderId.length > 0 &&
+      company.hostileHolderId !== company.founderId &&
+      hostileShares >= hostileThreshold;
+    const currentDividendPolicy = enhancements.dividendPolicy;
+    if (!["growth", "balanced", "generous"].includes(currentDividendPolicy)) {
+      rejected.push({ companyId: id, reason: "dividend_policy_unverified" });
+      continue;
+    }
+    const plan = planCompanyReplacement({
+      currentCompany: company,
+      currentEnhancements: enhancements,
+      currentFounderShares: Math.floor(founderShares),
+      currentDividendPolicy,
+      currentHostileControl,
+      targetSectorId,
+      hasTycoonVip,
+      balance,
+      reserve: cashReserve,
+      ownedCompanyCount: ownedState.count,
+      maxOwnedCompanies: capacity.maxOwnedCompanies,
+      nowMs: timestamp
+    });
+    if (!plan) {
+      rejected.push({ companyId: id, reason: "company_replacement_model_rejected" });
+      continue;
+    }
+    candidates.push({
+      ...plan,
+      companyName: company.name || null,
+      companyTicker: company.ticker || null,
+      currentDividendPolicy,
+      currentHostileControl,
+      founderShares: Math.floor(founderShares)
+    });
+  }
+  candidates.sort((a, b) =>
+    Number(b.eligibleForRecommendation) - Number(a.eligibleForRecommendation) ||
+    b.incrementalFounderCashflowPerSec - a.incrementalFounderCashflowPerSec ||
+    a.transitionPaybackSeconds - b.transitionPaybackSeconds
+  );
+  return {
+    valid: true,
+    reason: null,
+    snapshotCapturedAt: snapshot.capturedAt ?? null,
+    targetSectorId,
+    targetRankingBasis: targetRanking.rankingBasis,
+    candidateCount: candidates.length,
+    recommended: candidates.find(item => item.eligibleForRecommendation) || null,
+    ranked: candidates,
+    rejected,
+    saleEstimateBasis: "client_preview_only",
+    serverSaleValueVerified: false,
+    executionEnabled: false,
+    executionBlockers: [
+      "server_sale_receipt_not_verified",
+      "server_sale_proceeds_not_exposed_in_client_bundle",
+      "post_sale_capacity_release_not_independently_verified"
+    ]
   };
 }
