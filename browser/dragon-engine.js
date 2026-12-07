@@ -8136,21 +8136,23 @@
       return { valid: false, reason: "replacement_target_unavailable", executionEnabled: false };
     }
     const availableSlots = capacity.maxOwnedCompanies - ownedState.count;
-    if (availableSlots > 0) {
-      return {
-        valid: true,
-        reason: "open_slots_available_preserve_existing_companies",
-        snapshotCapturedAt: snapshot.capturedAt ?? null,
-        targetSectorId,
-        availableSlots,
-        candidateCount: 0,
-        recommended: null,
-        ranked: [],
-        rejected: [],
-        nextAction: "found_highest_yield_sector_in_free_slot",
-        executionEnabled: false
-      };
-    }
+    const expansionRanking = availableSlots > 0 ? rankCompanyFoundingSectors({
+      hasTycoonVip,
+      balance,
+      reserve: cashReserve,
+      ownedCompanyCount: ownedState.count,
+      founderShares: 0,
+      nowMs: timestamp,
+      plannedCompanyCount: 1,
+      maxOwnedCompanies: capacity.maxOwnedCompanies
+    }) : null;
+    const expansionAlternative = availableSlots > 0 && expansionRanking ? {
+      sectorId: expansionRanking.recommendedSectorId,
+      cost: expansionRanking.recommendedUnitCost,
+      affordable: expansionRanking.readyToBuyNextCompany === true && expansionRanking.affordableCompanyCount > 0,
+      nextRequiredBalance: expansionRanking.nextRequiredBalance,
+      rankingBasis: expansionRanking.rankingBasis
+    } : null;
     const candidates = [];
     const rejected = [];
     for (const company of snapshot.ownedCompanies) {
@@ -8203,16 +8205,25 @@
     candidates.sort(
       (a, b) => Number(b.eligibleForRecommendation) - Number(a.eligibleForRecommendation) || b.incrementalFounderCashflowPerSec - a.incrementalFounderCashflowPerSec || a.transitionPaybackSeconds - b.transitionPaybackSeconds
     );
+    const bestReplacement = candidates.find((item) => item.eligibleForRecommendation) || null;
+    const expansionPreferred = expansionAlternative?.affordable === true;
+    const recommended = expansionPreferred ? null : bestReplacement;
+    const nextAction = expansionPreferred ? "found_highest_yield_sector_in_free_slot" : recommended ? "sell_and_replace_to_unlock_higher_yield_company" : "wait_for_funding_or_reassess";
     return {
       valid: true,
       reason: null,
       snapshotCapturedAt: snapshot.capturedAt ?? null,
       targetSectorId,
       targetRankingBasis: targetRanking.rankingBasis,
+      availableSlots,
+      expansionAlternative,
+      expansionPreferred,
       candidateCount: candidates.length,
-      recommended: candidates.find((item) => item.eligibleForRecommendation) || null,
+      recommended,
+      bestReplacement,
       ranked: candidates,
       rejected,
+      nextAction,
       saleEstimateBasis: "client_preview_only",
       serverSaleValueVerified: false,
       executionEnabled: false,
