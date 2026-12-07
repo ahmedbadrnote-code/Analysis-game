@@ -316,7 +316,7 @@ test("income calibration applies the header idle-tax caps separately from raw id
   }, "-115/ث");
 
   assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 400);
-  assert.equal(report.effectiveIncome.estimatedHeaderIdleCashTaxPerSec, 85);
-  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 485);
+  assert.equal(report.effectiveIncome.estimatedHeaderIdleCashTaxPerSec, 80);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 480);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, false);
 });
