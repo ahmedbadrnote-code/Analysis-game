@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot } from "../observer-planning.mjs";
+import { buildCompanyFoundingPlanFromSnapshot, buildOwnedCompanyUpgradePlanFromSnapshot, buildOwnedCompanyReplacementPlanFromSnapshot } from "../observer-planning.mjs";
 
 function validSnapshot(overrides = {}) {
   return {
@@ -201,4 +201,57 @@ test("owned company planner rejects a fresh cache belonging to a different accou
   });
   assert.equal(buildOwnedCompanyUpgradePlanFromSnapshot(snapshot, { reserve: 0 }).reason,
     "company_cache_account_mismatch");
+});
+
+test("replacement planner ranks a sale-and-upgrade option from fresh owned-company inputs", () => {
+  const company = {
+    companyId: "co_001", founderId: "owner-1", name: "Starter", ticker: "STRT",
+    sectorId: "food_retail", employees: 5, productLv: 1, marketingLv: 1,
+    efficiencyLv: 1, legalLv: 1, healthScore: 90,
+    lastMaintainedAtMs: 1_800_000_000_000, updatedAtMs: 1_800_000_000_000,
+    revenuePerSec: 426, sharePrice: 100, totalShares: 10_000,
+    availableShares: 4_000, treasury: 100_000, dividendRate: 0.25,
+    hostileHolderId: null, hostileShares: 0, isBankrupt: false
+  };
+  const snapshot = validSnapshot({
+    balance: 9_500_000,
+    companies: [company],
+    ownedCompanies: [company],
+    companiesOwnedState: { valid: true, count: 1 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
+    companyMarketCache: {
+      fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true, ownedCount: 1
+    },
+    companyEnhancements: { co_001: {
+      hqLevel: 1, branches: [], executives: [], activeDecision: null,
+      dividendPolicy: "balanced"
+    } },
+    companyEnhancementsState: { valid: true, count: 1 },
+    companyAcquisitionLocalInputs: {
+      playerCompanyHoldings: { co_001: { shares: 6_000, avgBuyPrice: 0 } }
+    }
+  });
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve: 0, nowMs: snapshot.capturedAt
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.targetSectorId, "green_energy");
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.recommended.currentSectorId, "food_retail");
+  assert.equal(result.recommended.targetSectorId, "green_energy");
+  assert.equal(result.recommended.serverSaleValueVerified, false);
+  assert.equal(result.executionEnabled, false);
+});
+
+test("replacement planner fails closed when local share holdings are unavailable", () => {
+  const snapshot = validSnapshot({
+    companiesOwnedState: { valid: true, count: 1 },
+    companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
+    ownedCompanies: [{ companyId: "co_001" }],
+    companyEnhancements: { co_001: { dividendPolicy: "balanced" } },
+    companyEnhancementsState: { valid: true, count: 1 }
+  });
+  assert.equal(buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve: 0
+  }).reason, "player_company_holdings_unavailable");
 });
