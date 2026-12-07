@@ -173,6 +173,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     liveHeaderRuntime: {
       valid: liveHeader.valid === true,
       reason: typeof liveHeader.reason === "string" ? liveHeader.reason : null,
+      summaryAvailable: liveHeader.summaryAvailable === true,
       ...pick(liveHeader, ["grossPassivePerSec", "netPassivePerSec", "companiesDividendsPerSec",
         "autoProjectsPerSec", "idleCashTaxPerSec", "incomeTaxPerSec", "loanDragPerSec",
         "operatingCostPerSec", "taxProfileIdleCashTaxPerSec", "estimatedExpensePerSec",
