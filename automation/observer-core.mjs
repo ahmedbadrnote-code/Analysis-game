@@ -428,6 +428,7 @@ export function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date
   const containerFiber = rootElement[containerKey];
   const rootFiber = containerFiber?.current || containerFiber?.stateNode?.current || containerFiber;
   if (!rootFiber || typeof rootFiber !== "object") return invalid("react_fiber_unavailable");
+
   const headerProps = [];
   const summaries = [];
   const seen = new Set();
@@ -436,15 +437,25 @@ export function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date
   while (stack.length && visited < 10000) {
     const fiber = stack.pop();
     if (!fiber || typeof fiber !== "object" || seen.has(fiber)) continue;
-    seen.add(fiber); visited++;
+    seen.add(fiber);
+    visited++;
     const props = fiber.memoizedProps;
     if (props && typeof props === "object" &&
-        Number.isFinite(props.passivePerSec) && Number.isFinite(props.estimatedExpensePerSec)) {
-      headerProps.push({ passivePerSec: props.passivePerSec, estimatedExpensePerSec: props.estimatedExpensePerSec });
+        Number.isFinite(props.passivePerSec) &&
+        Number.isFinite(props.estimatedExpensePerSec) &&
+        props.taxProfile && typeof props.taxProfile === "object" &&
+        Number.isFinite(props.taxProfile.operatingCostPerSec) &&
+        Number.isFinite(props.taxProfile.idleCashTaxPerSec)) {
+      headerProps.push({
+        passivePerSec: props.passivePerSec,
+        estimatedExpensePerSec: props.estimatedExpensePerSec,
+        operatingCostPerSec: props.taxProfile.operatingCostPerSec,
+        idleCashTaxPerSec: props.taxProfile.idleCashTaxPerSec
+      });
     }
     let hook = fiber.memoizedState;
     let guard = 0;
-    while (hook && typeof hook === "object" && guard++ < 200) {
+    while (hook && typeof hook === "object" && guard++ < 300) {
       const raw = hook.memoizedState;
       const candidates = [raw, Array.isArray(raw) ? raw[0] : null];
       for (const value of candidates) {
@@ -463,11 +474,55 @@ export function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date
     if (fiber.child) stack.push(fiber.child);
   }
   if (stack.length) return invalid("react_tree_scan_limit");
-  const uniqueHeaders = [...new Map(headerProps.map(item =>
-    [item.passivePerSec + ":" + item.estimatedExpensePerSec, item])).values()];
+
+  const uniqueHeaders = [...new Map(headerProps.map(item => [
+    [item.passivePerSec, item.estimatedExpensePerSec, item.operatingCostPerSec,
+      item.idleCashTaxPerSec].join(":"),
+    item
+  ])).values()];
   const uniqueSummaries = [...new Set(summaries)];
-  if (uniqueHeaders.length !== 1) return invalid(uniqueHeaders.length ? "ambiguous_header_props" : "header_props_not_found");
-  if (uniqueSummaries.length !== 1) return invalid(uniqueSummaries.length ? "ambiguous_financial_summary" : "financial_summary_not_found");
+  if (uniqueHeaders.length !== 1) {
+    return invalid(uniqueHeaders.length ? "ambiguous_header_props" : "header_props_not_found");
+  }
+  if (uniqueSummaries.length > 1) return invalid("ambiguous_financial_summary");
+
+  const header = uniqueHeaders[0];
+  const taxProfileExpense = header.operatingCostPerSec + header.idleCashTaxPerSec;
+  const headerExpenseDelta = header.estimatedExpensePerSec - taxProfileExpense;
+  if (![taxProfileExpense, headerExpenseDelta].every(Number.isFinite)) {
+    return invalid("header_tax_profile_non_finite");
+  }
+
+  // The live game header itself is authoritative for the displayed rates.
+  // A complete financial-summary hook is optional: some game builds expose
+  // only the header props plus taxProfile, as observed in the live React tree.
+  if (uniqueSummaries.length === 0) {
+    return {
+      valid: true,
+      summaryAvailable: false,
+      grossPassivePerSec: null,
+      netPassivePerSec: null,
+      companiesDividendsPerSec: null,
+      autoProjectsPerSec: null,
+      idleCashTaxPerSec: null,
+      incomeTaxPerSec: null,
+      loanDragPerSec: null,
+      operatingCostPerSec: header.operatingCostPerSec,
+      taxProfileIdleCashTaxPerSec: header.idleCashTaxPerSec,
+      estimatedExpensePerSec: header.estimatedExpensePerSec,
+      headerPassivePerSec: header.passivePerSec,
+      headerExpensePerSec: header.estimatedExpensePerSec,
+      headerExpenseDelta,
+      headerPassiveDelta: null,
+      headerInstanceCount: headerProps.length,
+      financialSummaryInstanceCount: 0,
+      capturedAtMs: capturedAt,
+      source: "react_fiber.header_props_and_tax_profile",
+      trust: "live_react_header_props; financial_summary_hook_unavailable; not_server_persistence_proof",
+      actionMode: "advisory_only"
+    };
+  }
+
   const summary = uniqueSummaries[0];
   const tax = summary.taxProfile;
   const model = {
@@ -482,16 +537,24 @@ export function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date
     taxProfileIdleCashTaxPerSec: toFiniteNumber(tax.idleCashTaxPerSec)
   };
   if (Object.values(model).some(value => value === null)) return invalid("financial_summary_has_non_finite_values");
-  const estimatedExpensePerSec = model.idleCashTaxPerSec + model.incomeTaxPerSec + model.loanDragPerSec;
-  const header = uniqueHeaders[0];
-  return { valid: true, ...model, estimatedExpensePerSec,
+  return {
+    valid: true,
+    summaryAvailable: true,
+    ...model,
+    // Match the exact displayed value, not a reconstructed tax formula.
+    estimatedExpensePerSec: header.estimatedExpensePerSec,
     headerPassivePerSec: header.passivePerSec,
     headerExpensePerSec: header.estimatedExpensePerSec,
-    headerExpenseDelta: header.estimatedExpensePerSec - estimatedExpensePerSec,
-    headerPassiveDelta: header.passivePerSec - model.netPassivePerSec,
-    headerInstanceCount: headerProps.length, financialSummaryInstanceCount: uniqueSummaries.length,
-    capturedAtMs: capturedAt, source: "react_fiber.financial_header_runtime",
-    trust: "live_react_props_and_memoized_summary_not_server_persistence_proof", actionMode: "advisory_only" };
+    headerExpenseDelta,
+    headerPassiveDelta: Number.isFinite(model.netPassivePerSec)
+      ? header.passivePerSec - model.netPassivePerSec : null,
+    headerInstanceCount: headerProps.length,
+    financialSummaryInstanceCount: uniqueSummaries.length,
+    capturedAtMs: capturedAt,
+    source: "react_fiber.header_props_and_financial_summary",
+    trust: "live_react_header_props_and_memoized_summary; not_server_persistence_proof",
+    actionMode: "advisory_only"
+  };
 }
 export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.now(), sourceGuard = undefined) {
   const capturedAt = toFiniteNumber(capturedAtMs);
