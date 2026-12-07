@@ -89,8 +89,13 @@ test("income calibration compares labeled visible values with saved, base and ef
       delta: 0, tolerance: 0.0625, matches: true
     },
     headerPassiveRatePerSec: {
-      available: false, modelValue: null, visibleValue: null,
+      available: true, modelValue: 12.5, visibleValue: null,
       delta: null, tolerance: null, matches: null
+    },
+    headerExpenseRatePerSec: {
+      available: false, modelValue: null, visibleValue: null,
+      delta: null, tolerance: null, matches: null,
+      reason: "no_verified_model_equivalent"
     },
     basePassivePerSec: {
       available: true, modelValue: 20, visibleValue: 20,
@@ -149,13 +154,15 @@ test("income calibration recognizes the game's unlabeled compact financial heade
 
   assert.deepEqual(report.visibleIncomeLines, [
     "visible_income_value[header_passive_rate]: +113.267K/ث",
-    "visible_income_value[operating_cost]: -887.3/ث"
+    "visible_income_value[header_expense_rate]: -887.3/ث"
   ]);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.visibleValue, 113267);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, false);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, null);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 887.3);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 887.3);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.available, false);
 });
 
 test("income calibration parses the live financial header including currency labels", () => {
@@ -166,13 +173,15 @@ test("income calibration parses the live financial header including currency lab
 
   assert.deepEqual(report.visibleIncomeLines, [
     "visible_income_value[header_passive_rate]: +77.5 ألف ج.م/ث",
-    "visible_income_value[operating_cost]: -1,031 ج.م/ث"
+    "visible_income_value[header_expense_rate]: -1,031 ج.م/ث"
   ]);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.visibleValue, 77500);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, false);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, null);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 1031);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 1031);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.available, false);
 });
 
 test("income calibration captures zero operating cost and Arabic compact units", () => {
@@ -189,9 +198,10 @@ test("income calibration captures zero operating cost and Arabic compact units",
     "visible_income_value[operating_cost]: 0"
   ]);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.visibleValue, 12000);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, false);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, true);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 0);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, null);
 });
 
 test("income calibration separates adjacent signed rates from a single compact header text line", () => {
@@ -202,10 +212,13 @@ test("income calibration separates adjacent signed rates from a single compact h
 
   assert.deepEqual(report.visibleIncomeLines, [
     "visible_income_value[header_passive_rate]: +12K/ث",
-    "visible_income_value[operating_cost]: -1K/ث"
+    "visible_income_value[header_expense_rate]: -1K/ث"
   ]);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.visibleValue, 12000);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, false);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, 1000);
-  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 1000);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
+  assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.available, false);
 });
