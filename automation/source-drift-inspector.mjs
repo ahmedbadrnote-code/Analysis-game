@@ -326,7 +326,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
     };
     const globalRegion = region("kt=(0,R.useMemo)(()=>", 900);
     const passiveRegion = region("Lt=(0,R.useMemo)(()=>", 700);
-    const luxuryRegion = region("xt=(0,R.useMemo)(()=>", 650);
+    const luxuryRegion = region("xt=(0,R.useMemo)(()=>", 1000);
     const autoRegion = region("rn=(0,R.useMemo)(()=>", 420);
     const effectiveRegion = region("an=(0,R.useMemo)(()=>", 520);
     const effectiveNetRegion = region("on=(0,R.useMemo)(()=>", 260);
