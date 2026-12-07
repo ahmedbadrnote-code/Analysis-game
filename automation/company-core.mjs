@@ -739,7 +739,7 @@ export function calculateCompanyFoundingValue({
   balance,
   reserve,
   ownedCompanyCount,
-  founderShares = 6_000,
+  founderShares = 0,
   nowMs = Date.now(),
   maxOwnedCompanies: configuredMaxOwnedCompanies
 } = {}) {
@@ -854,7 +854,7 @@ export function rankCompanyFoundingSectors({
   balance,
   reserve,
   ownedCompanyCount,
-  founderShares = 6_000,
+  founderShares = 0,
   nowMs = Date.now(),
   plannedCompanyCount,
   maxOwnedCompanies: configuredMaxOwnedCompanies
