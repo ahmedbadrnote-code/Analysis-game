@@ -10,9 +10,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["global_income_multiplier"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["globalIncome", "cashbackTiers"],
-        relatedUiResources: ["/assets/VipStoreModal-BHyiuxIu.js", "/assets/ClansPanel-CcoNis5v.js", "/assets/ClanSideDrawer-BnV2u85t.js"],
+        relatedUiResources: ["/assets/VipStoreModal-CNh0aa5d.js", "/assets/ClansPanel-BfKA1HoS.js", "/assets/ClanSideDrawer-DTOBVyn-.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
@@ -21,7 +21,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["passive_income_base"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["passive", "stockDividendDiminishingReturns", "projectCatalogue"],
         relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md"]
@@ -31,7 +31,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Effective passive income and tax drains",
     sourceProbeIds: ["effective_passive_income", "auto_clicker_income", "operating_cost_and_bank_freeze", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["globalIncome", "passive", "stockDividendDiminishingReturns", "financialPolicies", "taxBrackets", "taxModel", "luxuryCaps", "royalCatalogue", "royalLuxuryScaling", "starterBoost", "effectiveIncomeFormula", "effectivePassiveCapAndWealthPenalty"],
         relatedUiResources: [],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/038-passive-income-engine-audit.md", "analyses/039-global-income-and-starter-boost-audit.md"]
@@ -42,9 +42,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["financial_policy_table", "tax_bracket_table", "tax_formula"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["financialPolicies", "taxBrackets", "taxModel"],
-        relatedUiResources: ["/assets/StagesAndTaxModal-WzpHCvRH.js"],
+        relatedUiResources: ["/assets/StagesAndTaxModal-jyYiGp8d.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/023-financial-policy-and-tax-model.md", "analyses/042-upgrade-catalogue-and-tax-model.md"]
   },
   {
@@ -53,9 +53,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["luxury_effect_caps", "royal_luxury_scaling", "royal_luxury_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["luxuryCaps", "royalCatalogue", "royalLuxuryScaling"],
-        relatedUiResources: ["/assets/EmpireAuctionPanel-CrIPFbRm.js"],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-BIRO_wTk.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/027-daily-auction-and-relic-roi.md"]
   },
   {
@@ -63,9 +63,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "VIP, clan and Flash runtime state",
     sourceProbeIds: ["external_income_state", "flash_event_export"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: [],
-    relatedUiResources: ["/assets/VipStoreModal-BHyiuxIu.js", "/assets/ClansPanel-CcoNis5v.js", "/assets/ClanSideDrawer-BnV2u85t.js"],
+    relatedUiResources: ["/assets/VipStoreModal-CNh0aa5d.js", "/assets/ClansPanel-BfKA1HoS.js", "/assets/ClanSideDrawer-DTOBVyn-.js"],
     evidence: ["analyses/012-main-bundle-core-engine.md", "analyses/039-global-income-and-starter-boost-audit.md"]
   },
   {
@@ -73,7 +73,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Company founding and acquisition economics",
     sourceProbeIds: ["company_cashflow_payout"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js", "/assets/PlayerCompaniesPanel-B_EqbQza.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js", "/assets/PlayerCompaniesPanel-BlEEsreY.js"],
     currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/017-company-economics-and-settlement-audit.md", "analyses/024-markets-and-dividend-economics.md", "analyses/059-company-founding-value.md", "analyses/062-company-acquisition-ranking.md"]
@@ -83,7 +83,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     label: "Crisis solver formulas",
     sourceProbeIds: ["crisis_solver_generation"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: [],
     relatedUiResources: [],
     evidence: ["analyses/028-crisis-mechanics-and-solver.md", "analyses/029-crisis-adapter-success-verification-audit.md"]
@@ -94,9 +94,9 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["auction_relic_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: [],
-        relatedUiResources: ["/assets/EmpireAuctionPanel-CrIPFbRm.js"],
+        relatedUiResources: ["/assets/EmpireAuctionPanel-BIRO_wTk.js"],
     requiresAuctionCatalogue: true,
     evidence: ["analyses/027-daily-auction-and-relic-roi.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
   },
@@ -106,7 +106,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["cashback_tier_table"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["cashbackTiers"],
         relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
@@ -117,7 +117,7 @@ export const SOURCE_ADAPTER_MAP = Object.freeze([
     sourceProbeIds: ["upgrade_project_catalogue"],
     requiredResources: ["/assets/index-BklVzDTD.js"],
     dynamicSourceCompatible: true,
-    currentBuildRequiredResources: ["/assets/index-BYe1eSQ7.js"],
+    currentBuildRequiredResources: ["/assets/index-inCxKwRe.js"],
     currentBuildRequiredSections: ["projectCatalogue"],
         relatedUiResources: [],
     evidence: ["analyses/042-upgrade-catalogue-and-tax-model.md", "EGP_EMPIRE_VERIFIED_EXTRACTION.txt"]
@@ -130,7 +130,7 @@ export function buildSourceAdapterCompatibility(sourceGuard) {
   const dynamicBaseline = sourceGuard?.compatibility === "verified_dynamic" &&
     sourceGuard?.baselineVerified === false && sourceGuard?.semanticRevalidation?.valid === true &&
     sourceGuard?.economicParameters?.valid === true;
-  const currentBuild = sourceGuard?.sourceBaselineProfile === "2026-12-05-current-build";
+  const currentBuild = sourceGuard?.sourceBaselineProfile === "2026-12-07-current-build";
   const verified = new Set(Array.isArray(sourceGuard?.verifiedScriptPaths) ? sourceGuard.verifiedScriptPaths : []);
   const present = new Set(Array.isArray(sourceGuard?.presentScriptPaths) ? sourceGuard.presentScriptPaths : []);
   const economicSections = sourceGuard?.economicParameters?.sectionsValid || {};
