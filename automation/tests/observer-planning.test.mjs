@@ -218,7 +218,7 @@ test("replacement planner ranks a sale-and-upgrade option from fresh owned-compa
     companies: [company],
     ownedCompanies: [company],
     companiesOwnedState: { valid: true, count: 1 },
-    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 1 },
     companyMarketCache: {
       fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true, ownedCount: 1
     },
@@ -258,7 +258,7 @@ test("replacement planner uses the game's zero-share behavior when a company has
     companies: [company],
     ownedCompanies: [company],
     companiesOwnedState: { valid: true, count: 1 },
-    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 1 },
     companyMarketCache: { fresh: true, ownerUidPresent: true, ownerUidMatchesAccount: true },
     companyEnhancements: { co_001: {
       hqLevel: 1, branches: [], executives: [], activeDecision: null,
@@ -273,4 +273,19 @@ test("replacement planner uses the game's zero-share behavior when a company has
   assert.equal(result.valid, true);
   assert.equal(result.candidateCount, 1);
   assert.equal(result.ranked[0].founderShares, 0);
+});
+
+test("replacement planner preserves an owned company while a free company slot remains", () => {
+  const snapshot = validSnapshot({
+    companiesOwnedState: { valid: true, count: 1 },
+    companyCapacityState: { valid: true, maxOwnedCompanies: 3 },
+    companyEnhancements: { co_001: {} },
+    companyEnhancementsState: { valid: true, count: 1 }
+  });
+  const result = buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, { reserve: 0 });
+  assert.equal(result.valid, true);
+  assert.equal(result.reason, "open_slots_available_preserve_existing_companies");
+  assert.equal(result.availableSlots, 2);
+  assert.equal(result.recommended, null);
+  assert.equal(result.nextAction, "found_highest_yield_sector_in_free_slot");
 });
