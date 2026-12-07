@@ -3591,6 +3591,8 @@
       availableShares: toFiniteNumber(company.availableShares),
       treasury: toFiniteNumber(company.treasury),
       dividendRate: toFiniteNumber(company.dividendRate),
+      hostileHolderId: typeof company.hostileHolderId === "string" && company.hostileHolderId ? company.hostileHolderId : null,
+      hostileShares: toFiniteNumber(company.hostileShares),
       isBankrupt: company.isBankrupt === true,
       featuredUntilMs: toFiniteNumber(company.featuredUntilMs),
       updatedAtMs: toFiniteNumber(company.updatedAtMs)
@@ -7604,6 +7606,45 @@
     const number = finiteNonNegative6(value);
     return number !== null && Number.isInteger(number) ? number : null;
   }
+  function estimateCompanySaleProceeds(company) {
+    if (!company || typeof company !== "object" || Array.isArray(company)) return null;
+    const sector = COMPANY_SECTORS.find((item) => item.id === company.sectorId);
+    if (!sector || typeof company.isBankrupt !== "boolean") return null;
+    if (company.isBankrupt) {
+      return {
+        companyId: typeof company.companyId === "string" ? company.companyId : null,
+        sectorId: sector.id,
+        estimatedProceeds: Math.max(5e4, Math.round(sector.foundingCost * 0.35)),
+        formula: "max(50000, round(foundingCost * 0.35))",
+        basis: "client_preview_only",
+        serverConfirmed: false
+      };
+    }
+    const totalShares = finiteNonNegative6(company.totalShares);
+    const sharePrice = finiteNonNegative6(company.sharePrice);
+    const treasury = finiteNonNegative6(company.treasury);
+    if (totalShares === null || totalShares < 100 || sharePrice === null || treasury === null) return null;
+    const saleShares = Math.max(100, Math.floor(totalShares * 0.6));
+    const shareComponent = Math.round(saleShares * sharePrice * 0.72);
+    const treasuryComponent = Math.round(Math.min(1e10, treasury) * 0.75);
+    const foundingFloor = Math.round(sector.foundingCost * 0.65);
+    const estimatedProceeds = Math.max(
+      foundingFloor,
+      Math.min(5e11, shareComponent + treasuryComponent)
+    );
+    return {
+      companyId: typeof company.companyId === "string" ? company.companyId : null,
+      sectorId: sector.id,
+      saleShares,
+      shareComponent,
+      treasuryComponent,
+      foundingFloor,
+      estimatedProceeds,
+      formula: "max(round(foundingCost * 0.65), min(500000000000, shareComponent + treasuryComponent))",
+      basis: "client_preview_only",
+      serverConfirmed: false
+    };
+  }
   function planInitialCompanyFounding({
     hasTycoonVip,
     balance,
@@ -7646,6 +7687,104 @@
       purchaseMode: "one_cheapest_company_then_reassess",
       selectionPolicy: "cheapest_initial_sector_then_sell_and_upgrade",
       executionEnabled: false
+    };
+  }
+  function planCompanyReplacement({
+    currentCompany,
+    currentEnhancements = {},
+    currentFounderShares,
+    currentDividendPolicy = "balanced",
+    currentHostileControl,
+    targetSectorId,
+    hasTycoonVip,
+    balance,
+    reserve,
+    ownedCompanyCount,
+    maxOwnedCompanies,
+    nowMs = Date.now()
+  } = {}) {
+    const cash = finiteNonNegative6(balance);
+    const cashReserve = finiteNonNegative6(reserve);
+    const ownedCount = validCount(ownedCompanyCount);
+    const capacity = validCount(maxOwnedCompanies);
+    const founderShares = validCount(currentFounderShares);
+    const now = finiteNonNegative6(nowMs);
+    const target = COMPANY_SECTORS.find((item) => item.id === targetSectorId);
+    if (!currentCompany || typeof currentCompany !== "object" || !target || typeof hasTycoonVip !== "boolean" || cash === null || cashReserve === null || cashReserve > cash || ownedCount === null || ownedCount < 1 || capacity === null || capacity < ownedCount || founderShares === null || typeof currentHostileControl !== "boolean" || founderShares > Number(currentCompany.totalShares) || now === null) return null;
+    const sale = estimateCompanySaleProceeds(currentCompany);
+    if (!sale) return null;
+    const currentOperating = calculateCompanyOperatingSnapshot({
+      company: currentCompany,
+      enhancements: currentEnhancements,
+      nowMs: now
+    });
+    if (!currentOperating) return null;
+    const currentPolicy = calculateCompanyFounderDividendPolicy({
+      companyProfitPerSec: currentOperating.netProfitPerSec,
+      founderShares,
+      totalShares: currentCompany.totalShares,
+      currentPolicy: currentDividendPolicy,
+      hostileControl: currentCompany.hostileControl === true
+    });
+    if (!currentPolicy) return null;
+    const currentScenario = currentPolicy.scenarios.find((item) => item.policy === currentDividendPolicy);
+    if (!currentScenario) return null;
+    const estimatedPostSaleBalance = cash + sale.estimatedProceeds;
+    const replacement = calculateCompanyFoundingValue({
+      sectorId: target.id,
+      hasTycoonVip,
+      balance: estimatedPostSaleBalance,
+      reserve: cashReserve,
+      ownedCompanyCount: ownedCount - 1,
+      founderShares: 6e3,
+      nowMs: now,
+      maxOwnedCompanies: capacity
+    });
+    if (!replacement) return null;
+    const replacementPolicy = calculateCompanyFounderDividendPolicy({
+      companyProfitPerSec: replacement.currentPhaseOperatingProfitPerSec,
+      founderShares: 6e3,
+      totalShares: 1e4,
+      currentPolicy: currentDividendPolicy,
+      hostileControl: false
+    });
+    if (!replacementPolicy) return null;
+    const replacementScenario = replacementPolicy.scenarios.find(
+      (item) => item.policy === currentDividendPolicy
+    );
+    if (!replacementScenario) return null;
+    const incrementalFounderCashflowPerSec = replacementScenario.totalFounderCashflowPerSec - currentScenario.totalFounderCashflowPerSec;
+    const netCashChange = sale.estimatedProceeds - replacement.cost;
+    const spendableAfterEstimatedSale = estimatedPostSaleBalance - cashReserve;
+    const affordableAfterEstimatedSale = spendableAfterEstimatedSale >= replacement.cost;
+    const improvesFounderCashflow = incrementalFounderCashflowPerSec > 0;
+    return {
+      currentCompanyId: sale.companyId,
+      currentSectorId: currentCompany.sectorId,
+      targetSectorId: target.id,
+      estimatedSaleProceeds: sale.estimatedProceeds,
+      saleEstimateBasis: sale.basis,
+      saleFormula: sale.formula,
+      serverSaleValueVerified: false,
+      replacementCost: replacement.cost,
+      spendableAfterEstimatedSale,
+      affordableAfterEstimatedSale,
+      netCashChange,
+      currentFounderCashflowPerSec: currentScenario.totalFounderCashflowPerSec,
+      replacementFounderCashflowPerSec: replacementScenario.totalFounderCashflowPerSec,
+      incrementalFounderCashflowPerSec,
+      transitionPaybackSeconds: incrementalFounderCashflowPerSec > 0 && netCashChange < 0 ? Math.abs(netCashChange) / incrementalFounderCashflowPerSec : incrementalFounderCashflowPerSec > 0 ? 0 : null,
+      currentMacroPhase: currentOperating.macro.phase,
+      targetMacroPhase: replacement.macroPhase,
+      eligibleForRecommendation: affordableAfterEstimatedSale && improvesFounderCashflow,
+      executionEnabled: false,
+      executionBlockers: [
+        "server_sale_receipt_not_verified",
+        "server_sale_proceeds_not_exposed_in_client_bundle",
+        "replacement_founding_requires_separate_server_confirmation"
+      ],
+      requiresServerConfirmedSaleReceipt: true,
+      requiresRecalculationAfterSale: true
     };
   }
 
@@ -7938,6 +8077,136 @@
       executionEnabled: false
     };
   }
+  function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
+    reserve,
+    nowMs
+  } = {}) {
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+      return { valid: false, reason: "snapshot_missing", executionEnabled: false };
+    }
+    if (!sourceIsTrusted(snapshot.sourceGuard)) {
+      return { valid: false, reason: "source_compatibility_unverified", executionEnabled: false };
+    }
+    if (snapshot.localSaveVerified !== true) {
+      return { valid: false, reason: "local_save_not_verified", executionEnabled: false };
+    }
+    const ownedState = snapshot.companiesOwnedState;
+    if (ownedState?.valid !== true || !Number.isInteger(ownedState.count) || ownedState.count < 1) {
+      return { valid: false, reason: "owned_company_records_unverified_or_empty", executionEnabled: false };
+    }
+    const cache = snapshot.companyMarketCache;
+    if (!cache || cache.fresh !== true || cache.ownerUidPresent !== true || cache.ownerUidMatchesAccount !== true || !Array.isArray(snapshot.ownedCompanies) || snapshot.ownedCompanies.length !== ownedState.count) {
+      return { valid: false, reason: "fresh_owned_company_cache_unverified", executionEnabled: false };
+    }
+    if (snapshot.companyEnhancementsState?.valid !== true || !snapshot.companyEnhancements || typeof snapshot.companyEnhancements !== "object" || Array.isArray(snapshot.companyEnhancements) || snapshot.companyEnhancementsState.count !== Object.keys(snapshot.companyEnhancements).length) {
+      return { valid: false, reason: "company_enhancements_unverified", executionEnabled: false };
+    }
+    const acquisitionInputs = snapshot.companyAcquisitionLocalInputs;
+    const holdings = acquisitionInputs?.playerCompanyHoldings;
+    if (!holdings || typeof holdings !== "object" || Array.isArray(holdings)) {
+      return { valid: false, reason: "player_company_holdings_unavailable", executionEnabled: false };
+    }
+    if (snapshot.externalIncomeRuntime?.valid !== true || !Array.isArray(snapshot.externalIncomeRuntime.vipItems)) {
+      return { valid: false, reason: "tycoon_vip_runtime_unverified", executionEnabled: false };
+    }
+    const capacity = snapshot.companyCapacityState;
+    if (capacity?.valid !== true || !Number.isInteger(capacity.maxOwnedCompanies) || capacity.maxOwnedCompanies < ownedState.count) {
+      return { valid: false, reason: "company_capacity_unverified", executionEnabled: false };
+    }
+    const balance = finiteNonNegative7(snapshot.balance);
+    const cashReserve = finiteNonNegative7(reserve);
+    const timestamp = finiteNonNegative7(nowMs ?? snapshot.capturedAt);
+    if (balance === null) return { valid: false, reason: "balance_unavailable", executionEnabled: false };
+    if (cashReserve === null) return { valid: false, reason: "reserve_required", executionEnabled: false };
+    if (cashReserve > balance) return { valid: false, reason: "reserve_exceeds_balance", executionEnabled: false };
+    if (timestamp === null) return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
+    const hasTycoonVip = snapshot.externalIncomeRuntime.vipItems.includes("vip_tycoon_license");
+    const targetRanking = rankCompanyFoundingSectors({
+      hasTycoonVip,
+      balance,
+      reserve: cashReserve,
+      ownedCompanyCount: ownedState.count - 1,
+      founderShares: 6e3,
+      nowMs: timestamp,
+      plannedCompanyCount: 1,
+      maxOwnedCompanies: capacity.maxOwnedCompanies
+    });
+    const targetSectorId = targetRanking?.highestYieldSectorId;
+    if (!targetSectorId) {
+      return { valid: false, reason: "replacement_target_unavailable", executionEnabled: false };
+    }
+    const candidates = [];
+    const rejected = [];
+    for (const company of snapshot.ownedCompanies) {
+      const id = company?.companyId;
+      const enhancements = id ? snapshot.companyEnhancements[id] : null;
+      const holding = id ? holdings[id] : null;
+      const totalShares = finiteNonNegative7(company?.totalShares);
+      const founderShares = finiteNonNegative7(holding?.shares);
+      const hostileShares = finiteNonNegative7(company?.hostileShares);
+      if (!id || !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements) || totalShares === null || totalShares < 100 || founderShares === null || founderShares > totalShares || hostileShares === null) {
+        rejected.push({ companyId: id || null, reason: "required_company_sale_inputs_missing" });
+        continue;
+      }
+      const hostileThreshold = Math.ceil(
+        Math.max(100, Math.floor(Math.max(100, totalShares) * 0.4)) * 0.51
+      );
+      const hostileControl = typeof company.hostileHolderId === "string" && company.hostileHolderId.length > 0 && company.hostileHolderId !== company.founderId && hostileShares >= hostileThreshold;
+      const currentDividendPolicy = enhancements.dividendPolicy;
+      if (!["growth", "balanced", "generous"].includes(currentDividendPolicy)) {
+        rejected.push({ companyId: id, reason: "dividend_policy_unverified" });
+        continue;
+      }
+      const plan = planCompanyReplacement({
+        currentCompany: company,
+        currentEnhancements: enhancements,
+        currentFounderShares: Math.floor(founderShares),
+        currentDividendPolicy,
+        currentHostileControl: hostileControl,
+        targetSectorId,
+        hasTycoonVip,
+        balance,
+        reserve: cashReserve,
+        ownedCompanyCount: ownedState.count,
+        maxOwnedCompanies: capacity.maxOwnedCompanies,
+        nowMs: timestamp
+      });
+      if (!plan) {
+        rejected.push({ companyId: id, reason: "company_replacement_model_rejected" });
+        continue;
+      }
+      candidates.push({
+        ...plan,
+        companyName: company.name || null,
+        companyTicker: company.ticker || null,
+        currentDividendPolicy,
+        currentHostileControl: hostileControl,
+        founderShares: Math.floor(founderShares)
+      });
+    }
+    candidates.sort(
+      (a, b) => Number(b.eligibleForRecommendation) - Number(a.eligibleForRecommendation) || b.incrementalFounderCashflowPerSec - a.incrementalFounderCashflowPerSec || a.transitionPaybackSeconds - b.transitionPaybackSeconds
+    );
+    return {
+      valid: true,
+      reason: null,
+      snapshotCapturedAt: snapshot.capturedAt ?? null,
+      targetSectorId,
+      targetRankingBasis: targetRanking.rankingBasis,
+      candidateCount: candidates.length,
+      recommended: candidates.find((item) => item.eligibleForRecommendation) || null,
+      ranked: candidates,
+      rejected,
+      saleEstimateBasis: "client_preview_only",
+      serverSaleValueVerified: false,
+      executionEnabled: false,
+      executionBlockers: [
+        "server_sale_receipt_not_verified",
+        "server_sale_proceeds_not_exposed_in_client_bundle",
+        "post_sale_capacity_release_not_independently_verified"
+      ]
+    };
+  }
 
   // automation/src/main.mjs
   var KEY = "__EGP_AUTOMATION_V1__";
@@ -7962,6 +8231,10 @@
     planFounding(options = {}) {
       const snapshot = observer.collect();
       return buildCompanyFoundingPlanFromSnapshot(snapshot, options);
+    },
+    planCompanyReplacements(options = {}) {
+      const snapshot = observer.collect();
+      return buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, options);
     },
     enableCrisisSolver() {
       crisis.start();
