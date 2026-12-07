@@ -47,9 +47,9 @@ The former rule â€œwait for the highest-yield company before founding anythingâ€
 The new advisory policy is:
 
 1. If the player owns no company, start with the cheapest sector that can be afforded while preserving the configured cash reserve.
-2. Reassess after founding; do not automatically fill every remaining slot with cheap companies.
-3. When considering an upgrade, estimate the sale value of an existing owned company, add that estimate to spendable cash, and compare it with the cost and current-phase founder cashflow of a more profitable replacement sector.
-4. Recommend replacement only when the new company's modeled founder cashflow is higher and the estimated post-sale balance can cover its founding cost without consuming the reserve.
+2. Reassess after founding. Prefer adding the highest-yield company in a free slot when it is affordable, because that preserves the existing company's income.
+3. Also evaluate an early sell-and-replace path before capacity is full: if the next high-yield company is not affordable in a free slot, estimate the sale value of an existing company and test whether the proceeds unlock a profitable replacement while preserving the cash reserve.
+4. Prefer free-slot expansion when it is affordable. Recommend early replacement only when free-slot expansion is not yet affordable, the estimated post-sale balance covers the replacement cost without consuming the reserve, and the new company's modeled founder cashflow exceeds the old company's.
 5. After any confirmed sale, re-read the company list, balance, available capacity, VIP entitlement and new server state before planning the replacement.
 6. Repeat one company at a time. The long-term target remains the highest-return sector, currently green energy in the inspected catalogue.
 
