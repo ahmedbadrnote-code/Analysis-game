@@ -421,7 +421,7 @@ export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
       companyName: company.name || null,
       companyTicker: company.ticker || null,
       currentDividendPolicy,
-      currentHostileControl,
+      currentHostileControl: hostileControl,
       founderShares: Math.floor(founderShares)
     });
   }
