@@ -307,6 +307,28 @@ test("income calibration exports live React header components without private st
   assert.equal(JSON.stringify(report).includes("999999"), false);
 });
 
+test("live React header overrides reconstructed expense for visible comparison", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true, grossPassivePerSec: 1000, effectivePassivePerSec: 100,
+      operatingCostPerSec: 400, idleCashTaxPerSec: 80, loanDragPerSec: 0
+    },
+    financialHeaderRuntime: {
+      valid: true, summaryAvailable: false, operatingCostPerSec: 40,
+      taxProfileIdleCashTaxPerSec: 10, estimatedExpensePerSec: 50,
+      headerPassivePerSec: 900, headerExpensePerSec: 50,
+      headerExpenseDelta: 0, headerInstanceCount: 2, financialSummaryInstanceCount: 0
+    }
+  }, "-50/ث");
+
+  const comparison = report.visibleIncomeComparisons.headerExpenseRatePerSec;
+  assert.equal(comparison.available, true);
+  assert.equal(comparison.matches, true);
+  assert.equal(comparison.modelValue, 50);
+  assert.equal(comparison.modelEstimate, 480);
+  assert.equal(comparison.modelDelta, -430);
+  assert.equal(comparison.sourceFormula, "live_react_header_props.estimatedExpensePerSec");
+});
 test("income calibration applies the header idle-tax caps separately from raw idle tax", () => {
   const report = buildIncomeCalibrationReport({
     effectivePassiveIncomeSnapshot: {
