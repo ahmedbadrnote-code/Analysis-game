@@ -1,36 +1,34 @@
-# December 7, 2026 — compact header expense formula
+# December 7, 2026 — compact header expense formula (corrected)
 
-## Source finding
+## Exact source formula
 
-The pinned December 7 game source (`incoming/game-source/egp-game-source-2026-12-07T07-10-03-906Z-part-01.txt`) shows that the financial header receives `estimatedExpensePerSec` as a separate prop. Its display renders the positive income prop and the negative estimated-expense prop side by side; it does not render `operatingCostPerSec` directly.
+The pinned game source constructs a financial summary object in the parent game component and passes its `estimatedExpensePerSec` to the bank-card header. The exact component inputs are:
+- `grossPassivePerSec = max(0, game.grossPassivePerSec || netPassivePerSec + operatingCostPerSec)`
+- `incomeTaxPerSec = min(grossPassivePerSec * 0.45, taxProfile.operatingCostPerSec)`
+- `idleCashTaxPerSec = min(taxProfile.idleCashTaxPerSec, grossPassivePerSec * 0.30, netPassivePerSec * 0.85)` (with the source's nonnegative guards)
+- `loanDragPerSec = activeLoan && !interestFrozen ? max(0, amountOwed * interestRatePerMin / 60) : 0`
 
-The parent calculation builds the displayed estimate from:
-- idle-cash tax,
-- income tax, calculated as `min(grossPassivePerSec * 0.45, operatingCostPerSec)`,
-- active-loan drag.
+`estimatedExpensePerSec = idleCashTaxPerSec + incomeTaxPerSec + loanDragPerSec`
 
-Therefore the calibrated estimate is:
+The earlier calibration treated the raw idle-cash tax as the header value and did not apply the two header-specific caps. That has been corrected. More importantly, the model values are not accepted as proof of the live React values.
 
-`estimatedExpensePerSec = idleCashTaxPerSec + min(grossPassivePerSec * 0.45, operatingCostPerSec) + loanDragPerSec`
+## New direct runtime evidence
 
-The observer now calculates this combined estimate only when all four required inputs are known. It compares the negative header value (absolute magnitude) against that combined estimate, and continues to compare `operatingCostPerSec` only against an explicitly labelled operating-cost line. Missing components remain unknown; they are never silently treated as zero.
+The observer now reads, without invoking hooks or changing state:
+- the actual `passivePerSec` and `estimatedExpensePerSec` props passed to the React header;
+- the parent's memoized financial-summary object containing `grossPassivePerSec`, `netPassivePerSec`, `incomeTaxPerSec`, `idleCashTaxPerSec`, `loanDragPerSec`, and its `taxProfile` operating cost;
+- deltas between those live values and the reconstructed observer model.
 
-## Live report discrepancy requiring investigation
+The reader rejects missing or ambiguous React matches instead of guessing. Its output is privacy-minimal and advisory-only; it does not include balances, holdings, account identifiers, or credentials.
 
-The user's December 7, 14:15 report contained:
-- visible header expense: approximately 1.71 million EGP/sec,
-- model operating cost: approximately 4.020 million EGP/sec,
-- model idle-cash tax: approximately 718 thousand EGP/sec,
-- model loan drag: zero.
+## December 7, 14:42 live mismatch
 
-Using the source-derived combined formula and those model values gives an expected header expense of approximately 4.738 million EGP/sec. This does **not** match the visible 1.71 million EGP/sec. The comparison is intentionally exposed as a mismatch, not normalized away.
-
-This mismatch does not yet prove which input is wrong: the model's `grossPassivePerSec` / tax inputs may not be equivalent to the live React values used by the game header, or the captured source identity may need another live confirmation. The next diagnostic must inspect the exact live values feeding `estimatedExpensePerSec` and compare their components independently.
+The report showed a model estimate of about 7.159M EGP/sec versus a visible header of about 2.310M EGP/sec. This mismatch is not yet explained. The next capture should establish whether the model's reconstructed operating cost and gross passive values differ from the actual parent component's memoized summary. No purchase/sale or loan action is involved.
 
 ## Safety and status
 
-- Advisory-only; no gameplay action is performed.
-- No bank loan is required or planned.
+- Read-only; no game state mutation or RPC calls.
+- No bank loans are planned or required.
 - No company is bought or sold.
 - No merge to `main`.
-- Code-side tests cover the combined formula, missing-input behavior and compact header parsing.
+- Code-side tests cover the live React extraction, ambiguity rejection, exact header tax caps, parsing and privacy filtering.
