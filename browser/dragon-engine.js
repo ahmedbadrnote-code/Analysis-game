@@ -8142,7 +8142,7 @@
       const enhancements = id ? snapshot.companyEnhancements[id] : null;
       const holding = id ? holdings[id] : null;
       const totalShares = finiteNonNegative7(company?.totalShares);
-      const founderShares = finiteNonNegative7(holding?.shares);
+      const founderShares = holding === void 0 ? 0 : finiteNonNegative7(holding?.shares);
       const hostileShares = finiteNonNegative7(company?.hostileShares);
       if (!id || !enhancements || typeof enhancements !== "object" || Array.isArray(enhancements) || totalShares === null || totalShares < 100 || founderShares === null || founderShares > totalShares || hostileShares === null) {
         rejected.push({ companyId: id || null, reason: "required_company_sale_inputs_missing" });
