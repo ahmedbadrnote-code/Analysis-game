@@ -9,6 +9,7 @@ import {
   calculateCompanyMaintenanceMarginalValue,
   calculateCompanyEnhancementMarginalValue
 } from "./company-core.mjs";
+import { planInitialCompanyFounding } from "./company-transition-core.mjs";
 
 function finiteNonNegative(value) {
   if (value === null || value === undefined || typeof value === "boolean" ||
@@ -70,15 +71,24 @@ export function buildCompanyFoundingPlanFromSnapshot(snapshot, {
     return { valid: false, reason: "snapshot_timestamp_invalid", executionEnabled: false };
   }
 
-  const plan = rankCompanyFoundingSectors({
-    hasTycoonVip,
-    balance,
-    reserve: cashReserve,
-    ownedCompanyCount: snapshot.companiesOwnedState.count,
-    plannedCompanyCount,
-    maxOwnedCompanies: capacity.maxOwnedCompanies,
-    nowMs: timestamp
-  });
+  const plan = snapshot.companiesOwnedState.count === 0
+    ? planInitialCompanyFounding({
+        hasTycoonVip,
+        balance,
+        reserve: cashReserve,
+        ownedCompanyCount: 0,
+        maxOwnedCompanies: capacity.maxOwnedCompanies,
+        nowMs: timestamp
+      })
+    : rankCompanyFoundingSectors({
+        hasTycoonVip,
+        balance,
+        reserve: cashReserve,
+        ownedCompanyCount: snapshot.companiesOwnedState.count,
+        plannedCompanyCount,
+        maxOwnedCompanies: capacity.maxOwnedCompanies,
+        nowMs: timestamp
+      });
   if (!plan) {
     return { valid: false, reason: "founding_inputs_rejected", executionEnabled: false };
   }
