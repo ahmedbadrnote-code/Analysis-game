@@ -403,7 +403,7 @@ export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
       currentEnhancements: enhancements,
       currentFounderShares: Math.floor(founderShares),
       currentDividendPolicy,
-      currentHostileControl,
+      currentHostileControl: hostileControl,
       targetSectorId,
       hasTycoonVip,
       balance,
