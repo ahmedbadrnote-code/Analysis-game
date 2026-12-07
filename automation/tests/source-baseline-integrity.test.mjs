@@ -74,6 +74,6 @@ test("December 7 current-game manifest pins the complete executable script set",
   assert.ok(baseline.includes('mainBundlePath: "/assets/index-inCxKwRe.js"'));
   assert.ok(baseline.includes('"/assets/index-inCxKwRe.js": "4ece4b2127aab8bc37d8a1d4486122d65355080ad1240ab52deb3824c3bf8c6c"'));
   assert.ok(baseline.includes('"/assets/PlayerCompaniesPanel-BlEEsreY.js": "03fcf54660d4d3bc7b03bd489b08341c4d1ccc87dbc27e56d4296bf8fe4c5220"'));
-  const resourceEntries = baseline.split("\\n").filter(line => line.includes('"/assets/') && line.includes('.js": "'));
+  const resourceEntries = baseline.split("\n").filter(line => line.includes('"/assets/') && line.includes('.js": "'));
   assert.equal(resourceEntries.length, 24);
 });
