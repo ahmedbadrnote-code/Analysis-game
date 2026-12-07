@@ -399,7 +399,7 @@ test("source scan fetches same-origin lazy chunks declared by the Vite dependenc
 
 
 test("December 5 current source manifest matches the captured Vite dependency map", async () => {
-  const source = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-07-main-fragments.txt", import.meta.url), "utf8");
   const dependencies = extractViteDependencyPaths(source);
   const manifestDependencies = Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources)
     .filter(path => path !== CURRENT_GAME_SOURCE_BASELINE.mainBundlePath &&
@@ -410,7 +410,7 @@ test("December 5 current source manifest matches the captured Vite dependency ma
 });
 
 test("exact current source manifest verifies all 24 scripts and permits mapped parser sections only", async () => {
-  const mainSource = await readFile(new URL("./fixtures/current-build-2026-12-05-income-fragments.txt", import.meta.url), "utf8");
+  const mainSource = await readFile(new URL("./fixtures/current-build-2026-12-07-main-fragments.txt", import.meta.url), "utf8");
   const origin = CURRENT_GAME_SOURCE_BASELINE.origin;
   const mainUrl = origin + CURRENT_GAME_SOURCE_BASELINE.mainBundlePath;
   const workboxPath = "/assets/workbox-window.prod.es5-Bd17z0YL.js";
@@ -449,8 +449,8 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
   assert.equal(snapshot.baselineVerified, true);
   assert.equal(snapshot.compatibility, "verified");
   assert.equal(snapshot.baselineVersion, CURRENT_GAME_SOURCE_BASELINE.version);
-  assert.equal(snapshot.sourceBaselineProfile, "2026-12-05-current-build");
-  assert.equal(snapshot.hookIndexCompatible, true);
+  assert.equal(snapshot.sourceBaselineProfile, "2026-12-07-current-build");
+  assert.equal(snapshot.hookIndexCompatible, false);
   assert.equal(snapshot.unknownScriptCount, 0);
   assert.equal(snapshot.mismatchedScriptCount, 0);
   assert.deepEqual(snapshot.missingBaselineResources, []);
@@ -458,9 +458,11 @@ test("exact current source manifest verifies all 24 scripts and permits mapped p
   assert.equal(snapshot.dependencyInventory.detectedCount, 22);
   assert.equal(snapshot.dependencyInventory.downloadedCount, 22);
   assert.equal(snapshot.ignoredInlineDataScriptCount, 2);
-  assert.equal(snapshot.economicParameters.valid, true);
-  assert.equal(snapshot.economicParameters.trustedByManifest, true);
-  assert.equal(snapshot.economicParameters.partialValid, true);
+  assert.equal(snapshot.economicParameters.valid, false);
+  assert.equal(snapshot.economicParameters.trustedByManifest, undefined);
+  assert.equal(snapshot.companyCapacity.valid, true);
+  assert.equal(snapshot.companyCapacity.standard, 3);
+  assert.equal(snapshot.companyCapacity.tycoonVip, 6);
   diagnostics.stopSession();
 });
 
@@ -474,7 +476,7 @@ test("current source manifest verifies only adapters with explicit current-build
   const snapshot = {
     compatibility: "verified",
     baselineVerified: true,
-    sourceBaselineProfile: "2026-12-05-current-build",
+    sourceBaselineProfile: "2026-12-07-current-build",
     verifiedScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     economicParameters: {
@@ -502,7 +504,7 @@ test("current-build adapter compatibility requires exact resources and verified 
     compatibility: "verified",
     baselineVerified: true,
     changeDetectedThisSession: false,
-    sourceBaselineProfile: "2026-12-05-current-build",
+    sourceBaselineProfile: "2026-12-07-current-build",
     verifiedScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     presentScriptPaths: Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources),
     economicParameters: {
