@@ -874,8 +874,23 @@ export function buildEffectivePassiveIncomeSnapshot({
   if (clanTaxDiscountPct === null || clanTaxDiscountPct < 0) return invalid("clan_tax_discount_unknown");
   const extraTaxDiscountPct = Math.min(45, luxury.taxDiscountPct + clanTaxDiscountPct + accountantLevel * 6);
   const bankFrozen = bankFreeze.active;
+  const passiveParameters = sourceParameters === undefined ? null : sourceParameters.parameters?.passive;
+  const globalPassiveMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+    toFiniteNumber(passiveParameters?.globalMultiplierCap);
+  const autoClickerMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+    toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
+  const passiveWealthMultiplier = sourceParameters === undefined ? 1 :
+    calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
+  if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 ||
+      autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 ||
+      passiveWealthMultiplier === null) {
+    return invalid("source_passive_cap_or_wealth_penalty_unavailable");
+  }
+  // The game calculates the tax base from the capped global/luxury/flash factor
+  // and wealth penalty before policy, investor, starter, vault and auto-clicker layers.
   const grossForTax = bankFrozen ? 0 : basePassive.basePassivePerSec *
-    globalIncome.fullFactor * flash.passiveMultiplier * luxury.passiveFactor;
+    Math.min(globalPassiveMultiplierCap, globalIncome.fullFactor * flash.passiveMultiplier * luxury.passiveFactor) *
+    passiveWealthMultiplier;
   const taxProfile = calculateTaxProfile({
     balance, netWorth, portfolioValue, goldValueEgp: goldOwned * goldPrice,
     grossPassivePerSec: grossForTax, policyId: financialPolicy.policyId,
@@ -901,18 +916,6 @@ export function buildEffectivePassiveIncomeSnapshot({
     return invalid("vault_boost_state_unknown");
   }
   const vaultMultiplier = vault.active ? vault.multiplier : 1;
-  const passiveParameters = sourceParameters === undefined ? null : sourceParameters.parameters?.passive;
-  const globalPassiveMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
-    toFiniteNumber(passiveParameters?.globalMultiplierCap);
-  const autoClickerMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
-    toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
-  const passiveWealthMultiplier = sourceParameters === undefined ? 1 :
-    calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
-  if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 ||
-      autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 ||
-      passiveWealthMultiplier === null) {
-    return invalid("source_passive_cap_or_wealth_penalty_unavailable");
-  }
   const rawAutoClickerFactor = globalIncome.fullFactor * flash.clickMultiplier *
     luxury.clickFactor * financialPolicy.clickMultiplier * starterBoost.clickMultiplier * vaultMultiplier;
   const autoClickerFactor = Math.min(autoClickerMultiplierCap, rawAutoClickerFactor);
