@@ -89,7 +89,7 @@ test("income calibration compares labeled visible values with saved, base and ef
       delta: 0, tolerance: 0.0625, matches: true
     },
     headerPassiveRatePerSec: {
-      available: true, modelValue: 12.5, visibleValue: null,
+      available: false, modelValue: 12.5, visibleValue: null,
       delta: null, tolerance: null, matches: null
     },
     headerExpenseRatePerSec: {
