@@ -6945,7 +6945,7 @@
     balance,
     reserve,
     ownedCompanyCount,
-    founderShares = 6e3,
+    founderShares = 0,
     nowMs = Date.now(),
     maxOwnedCompanies: configuredMaxOwnedCompanies
   } = {}) {
@@ -7045,7 +7045,7 @@
     balance,
     reserve,
     ownedCompanyCount,
-    founderShares = 6e3,
+    founderShares = 0,
     nowMs = Date.now(),
     plannedCompanyCount,
     maxOwnedCompanies: configuredMaxOwnedCompanies
@@ -7724,7 +7724,7 @@
       founderShares,
       totalShares: currentCompany.totalShares,
       currentPolicy: currentDividendPolicy,
-      hostileControl: currentCompany.hostileControl === true
+      hostileControl: currentHostileControl
     });
     if (!currentPolicy) return null;
     const currentScenario = currentPolicy.scenarios.find((item) => item.policy === currentDividendPolicy);
@@ -7736,14 +7736,14 @@
       balance: estimatedPostSaleBalance,
       reserve: cashReserve,
       ownedCompanyCount: ownedCount - 1,
-      founderShares: 6e3,
+      founderShares: 0,
       nowMs: now,
       maxOwnedCompanies: capacity
     });
     if (!replacement) return null;
     const replacementPolicy = calculateCompanyFounderDividendPolicy({
       companyProfitPerSec: replacement.currentPhaseOperatingProfitPerSec,
-      founderShares: 6e3,
+      founderShares: 0,
       totalShares: 1e4,
       currentPolicy: currentDividendPolicy,
       hostileControl: false
@@ -8126,7 +8126,7 @@
       balance,
       reserve: cashReserve,
       ownedCompanyCount: ownedState.count - 1,
-      founderShares: 6e3,
+      founderShares: 0,
       nowMs: timestamp,
       plannedCompanyCount: 1,
       maxOwnedCompanies: capacity.maxOwnedCompanies
