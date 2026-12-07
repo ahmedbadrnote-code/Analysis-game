@@ -9,7 +9,7 @@ import { assemblePassiveProjectCandidates } from "../candidate-assembly-core.mjs
 import { buildIncomingSocialCashPreview } from "../social-core.mjs";
 import { createDiagnostics } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility } from "../source-adapter-map.mjs";
-import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot, resolveAccountScopedSave } from "../observer-core.mjs";
+import { isMissionStateForDay, isCompanyCacheFresh, toFiniteNumber, isLocalSaveStructurallyValid, readRecordCollection, buildProjectPurchasePreview, buildStarterBoostSnapshot, buildTimedGameEffects, buildCardCashbackSnapshot, buildFinancialPolicySnapshot, buildGlobalIncomeFactorPreview, buildBasePassiveIncomeSnapshot, buildEffectivePassiveIncomeSnapshot, readReactExternalIncomeState, readReactFinancialHeaderRuntime, buildCrisisSolutionPlan, inspectCrisisUiTargets, sumOwnedMarketValue, sumCompanyHoldingValue, getDailyRewardAvailability, collectBrowserRuntimeSignals, splitCompanyMarketCache, normalizeCompanyRecord, buildCompanyCapacitySnapshot, resolveAccountScopedSave } from "../observer-core.mjs";
 
 export function installObserver() {
   "use strict";
@@ -192,6 +192,7 @@ export function installObserver() {
     const cardCashback = buildCardCashbackSnapshot(save, capturedAtMs, runtimeSourceParameters);
     const financialPolicySnapshot = buildFinancialPolicySnapshot(save, capturedAtMs, runtimeSourceParameters);
     const externalIncomeRuntime = readReactExternalIncomeState(document.getElementById("root"), capturedAtMs, state.sourceGuardSnapshot);
+    const financialHeaderRuntime = readReactFinancialHeaderRuntime(document.getElementById("root"), capturedAtMs);
     const socialInboxCache = readSocialInboxCache(accountScope?.ownerUid);
     const incomingSocialCashPreview = buildIncomingSocialCashPreview({
       inboxCache: socialInboxCache.valid ? socialInboxCache : null,
@@ -276,6 +277,7 @@ export function installObserver() {
       effectivePassiveIncomeSnapshot,
       passiveProjectCandidateAssembly,
       externalIncomeRuntime,
+      financialHeaderRuntime,
       socialInboxCacheState: {
         valid: socialInboxCache.valid === true,
         reason: socialInboxCache.reason || null,
