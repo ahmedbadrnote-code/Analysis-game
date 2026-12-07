@@ -410,6 +410,89 @@ function readReactCrisisSnapshot(raw, capturedAtMs) {
  * This is a read-only, fail-closed adapter tied to the inspected app structure.
  * It is not a stable public API or proof of server persistence.
  */
+/**
+ * Read the exact financial-header props and the parent component's memoized
+ * summary object. This is observational only; it never invokes React hooks.
+ */
+export function readReactFinancialHeaderRuntime(rootElement, capturedAtMs = Date.now()) {
+  const capturedAt = toFiniteNumber(capturedAtMs);
+  const invalid = reason => ({ valid: false, reason, capturedAtMs: capturedAt,
+    source: "react_fiber.financial_header_runtime", actionMode: "advisory_only" });
+  if (!rootElement || typeof rootElement !== "object" || capturedAt === null || capturedAt < 0) {
+    return invalid("root_or_timestamp_unavailable");
+  }
+  let containerKey = null;
+  try { containerKey = Object.keys(rootElement).find(key => key.startsWith("__reactContainer$")) || null; }
+  catch { return invalid("react_root_unreadable"); }
+  if (!containerKey) return invalid("react_root_not_found");
+  const containerFiber = rootElement[containerKey];
+  const rootFiber = containerFiber?.current || containerFiber?.stateNode?.current || containerFiber;
+  if (!rootFiber || typeof rootFiber !== "object") return invalid("react_fiber_unavailable");
+  const headerProps = [];
+  const summaries = [];
+  const seen = new Set();
+  const stack = [rootFiber];
+  let visited = 0;
+  while (stack.length && visited < 10000) {
+    const fiber = stack.pop();
+    if (!fiber || typeof fiber !== "object" || seen.has(fiber)) continue;
+    seen.add(fiber); visited++;
+    const props = fiber.memoizedProps;
+    if (props && typeof props === "object" &&
+        Number.isFinite(props.passivePerSec) && Number.isFinite(props.estimatedExpensePerSec)) {
+      headerProps.push({ passivePerSec: props.passivePerSec, estimatedExpensePerSec: props.estimatedExpensePerSec });
+    }
+    let hook = fiber.memoizedState;
+    let guard = 0;
+    while (hook && typeof hook === "object" && guard++ < 200) {
+      const raw = hook.memoizedState;
+      const candidates = [raw, Array.isArray(raw) ? raw[0] : null];
+      for (const value of candidates) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+        if (["grossPassivePerSec", "netPassivePerSec", "companiesDividendsPerSec",
+          "autoProjectsPerSec", "idleCashTaxPerSec", "incomeTaxPerSec", "loanDragPerSec",
+          "taxProfile"].every(key => Object.prototype.hasOwnProperty.call(value, key))) {
+          const tax = value.taxProfile;
+          if (tax && typeof tax === "object" && Number.isFinite(tax.operatingCostPerSec) &&
+              Number.isFinite(tax.idleCashTaxPerSec)) summaries.push(value);
+        }
+      }
+      hook = hook.next;
+    }
+    if (fiber.sibling) stack.push(fiber.sibling);
+    if (fiber.child) stack.push(fiber.child);
+  }
+  if (stack.length) return invalid("react_tree_scan_limit");
+  const uniqueHeaders = [...new Map(headerProps.map(item =>
+    [item.passivePerSec + ":" + item.estimatedExpensePerSec, item])).values()];
+  const uniqueSummaries = [...new Set(summaries)];
+  if (uniqueHeaders.length !== 1) return invalid(uniqueHeaders.length ? "ambiguous_header_props" : "header_props_not_found");
+  if (uniqueSummaries.length !== 1) return invalid(uniqueSummaries.length ? "ambiguous_financial_summary" : "financial_summary_not_found");
+  const summary = uniqueSummaries[0];
+  const tax = summary.taxProfile;
+  const model = {
+    grossPassivePerSec: toFiniteNumber(summary.grossPassivePerSec),
+    netPassivePerSec: toFiniteNumber(summary.netPassivePerSec),
+    companiesDividendsPerSec: toFiniteNumber(summary.companiesDividendsPerSec),
+    autoProjectsPerSec: toFiniteNumber(summary.autoProjectsPerSec),
+    idleCashTaxPerSec: toFiniteNumber(summary.idleCashTaxPerSec),
+    incomeTaxPerSec: toFiniteNumber(summary.incomeTaxPerSec),
+    loanDragPerSec: toFiniteNumber(summary.loanDragPerSec),
+    operatingCostPerSec: toFiniteNumber(tax.operatingCostPerSec),
+    taxProfileIdleCashTaxPerSec: toFiniteNumber(tax.idleCashTaxPerSec)
+  };
+  if (Object.values(model).some(value => value === null)) return invalid("financial_summary_has_non_finite_values");
+  const estimatedExpensePerSec = model.idleCashTaxPerSec + model.incomeTaxPerSec + model.loanDragPerSec;
+  const header = uniqueHeaders[0];
+  return { valid: true, ...model, estimatedExpensePerSec,
+    headerPassivePerSec: header.passivePerSec,
+    headerExpensePerSec: header.estimatedExpensePerSec,
+    headerExpenseDelta: header.estimatedExpensePerSec - estimatedExpensePerSec,
+    headerPassiveDelta: header.passivePerSec - model.netPassivePerSec,
+    headerInstanceCount: headerProps.length, financialSummaryInstanceCount: uniqueSummaries.length,
+    capturedAtMs: capturedAt, source: "react_fiber.financial_header_runtime",
+    trust: "live_react_props_and_memoized_summary_not_server_persistence_proof", actionMode: "advisory_only" };
+}
 export function readReactExternalIncomeState(rootElement, capturedAtMs = Date.now(), sourceGuard = undefined) {
   const capturedAt = toFiniteNumber(capturedAtMs);
   const invalid = reason => ({ valid: false, vipItems: null, clanIncomePct: null,
