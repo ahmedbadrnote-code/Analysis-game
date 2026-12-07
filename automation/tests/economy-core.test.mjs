@@ -693,3 +693,30 @@ test("effective passive income applies the global multiplier cap and wealth pena
   assert.equal(result.grossPassivePerSec, 285);
   assert.equal(result.effectivePassivePerSec, 275);
 });
+
+
+test("source-defined idle-cash tax protection cap is applied instead of the legacy 35 percent cap", () => {
+  const sourceParameters = {
+    valid: true,
+    parameters: {
+      taxBrackets: [{ index: 0, name: "dynamic", minNetWorth: 0,
+        idleCashAllowance: 100, idleCashRatePerMin: 0.01, operatingOverheadRate: 0.2 }],
+      financialPolicies: [{ id: "balanced", clickMult: 1, passiveMult: 1, taxMult: 2 }],
+      taxModel: {
+        investmentShieldThresholds: [{ minPct: 50, discountPct: 10 }],
+        activeInvestorThresholds: [{ minPct: 50, bonusPct: 7 }],
+        goldExemptionMultiplier: 0.5, extraTaxDiscountCapPct: 20,
+        minimumTaxMultiplier: 0.1, secondsPerMinute: 30, operatingOverheadCap: 0.3,
+        idleCashTaxPassiveCapPct: 30
+      }
+    }
+  };
+  const profile = calculateTaxProfile({
+    balance: 1000, netWorth: 1000, portfolioValue: 500, goldValueEgp: 100,
+    grossPassivePerSec: 1, policyId: "balanced", hasTycoonVip: false,
+    extraTaxDiscountPct: 50, sourceParameters
+  });
+  assert.equal(profile.valid, true);
+  assert.ok(Math.abs(profile.operatingCostPerSec - 0.288) < 1e-9);
+  assert.ok(Math.abs(profile.idleCashTaxPerSec - 0.3) < 1e-9);
+});
