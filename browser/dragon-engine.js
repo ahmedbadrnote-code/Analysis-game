@@ -315,7 +315,8 @@
       extraTaxDiscountCapPct: 45,
       minimumTaxMultiplier: 0.28,
       secondsPerMinute: 60,
-      operatingOverheadCap: 0.55
+      operatingOverheadCap: 0.55,
+      idleCashTaxPassiveCapPct: 35
     };
     const worth = Math.max(1, Number(netWorth) || 0);
     const investedValue = Math.max(0, Number(portfolioValue) || 0);
@@ -343,9 +344,10 @@
     const grossPassive = Math.max(0, Number(grossPassivePerSec) || 0);
     const effectiveOverheadRate = Math.min(model.operatingOverheadCap, bracket.operatingOverheadRate * effectiveTaxMultiplier);
     const operatingCostPerSec = grossPassive * effectiveOverheadRate;
+    const idleCashTaxPassiveCapPct = Number.isFinite(Number(model.idleCashTaxPassiveCapPct)) ? Number(model.idleCashTaxPassiveCapPct) : 35;
     const idleCashTaxPerSec = Math.max(0, Math.min(
       rawIdleCashTaxPerSec,
-      grossPassive * 0.35,
+      grossPassive * idleCashTaxPassiveCapPct / 100,
       Math.max(0, grossPassive - operatingCostPerSec)
     ));
     return {
@@ -1957,7 +1959,8 @@
         extraTaxDiscountCapPct: number(taxFunction2, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
         minimumTaxMultiplier: number(taxFunction2, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*ee\)/),
         secondsPerMinute: number(taxFunction2, /O=b\*D\/([0-9.]+)/),
-        operatingOverheadCap: number(taxFunction2, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*C\)/)
+        operatingOverheadCap: number(taxFunction2, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*C\)/),
+        idleCashTaxPassiveCapPct: number(taxFunction2, /te=w\*([0-9.]+)/) * 100
       };
       const starterMatch2 = sourceText.match(/function Wd\(e,t\)\{if\(!e\|\|e<=0\)return\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\};let n=t-e;return n<0\|\|n>=([0-9.e+-]+)\?\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\}:\{active:!0,remainingSec:Math\.max\(1,Math\.ceil\(\(Vd-n\)\/1e3\)\),clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)\}\}/);
       const starterBoost = starterMatch2 ? {
@@ -1989,7 +1992,7 @@
         royalCatalogue: royalCatalogue2.length === 3 && royalCatalogue2.every((item) => [item.clickBoostPct, item.passiveBoostPct, item.taxDiscountPct, item.defenseBonusPct].every(Number.isFinite)),
         royalLuxuryScaling: !!scalingMatch,
         luxuryCaps: Object.values(luxuryCaps).every((value) => Number.isFinite(value) && value >= 0),
-        taxModel: !!shieldMatch2 && !!investorMatch2 && [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier, taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite),
+        taxModel: !!shieldMatch2 && !!investorMatch2 && [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier, taxModel.secondsPerMinute, taxModel.operatingOverheadCap, taxModel.idleCashTaxPassiveCapPct].every(Number.isFinite),
         starterBoost: !!starterMatch2 && [starterBoost.durationMs, starterBoost.clickMultiplier, starterBoost.passiveMultiplier].every(Number.isFinite),
         effectiveIncomeFormula: effectiveIncomeFormula.valid,
         effectivePassiveCapAndWealthPenalty: !!capsMatch && !!wealthMatch && [
