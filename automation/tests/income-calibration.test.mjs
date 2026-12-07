@@ -279,3 +279,27 @@ test("income calibration does not invent missing expense components", () => {
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.reason,
     "required_model_components_unavailable");
 });
+
+
+test("income calibration exports live React header components without private state", () => {
+  const report = buildIncomeCalibrationReport({
+    financialHeaderRuntime: {
+      valid: true, grossPassivePerSec: 1000, netPassivePerSec: 900,
+      companiesDividendsPerSec: 10, autoProjectsPerSec: 990,
+      idleCashTaxPerSec: 20, incomeTaxPerSec: 30, loanDragPerSec: 0,
+      operatingCostPerSec: 40, taxProfileIdleCashTaxPerSec: 25,
+      estimatedExpensePerSec: 50, headerPassivePerSec: 900,
+      headerExpensePerSec: 50, headerExpenseDelta: 0, headerPassiveDelta: 0,
+      headerInstanceCount: 2, financialSummaryInstanceCount: 1,
+      source: "react_fiber.financial_header_runtime", trust: "live_react_props"
+    },
+    balance: 999999, accountUid: "must-not-export"
+  }, "-50/ث");
+
+  assert.equal(report.liveHeaderRuntime.valid, true);
+  assert.equal(report.liveHeaderRuntime.incomeTaxPerSec, 30);
+  assert.equal(report.liveHeaderRuntime.operatingCostPerSec, 40);
+  assert.equal(report.liveHeaderRuntime.headerExpenseDelta, 0);
+  assert.equal(JSON.stringify(report).includes("must-not-export"), false);
+  assert.equal(JSON.stringify(report).includes("999999"), false);
+});
