@@ -316,8 +316,8 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       return Number.isFinite(value) ? value : null;
     };
     const fraction = (region, pattern) => {
-      const value = number(region, pattern);
-      return value === null ? null : value / 10;
+      const match = region.match(pattern);
+      return match ? Number("0." + match[1]) : null;
     };
     const region = (token, length = 1800) => {
       const at = sourceText.indexOf(token);
