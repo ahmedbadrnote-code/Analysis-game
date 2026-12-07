@@ -465,7 +465,7 @@ export function extractSourceEconomicParameters(sourceText, sourcePath = "/asset
       royalCatalogue: royalCatalogue.length === 3 && royalCatalogue.every(item => [item.clickBoostPct, item.passiveBoostPct, item.taxDiscountPct, item.defenseBonusPct].every(Number.isFinite)),
       royalLuxuryScaling: !!scalingMatch,
       luxuryCaps: Object.values(luxuryCaps).every(value => Number.isFinite(value) && value >= 0),
-      taxModel: !!shieldMatch && !!investorMatch && [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier, taxModel.secondsPerMinute, taxModel.operatingOverheadCap].every(Number.isFinite),
+      taxModel: !!shieldMatch && !!investorMatch && [taxModel.goldExemptionMultiplier, taxModel.extraTaxDiscountCapPct, taxModel.minimumTaxMultiplier, taxModel.secondsPerMinute, taxModel.operatingOverheadCap, taxModel.idleCashTaxPassiveCapPct].every(Number.isFinite),
       starterBoost: !!starterMatch && [starterBoost.durationMs, starterBoost.clickMultiplier, starterBoost.passiveMultiplier].every(Number.isFinite),
       effectiveIncomeFormula: effectiveIncomeFormula.valid,
       effectivePassiveCapAndWealthPenalty: !!capsMatch && !!wealthMatch && [passive.globalMultiplierCap, passive.autoClickerMultiplierCap, passive.clickMultiplierCap,
