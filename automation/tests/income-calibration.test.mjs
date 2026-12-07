@@ -233,10 +233,10 @@ test("income calibration classifies a negative per-second phrase as combined hea
       idleCashTaxPerSec: 4,
       loanDragPerSec: 0
     }
-  }, "-24 EGP per sec");
+  }, "-24 per sec");
 
   assert.deepEqual(report.visibleIncomeLines, [
-    "visible_income_value[header_expense_rate]: -24 EGP per sec"
+    "visible_income_value[header_expense_rate]: -24 per sec"
   ]);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 24);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 24);
