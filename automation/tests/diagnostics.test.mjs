@@ -345,7 +345,7 @@ test("fresh main-bundle numeric changes are revalidated dynamically while hook-i
   assert.equal(snapshot.compatibility, "verified_dynamic");
   assert.equal(snapshot.semanticRevalidation.valid, true);
   assert.equal(snapshot.economicParameters.parameters.globalIncome.temporaryBoostCap, 1.9);
-  assert.equal(snapshot.hookIndexCompatible, false);
+  assert.equal(snapshot.hookIndexCompatible, true);
   const adapters = buildSourceAdapterCompatibility(snapshot);
   assert.equal(adapters.status, "needs_revalidation");
   assert.equal(adapters.dynamicVerifiedCount, 7);
@@ -398,7 +398,7 @@ test("source scan fetches same-origin lazy chunks declared by the Vite dependenc
 });
 
 
-test("December 5 current source manifest matches the captured Vite dependency map", async () => {
+test("December 7 current source manifest matches the captured Vite dependency map", async () => {
   const source = await readFile(new URL("./fixtures/current-build-2026-12-07-main-fragments.txt", import.meta.url), "utf8");
   const dependencies = extractViteDependencyPaths(source);
   const manifestDependencies = Object.keys(CURRENT_GAME_SOURCE_BASELINE.resources)
