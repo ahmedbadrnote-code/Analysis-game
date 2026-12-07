@@ -67,3 +67,14 @@ test("diagnostic export does not serialize the complete observer status or game 
   assert.ok(observer.includes("sourceAdapterCompatibility: snapshot?.sourceAdapterCompatibility"));
   assert.ok(observer.includes("sourceGuard: sourceGuard ?"));
 });
+
+test("December 7 current-game manifest pins the complete executable script set", async () => {
+  const baseline = await readFile(new URL("../current-game-source-baseline.mjs", import.meta.url), "utf8");
+  assert.ok(baseline.includes('version: "2026-12-07-index-inCxKwRe"'));
+  assert.ok(baseline.includes('mainBundlePath: "/assets/index-inCxKwRe.js"'));
+  assert.ok(baseline.includes('"exportCoverage"') === false);
+  assert.ok(baseline.includes('"/assets/index-inCxKwRe.js": "4ece4b2127aab8bc37d8a1d4486122d65355080ad1240ab52deb3824c3bf8c6c"'));
+  assert.ok(baseline.includes('"/assets/PlayerCompaniesPanel-BlEEsreY.js": "03fcf54660d4d3bc7b03bd489b08341c4d1ccc87dbc27e56d4296bf8fe4c5220"'));
+  const resourceEntries = [...baseline.matchAll(/"\\/assets\\/[^"]+\\.js": "[a-f0-9]{64}"/g)];
+  assert.equal(resourceEntries.length, 24);
+});
