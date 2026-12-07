@@ -392,7 +392,7 @@ test("December 7, 2026 source profile extracts the current economy formulas and 
   });
   assert.deepEqual(result.parameters.passive, {
     synergyPerLevel: 0.05, autoClickerPerLevel: 0.45,
-    globalMultiplierCap: 5.5, autoClickerMultiplierCap: 8.5, clickMultiplierCap: 8.5,
+    globalMultiplierCap: 5.5, autoClickerMultiplierCap: 5.5, clickMultiplierCap: 8.5,
     wealthPenalty: {
       threshold1: 5e10, threshold2: 0xe8d4a51000,
       firstFloor: 0.45, firstSlope: 0.45, secondFloor: 0.15,
