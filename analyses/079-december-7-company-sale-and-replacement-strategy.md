@@ -61,7 +61,9 @@ Added:
   - `estimateCompanySaleProceeds()`
   - `planInitialCompanyFounding()`
   - `planCompanyReplacement()`
-- `automation/tests/company-transition-core.test.mjs`
+- `automation/observer-planning.mjs` now routes a verified zero-company account to the cheapest-first planner; once at least one company exists, the existing higher-yield sector planner remains in use for open slots.
+- `automation/src/main.mjs` help text documents the revised behavior.
+- `automation/tests/company-transition-core.test.mjs` and the observer/fresh-account tests cover the new path.
 
 The module is calculation-only. It does not call the game, mutate balances, sell a company, or found a company. It requires explicit live capacity/VIP inputs and an explicit hostile-control state for the company being replaced.
 
@@ -72,8 +74,13 @@ The replacement plan exposes `serverSaleValueVerified: false`, `requiresServerCo
 - Inspect the live server response for `sell_player_company` through a safe read-only source or official database migration/schema evidence; do not trigger a sale as a test.
 - Confirm the actual cash delta and company-slot release from an already completed user sale, if the user supplies a redacted before/after diagnostic.
 - Validate that the company's current founder shares, dividend policy, hostile-control state, and operating snapshot are read correctly by the observer.
-- Add the transition planner to the decision/reporting layer only after its inputs are bound to the current December 7 source and freshness checks.
+- Integrate `planCompanyReplacement()` into the observer reporting layer only after company cache fields for founder shares, dividend policy, hostile-control state and sale-receipt freshness are bound to the current December 7 source.
 - Keep all transaction execution disabled until the server-side contract and persistence are verified.
+
+## CI verification
+
+- GitHub Actions run #816 passed on `automation-v1`: syntax checks, full unit-test suite, browser bundle build, bundle syntax check, and artifact upload/publish all succeeded.
+- The preceding failed runs were caused by the fresh-account baseline test still asserting the superseded highest-yield-first policy; that test was updated to assert cheapest-first behavior before run #816 passed.
 
 ## Safety status
 
