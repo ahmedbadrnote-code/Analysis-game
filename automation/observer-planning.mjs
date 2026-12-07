@@ -361,7 +361,7 @@ export function buildOwnedCompanyReplacementPlanFromSnapshot(snapshot, {
     balance,
     reserve: cashReserve,
     ownedCompanyCount: ownedState.count - 1,
-    founderShares: 6_000,
+    founderShares: 0,
     nowMs: timestamp,
     plannedCompanyCount: 1,
     maxOwnedCompanies: capacity.maxOwnedCompanies
