@@ -19,12 +19,12 @@ This is a new automation project, not a continuation or patch of `Dragon-bot`.
 
 **Important file distinction:** `automation/dragon-engine.js` in the repository is an older standalone observer and does **not** contain the income-calibration export button. Do not paste that source file for current validation. Use only the generated single-file bundle downloaded from the successful Actions artifact below. The generated bundle is built from `automation/src/main.mjs` and includes the current observer controls, including `تقرير معايرة الدخل TXT`.
 
-Latest verified bundle: [Actions run 47527654003](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47527654003/artifacts/15935733017). This run passed 224/224 tests, source syntax, browser bundle validation and artifact upload.
+Latest verified bundle: [Actions run 47785089321](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321) — artifact [egp-empire-automation](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321/artifacts/16044447011). This run passed 303/303 tests, source syntax, browser bundle validation and artifact upload.
 
 The workflow builds a single-file bundle and uploads it as a GitHub Actions artifact.
 
-1. Open the [latest successful Automation code checks run](https://github.com/ahmedbadrnote-code/Analysis-game/actions/workflows/automation-check.yml?query=branch%3Aautomation-v1).
-2. Open the successful run and download the artifact named `egp-empire-automation`.
+1. Open [Actions run 47785089321](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321) and download artifact [16044447011](https://github.com/ahmedbadrnote-code/Analysis-game/actions/runs/47785089321/artifacts/16044447011).
+2. Extract `dragon-engine.js` from the downloaded ZIP.
 3. Extract `dragon-engine.js` from the ZIP.
 4. Open the game in the Android browser, open Eruda Console, paste the complete script and press Enter.
 5. The observer panel appears. Use Start / Stop / Refresh for monitoring.
