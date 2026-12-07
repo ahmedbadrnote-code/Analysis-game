@@ -518,8 +518,9 @@ test("company founding model mirrors initial employees, treasury, shares and bas
   )));
   assert.equal(result.totalShares, 10_000);
   assert.equal(result.availableShares, 4_000);
-  assert.equal(result.founderShares, 6_000);
-  assert.equal(result.founderShareRatio, 0.4);
+  assert.equal(result.founderShares, 0);
+  assert.equal(result.founderShareRatio, 0);
+  assert.equal(result.founderCashflowPerSec, result.currentPhaseOperatingProfitPerSec * 0.56);
   assert.ok(result.initialSharePrice >= 10);
   assert.ok(result.founderCashflowPerSec > 0);
   assert.equal(result.paybackBasis, "current_macro_phase_only");
