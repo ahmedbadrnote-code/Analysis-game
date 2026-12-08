@@ -124,7 +124,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
 
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
-    headerPassiveRatePerSec: compareVisible("header_passive_rate", effective.effectivePassivePerSec),
+    headerPassiveRatePerSec: compareVisible("header_passive_rate", finiteOrNull(effective.effectivePassivePerSec) ?? snapshot?.passivePerSec),
     // Compare the combined header estimate against the source-derived tax/expense formula,
     // never against operatingCostPerSec alone.
     headerExpenseRatePerSec: headerExpenseComparison,
