@@ -2774,10 +2774,10 @@
       }
       const beforeCrisis2 = sourceText.slice(componentStart2, crisisTarget2);
       const beforeFlash2 = sourceText.slice(componentStart2, flashTarget2);
-      const crisisStateHooksBefore2 = (beforeCrisis2.match(/\\(0,G\\.useState\\)/g) || []).length;
-      const flashStateHooksBefore2 = (beforeFlash2.match(/\\(0,G\\.useState\\)/g) || []).length;
-      const crisisRefHooksBefore2 = (beforeCrisis2.match(/\\(0,G\\.useRef\\)/g) || []).length;
-      const flashRefHooksBefore2 = (beforeFlash2.match(/\\(0,G\\.useRef\\)/g) || []).length;
+      const crisisStateHooksBefore2 = beforeCrisis2.split("(0,G.useState)").length - 1;
+      const flashStateHooksBefore2 = beforeFlash2.split("(0,G.useState)").length - 1;
+      const crisisRefHooksBefore2 = beforeCrisis2.split("(0,G.useRef)").length - 1;
+      const flashRefHooksBefore2 = beforeFlash2.split("(0,G.useRef)").length - 1;
       if (crisisStateHooksBefore2 !== 5 || flashStateHooksBefore2 !== 8 || crisisRefHooksBefore2 !== 1 || flashRefHooksBefore2 !== 1) {
         return {
           ...invalid("december8_hook_order_changed"),
