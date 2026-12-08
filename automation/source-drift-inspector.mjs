@@ -1103,10 +1103,10 @@ export function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/
     }
     const beforeCrisis = sourceText.slice(componentStart, crisisTarget);
     const beforeFlash = sourceText.slice(componentStart, flashTarget);
-    const crisisStateHooksBefore = (beforeCrisis.match(/\\(0,G\\.useState\\)/g) || []).length;
-    const flashStateHooksBefore = (beforeFlash.match(/\\(0,G\\.useState\\)/g) || []).length;
-    const crisisRefHooksBefore = (beforeCrisis.match(/\\(0,G\\.useRef\\)/g) || []).length;
-    const flashRefHooksBefore = (beforeFlash.match(/\\(0,G\\.useRef\\)/g) || []).length;
+    const crisisStateHooksBefore = beforeCrisis.split("(0,G.useState)").length - 1;
+    const flashStateHooksBefore = beforeFlash.split("(0,G.useState)").length - 1;
+    const crisisRefHooksBefore = beforeCrisis.split("(0,G.useRef)").length - 1;
+    const flashRefHooksBefore = beforeFlash.split("(0,G.useRef)").length - 1;
     if (crisisStateHooksBefore !== 5 || flashStateHooksBefore !== 8 ||
         crisisRefHooksBefore !== 1 || flashRefHooksBefore !== 1) {
       return { ...invalid("december8_hook_order_changed"), crisisStateHooksBefore,
