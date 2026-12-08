@@ -1797,6 +1797,243 @@
     };
   }
   function extractSourceEconomicParameters(sourceText, sourcePath = "/assets/index-BklVzDTD.js") {
+    const december8Build = typeof sourceText === "string" && [
+      "Ft=(0,G.useMemo)(()=>",
+      "Rt=(0,G.useMemo)(()=>",
+      "function Ko(e)",
+      "function qo(e)",
+      "function ms(){let e=(0,G.useRef)(null);",
+      "var Jo=3.8,Yo=3.2"
+    ].every((token) => sourceText.includes(token));
+    if (december8Build) {
+      const capture2 = (region, pattern, group = 1) => {
+        const match = region.match(pattern);
+        if (!match) return null;
+        const value = Number(match[group]);
+        return Number.isFinite(value) ? value : null;
+      };
+      const sliceFrom = (token, length = 1800) => {
+        const at = sourceText.indexOf(token);
+        return at < 0 ? "" : sourceText.slice(at, at + length);
+      };
+      const section = (startToken, endToken) => {
+        const start = sourceText.indexOf(startToken);
+        const end = start < 0 ? -1 : sourceText.indexOf(endToken, start);
+        return start < 0 || end < 0 ? "" : sourceText.slice(start, end);
+      };
+      const globalRegion2 = sliceFrom("Ft=(0,G.useMemo)(()=>", 900);
+      const passiveRegion2 = sliceFrom("Rt=(0,G.useMemo)(()=>", 800);
+      const effectiveRegion = sliceFrom("sn=(0,G.useMemo)(()=>", 1100);
+      const netRegion = sliceFrom("cn=(0,G.useMemo)(()=>", 350);
+      const globalBaseFormulaObserved = globalRegion2.includes(
+        "e=1+(mt.cashbackRate+(it?.3:0)+(rt?.15:0)+(Dt?.2:0)+Math.min(20,Math.max(0,M.clanIncomePct))/100)"
+      );
+      const globalIncome = {
+        baseFormulaAdditive: globalBaseFormulaObserved,
+        blackVipBonus: capture2(globalRegion2, /\(it\?([0-9.]+):0\)/),
+        starterCrownBonus: capture2(globalRegion2, /\(rt\?([0-9.]+):0\)/),
+        whalePassBonus: capture2(globalRegion2, /\(Dt\?([0-9.]+):0\)/),
+        clanCapPct: capture2(globalRegion2, /Math\.min\(([0-9.]+),Math\.max\(0,M\.clanIncomePct\)\)\/100/),
+        quizBoost: capture2(globalRegion2, /t=St\?([0-9.]+):1/),
+        vipBoost: capture2(globalRegion2, /n=Ct\?([0-9.]+):1/),
+        callBoost: capture2(globalRegion2, /r=wt\?([0-9.]+):1/),
+        wheelBoost: capture2(globalRegion2, /i=Tt\?([0-9.]+):1/),
+        temporaryBoostCap: capture2(globalRegion2, /Math\.min\(([0-9.]+),t\*n\*r\*i\)/),
+        penaltyMultiplier: capture2(globalRegion2, /o=yt\?([0-9.]+):1/)
+      };
+      const stockMatch = sourceText.match(/function Ko\(e\)\{if\(!Number\.isFinite\(e\)\|\|e<=0\)return 0;let t=([0-9.e+-]+);if\(e<=t\)return e;let n=t\+Math\.sqrt\(\(e-t\)\*t\);return Math\.min\(([0-9.e+-]+),n\)\}/);
+      const stockDividendDiminishingReturns = stockMatch ? { linearThreshold: Number(stockMatch[1]), cap: Number(stockMatch[2]) } : null;
+      const capsMatch = sourceText.match(/var Jo=([0-9.]+),Yo=([0-9.]+),Xo=([0-9.e+-]+),Zo=([0-9.e+-]+)/);
+      const wealthMatch = sourceText.match(/function qo\(e\)\{let t=([0-9.e+-]+),n=(0x[0-9a-f]+);if\(!Number\.isFinite\(e\)\|\|e<=t\)return 1;if\(e<=n\)\{let n=Math\.log10\(e\/t\);return Math\.max\(([0-9.]+),1\/\(1\+n\*([0-9.]+)\+Math\.max\(0,n-([0-9.]+)\)\*\*([0-9.]+)\*([0-9.]+)\)\)\}let r=Math\.log10\(e\/n\);return Math\.max\(([0-9.]+),([0-9.]+)\/\(1\+r\*([0-9.]+)\)\)\}/);
+      const passive = {
+        synergyPerLevel: capture2(passiveRegion2, /special_passive_synergy\?\?0\)\*([0-9.]+)/),
+        autoClickerPerLevel: capture2(sourceText, /et\*([0-9.]+)\*t\},\[et,xt/),
+        globalMultiplierCap: capsMatch ? Number(capsMatch[1]) : null,
+        autoClickerMultiplierCap: capsMatch ? Number(capsMatch[2]) : null,
+        clickMultiplierCap: capsMatch ? Number(capsMatch[3]) : null,
+        wealthPenalty: wealthMatch ? {
+          threshold1: Number(wealthMatch[1]),
+          threshold2: Number(wealthMatch[2]),
+          firstFloor: Number(wealthMatch[3]),
+          firstSlope: Number(wealthMatch[4]),
+          excessLogStart: Number(wealthMatch[5]),
+          excessLogPower: Number(wealthMatch[6]),
+          excessLogSlope: Number(wealthMatch[7]),
+          secondFloor: Number(wealthMatch[8]),
+          secondBase: Number(wealthMatch[9]),
+          secondSlope: Number(wealthMatch[10])
+        } : null
+      };
+      const parseArray = (start, end) => section(start, end);
+      const cashbackRegion2 = parseArray("yn=[", "];function bn");
+      const cashbackTiers2 = [...cashbackRegion2.matchAll(/\{level:(\d+),name:[\x60]([^\x60]+)[\x60],englishLabel:[\x60]([^\x60]+)[\x60],threshold:([^,]+),cashbackRate:([^,]+),requiredGoldGrams:([^,]+)/g)].map((m) => ({
+        level: Number(m[1]),
+        name: m[2],
+        englishLabel: m[3],
+        threshold: Number(m[4]),
+        cashbackRate: Number(m[5]),
+        requiredGoldGrams: Number(m[6])
+      }));
+      const taxRegion2 = parseArray("un=[", "],dn=[");
+      const taxBrackets2 = [...taxRegion2.matchAll(/\{index:(\d+),name:[\x60]([^\x60]+)[\x60],minNetWorth:([^,]+),idleCashAllowance:([^,]+),idleCashRatePerMin:([^,]+),operatingOverheadRate:([^,]+)/g)].map((m) => ({
+        index: Number(m[1]),
+        name: m[2],
+        minNetWorth: Number(m[3]),
+        idleCashAllowance: Number(m[4]),
+        idleCashRatePerMin: Number(m[5]),
+        operatingOverheadRate: Number(m[6])
+      }));
+      const policyRegion2 = parseArray("dn=[", "];function fn");
+      const financialPolicies2 = [...policyRegion2.matchAll(/\{id:[\x60]([^\x60]+)[\x60][^}]*?clickMult:([^,]+),passiveMult:([^,]+),taxMult:([^,]+)/g)].map((m) => ({ id: m[1], clickMult: Number(m[2]), passiveMult: Number(m[3]), taxMult: Number(m[4]) }));
+      const projectRegion2 = parseArray("xn=[", "];function Sn");
+      const projectCatalogue2 = [...projectRegion2.matchAll(/\{id:[\x60]([^\x60]+)[\x60],name:[\x60]([^\x60]+)[\x60],subtitle:[\x60]([^\x60]+)[\x60],category:[\x60]([^\x60]+)[\x60],([^}]+)\}/g)].map((m) => {
+        const body = m[5];
+        const read = (key) => {
+          const found = body.match(new RegExp("(?:^|,)" + key + ":([^,]+)"));
+          return found ? Number(found[1]) : null;
+        };
+        const item = {
+          id: m[1],
+          name: m[2],
+          subtitle: m[3],
+          category: m[4],
+          baseCost: read("baseCost"),
+          costMultiplier: read("costMultiplier"),
+          unlockAtEarned: read("unlockAtEarned")
+        };
+        for (const key of ["clickBonus", "incomePerSec", "maxLevel"]) {
+          const value = read(key);
+          if (value !== null) item[key] = value;
+        }
+        return item;
+      });
+      const royalRegion = parseArray("lr=[", "];function dr");
+      const royalCatalogue2 = [...royalRegion.matchAll(/\{id:[\x60](royal_[^\x60]+)[\x60][^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)].map((m) => ({
+        id: m[1],
+        clickBoostPct: Number(m[2]),
+        passiveBoostPct: Number(m[3]),
+        taxDiscountPct: Number(m[4]),
+        defenseBonusPct: Number(m[5])
+      }));
+      const scalingMatch = sourceText.match(/function dr\(e,t\)\{let n=Math\.max\(1,Math\.min\((\d+),Math\.floor\(t\|\|1\)\)\),r=1\+\(n-1\)\*([0-9.]+);return\{level:n,clickBoostPct:Math\.round\(e\.clickBoostPct\*r\),passiveBoostPct:Math\.round\(e\.passiveBoostPct\*r\),taxDiscountPct:Math\.min\(([0-9.]+),Math\.round\(e\.taxDiscountPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)\),defenseBonusPct:Math\.round\(e\.defenseBonusPct\*\(1\+\(n-1\)\*([0-9.]+)\)\)\}/);
+      const luxuryStart2 = sourceText.indexOf("clickFactor:1+Math.min(75,e)/100");
+      const luxuryRegion2 = luxuryStart2 < 0 ? "" : sourceText.slice(luxuryStart2, luxuryStart2 + 350);
+      const luxuryCaps = {
+        clickPct: capture2(luxuryRegion2, /clickFactor:1\+Math\.min\(([0-9.]+),e\)\/100/),
+        passivePct: capture2(luxuryRegion2, /passiveFactor:1\+Math\.min\(([0-9.]+),n\)\/100/),
+        defensePct: capture2(luxuryRegion2, /defenseBonusPct:Math\.min\(([0-9.]+),r\)/),
+        taxPct: capture2(luxuryRegion2, /taxDiscountPct:Math\.min\(([0-9.]+),i\)/),
+        marketFeeFloor: capture2(luxuryRegion2, /marketFeeFactor:Math\.max\(([0-9.]+),1-Math\.min\([0-9.]+,a\)\/100/),
+        marketFeeDiscountPct: capture2(luxuryRegion2, /marketFeeFactor:Math\.max\([0-9.]+,1-Math\.min\(([0-9.]+),a\)\/100/)
+      };
+      const taxStart2 = sourceText.indexOf("function fn(e){let{balance:");
+      const taxEnd2 = taxStart2 < 0 ? -1 : sourceText.indexOf("}var pn=", taxStart2);
+      const taxFunction2 = taxStart2 < 0 || taxEnd2 < 0 ? "" : sourceText.slice(taxStart2, taxEnd2 + 1);
+      const shieldMatch2 = taxFunction2.match(/h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)\?g=(\d+):h>=(\d+)&&\(g=(\d+)\)/);
+      const investorMatch2 = taxFunction2.match(/h>=(\d+)\?_=([0-9]+):h>=(\d+)\?_=([0-9]+):h>=(\d+)&&\(_=([0-9]+)\)/);
+      const starterMatch2 = sourceText.match(/function ba\(e,t\)\{if\(!e\|\|e<=0\)return\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\};let n=t-e;return n<0\|\|n>=([0-9.e+-]+)\?\{active:!1,remainingSec:0,clickMultiplier:1,passiveMultiplier:1\}:\{active:!0,remainingSec:Math\.max\(1,Math\.ceil\(\(va-n\)\/1e3\)\),clickMultiplier:([0-9.]+),passiveMultiplier:([0-9.]+)\}/);
+      const taxModel = {
+        investmentShieldThresholds: shieldMatch2 ? [
+          { minPct: Number(shieldMatch2[1]), discountPct: Number(shieldMatch2[2]) },
+          { minPct: Number(shieldMatch2[3]), discountPct: Number(shieldMatch2[4]) },
+          { minPct: Number(shieldMatch2[5]), discountPct: Number(shieldMatch2[6]) },
+          { minPct: Number(shieldMatch2[7]), discountPct: Number(shieldMatch2[8]) }
+        ] : null,
+        activeInvestorThresholds: investorMatch2 ? [
+          { minPct: Number(investorMatch2[1]), bonusPct: Number(investorMatch2[2]) },
+          { minPct: Number(investorMatch2[3]), bonusPct: Number(investorMatch2[4]) },
+          { minPct: Number(investorMatch2[5]), bonusPct: Number(investorMatch2[6]) }
+        ] : null,
+        goldExemptionMultiplier: capture2(taxFunction2, /Math\.round\(Math\.max\(0,i\)\*([0-9.]+)\)/),
+        extraTaxDiscountCapPct: capture2(taxFunction2, /Math\.min\(([0-9.]+),Math\.max\(0,c\)\)/),
+        minimumTaxMultiplier: capture2(taxFunction2, /Math\.max\(([0-9.]+),x\*f\.taxMult\*S\*C\)/),
+        secondsPerMinute: capture2(taxFunction2, /O=b\*D\/([0-9.]+)/),
+        operatingOverheadCap: capture2(taxFunction2, /Math\.min\(([0-9.]+),u\.operatingOverheadRate\*w\)/),
+        idleCashTaxPassiveCapPct: capture2(taxFunction2, /k=T\*([0-9.]+)/) * 100
+      };
+      const starterBoost = starterMatch2 ? {
+        durationMs: Number(starterMatch2[1]),
+        clickMultiplier: Number(starterMatch2[2]),
+        passiveMultiplier: Number(starterMatch2[3])
+      } : null;
+      const effectiveIncomeShapeObserved = effectiveRegion.includes("Math.min(Jo,Ft*kt*jt.passiveFactor*qt.policyPassiveMult*e*Yt.passiveMultiplier*Zt)") && effectiveRegion.includes("return Rt*n+nn") && netRegion.includes("Math.max(0,sn-Math.min(sn*.45,qt.operatingCostPerSec))");
+      const effectiveIncomeFormula = {
+        shapeObserved: effectiveIncomeShapeObserved,
+        valid: effectiveIncomeShapeObserved,
+        reason: effectiveIncomeShapeObserved ? null : "december8_effective_income_formula_unverified"
+      };
+      const sectionsValid = {
+        globalIncome: globalIncome.baseFormulaAdditive === true && Object.entries(globalIncome).filter(([key]) => key !== "baseFormulaAdditive").every(([, value]) => Number.isFinite(value) && value >= 0),
+        passive: Number.isFinite(passive.synergyPerLevel) && passive.synergyPerLevel >= 0 && Number.isFinite(passive.autoClickerPerLevel) && passive.autoClickerPerLevel >= 0,
+        stockDividendDiminishingReturns: !!stockMatch && [stockDividendDiminishingReturns?.linearThreshold, stockDividendDiminishingReturns?.cap].every(Number.isFinite),
+        cashbackTiers: cashbackTiers2.length === 10 && cashbackTiers2.every((item) => [item.threshold, item.cashbackRate, item.requiredGoldGrams].every(Number.isFinite)),
+        taxBrackets: taxBrackets2.length === 10 && taxBrackets2.every((item) => [item.minNetWorth, item.idleCashAllowance, item.idleCashRatePerMin, item.operatingOverheadRate].every(Number.isFinite)),
+        financialPolicies: financialPolicies2.length === 3 && financialPolicies2.every((item) => [item.clickMult, item.passiveMult, item.taxMult].every(Number.isFinite)),
+        projectCatalogue: projectCatalogue2.length === 25 && projectCatalogue2.every((item) => item.id && item.name && item.category && [item.baseCost, item.costMultiplier, item.unlockAtEarned].every(Number.isFinite)),
+        royalCatalogue: royalCatalogue2.length === 3 && royalCatalogue2.every((item) => [item.clickBoostPct, item.passiveBoostPct, item.taxDiscountPct, item.defenseBonusPct].every(Number.isFinite)),
+        royalLuxuryScaling: !!scalingMatch,
+        luxuryCaps: Object.values(luxuryCaps).every((value) => Number.isFinite(value) && value >= 0),
+        taxModel: !!shieldMatch2 && !!investorMatch2 && [
+          taxModel.goldExemptionMultiplier,
+          taxModel.extraTaxDiscountCapPct,
+          taxModel.minimumTaxMultiplier,
+          taxModel.secondsPerMinute,
+          taxModel.operatingOverheadCap,
+          taxModel.idleCashTaxPassiveCapPct
+        ].every(Number.isFinite),
+        starterBoost: !!starterMatch2,
+        effectiveIncomeFormula: effectiveIncomeFormula.valid,
+        effectivePassiveCapAndWealthPenalty: !!capsMatch && !!wealthMatch && [
+          passive.globalMultiplierCap,
+          passive.autoClickerMultiplierCap,
+          passive.clickMultiplierCap,
+          passive.wealthPenalty?.threshold1,
+          passive.wealthPenalty?.threshold2,
+          passive.wealthPenalty?.firstFloor,
+          passive.wealthPenalty?.firstSlope,
+          passive.wealthPenalty?.excessLogStart,
+          passive.wealthPenalty?.excessLogPower,
+          passive.wealthPenalty?.excessLogSlope,
+          passive.wealthPenalty?.secondFloor,
+          passive.wealthPenalty?.secondBase,
+          passive.wealthPenalty?.secondSlope
+        ].every(Number.isFinite)
+      };
+      const missing2 = Object.entries(sectionsValid).filter(([, valid]) => valid !== true).map(([name]) => name);
+      const parameters = {
+        globalIncome,
+        passive,
+        stockDividendDiminishingReturns,
+        cashbackTiers: cashbackTiers2,
+        taxBrackets: taxBrackets2,
+        financialPolicies: financialPolicies2,
+        projectCatalogue: projectCatalogue2,
+        royalCatalogue: royalCatalogue2,
+        luxuryCaps,
+        taxModel,
+        starterBoost,
+        effectiveIncomeFormula,
+        royalLuxuryScaling: scalingMatch ? {
+          levelScalePerLevel: Number(scalingMatch[2]),
+          taxDiscountCap: Number(scalingMatch[3]),
+          taxScalePerLevel: Number(scalingMatch[4]),
+          defenseScalePerLevel: Number(scalingMatch[5]),
+          maxLevel: Number(scalingMatch[1])
+        } : null
+      };
+      return {
+        valid: missing2.length === 0,
+        partialValid: Object.values(sectionsValid).some(Boolean),
+        sourcePath,
+        parserVersion: 6,
+        profile: "vite-current-economy-v6-december8",
+        sectionsValid,
+        missing: missing2,
+        parameters,
+        extractedAtMs: Date.now(),
+        note: missing2.length === 0 ? "All required December 8 economic formula and catalogue sections matched." : "December 8 App bundle recognized, but one or more formula or catalogue sections remain unverified."
+      };
+    }
     const december7Build = typeof sourceText === "string" && [
       "kt=(0,R.useMemo)(()=>",
       "Lt=(0,R.useMemo)(()=>",
@@ -2525,6 +2762,49 @@
       source: "current_build_static_hook_layout"
     });
     if (typeof sourceText !== "string" || sourceText.length === 0) return invalid("source_unavailable");
+    const december8Anchor = "function ms(){let e=(0,G.useRef)(null);";
+    if (sourceText.includes(december8Anchor)) {
+      const componentStart2 = sourceText.indexOf(december8Anchor);
+      const crisisTarget2 = sourceText.indexOf("[d,f]=(0,G.useState)(null)", componentStart2);
+      const flashTarget2 = sourceText.indexOf("[_,b]=(0,G.useState)(null)", componentStart2);
+      const crisisExported2 = sourceText.indexOf("activeCrisis:d", componentStart2);
+      const flashExported2 = sourceText.indexOf("activeFlashEvent:_", componentStart2);
+      if (crisisTarget2 < componentStart2 || flashTarget2 < componentStart2 || crisisExported2 < 0 || flashExported2 < 0 || flashTarget2 <= crisisTarget2) {
+        return invalid("december8_active_crisis_or_flash_state_export_missing");
+      }
+      const beforeCrisis2 = sourceText.slice(componentStart2, crisisTarget2);
+      const beforeFlash2 = sourceText.slice(componentStart2, flashTarget2);
+      const crisisStateHooksBefore2 = (beforeCrisis2.match(/\\(0,G\\.useState\\)/g) || []).length;
+      const flashStateHooksBefore2 = (beforeFlash2.match(/\\(0,G\\.useState\\)/g) || []).length;
+      const crisisRefHooksBefore2 = (beforeCrisis2.match(/\\(0,G\\.useRef\\)/g) || []).length;
+      const flashRefHooksBefore2 = (beforeFlash2.match(/\\(0,G\\.useRef\\)/g) || []).length;
+      if (crisisStateHooksBefore2 !== 5 || flashStateHooksBefore2 !== 8 || crisisRefHooksBefore2 !== 1 || flashRefHooksBefore2 !== 1) {
+        return {
+          ...invalid("december8_hook_order_changed"),
+          crisisStateHooksBefore: crisisStateHooksBefore2,
+          flashStateHooksBefore: flashStateHooksBefore2,
+          crisisRefHooksBefore: crisisRefHooksBefore2,
+          flashRefHooksBefore: flashRefHooksBefore2,
+          layoutVersion: "december_8"
+        };
+      }
+      return {
+        valid: true,
+        status: "hook_layout_matches",
+        sourcePath,
+        hookIndex: 9,
+        hookIndices: { activeCrisis: 6, activeFlashEvent: 9 },
+        crisisStateHooksBefore: crisisStateHooksBefore2,
+        flashStateHooksBefore: flashStateHooksBefore2,
+        crisisRefHooksBefore: crisisRefHooksBefore2,
+        flashRefHooksBefore: flashRefHooksBefore2,
+        crisisExportFound: true,
+        flashExportFound: true,
+        layoutVersion: "december_8",
+        source: "current_build_static_hook_layout",
+        note: "December 8 App bundle: activeCrisis is hook 6 and activeFlashEvent is hook 9; runtime values still require live capture."
+      };
+    }
     const layouts = [
       { anchor: "function Fp(){let e=(0,R.useRef)(null);", namespace: "R", version: "december_7" },
       { anchor: "function jp(){let e=(0,z.useRef)(null);", namespace: "z", version: "legacy_current_build" }
@@ -3156,6 +3436,34 @@
     })
   });
 
+  // automation/december-8-game-source-baseline.mjs
+  var DECEMBER_8_GAME_SOURCE_BASELINE = Object.freeze({
+    version: "2026-12-08-index-D6o720W2",
+    origin: "https://egp-empire.pages.dev",
+    capturedAt: "2026-12-08T08:21:30.409Z",
+    mainBundlePath: "/assets/index-D6o720W2.js",
+    economicBundlePath: "/assets/App-CFffbnej.js",
+    evidence: [
+      "incoming/game-source/egp-game-source-2026-12-08T08-21-30-417Z-part-01.txt",
+      "incoming/game-source/egp-game-source-2026-12-08T08-21-30-417Z-part-02.txt"
+    ],
+    exportCoverage: "14/14",
+    complete: true,
+    resources: Object.freeze({
+      "/assets/index-D6o720W2.js": "b07f208183f473d6b186f675cc79c38e7359a7162a366f7a8f0b3a85b92e668e",
+      "/assets/App-CFffbnej.js": "af146917db3de00a89c2e9abcaa770d61d944eb3f57cd79937e2b1f000254f0b",
+      "/assets/x-DvJHNVEL.js": "5f204ba3f311b888aee56eb585d5732fa8329cd071886ca3c4451d58431b0932",
+      "/assets/lootBoxSystem-BxX2pwvf.js": "7c2bac8d18209c368d6a4f0f5a24af0794ab2fdb001603e3cdd0e6e78e26c8c2",
+      "/assets/refresh-cw-D4LVW_ki.js": "b8ffc1f7f0d227c0ba2e8c5d8d173205f771b89963513cd7bab5c354a812c22e",
+      "/assets/send-CaCDCtlV.js": "ee97b12fa6c549390e6032708618f7a2e70579fecc2c776377a8bb634c00a6e8",
+      "/assets/supabase-QXqVn4N0.js": "0bc299342946cf89e959c46c3ff372ae9d3409d96991cee775ba28a505b0b8d0",
+      "/assets/ClanSideDrawer-_UWChZie.js": "54eeb8de107ded03309299c03208bcf7c8bbbc269a8773f27b01e3e0645e8e83",
+      "/assets/ClanEmblem-IBKWK_19.js": "189b92de2bb0582a77c5cb08a617e72dcd10bfd144a2230903acd6bad921fbcc",
+      "/assets/award-VbJ32jKR.js": "5515bd9f1dc82cfe47cc03a93f3744be870eb15d4c34b9815fb011e166ac7709",
+      "/assets/GlobalChatDrawer-MpLgaP8Z.js": "64e655ae3e18b677eea696743e88bb914182ad87ee64e0822d66958a4e93cc30"
+    })
+  });
+
   // automation/diagnostics.mjs
   var MAX_LOG_EVENTS = 3e3;
   var MAX_LOG_CHARS = 2e6;
@@ -3591,8 +3899,9 @@
         if (item.status === "included") lastSourceResourceHashes.set(item.kind + "|" + item.key, item.sha256);
       }
       const scriptEntries = entries.filter((item) => item.kind === "script");
-      const isCurrentBuild = scriptEntries.some((item) => item.key === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath);
-      const activeBaseline = isCurrentBuild ? CURRENT_GAME_SOURCE_BASELINE : TRUSTED_GAME_SOURCE_BASELINE;
+      const isDecember8Build = scriptEntries.some((item) => item.key === DECEMBER_8_GAME_SOURCE_BASELINE.mainBundlePath);
+      const isCurrentBuild = isDecember8Build || scriptEntries.some((item) => item.key === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath);
+      const activeBaseline = isDecember8Build ? DECEMBER_8_GAME_SOURCE_BASELINE : isCurrentBuild ? CURRENT_GAME_SOURCE_BASELINE : TRUSTED_GAME_SOURCE_BASELINE;
       const resourceRevalidation = buildSourceRevalidationReport({
         baselineResources: activeBaseline.resources,
         observedResources: scriptEntries,
@@ -3609,12 +3918,14 @@
       const baselineVerified = baselineOriginMatches && mainBundleMatches && unknownScripts.length === 0 && mismatchedScripts.length === 0 && allCurrentResourcesObserved && !entries.some((item) => item.kind === "inline-script") && !sourceFingerprintChanged;
       const mainCandidates = scriptEntries.filter((item) => item.key === activeBaseline.mainBundlePath || /^\/assets\/index-[^/]+\.js$/.test(item.key));
       const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
+      const economicSourceEntry = isDecember8Build ? scriptEntries.find((item) => item.key === activeBaseline.economicBundlePath) : driftCandidate;
+      const economicSourceText = economicSourceEntry && sourceTexts.has(economicSourceEntry.key) ? sourceTexts.get(economicSourceEntry.key) : null;
       const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key) ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key) : null;
       const formulaProbeImpacts = buildSourceProbeImpactReport(formulaInspection, SOURCE_ADAPTER_MAP);
       const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key) ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key) : null;
-      const hookLayoutInspection = isCurrentBuild && driftCandidate && sourceTexts.has(driftCandidate.key) ? inspectCurrentBuildHookLayout(sourceTexts.get(driftCandidate.key), driftCandidate.key) : null;
+      const hookLayoutInspection = isCurrentBuild && economicSourceText ? inspectCurrentBuildHookLayout(economicSourceText, economicSourceEntry.key) : null;
       const hookIndexCompatible = baselineVerified && (!isCurrentBuild || hookLayoutInspection?.valid === true);
-      const parsedEconomicParameters = driftCandidate && sourceTexts.has(driftCandidate.key) ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key) : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
+      const parsedEconomicParameters = economicSourceText ? extractSourceEconomicParameters(economicSourceText, economicSourceEntry.key) : { valid: false, sourcePath: null, missing: ["economic_bundle_source_unavailable"], parameters: null };
       const currentParameterSectionsValid = parsedEconomicParameters.partialValid === true && parsedEconomicParameters.sectionsValid && Object.values(parsedEconomicParameters.sectionsValid).length > 0 && Object.values(parsedEconomicParameters.sectionsValid).every((valid) => valid === true);
       const economicParameters = baselineVerified && isCurrentBuild && currentParameterSectionsValid ? {
         ...parsedEconomicParameters,
@@ -3622,17 +3933,17 @@
         trustedByManifest: true,
         sourceTrust: "exact_current_game_source_manifest"
       } : parsedEconomicParameters;
-      const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key) ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key) : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
+      const auctionCatalogue = economicSourceText ? extractSourceAuctionCatalogue(economicSourceText, economicSourceEntry.key) : { valid: false, sourcePath: null, relics: [], missing: ["economic_bundle_source_unavailable"] };
       const companyPanelEntry = scriptEntries.find((item) => /PlayerCompaniesPanel-[^/]+\.js$/.test(item.key));
-      const parsedCompanyCapacity = driftCandidate && sourceTexts.has(driftCandidate.key) ? extractSourceCompanyCapacity(sourceTexts.get(driftCandidate.key), driftCandidate.key) : {
+      const parsedCompanyCapacity = economicSourceText ? extractSourceCompanyCapacity(economicSourceText, economicSourceEntry.key) : {
         valid: false,
         sourcePath: null,
-        reason: "company_panel_source_unavailable",
+        reason: "economic_bundle_source_unavailable",
         standard: null,
         tycoonVip: null,
         parserVersion: 1
       };
-      const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" && activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
+      const companyPanelMatchesBaseline = isDecember8Build ? Boolean(economicSourceEntry?.status === "included" && activeBaseline.resources[economicSourceEntry.key] === economicSourceEntry.sha256) : isCurrentBuild && companyPanelEntry?.status === "included" && activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
       let companyCapacity = parsedCompanyCapacity.valid === true && companyPanelMatchesBaseline && baselineOriginMatches && !sourceFingerprintChanged ? {
         ...parsedCompanyCapacity,
         trustedByManifest: true,
@@ -3700,7 +4011,7 @@
         mismatchedScriptCount: mismatchedScripts.length,
         missingBaselineResources,
         ignoredInlineDataScriptCount,
-        sourceBaselineProfile: isCurrentBuild ? "2026-12-07-current-build" : "legacy-pinned-build",
+        sourceBaselineProfile: isDecember8Build ? "2026-12-08-current-build" : isCurrentBuild ? "2026-12-07-current-build" : "legacy-pinned-build",
         sourceDrift,
         resourceRevalidation,
         formulaProbeImpacts,
@@ -4979,10 +5290,10 @@
       return invalid("active_flash_event_unavailable");
     }
     if (sourceParameters !== void 0 && sourceParameters?.valid !== true) return invalid("source_formula_parameters_unavailable");
-    if (["vite-current-economy-v3", "vite-current-economy-v5-december7"].includes(sourceParameters?.profile) && sourceParameters?.sectionsValid?.effectiveIncomeFormula !== true) {
+    if (["vite-current-economy-v3", "vite-current-economy-v5-december7", "vite-current-economy-v6-december8"].includes(sourceParameters?.profile) && sourceParameters?.sectionsValid?.effectiveIncomeFormula !== true) {
       return invalid("effective_income_formula_unverified");
     }
-    if (["vite-current-economy-v3", "vite-current-economy-v5-december7"].includes(sourceParameters?.profile) && sourceParameters?.sectionsValid?.effectivePassiveCapAndWealthPenalty !== true) {
+    if (["vite-current-economy-v3", "vite-current-economy-v5-december7", "vite-current-economy-v6-december8"].includes(sourceParameters?.profile) && sourceParameters?.sectionsValid?.effectivePassiveCapAndWealthPenalty !== true) {
       return invalid("effective_passive_cap_or_wealth_penalty_unverified");
     }
     const luxury = buildLuxuryStrategicPerksSnapshot(save, timedEffects, sourceParameters);
