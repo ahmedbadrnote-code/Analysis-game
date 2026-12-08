@@ -1907,7 +1907,7 @@
         }
         return item;
       });
-      const royalRegion = parseArray("lr=[", "];function dr");
+      const royalRegion = parseArray("lr=[", "];function ur");
       const royalCatalogue2 = [...royalRegion.matchAll(/\{id:[\x60](royal_[^\x60]+)[\x60][^}]*?clickBoostPct:([0-9.]+),passiveBoostPct:([0-9.]+),taxDiscountPct:([0-9.]+),defenseBonusPct:([0-9.]+)/g)].map((m) => ({
         id: m[1],
         clickBoostPct: Number(m[2]),
