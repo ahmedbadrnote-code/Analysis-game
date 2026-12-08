@@ -720,3 +720,33 @@ test("source-defined idle-cash tax protection cap is applied instead of the lega
   assert.ok(Math.abs(profile.operatingCostPerSec - 0.288) < 1e-9);
   assert.ok(Math.abs(profile.idleCashTaxPerSec - 0.3) < 1e-9);
 });
+
+
+test("December 8 wealth penalty applies the additional curved term in its first logarithmic band", () => {
+  const parameters = {
+    threshold1: 1e10, threshold2: 1e12, firstFloor: 0.16, firstSlope: 1.38,
+    excessLogStart: 0.8, excessLogPower: 1.5, excessLogSlope: 1.2,
+    secondFloor: 0.07, secondBase: 0.16, secondSlope: 0.85
+  };
+  const log = Math.log10(1e12 / 1e10);
+  const expected = Math.max(0.16,
+    1 / (1 + log * 1.38 + Math.max(0, log - 0.8) ** 1.5 * 1.2));
+  assert.ok(Math.abs(calculatePassiveWealthMultiplier(1e12, parameters) - expected) < 1e-12);
+  assert.equal(calculatePassiveWealthMultiplier(1e10, parameters), 1);
+});
+
+test("December 8 net passive subtracts the lesser of 45 percent gross and operating cost", () => {
+  const result = calculateEffectivePassiveIncome({
+    basePassivePerSec: 100,
+    globalIncomeMultiplier: 1,
+    globalPassiveMultiplierCap: 3.8,
+    passiveWealthMultiplier: 1,
+    operatingCostPerSec: 60,
+    idleCashTaxPerSec: 5,
+    loanDragPerSec: 0
+  });
+  assert.equal(result.grossPassivePerSec, 100);
+  assert.equal(result.incomeTaxPerSec, 45);
+  assert.equal(result.effectivePassivePerSec, 55);
+  assert.equal(result.estimatedCashNetPerSec, 50);
+});
