@@ -95,7 +95,7 @@ test("income calibration compares labeled visible values with saved, base and ef
     headerExpenseRatePerSec: {
       available: false, modelValue: null, visibleValue: null,
       delta: null, tolerance: null, matches: null,
-      sourceFormula: "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag",
+      sourceFormula: "operating_cost + idle_cash_tax + loan_drag",
       reason: "required_model_components_unavailable"
     },
     basePassivePerSec: {
@@ -341,4 +341,21 @@ test("income calibration applies the header idle-tax caps separately from raw id
   assert.equal(report.effectiveIncome.estimatedHeaderIdleCashTaxPerSec, 80);
   assert.equal(report.effectiveIncome.estimatedExpensePerSec, 480);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, false);
+});
+
+
+test("income calibration keeps income tax separate and estimates header expense from tax profile costs", () => {
+  const report = buildIncomeCalibrationReport({
+    effectivePassiveIncomeSnapshot: {
+      valid: true, grossPassivePerSec: 100, effectivePassivePerSec: 55,
+      operatingCostPerSec: 60, idleCashTaxPerSec: 7, loanDragPerSec: 3
+    }
+  }, "-70/ث");
+  assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 45);
+  assert.equal(report.effectiveIncome.estimatedHeaderIdleCashTaxPerSec, 7);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 70);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 70);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.sourceFormula,
+    "operating_cost + idle_cash_tax + loan_drag");
 });
