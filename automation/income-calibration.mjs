@@ -124,7 +124,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
 
   const visibleIncomeComparisons = {
     savedPassivePerSec: compareVisible("saved_passive", snapshot?.passivePerSec),
-    headerPassiveRatePerSec: compareVisible("header_passive_rate", snapshot?.passivePerSec),
+    headerPassiveRatePerSec: compareVisible("header_passive_rate", effective.effectivePassivePerSec),
     // Compare the combined header estimate against the source-derived tax/expense formula,
     // never against operatingCostPerSec alone.
     headerExpenseRatePerSec: headerExpenseComparison,
@@ -173,7 +173,10 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
         "grossPassivePerSec", "operatingCostPerSec", "effectivePassivePerSec",
         "idleCashTaxPerSec", "loanDragPerSec", "estimatedCashNetPerSec",
         "globalIncomeMultiplier", "luxuryPassiveFactor", "policyPassiveMultiplier",
-        "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct"]),
+        "starterPassiveMultiplier", "vaultMultiplier", "activeInvestorBonusPct",
+        "grossForTaxPerSec", "operatingOverheadRate", "idleCashAllowance", "taxableIdleCash",
+        "taxBracket", "investedRatioPct", "investmentShieldDiscountPct", "extraTaxDiscountPct",
+        "portfolioValue", "netWorth"]),
       estimatedIncomeTaxPerSec,
       estimatedHeaderIdleCashTaxPerSec,
       estimatedExpensePerSec
@@ -191,6 +194,9 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
       source: typeof liveHeader.source === "string" ? liveHeader.source : null,
       trust: typeof liveHeader.trust === "string" ? liveHeader.trust : null,
       modelDeltas: {
+        headerPassivePerSec: liveHeader.valid === true &&
+          Number.isFinite(liveHeader.headerPassivePerSec) && Number.isFinite(effective.effectivePassivePerSec)
+          ? liveHeader.headerPassivePerSec - effective.effectivePassivePerSec : null,
         grossPassivePerSec: liveHeader.valid === true &&
           Number.isFinite(liveHeader.grossPassivePerSec) && Number.isFinite(effective.grossPassivePerSec)
           ? liveHeader.grossPassivePerSec - effective.grossPassivePerSec : null,
