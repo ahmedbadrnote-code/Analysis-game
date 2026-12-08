@@ -438,3 +438,62 @@ test("December 7 source parser fails closed when a required build signature chan
   assert.equal(result.valid, false);
   assert.notEqual(result.profile, "vite-current-economy-v5-december7");
 });
+
+
+test("December 8 App bundle parser extracts the new passive, multiplier, tax and catalogue formulas", async () => {
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-08-app-income-fragments.txt", import.meta.url), "utf8");
+  const result = extractSourceEconomicParameters(source, "/assets/App-CFffbnej.js");
+  assert.equal(result.valid, true, JSON.stringify(result.missing));
+  assert.equal(result.parserVersion, 6);
+  assert.equal(result.profile, "vite-current-economy-v6-december8");
+  assert.deepEqual(result.parameters.globalIncome, {
+    baseFormulaAdditive: true,
+    blackVipBonus: 0.3, starterCrownBonus: 0.15, whalePassBonus: 0.2,
+    clanCapPct: 20, quizBoost: 1.18, vipBoost: 1.28,
+    callBoost: 1.18, wheelBoost: 1.24, temporaryBoostCap: 1.65, penaltyMultiplier: 0.55
+  });
+  assert.deepEqual(result.parameters.passive, {
+    synergyPerLevel: 0.05, autoClickerPerLevel: 0.45,
+    globalMultiplierCap: 3.8, autoClickerMultiplierCap: 3.2,
+    clickMultiplierCap: 150000,
+    wealthPenalty: {
+      threshold1: 1e10, threshold2: 1e12, firstFloor: 0.16,
+      firstSlope: 1.38, excessLogStart: 0.8, excessLogPower: 1.5,
+      excessLogSlope: 1.2, secondFloor: 0.07, secondBase: 0.16, secondSlope: 0.85
+    }
+  });
+  assert.deepEqual(result.parameters.stockDividendDiminishingReturns, {
+    linearThreshold: 45000, cap: 450000
+  });
+  assert.equal(result.parameters.cashbackTiers.length, 10);
+  assert.equal(result.parameters.taxBrackets.length, 10);
+  assert.deepEqual(result.parameters.financialPolicies.map(({id,clickMult,passiveMult,taxMult}) =>
+    ({id,clickMult,passiveMult,taxMult})), [
+      {id:"balanced",clickMult:1,passiveMult:1,taxMult:1},
+      {id:"aggressive",clickMult:1.15,passiveMult:1.12,taxMult:1.32},
+      {id:"tax_shelter",clickMult:0.85,passiveMult:0.98,taxMult:0.8}
+    ]);
+  assert.equal(result.parameters.projectCatalogue.length, 25);
+  assert.equal(result.parameters.royalCatalogue.length, 3);
+  assert.deepEqual(result.parameters.luxuryCaps, {
+    clickPct:75, passivePct:65, defensePct:75, taxPct:45,
+    marketFeeFloor:0.4, marketFeeDiscountPct:60
+  });
+  assert.deepEqual(result.parameters.starterBoost, {
+    durationMs:180000, clickMultiplier:1.5, passiveMultiplier:1.35
+  });
+  assert.equal(result.parameters.taxModel.operatingOverheadCap, 0.45);
+  assert.equal(result.parameters.taxModel.idleCashTaxPassiveCapPct, 30);
+  assert.equal(result.sectionsValid.effectiveIncomeFormula, true);
+  assert.equal(result.sectionsValid.effectivePassiveCapAndWealthPenalty, true);
+});
+
+test("December 8 App bundle preserves the active crisis and Flash React hook slots", async () => {
+  const source = await readFile(new URL("./fixtures/current-build-2026-12-08-app-income-fragments.txt", import.meta.url), "utf8");
+  const result = inspectCurrentBuildHookLayout(source, "/assets/App-CFffbnej.js");
+  assert.equal(result.valid, true, JSON.stringify(result));
+  assert.equal(result.layoutVersion, "december_8");
+  assert.deepEqual(result.hookIndices, { activeCrisis: 6, activeFlashEvent: 9 });
+  assert.equal(result.crisisStateHooksBefore, 5);
+  assert.equal(result.flashStateHooksBefore, 8);
+});
