@@ -145,13 +145,27 @@
   function calculatePassiveWealthMultiplier(netWorth, parameters) {
     const worth = Number(netWorth);
     if (netWorth === null || netWorth === void 0 || !Number.isFinite(worth) || worth < 0 || !parameters || typeof parameters !== "object") return null;
-    const { threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope } = parameters;
+    const {
+      threshold1,
+      threshold2,
+      firstFloor,
+      firstSlope,
+      secondFloor,
+      secondBase,
+      secondSlope,
+      excessLogStart,
+      excessLogPower,
+      excessLogSlope
+    } = parameters;
     const values = [threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope].map(Number);
-    if (!values.every(Number.isFinite) || threshold1 <= 0 || threshold2 <= threshold1 || firstFloor < 0 || firstFloor > 1 || firstSlope < 0 || secondFloor < 0 || secondFloor > 1 || secondBase < 0 || secondSlope < 0) return null;
+    const hasExtendedFirstBand = excessLogStart !== void 0 || excessLogPower !== void 0 || excessLogSlope !== void 0;
+    const extendedValuesValid = !hasExtendedFirstBand || [excessLogStart, excessLogPower, excessLogSlope].every((value) => value !== null && value !== void 0 && Number.isFinite(Number(value)) && Number(value) >= 0);
+    if (!values.every(Number.isFinite) || !extendedValuesValid || threshold1 <= 0 || threshold2 <= threshold1 || firstFloor < 0 || firstFloor > 1 || firstSlope < 0 || secondFloor < 0 || secondFloor > 1 || secondBase < 0 || secondSlope < 0) return null;
     if (worth <= threshold1) return 1;
     if (worth <= threshold2) {
       const log2 = Math.log10(worth / threshold1);
-      return Math.max(firstFloor, 1 / (1 + log2 * firstSlope));
+      const extendedPenalty = hasExtendedFirstBand ? Math.max(0, log2 - Number(excessLogStart)) ** Number(excessLogPower) * Number(excessLogSlope) : 0;
+      return Math.max(firstFloor, 1 / (1 + log2 * firstSlope + extendedPenalty));
     }
     const log = Math.log10(worth / threshold2);
     return Math.max(secondFloor, secondBase / (1 + log * secondSlope));
@@ -215,7 +229,8 @@
     const operatingCost = bankFrozen ? 0 : Number(operatingCostPerSec);
     const idleTax = Number(idleCashTaxPerSec);
     const loanDrag = Number(loanDragPerSec);
-    const effectivePassivePerSec = Math.max(0, grossPassivePerSec - operatingCost);
+    const incomeTaxPerSec = Math.min(grossPassivePerSec * 0.45, operatingCost);
+    const effectivePassivePerSec = Math.max(0, grossPassivePerSec - incomeTaxPerSec);
     return {
       valid: Number.isFinite(grossPassivePerSec) && Number.isFinite(effectivePassivePerSec),
       prePolicyPassivePerSec,
@@ -227,6 +242,7 @@
       autoClickerGrossPerSec: autoClick,
       grossPassivePerSec,
       operatingCostPerSec: operatingCost,
+      incomeTaxPerSec,
       effectivePassivePerSec,
       idleCashTaxPerSec: idleTax,
       loanDragPerSec: loanDrag,
