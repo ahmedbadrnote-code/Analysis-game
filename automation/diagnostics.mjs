@@ -475,6 +475,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const mainCandidates = scriptEntries.filter(item => item.key === activeBaseline.mainBundlePath ||
       /^\/assets\/index-[^/]+\.js$/.test(item.key));
     const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
+    const economicSourceEntry = isCurrentBuild
+      ? scriptEntries.find(item => item.key === activeBaseline.economicBundlePath)
+      : driftCandidate;
+    const economicSourceText = economicSourceEntry && sourceTexts.has(economicSourceEntry.key)
+      ? sourceTexts.get(economicSourceEntry.key) : null;
     const formulaInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceDrift(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
@@ -482,13 +487,13 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const structureInspection = !baselineVerified && driftCandidate && sourceTexts.has(driftCandidate.key)
       ? inspectKnownSourceStructure(sourceTexts.get(driftCandidate.key), driftCandidate.key)
       : null;
-    const hookLayoutInspection = isCurrentBuild && driftCandidate && sourceTexts.has(driftCandidate.key)
-      ? inspectCurrentBuildHookLayout(sourceTexts.get(driftCandidate.key), driftCandidate.key)
+    const hookLayoutInspection = isCurrentBuild && economicSourceText
+      ? inspectCurrentBuildHookLayout(economicSourceText, economicSourceEntry.key)
       : null;
     const hookIndexCompatible = baselineVerified && (!isCurrentBuild || hookLayoutInspection?.valid === true);
-    const parsedEconomicParameters = driftCandidate && sourceTexts.has(driftCandidate.key)
-      ? extractSourceEconomicParameters(sourceTexts.get(driftCandidate.key), driftCandidate.key)
-      : { valid: false, sourcePath: null, missing: ["main_bundle_source_unavailable"], parameters: null };
+    const parsedEconomicParameters = economicSourceText
+      ? extractSourceEconomicParameters(economicSourceText, economicSourceEntry.key)
+      : { valid: false, sourcePath: null, missing: ["economic_bundle_source_unavailable"], parameters: null };
     const currentParameterSectionsValid = parsedEconomicParameters.partialValid === true &&
       parsedEconomicParameters.sectionsValid &&
       Object.values(parsedEconomicParameters.sectionsValid).length > 0 &&
@@ -497,13 +502,13 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       ? { ...parsedEconomicParameters, valid: true, trustedByManifest: true,
           sourceTrust: "exact_current_game_source_manifest" }
       : parsedEconomicParameters;
-    const auctionCatalogue = driftCandidate && sourceTexts.has(driftCandidate.key)
-      ? extractSourceAuctionCatalogue(sourceTexts.get(driftCandidate.key), driftCandidate.key)
-      : { valid: false, sourcePath: null, relics: [], missing: ["main_bundle_source_unavailable"] };
+    const auctionCatalogue = economicSourceText
+      ? extractSourceAuctionCatalogue(economicSourceText, economicSourceEntry.key)
+      : { valid: false, sourcePath: null, relics: [], missing: ["economic_bundle_source_unavailable"] };
     const companyPanelEntry = scriptEntries.find(item => /PlayerCompaniesPanel-[^/]+\.js$/.test(item.key));
-    const parsedCompanyCapacity = driftCandidate && sourceTexts.has(driftCandidate.key)
-      ? extractSourceCompanyCapacity(sourceTexts.get(driftCandidate.key), driftCandidate.key)
-      : { valid: false, sourcePath: null, reason: "company_panel_source_unavailable",
+    const parsedCompanyCapacity = economicSourceText
+      ? extractSourceCompanyCapacity(economicSourceText, economicSourceEntry.key)
+      : { valid: false, sourcePath: null, reason: "economic_bundle_source_unavailable",
           standard: null, tycoonVip: null, parserVersion: 1 };
     const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" &&
       activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
@@ -573,7 +578,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       missingBaselineResources,
       ignoredInlineDataScriptCount,
-      sourceBaselineProfile: isCurrentBuild ? "2026-12-07-current-build" : "legacy-pinned-build",
+      sourceBaselineProfile: isCurrentBuild ? "2026-12-08-current-build" : "legacy-pinned-build",
       sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
       dependencyInventory,
       fingerprint, changedSincePreviousScan,
