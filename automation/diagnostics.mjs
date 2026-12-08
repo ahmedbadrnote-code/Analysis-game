@@ -13,6 +13,7 @@ import { buildSourceRevalidationReport, buildSourceProbeImpactReport } from "./s
 import { SOURCE_ADAPTER_MAP } from "./source-adapter-map.mjs";
 import { buildIncomeCalibrationReport } from "./income-calibration.mjs";
 import { CURRENT_GAME_SOURCE_BASELINE } from "./current-game-source-baseline.mjs";
+import { DECEMBER_8_GAME_SOURCE_BASELINE } from "./december-8-game-source-baseline.mjs";
 
 const TRUSTED_GAME_SOURCE_BASELINE = Object.freeze({
   origin: "https://egp-empire.pages.dev",
@@ -447,8 +448,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       if (item.status === "included") lastSourceResourceHashes.set(item.kind + "|" + item.key, item.sha256);
     }
     const scriptEntries = entries.filter(item => item.kind === "script");
-    const isCurrentBuild = scriptEntries.some(item => item.key === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath);
-    const activeBaseline = isCurrentBuild ? CURRENT_GAME_SOURCE_BASELINE : TRUSTED_GAME_SOURCE_BASELINE;
+    const isDecember8Build = scriptEntries.some(item => item.key === DECEMBER_8_GAME_SOURCE_BASELINE.mainBundlePath);
+    const isCurrentBuild = isDecember8Build ||
+      scriptEntries.some(item => item.key === CURRENT_GAME_SOURCE_BASELINE.mainBundlePath);
+    const activeBaseline = isDecember8Build ? DECEMBER_8_GAME_SOURCE_BASELINE :
+      isCurrentBuild ? CURRENT_GAME_SOURCE_BASELINE : TRUSTED_GAME_SOURCE_BASELINE;
     const resourceRevalidation = buildSourceRevalidationReport({
       baselineResources: activeBaseline.resources,
       observedResources: scriptEntries,
@@ -475,7 +479,7 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
     const mainCandidates = scriptEntries.filter(item => item.key === activeBaseline.mainBundlePath ||
       /^\/assets\/index-[^/]+\.js$/.test(item.key));
     const driftCandidate = mainCandidates.length === 1 ? mainCandidates[0] : null;
-    const economicSourceEntry = isCurrentBuild
+    const economicSourceEntry = isDecember8Build
       ? scriptEntries.find(item => item.key === activeBaseline.economicBundlePath)
       : driftCandidate;
     const economicSourceText = economicSourceEntry && sourceTexts.has(economicSourceEntry.key)
@@ -510,8 +514,11 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       ? extractSourceCompanyCapacity(economicSourceText, economicSourceEntry.key)
       : { valid: false, sourcePath: null, reason: "economic_bundle_source_unavailable",
           standard: null, tycoonVip: null, parserVersion: 1 };
-    const companyPanelMatchesBaseline = isCurrentBuild && companyPanelEntry?.status === "included" &&
-      activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
+    const companyPanelMatchesBaseline = isDecember8Build
+      ? Boolean(economicSourceEntry?.status === "included" &&
+          activeBaseline.resources[economicSourceEntry.key] === economicSourceEntry.sha256)
+      : isCurrentBuild && companyPanelEntry?.status === "included" &&
+          activeBaseline.resources[companyPanelEntry.key] === companyPanelEntry.sha256;
     let companyCapacity = parsedCompanyCapacity.valid === true &&
       companyPanelMatchesBaseline && baselineOriginMatches && !sourceFingerprintChanged
       ? { ...parsedCompanyCapacity, trustedByManifest: true,
@@ -578,7 +585,8 @@ export function createDiagnostics(windowRef = globalThis.window, documentRef = g
       unknownScriptCount: unknownScripts.length, mismatchedScriptCount: mismatchedScripts.length,
       missingBaselineResources,
       ignoredInlineDataScriptCount,
-      sourceBaselineProfile: isCurrentBuild ? "2026-12-08-current-build" : "legacy-pinned-build",
+      sourceBaselineProfile: isDecember8Build ? "2026-12-08-current-build" :
+        isCurrentBuild ? "2026-12-07-current-build" : "legacy-pinned-build",
       sourceDrift, resourceRevalidation, formulaProbeImpacts, economicParameters, auctionCatalogue,
       dependencyInventory,
       fingerprint, changedSincePreviousScan,
