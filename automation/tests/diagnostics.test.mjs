@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createDiagnostics, redactDiagnosticText } from "../diagnostics.mjs";
 import { buildSourceAdapterCompatibility, SOURCE_ADAPTER_MAP } from "../source-adapter-map.mjs";
 import { CURRENT_GAME_SOURCE_BASELINE } from "../current-game-source-baseline.mjs";
+import { DECEMBER_8_GAME_SOURCE_BASELINE } from "../december-8-game-source-baseline.mjs";
 import { buildSourceRevalidationReport } from "../source-revalidation.mjs";
 import { extractViteDependencyPaths } from "../source-drift-inspector.mjs";
 
@@ -552,4 +553,52 @@ test("the complete current manifest revalidates all adapter resources without le
   assert.equal(report.counts.requiredNotObserved, 0);
   assert.equal(report.counts.missingCurrentBuildMappings, 0);
   assert.ok(report.adapterImpacts.every(item => item.status === "no_observed_required_resource_change"));
+});
+
+
+test("December 8 source guard verifies the 11-resource manifest and reads formulas from the lazy App bundle", async () => {
+  const appSource = await readFile(new URL("./fixtures/current-build-2026-12-08-app-income-fragments.txt", import.meta.url), "utf8");
+  const origin = DECEMBER_8_GAME_SOURCE_BASELINE.origin;
+  const mainPath = DECEMBER_8_GAME_SOURCE_BASELINE.mainBundlePath;
+  const appPath = DECEMBER_8_GAME_SOURCE_BASELINE.economicBundlePath;
+  const mainSource = 'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/App-CFffbnej.js","assets/x-DvJHNVEL.js","assets/lootBoxSystem-BxX2pwvf.js","assets/refresh-cw-D4LVW_ki.js","assets/send-CaCDCtlV.js","assets/supabase-QXqVn4N0.js"])))=>i.map(i=>d[i]);';
+  const byText = new Map([[mainSource, DECEMBER_8_GAME_SOURCE_BASELINE.resources[mainPath]],
+    [appSource, DECEMBER_8_GAME_SOURCE_BASELINE.resources[appPath]]]);
+  const fetched = [];
+  const fakeWindow = {
+    navigator: {}, location: { href: origin + "/" },
+    crypto: { subtle: { digest: async (_algorithm, bytes) => {
+      const value = new TextDecoder().decode(bytes);
+      const hash = byText.get(value) || DECEMBER_8_GAME_SOURCE_BASELINE.resources[value] ||
+        "0".repeat(64);
+      return Uint8Array.from(hash.match(/../g).map(byte => parseInt(byte, 16))).buffer;
+    } } },
+    setTimeout, clearTimeout,
+    fetch: async url => {
+      fetched.push(url);
+      const path = new URL(url).pathname;
+      const text = path === mainPath ? mainSource : path === appPath ? appSource : path;
+      return { ok: true, status: 200, url, text: async () => text };
+    },
+    addEventListener() {}, removeEventListener() {}
+  };
+  const fakeDocument = {
+    location: { href: origin + "/", origin },
+    scripts: Object.keys(DECEMBER_8_GAME_SOURCE_BASELINE.resources).map(path => ({ src: origin + path })),
+    querySelectorAll: () => []
+  };
+  const diagnostics = createDiagnostics(fakeWindow, fakeDocument);
+  const snapshot = await diagnostics.scanSourceFingerprint();
+  assert.equal(fetched.length, 11);
+  assert.equal(snapshot.baselineVerified, true);
+  assert.equal(snapshot.compatibility, "verified");
+  assert.equal(snapshot.baselineVersion, DECEMBER_8_GAME_SOURCE_BASELINE.version);
+  assert.equal(snapshot.sourceBaselineProfile, "2026-12-08-current-build");
+  assert.equal(snapshot.hookIndexCompatible, true, JSON.stringify(snapshot.hookLayoutInspection));
+  assert.equal(snapshot.economicParameters.valid, true, JSON.stringify(snapshot.economicParameters.missing));
+  assert.equal(snapshot.economicParameters.trustedByManifest, true);
+  assert.equal(snapshot.economicParameters.sourcePath, appPath);
+  assert.deepEqual(snapshot.missingBaselineResources, []);
+  assert.equal(snapshot.verifiedScriptPaths.length, 11);
+  diagnostics.stopSession();
 });
