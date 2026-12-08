@@ -1025,10 +1025,13 @@ export function buildEffectivePassiveIncomeSnapshot({
     toFiniteNumber(passiveParameters?.globalMultiplierCap);
   const autoClickerMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
     toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
+  const clickMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+    toFiniteNumber(passiveParameters?.clickMultiplierCap);
   const passiveWealthMultiplier = sourceParameters === undefined ? 1 :
     calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
   if (globalPassiveMultiplierCap === null || globalPassiveMultiplierCap <= 0 ||
       autoClickerMultiplierCap === null || autoClickerMultiplierCap <= 0 ||
+      clickMultiplierCap === null || clickMultiplierCap <= 0 ||
       passiveWealthMultiplier === null) {
     return invalid("source_passive_cap_or_wealth_penalty_unavailable");
   }
@@ -1065,7 +1068,7 @@ export function buildEffectivePassiveIncomeSnapshot({
   const rawAutoClickerFactor = globalIncome.fullFactor * flash.clickMultiplier *
     luxury.clickFactor * financialPolicy.clickMultiplier * starterBoost.clickMultiplier * vaultMultiplier;
   const autoClickerFactor = Math.min(autoClickerMultiplierCap, rawAutoClickerFactor);
-  const clickMultiplier = Math.max(1, baseClickPower * autoClickerFactor);
+  const clickMultiplier = Math.min(clickMultiplierCap, Math.max(1, baseClickPower * autoClickerFactor));
   const autoClickerGrossPerSec = bankFrozen ? 0 :
     computeAutoClickerGrossPerSecond(autoClickerLevel, clickMultiplier,
       sourceParameters === undefined ? 0.45 : sourceParameters.parameters.passive.autoClickerPerLevel);
@@ -1110,7 +1113,7 @@ export function buildEffectivePassiveIncomeSnapshot({
     investedRatioPct: taxProfile.investedRatioPct,
     investmentShieldDiscountPct: taxProfile.investmentShieldDiscountPct,
     extraTaxDiscountPct, globalIncomeMultiplier: globalIncome.fullFactor,
-    globalPassiveMultiplierCap, passiveWealthMultiplier, autoClickerMultiplierCap,
+    globalPassiveMultiplierCap, passiveWealthMultiplier, autoClickerMultiplierCap, clickMultiplierCap,
     autoClickerClickMultiplier: clickMultiplier,
     flashPassiveMultiplier: flash.passiveMultiplier, flashClickMultiplier: flash.clickMultiplier,
     luxuryPassiveFactor: luxury.passiveFactor, luxuryClickFactor: luxury.clickFactor,
