@@ -916,6 +916,35 @@ export function inspectCurrentBuildHookLayout(sourceText, sourcePath = "/assets/
     hookIndex: null, reason, source: "current_build_static_hook_layout" });
   if (typeof sourceText !== "string" || sourceText.length === 0) return invalid("source_unavailable");
 
+  const december8Anchor = "function ms(){let e=(0,G.useRef)(null);";
+  if (sourceText.includes(december8Anchor)) {
+    const componentStart = sourceText.indexOf(december8Anchor);
+    const crisisTarget = sourceText.indexOf("[d,f]=(0,G.useState)(null)", componentStart);
+    const flashTarget = sourceText.indexOf("[_,b]=(0,G.useState)(null)", componentStart);
+    const crisisExported = sourceText.indexOf("activeCrisis:d", componentStart);
+    const flashExported = sourceText.indexOf("activeFlashEvent:_", componentStart);
+    if (crisisTarget < componentStart || flashTarget < componentStart ||
+        crisisExported < 0 || flashExported < 0 || flashTarget <= crisisTarget) {
+      return invalid("december8_active_crisis_or_flash_state_export_missing");
+    }
+    const beforeCrisis = sourceText.slice(componentStart, crisisTarget);
+    const beforeFlash = sourceText.slice(componentStart, flashTarget);
+    const crisisStateHooksBefore = (beforeCrisis.match(/\\(0,G\\.useState\\)/g) || []).length;
+    const flashStateHooksBefore = (beforeFlash.match(/\\(0,G\\.useState\\)/g) || []).length;
+    const crisisRefHooksBefore = (beforeCrisis.match(/\\(0,G\\.useRef\\)/g) || []).length;
+    const flashRefHooksBefore = (beforeFlash.match(/\\(0,G\\.useRef\\)/g) || []).length;
+    if (crisisStateHooksBefore !== 5 || flashStateHooksBefore !== 8 ||
+        crisisRefHooksBefore !== 1 || flashRefHooksBefore !== 1) {
+      return { ...invalid("december8_hook_order_changed"), crisisStateHooksBefore,
+        flashStateHooksBefore, crisisRefHooksBefore, flashRefHooksBefore, layoutVersion: "december_8" };
+    }
+    return { valid: true, status: "hook_layout_matches", sourcePath,
+      hookIndex: 9, hookIndices: { activeCrisis: 6, activeFlashEvent: 9 },
+      crisisStateHooksBefore, flashStateHooksBefore, crisisRefHooksBefore, flashRefHooksBefore,
+      crisisExportFound: true, flashExportFound: true, layoutVersion: "december_8",
+      source: "current_build_static_hook_layout",
+      note: "December 8 App bundle: activeCrisis is hook 6 and activeFlashEvent is hook 9; runtime values still require live capture." };
+  }
   const layouts = [
     { anchor: "function Fp(){let e=(0,R.useRef)(null);", namespace: "R", version: "december_7" },
     { anchor: "function jp(){let e=(0,z.useRef)(null);", namespace: "z", version: "legacy_current_build" }
