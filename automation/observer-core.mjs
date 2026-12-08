@@ -1025,7 +1025,8 @@ export function buildEffectivePassiveIncomeSnapshot({
     toFiniteNumber(passiveParameters?.globalMultiplierCap);
   const autoClickerMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
     toFiniteNumber(passiveParameters?.autoClickerMultiplierCap);
-  const clickMultiplierCap = sourceParameters === undefined ? Number.POSITIVE_INFINITY :
+  const clickMultiplierCap = sourceParameters === undefined ||
+    sourceParameters.profile !== "vite-current-economy-v6-december8" ? Number.POSITIVE_INFINITY :
     toFiniteNumber(passiveParameters?.clickMultiplierCap);
   const passiveWealthMultiplier = sourceParameters === undefined ? 1 :
     calculatePassiveWealthMultiplier(netWorth, passiveParameters?.wealthPenalty);
