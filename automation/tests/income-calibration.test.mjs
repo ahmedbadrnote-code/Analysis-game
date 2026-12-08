@@ -254,13 +254,13 @@ test("income calibration compares the header expense with the source-derived com
       idleCashTaxPerSec: 7,
       loanDragPerSec: 3
     }
-  }, "-55/ث");
+  }, "-70/ث");
 
   assert.equal(report.effectiveIncome.estimatedIncomeTaxPerSec, 45);
-  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 55);
+  assert.equal(report.effectiveIncome.estimatedExpensePerSec, 70);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, true);
-  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 55);
-  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 55);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.modelValue, 70);
+  assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 70);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.matches, true);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
 });
