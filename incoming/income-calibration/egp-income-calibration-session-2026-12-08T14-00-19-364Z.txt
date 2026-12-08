@@ -1,0 +1,179 @@
+EGP EMPIRE AUTOMATION — INCOME CALIBRATION
+Generated: 2026-12-08T14:04:21.880Z
+
+{
+  "reportType": "income-calibration",
+  "schemaVersion": 2,
+  "capturedAt": 1796738661816,
+  "localSaveStructurallyValid": true,
+  "sourceCompatibility": "verified",
+  "sourceStatus": "baseline_verified",
+  "savedPassivePerSec": null,
+  "basePassive": {
+    "valid": true,
+    "reason": null,
+    "projectIncomePerSec": 10337518.35,
+    "synergyMultiplier": 1.25,
+    "projectIncomeAfterSynergyPerSec": 12921897.9375,
+    "companyStockDividendsPerSec": 6752,
+    "externalCompanyDividendsPerSec": 3500000,
+    "basePassivePerSec": 16428649.9375
+  },
+  "globalIncome": {
+    "valid": true,
+    "complete": true,
+    "reason": null,
+    "knownLocalFactor": 1.155,
+    "fullFactor": 1.355,
+    "components": {
+      "cashbackFactor": 1.155,
+      "whalePassFactor": 1,
+      "temporaryFactor": 1,
+      "penaltyFactor": 1,
+      "vipFactor": 1,
+      "clanFactor": 1.2
+    }
+  },
+  "externalRuntime": {
+    "valid": true,
+    "companyDividendPerSec": 3500000,
+    "clanIncomePct": 30,
+    "activeFlashValid": true,
+    "activeFlash": false,
+    "flashPassiveMultiplier": 1
+  },
+  "effectiveIncome": {
+    "valid": true,
+    "reason": null,
+    "prePolicyPassivePerSec": 23151253.491925,
+    "boostedPassivePerSec": 8753866.522865577,
+    "autoClickerGrossPerSec": 337500,
+    "autoClickerLevel": 5,
+    "autoClickerClickMultiplier": 150000,
+    "autoClickerMultiplierCap": 3.2,
+    "flashClickMultiplier": 1,
+    "globalPassiveMultiplierCap": 3.8,
+    "passiveWealthMultiplier": 0.3246190841029199,
+    "grossPassivePerSec": 9091366.522865577,
+    "operatingCostPerSec": 1879093.203747236,
+    "effectivePassivePerSec": 7212273.3191183405,
+    "idleCashTaxPerSec": 2254601.611314966,
+    "loanDragPerSec": 0,
+    "estimatedCashNetPerSec": 4957671.707803374,
+    "globalIncomeMultiplier": 1.355,
+    "luxuryPassiveFactor": 1.04,
+    "policyPassiveMultiplier": 1.12,
+    "starterPassiveMultiplier": 1,
+    "vaultMultiplier": 1,
+    "activeInvestorBonusPct": 4,
+    "grossForTaxPerSec": 7515338.70438322,
+    "operatingOverheadRate": 0.25003440000000005,
+    "effectiveTaxMultiplier": 0.75768,
+    "effectiveIdleRatePerMin": 0.00227304,
+    "rawIdleCashTaxPerSec": 2939105.348472374,
+    "goldExemptionBonus": 6653738582,
+    "idleCashAllowance": 21653738582,
+    "taxableIdleCash": 77581705956.931,
+    "taxBracket": null,
+    "policyTaxMultiplier": 1.32,
+    "investedRatioPct": 44,
+    "investmentShieldDiscountPct": 18,
+    "extraTaxDiscountPct": 30,
+    "portfolioValue": 77533197187.72144,
+    "netWorth": 176768641726.65244,
+    "estimatedIncomeTaxPerSec": 1879093.203747236,
+    "estimatedHeaderIdleCashTaxPerSec": 2254601.611314966,
+    "estimatedExpensePerSec": 4133694.8150622016
+  },
+  "liveHeaderRuntime": {
+    "valid": true,
+    "reason": null,
+    "summaryAvailable": false,
+    "grossPassivePerSec": null,
+    "netPassivePerSec": null,
+    "companiesDividendsPerSec": null,
+    "autoProjectsPerSec": null,
+    "idleCashTaxPerSec": null,
+    "incomeTaxPerSec": null,
+    "loanDragPerSec": null,
+    "operatingCostPerSec": 492052.46353671054,
+    "taxProfileIdleCashTaxPerSec": 590381.7197194191,
+    "estimatedExpensePerSec": 1082434.1832561297,
+    "headerPassivePerSec": 2137702.9602272213,
+    "headerExpensePerSec": 1082434.1832561297,
+    "headerExpenseDelta": 0,
+    "headerPassiveDelta": null,
+    "headerInstanceCount": 2,
+    "financialSummaryInstanceCount": 0,
+    "source": "react_fiber.header_props_and_tax_profile",
+    "trust": "live_react_header_props; financial_summary_hook_unavailable; not_server_persistence_proof",
+    "modelDeltas": {
+      "headerPassivePerSec": -5074570.358891119,
+      "grossPassivePerSec": null,
+      "operatingCostPerSec": -1387040.7402105255,
+      "idleCashTaxPerSec": -1664219.8915955466,
+      "estimatedExpensePerSec": -3051260.631806072
+    }
+  },
+  "visibleIncomeLines": [
+    "visible_income_value[header_passive_rate]: +2.14 مليون ج.م/ث",
+    "visible_income_value[header_expense_rate]: -1.08 مليون ج.م/ث"
+  ],
+  "visibleIncomeComparisons": {
+    "savedPassivePerSec": {
+      "available": false,
+      "modelValue": null,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    },
+    "headerPassiveRatePerSec": {
+      "available": true,
+      "modelValue": 7212273.3191183405,
+      "visibleValue": 2140000,
+      "delta": -5072273.3191183405,
+      "tolerance": 36061.3665955917,
+      "matches": false
+    },
+    "headerExpenseRatePerSec": {
+      "available": true,
+      "modelValue": 1082434.1832561297,
+      "visibleValue": 1080000,
+      "delta": -2434.183256129734,
+      "tolerance": 5412.170916280649,
+      "matches": true,
+      "sourceFormula": "live_react_header_props.estimatedExpensePerSec",
+      "modelEstimate": 4133694.8150622016,
+      "modelDelta": -3051260.631806072
+    },
+    "basePassivePerSec": {
+      "available": false,
+      "modelValue": 16428649.9375,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    },
+    "effectivePassivePerSec": {
+      "available": false,
+      "modelValue": 7212273.3191183405,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    },
+    "operatingCostPerSec": {
+      "available": false,
+      "modelValue": 1879093.203747236,
+      "visibleValue": null,
+      "delta": null,
+      "tolerance": null,
+      "matches": null
+    }
+  },
+  "privacy": "No balance, net worth, holdings, company names, player/account identifiers, local save, cookies, tokens or credentials are included."
+}
+
+Use: compare saved passive income, reconstructed model components and matching visible game labels.
+This report is advisory evidence only; it does not prove server persistence or authorize actions.
