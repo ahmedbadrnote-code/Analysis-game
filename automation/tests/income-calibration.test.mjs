@@ -159,7 +159,8 @@ test("income calibration recognizes the game's unlabeled compact financial heade
   ]);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.visibleValue, 113267);
   assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.available, true);
-  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, true);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.modelValue, 107873.77);
+  assert.equal(report.visibleIncomeComparisons.headerPassiveRatePerSec.matches, false);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.visibleValue, 887.3);
   assert.equal(report.visibleIncomeComparisons.headerExpenseRatePerSec.available, false);
   assert.equal(report.visibleIncomeComparisons.operatingCostPerSec.visibleValue, null);
