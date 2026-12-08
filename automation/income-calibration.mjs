@@ -98,13 +98,12 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
   const effectivePassivePerSec = finiteOrNull(effective.effectivePassivePerSec);
   const estimatedIncomeTaxPerSec = grossPassivePerSec === null || operatingCostPerSec === null
     ? null : Math.min(grossPassivePerSec * 0.45, operatingCostPerSec);
-  const estimatedHeaderIdleCashTaxPerSec =
-    [idleCashTaxPerSec, grossPassivePerSec, effectivePassivePerSec].every(value => value !== null)
-      ? Math.min(idleCashTaxPerSec, grossPassivePerSec * 0.30, effectivePassivePerSec * 0.85)
-      : null;
-  const estimatedExpensePerSec = [estimatedIncomeTaxPerSec, estimatedHeaderIdleCashTaxPerSec, loanDragPerSec]
+  // The live header's expense line is the tax profile's operating cost + idle-cash tax + loan drag.
+  // Income tax is a separate cap used by the net-passive formula, not an extra header expense item.
+  const estimatedHeaderIdleCashTaxPerSec = idleCashTaxPerSec;
+  const estimatedExpensePerSec = [operatingCostPerSec, estimatedHeaderIdleCashTaxPerSec, loanDragPerSec]
     .every(value => value !== null)
-    ? estimatedIncomeTaxPerSec + estimatedHeaderIdleCashTaxPerSec + loanDragPerSec : null;
+    ? operatingCostPerSec + estimatedHeaderIdleCashTaxPerSec + loanDragPerSec : null;
 
   const liveHeaderExpenseAvailable = liveHeader.valid === true &&
     Number.isFinite(liveHeader.headerExpensePerSec);
@@ -112,7 +111,7 @@ export function buildIncomeCalibrationReport(snapshot, visiblePageText = "") {
     liveHeaderExpenseAvailable ? liveHeader.headerExpensePerSec : estimatedExpensePerSec);
   headerExpenseComparison.sourceFormula = liveHeaderExpenseAvailable
     ? "live_react_header_props.estimatedExpensePerSec"
-    : "min(idle_tax, gross_passive * 0.30, effective_passive * 0.85) + min(gross_passive * 0.45, operating_cost) + loan_drag";
+    : "operating_cost + idle_cash_tax + loan_drag";
   if (liveHeaderExpenseAvailable) {
     headerExpenseComparison.modelEstimate = estimatedExpensePerSec;
     headerExpenseComparison.modelDelta = estimatedExpensePerSec !== null
