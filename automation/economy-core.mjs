@@ -139,15 +139,25 @@ export function calculatePassiveWealthMultiplier(netWorth, parameters) {
   const worth = Number(netWorth);
   if (netWorth === null || netWorth === undefined || !Number.isFinite(worth) || worth < 0 ||
       !parameters || typeof parameters !== "object") return null;
-  const { threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope } = parameters;
+  const { threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope,
+    excessLogStart, excessLogPower, excessLogSlope } = parameters;
   const values = [threshold1, threshold2, firstFloor, firstSlope, secondFloor, secondBase, secondSlope].map(Number);
-  if (!values.every(Number.isFinite) || threshold1 <= 0 || threshold2 <= threshold1 ||
+  const hasExtendedFirstBand = excessLogStart !== undefined ||
+    excessLogPower !== undefined || excessLogSlope !== undefined;
+  const extendedValuesValid = !hasExtendedFirstBand ||
+    [excessLogStart, excessLogPower, excessLogSlope].every(value =>
+      value !== null && value !== undefined && Number.isFinite(Number(value)) && Number(value) >= 0);
+  if (!values.every(Number.isFinite) || !extendedValuesValid ||
+      threshold1 <= 0 || threshold2 <= threshold1 ||
       firstFloor < 0 || firstFloor > 1 || firstSlope < 0 ||
       secondFloor < 0 || secondFloor > 1 || secondBase < 0 || secondSlope < 0) return null;
   if (worth <= threshold1) return 1;
   if (worth <= threshold2) {
     const log = Math.log10(worth / threshold1);
-    return Math.max(firstFloor, 1 / (1 + log * firstSlope));
+    const extendedPenalty = hasExtendedFirstBand
+      ? Math.max(0, log - Number(excessLogStart)) ** Number(excessLogPower) * Number(excessLogSlope)
+      : 0;
+    return Math.max(firstFloor, 1 / (1 + log * firstSlope + extendedPenalty));
   }
   const log = Math.log10(worth / threshold2);
   return Math.max(secondFloor, secondBase / (1 + log * secondSlope));
@@ -222,7 +232,9 @@ export function calculateEffectivePassiveIncome({
   // tick still applies idle-cash tax and active-loan interest.
   const idleTax = Number(idleCashTaxPerSec);
   const loanDrag = Number(loanDragPerSec);
-  const effectivePassivePerSec = Math.max(0, grossPassivePerSec - operatingCost);
+  // December 8 source formula: net passive subtracts min(45% of gross, operating cost).
+  const incomeTaxPerSec = Math.min(grossPassivePerSec * 0.45, operatingCost);
+  const effectivePassivePerSec = Math.max(0, grossPassivePerSec - incomeTaxPerSec);
   return {
     valid: Number.isFinite(grossPassivePerSec) && Number.isFinite(effectivePassivePerSec),
     prePolicyPassivePerSec,
@@ -234,6 +246,7 @@ export function calculateEffectivePassiveIncome({
     autoClickerGrossPerSec: autoClick,
     grossPassivePerSec,
     operatingCostPerSec: operatingCost,
+    incomeTaxPerSec,
     effectivePassivePerSec,
     idleCashTaxPerSec: idleTax,
     loanDragPerSec: loanDrag,
